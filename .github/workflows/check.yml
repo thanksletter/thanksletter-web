@@ -1,0 +1,64 @@
+name: check
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SKIP_INSTALL_SIMPLE_GIT_HOOKS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - id: install
+        run: pnpm install --frozen-lockfile
+      - id: prettier
+        name: Prettier
+        run: pnpm format:check
+      - id: eslint
+        name: ESLint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:js
+      - id: stylelint
+        name: Stylelint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint:css
+      - id: typecheck
+        name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm typecheck
+      - id: test
+        name: Test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm test
+      - id: build
+        name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm build
+      - name: Check Failure Slack Notify
+        if: ${{ failure() }}
+        run: node tools/ci/notify-check-failure.js
+        env:
+          SLACK_WEBHOOK: ${{ (github.base_ref || github.ref_name) == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILURE_MESSAGE: '❌ [Web] Format·Lint·Typecheck·Test·Build 검사 실패'
+          LOG_LABEL: 실패 로그 확인

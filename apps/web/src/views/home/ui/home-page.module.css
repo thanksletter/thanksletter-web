@@ -1,0 +1,17 @@
+.main {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 48px 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+}
