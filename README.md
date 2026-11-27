@@ -16,7 +16,7 @@
 
 ## 로컬 실행
 
-Node.js 24 이상과 pnpm 11.1.3이 필요합니다. `pnpm install`을 실행하면 커밋 전 검사 훅도 함께 설치됩니다.
+Node.js 24 이상과 pnpm 12.23.0이 필요합니다. `pnpm install`을 실행하면 커밋 전 검사 훅도 함께 설치됩니다.
 
 ```sh
 pnpm install
