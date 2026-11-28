@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --background: #fff;
+  --background-subtle: #f6f7f9;
+  --ink: #191f28;
+  --ink-2: #4e5968;
+  --ink-3: #687484;
+  --ink-inverse: #fff;
+  --line: #f2f4f6;
+  --line-strong: #e5e8eb;
+  --blue: #256dd4;
+  --blue-soft: #eef4ff;
+  --red: #c92f43;
+  --red-soft: #fff0f1;
+  --scrim: rgb(0 0 0 / 40%);
+  --shadow-sheet: 0 20px 60px rgb(25 31 40 / 20%);
+  --radius-sm: 14px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --focus-ring: 2px solid var(--blue);
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
