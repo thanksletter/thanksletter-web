@@ -1,0 +1,55 @@
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  background: color-mix(in sRGB, var(--white) 10%, transparent);
+  pointer-events: none;
+}
+
+.orbLeft {
+  bottom: -420px;
+  left: -200px;
+  width: 900px;
+  height: 900px;
+}
+
+.orbRight {
+  top: -260px;
+  right: -220px;
+  width: 760px;
+  height: 760px;
+}
+
+.cloudA {
+  top: 58%;
+  left: 2%;
+}
+
+.cloudB {
+  top: 18%;
+  right: 3%;
+  transform: scale(0.7);
+}
+
+.cloudC {
+  right: 4%;
+  bottom: 10%;
+  transform: scale(1.2);
+}
+
+@media (width <= 1180px) {
+  .cloudB {
+    display: none;
+  }
+
+  .cloudA {
+    top: auto;
+    bottom: 6%;
+    left: -40px;
+  }
+
+  .cloudC {
+    right: -40px;
+    bottom: 4%;
+    transform: scale(0.9);
+  }
+}

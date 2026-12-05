@@ -1,0 +1,105 @@
+.insightInner {
+  text-align: center;
+}
+
+.insightQuote {
+  margin-top: 20px;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.06em;
+  word-spacing: 0.12em;
+}
+
+.notelets {
+  position: relative;
+  height: 230px;
+  margin-top: 48px;
+  margin-bottom: -40px;
+  list-style: none;
+}
+
+.notelet {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 240px;
+  padding: 22px 24px 26px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 14px 32px color-mix(in sRGB, var(--home-ink) 6%, transparent);
+  text-align: left;
+}
+
+.notelet1 {
+  --home-notelet-ink: var(--home-pastel-pink-ink);
+
+  background: var(--home-pastel-pink);
+  z-index: 1;
+  translate: -135% 10px;
+  rotate: -8deg;
+}
+
+.notelet2 {
+  --home-notelet-ink: var(--home-pastel-cream-ink);
+
+  z-index: 2;
+  background: var(--home-pastel-cream);
+  translate: -50% -10px;
+  rotate: 2deg;
+}
+
+.notelet3 {
+  --home-notelet-ink: var(--home-pastel-mint-ink);
+
+  background: var(--home-pastel-mint);
+  z-index: 3;
+  translate: 35% 16px;
+  rotate: 9deg;
+}
+
+.noteletTo {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--home-ink);
+}
+
+.noteletText {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.04em;
+}
+
+.noteletHeart {
+  align-self: flex-end;
+  font-size: 16px;
+  color: var(--home-notelet-ink, var(--home-heart));
+}
+
+@media (width <= 720px) {
+  .notelets {
+    height: 200px;
+    margin-top: 32px;
+  }
+
+  .notelet {
+    width: 124px;
+    padding: 12px;
+  }
+
+  .noteletText {
+    font-size: 13px;
+  }
+
+  .notelet1 {
+    translate: -132% 10px;
+  }
+
+  .notelet3 {
+    translate: 32% 16px;
+  }
+}

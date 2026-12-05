@@ -1,0 +1,10 @@
+.pickAvatar,
+.face {
+  display: grid;
+  place-items: center;
+  width: 2.25em;
+  height: 2.25em;
+  border-radius: 50%;
+  font-size: 0.8em;
+  font-weight: 700;
+}

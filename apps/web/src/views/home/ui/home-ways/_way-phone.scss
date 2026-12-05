@@ -1,0 +1,38 @@
+.way .phone {
+  align-self: flex-end;
+  margin-bottom: -36px;
+}
+
+@media (width <= 1100px) {
+  .wayGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .way {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .way .phone {
+    margin-right: 24px;
+    font-size: 13px;
+  }
+}
+
+@media (width <= 640px) {
+  .way {
+    flex-direction: column;
+    min-height: 0;
+    padding: 36px 24px 0;
+  }
+
+  .wayList {
+    margin-top: 32px;
+  }
+
+  .way .phone {
+    align-self: center;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+}
