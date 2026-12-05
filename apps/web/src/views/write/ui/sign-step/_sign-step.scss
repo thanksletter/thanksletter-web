@@ -1,0 +1,23 @@
+.signForm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.signInput {
+  width: 120px;
+  height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--blue);
+  border-radius: var(--radius-sm);
+  outline: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.signSuffix {
+  font-size: 16px;
+  font-weight: 600;
+}

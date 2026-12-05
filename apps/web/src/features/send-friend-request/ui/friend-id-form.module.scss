@@ -1,0 +1,36 @@
+.form {
+  margin-top: 20px;
+}
+
+.form .label {
+  display: block;
+  margin-top: 0;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+
+.row .submit {
+  flex: none;
+  height: 40px;
+}

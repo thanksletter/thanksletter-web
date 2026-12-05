@@ -1,0 +1,16 @@
+.composer[data-step='sent'] {
+  grid-template-columns: 1fr;
+}
+
+.composer[data-step='sent'] > :not(.composerSent) {
+  display: none;
+}
+
+.composer[data-step='sent'] .composerSent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+}

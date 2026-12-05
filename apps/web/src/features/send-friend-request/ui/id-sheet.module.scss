@@ -1,0 +1,9 @@
+.sheet.sheet {
+  width: 432px;
+}
+
+@container (width <= 600px) {
+  .sheet.sheet {
+    width: min(100% - 40px, 384px);
+  }
+}
