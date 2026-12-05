@@ -1,0 +1,28 @@
+.kakaoBrand {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--kakao-ink);
+}
+
+.kakaoBrandMark {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--kakao);
+  fill: var(--kakao-ink);
+}
+
+.kakaoAgree {
+  cursor: pointer;
+}
+
+.kakaoDemo {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-3);
+}

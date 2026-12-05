@@ -10,8 +10,8 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const fsdLayers = ['app', 'views', 'pages', 'features', 'entities', 'shared'];
-const slicedLayers = ['views', 'pages', 'features', 'entities'];
+const fsdLayers = ['app', 'views', 'pages', 'widgets', 'features', 'entities', 'shared'];
+const slicedLayers = ['views', 'pages', 'widgets', 'features', 'entities'];
 
 const fsdElements = [
   { type: 'routing', pattern: 'apps/web/app', partialMatch: false },
@@ -58,10 +58,14 @@ const fsdPolicies = [
   },
   {
     from: { element: { type: 'app' } },
-    allow: { to: sameAppLayers(['views', 'pages', 'features', 'entities', 'shared']) },
+    allow: { to: sameAppLayers(['views', 'pages', 'widgets', 'features', 'entities', 'shared']) },
   },
   {
     from: { element: { type: ['views', 'pages'] } },
+    allow: { to: sameAppLayers(['widgets', 'features', 'entities', 'shared']) },
+  },
+  {
+    from: { element: { type: 'widgets' } },
     allow: { to: sameAppLayers(['features', 'entities', 'shared']) },
   },
   {
@@ -129,6 +133,7 @@ export default tseslint.config(
     files: ['apps/web/**'],
     extends: [nextPlugin.configs['core-web-vitals']],
     settings: { next: { rootDir: 'apps/web' } },
+    rules: { '@next/next/no-img-element': 'off' },
   },
   {
     files: ['apps/admin/**'],

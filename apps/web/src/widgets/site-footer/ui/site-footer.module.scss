@@ -1,0 +1,43 @@
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 25px 24px calc(25px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-2);
+  background: var(--background-subtle);
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footerLink {
+  color: inherit;
+}
+
+.footerLink:hover {
+  color: var(--ink);
+}
+
+.footerLink + .footerLink::before {
+  margin: 0 8px;
+  color: var(--ink-4);
+  content: '·';
+}
+
+.footerStrong {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.footerCopy {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-3);
+}
