@@ -1,0 +1,22 @@
+.auth {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 480px) minmax(0, 480px);
+  gap: 96px;
+  place-content: center center;
+  padding: 40px;
+}
+
+.authForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.authForm .dock {
+  margin-top: 40px;
+}
+
+.authForm .btn {
+  height: 48px;
+  font-size: 16px;
+}
