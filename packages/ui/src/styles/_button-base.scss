@@ -1,0 +1,70 @@
+.btn {
+  position: relative;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    background 0.2s ease;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - var(--tap-size)) / 2);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.btn.medium {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+}
+
+.btn.small {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn.round {
+  border-radius: var(--radius-full);
+}
+
+.btn.block {
+  width: 100%;
+}
+
+.btn.primary {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.btn.light {
+  background: var(--white);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .btn.primary:hover {
+    filter: brightness(1.05);
+  }
+}

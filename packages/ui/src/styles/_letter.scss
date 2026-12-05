@@ -1,0 +1,58 @@
+.letter {
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.letterDate {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.letterTo {
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.letterPhoto {
+  width: 100%;
+  height: 200px;
+  margin-top: 18px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.letterBody {
+  margin-top: 18px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.letterSign {
+  margin-top: 24px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.letter.empty .letterTo,
+.letter.empty .letterBody,
+.letterTo[data-empty],
+.letterBody[data-empty] {
+  color: var(--ink-4);
+}
+
+@container (width <= 600px) {
+  .letter {
+    padding: 24px 20px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .letterPhoto {
+    height: 180px;
+  }
+}

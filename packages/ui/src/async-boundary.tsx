@@ -4,41 +4,11 @@ import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { type ReactNode, Suspense } from 'react';
 import { ErrorBoundary, type OnErrorCallback } from 'react-error-boundary';
 
-import styles from './async-boundary.module.scss';
-import { Button } from './button';
+import { ErrorFallback } from './error-fallback';
+import { LoadingFallback } from './loading-fallback';
 
-export type ErrorFallbackProps = {
-  title?: ReactNode;
-  description?: ReactNode;
-  onRetry?: () => void;
-};
-
-export function ErrorFallback({
-  title = '문제가 생겼어요',
-  description = '잠시 후 다시 시도해 주세요.',
-  onRetry,
-}: ErrorFallbackProps) {
-  return (
-    <div role="alert" className={styles.error}>
-      <p className={styles.title}>{title}</p>
-      <p className={styles.description}>{description}</p>
-      {onRetry && (
-        <Button variant="secondary" onClick={onRetry}>
-          다시 시도
-        </Button>
-      )}
-    </div>
-  );
-}
-
-export function LoadingFallback({ label = '불러오는 중' }: { label?: string }) {
-  return (
-    <div role="status" className={styles.loading}>
-      <span className={styles.spinner} aria-hidden="true" />
-      <span className={styles.label}>{label}</span>
-    </div>
-  );
-}
+export { ErrorFallback, type ErrorFallbackProps } from './error-fallback';
+export { LoadingFallback } from './loading-fallback';
 
 export type AsyncBoundaryErrorProps = {
   error: unknown;

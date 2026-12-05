@@ -1,0 +1,295 @@
+.lineField {
+  margin-top: 32px;
+}
+
+.lineFieldLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.lineFieldInput {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  border-bottom: 2px solid var(--blue);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.lineFieldControl {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+.lineFieldControl::placeholder {
+  color: var(--ink-4);
+}
+
+.lineField.idle .lineFieldLabel {
+  color: var(--ink-3);
+}
+
+.lineField.idle .lineFieldInput {
+  border-bottom-color: var(--line-strong);
+  color: var(--ink-4);
+}
+
+.lineField[data-state='error'] .lineFieldLabel,
+.lineField.error .lineFieldLabel,
+.fieldError {
+  color: var(--red);
+}
+
+.lineField[data-state='error'] .lineFieldInput,
+.lineField.error .lineFieldInput {
+  border-bottom-color: var(--red);
+}
+
+.fieldError {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.caret {
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--blue);
+}
+
+.codeInput {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.codeCell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--line);
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.codeCell[data-filled] {
+  background: var(--line);
+}
+
+.codeCell[data-state='focus'],
+.codeCell.focus {
+  background: var(--white);
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.codeCell[data-state='focus']::after {
+  content: '';
+  width: 2px;
+  height: 40%;
+  border-radius: 1px;
+  background: var(--blue);
+}
+
+.codeInputControl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+
+.codeInputControl:disabled ~ .codeCell {
+  color: var(--ink-4);
+}
+
+.codeMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 16px;
+  color: var(--ink-3);
+}
+
+.codeMeta .link:disabled {
+  visibility: hidden;
+}
+
+.codeMetaTime {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.codeMetaTime[data-state='warn'] {
+  color: var(--red);
+}
+
+@keyframes code-pop {
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes code-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes code-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .codeCell[data-filled] {
+    animation: code-pop 0.22s ease;
+  }
+
+  .codeCell[data-state='focus']::after {
+    animation: code-caret 1s steps(1) infinite;
+  }
+
+  .codeInput[data-state='error'] {
+    animation: code-shake 0.36s ease;
+  }
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.checkBox {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--blue);
+  color: var(--white);
+}
+
+.checkBox .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.checkControl {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checkControl:not(:checked) + .checkBox {
+  background: var(--white);
+  box-shadow: inset 0 0 0 2px var(--ink-4);
+  color: transparent;
+}
+
+.checkControl:focus-visible + .checkBox {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+  font-size: 15px;
+  color: var(--ink-placeholder);
+}
+
+.search .icon {
+  color: var(--ink-3);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+}
+
+.searchInput::placeholder {
+  color: var(--ink-placeholder);
+}
+
+.saveState {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.saveState .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.saveStateDone {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.saveState[data-idle],
+.saveState.idle {
+  color: var(--ink-3);
+}
+
+.copyFallback {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.copyFallback:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}

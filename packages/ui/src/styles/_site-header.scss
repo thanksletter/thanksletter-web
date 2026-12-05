@@ -1,0 +1,271 @@
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-header);
+  flex: none;
+  height: var(--header-height);
+  background: color-mix(in sRGB, var(--white) 92%, transparent);
+  backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: var(--shadow-header);
+}
+
+.siteHeaderInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1120px, 100% - 48px);
+  height: 100%;
+  margin: 0 auto;
+}
+
+.siteHeaderStart {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.siteHeaderLogo {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.siteHeaderMark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.siteHeaderName {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.siteNav {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.siteNavLink {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-xs);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background 0.2s ease;
+}
+
+.siteHeaderAbout {
+  color: var(--ink-2);
+}
+
+.siteNavLink[aria-current='page'] {
+  color: var(--blue);
+}
+
+.siteProfile {
+  position: relative;
+  margin-left: 8px;
+}
+
+.siteProfile[hidden] {
+  display: none;
+}
+
+.siteNavAvatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in sRGB, var(--blue) 12%, transparent);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.siteNavLink[hidden] {
+  display: none;
+}
+
+.siteProfileItem[hidden],
+.siteProfileShortcuts[hidden],
+.siteProfileGroup[hidden] {
+  display: none;
+}
+
+.siteProfileMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 32px color-mix(in sRGB, var(--ink) 14%, transparent);
+}
+
+.siteProfileMenu[hidden] {
+  display: none;
+}
+
+.siteProfileHead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 8px 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.siteProfileAvatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in sRGB, var(--blue) 12%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.siteProfileName {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.siteProfileItem {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.siteProfileShortcuts {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.siteProfileGroup {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.siteProfileWrite {
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+}
+
+.siteProfileFoot {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.siteProfileLogout {
+  width: 100%;
+  font-family: inherit;
+  color: var(--ink-3);
+  text-align: left;
+}
+
+.siteProfileItem:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.siteNavLink:focus-visible,
+.siteNavAvatar:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .siteNavLink:hover,
+  .siteProfileItem:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+}
+
+@media (width <= 600px) {
+  .siteHeader {
+    height: 54px;
+  }
+
+  .siteHeaderInner {
+    width: calc(100% - 32px);
+  }
+
+  .siteHeaderLogo {
+    gap: 6px;
+  }
+
+  .siteHeaderMark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .siteHeaderName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .siteNav {
+    gap: 4px;
+  }
+
+  .siteNavLink {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .siteProfile {
+    margin-left: 4px;
+  }
+
+  .siteNavAvatar {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .siteHeaderStart {
+    gap: 4px;
+  }
+
+  .siteHeaderName,
+  .siteNavLink {
+    white-space: nowrap;
+  }
+
+  .siteHeaderAbout {
+    padding: 0 6px;
+  }
+}

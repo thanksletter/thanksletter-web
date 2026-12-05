@@ -1,0 +1,98 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.listLabel {
+  padding: 20px var(--app-gutter) 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.listItem {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 68px;
+  padding: 12px var(--app-gutter);
+}
+
+.listItem.selected {
+  background: var(--blue-soft);
+}
+
+.listItemBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.listItemTitle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.listItemSub {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.listItemSide {
+  flex: none;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.listItemSide.accent {
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.newDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink-4);
+  border-radius: 50%;
+}
+
+.listItem[aria-checked='true'] .radio,
+.radio.checked {
+  border: 7px solid var(--blue);
+}
+
+.addRow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 60px;
+  padding: 10px var(--app-gutter);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.addRowMark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+}

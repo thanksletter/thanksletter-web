@@ -1,0 +1,64 @@
+.state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px var(--app-gutter);
+  text-align: center;
+}
+
+.stateMark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.stateMark.rose {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.stateMark .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.stateMark .icon.fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.stateTitle {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.stateBody {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.stateCompact {
+  flex: none;
+  padding: 32px 16px;
+}
+
+.stateCompact .stateBody {
+  margin-top: 0;
+}
+
+.stateActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-top: 24px;
+}

@@ -1,0 +1,87 @@
+.title {
+  font-size: clamp(40px, 3.8vw, 60px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  margin-top: 14px;
+  font-size: clamp(18px, 1.4vw, 22px);
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.pageTitle {
+  font-size: clamp(28px, 2.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin-bottom: 18px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--blue-soft);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.eyebrow.rose {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.note {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.link {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link.accent {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@container (width <= 600px) {
+  .title {
+    font-size: 28px;
+  }
+
+  .sub {
+    font-size: 16px;
+  }
+
+  .pageTitle {
+    font-size: 24px;
+  }
+}
+
+.dot {
+  color: var(--blue);
+}
+
+.spaced {
+  margin-top: 12px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
