@@ -1,0 +1,12 @@
+@use 'shared';
+@use 'verify-art/verify-art';
+@use 'auth-view/auth-view';
+@use 'animation';
+@use 'shared-steps';
+@use 'done-step/done-step';
+@use 'done-step/welcome-visual';
+@use 'done-step/welcome-animation';
+@use 'animation-welcome';
+@use 'account-help-dialog/account-help-dialog';
+@use 'responsive';
+@use 'phone-step/phone-step';

@@ -1,0 +1,9 @@
+.auth[data-step='phone'] [data-view]:not([data-view~='phone']),
+.auth[data-step='code'] [data-view]:not([data-view~='code']),
+.auth[data-step='done'] [data-view]:not([data-view~='done']) {
+  display: none;
+}
+
+.auth[data-step='done'] {
+  grid-template-columns: minmax(0, 440px);
+}

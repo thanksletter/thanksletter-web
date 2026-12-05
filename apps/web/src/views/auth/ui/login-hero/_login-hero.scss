@@ -1,0 +1,179 @@
+.login {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 24px 0;
+}
+
+.loginStack {
+  position: relative;
+  flex: none;
+  width: 170px;
+  height: 120px;
+  margin: 8px auto 28px;
+}
+
+.loginCard {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.loginCardBack {
+  background: var(--red-soft);
+  transform: rotate(-8deg) translate(-14px, 6px);
+}
+
+.loginCardMid {
+  background: var(--blue-soft);
+  transform: rotate(6deg) translate(14px, 4px);
+}
+
+.loginCardFront {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  box-shadow: 0 18px 40px color-mix(in sRGB, var(--ink) 12%, transparent);
+}
+
+.loginCardTo {
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.loginCardLine {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.loginCardLineShort {
+  width: 60%;
+}
+
+.loginCardHeart {
+  position: absolute;
+  bottom: 14px;
+  left: 18px;
+  width: 14px;
+  height: 14px;
+  fill: var(--red);
+  stroke: none;
+}
+
+.loginCardSign {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.loginBody {
+  flex: none;
+}
+
+.loginTitle {
+  margin-top: 12px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.loginSub {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.loginFeed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--line);
+  list-style: none;
+}
+
+.loginFeedItem {
+  display: flex;
+}
+
+.loginFeedText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.loginFeedWho {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.loginFeedLine {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+}
+
+.loginDock.dock {
+  gap: 10px;
+  margin-top: auto;
+  padding: 32px 0 calc(16px + env(safe-area-inset-bottom));
+}
+
+.loginDock .btn {
+  height: 52px;
+  font-size: 16px;
+}
+
+.loginDock .note {
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (height <= 760px) {
+  .login {
+    padding-top: 8px;
+  }
+
+  .loginStack {
+    width: 140px;
+    height: 96px;
+    margin: 4px auto 18px;
+  }
+
+  .loginCardFront {
+    padding: 14px;
+  }
+
+  .loginCardTo {
+    font-size: 12px;
+  }
+
+  .loginTitle {
+    font-size: 26px;
+  }
+
+  .loginFeed {
+    margin-top: 18px;
+  }
+
+  .loginDock.dock {
+    padding-top: 20px;
+  }
+}

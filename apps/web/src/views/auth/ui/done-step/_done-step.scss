@@ -1,0 +1,87 @@
+.welcome {
+  text-align: center;
+}
+
+.welcome .eyebrow {
+  margin-top: 24px;
+}
+
+.welcomeGroup {
+  margin-top: 28px;
+  text-align: left;
+}
+
+.welcomeLabel {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.welcomeCard {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 72px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: inherit;
+}
+
+.welcomeCard + .welcomeCard {
+  margin-top: 10px;
+}
+
+.welcomeCard[href]:hover {
+  background: var(--background-subtle);
+}
+
+.welcomeIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tone-1-bg);
+  color: var(--tone-1-ink);
+}
+
+.welcomeIcon[data-tone='5'] {
+  background: var(--note-yellow);
+  color: var(--note-ink-yellow);
+}
+
+.welcomeIcon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.welcomeCardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.welcomeCardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.welcomeCardDesc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.welcomeChevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+}
