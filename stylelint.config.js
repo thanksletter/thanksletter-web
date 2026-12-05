@@ -2,7 +2,7 @@ const kebab = '^[a-z][a-z0-9]*(-[a-z0-9]+)*$';
 const camel = '^[a-z][a-zA-Z0-9]*$';
 
 export default {
-  extends: ['stylelint-config-standard', 'stylelint-config-css-modules'],
+  extends: ['stylelint-config-standard-scss', 'stylelint-config-css-modules'],
   ignoreFiles: ['**/node_modules/**', '**/.next/**', '**/dist/**', '**/coverage/**'],
   rules: {
     'selector-class-pattern': [kebab, { message: 'CSS 클래스 이름은 kebab-case로 작성합니다.' }],
@@ -23,7 +23,11 @@ export default {
   },
   overrides: [
     {
-      files: ['**/*.module.css'],
+      files: [
+        '**/*.module.scss',
+        'packages/ui/src/styles/_*.scss',
+        'apps/web/src/views/**/_*.scss',
+      ],
       rules: {
         'selector-class-pattern': [
           camel,

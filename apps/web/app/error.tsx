@@ -5,7 +5,7 @@ import { ErrorFallback } from '@thanksletter/ui/async-boundary';
 import { useRouter } from 'next/navigation';
 import { startTransition, useEffect } from 'react';
 
-import styles from './fallback.module.css';
+import styles from './fallback.module.scss';
 
 export default function RouteError({
   error,

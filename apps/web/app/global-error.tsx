@@ -1,7 +1,7 @@
 'use client';
 
 import '@thanksletter/ui/tokens.css';
-import '@/app/styles/globals.css';
+import '@/app/styles/globals.scss';
 
 import { ErrorFallback } from '@thanksletter/ui/async-boundary';
 

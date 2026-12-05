@@ -15,8 +15,8 @@
     "test": "turbo run test",
     "lint": "pnpm lint:js && pnpm lint:css",
     "lint:js": "eslint . --max-warnings=0",
-    "lint:css": "stylelint \"**/*.css\" --max-warnings=0",
-    "lint:fix": "eslint . --fix && stylelint \"**/*.css\" --fix",
+    "lint:css": "stylelint \"**/*.{css,scss}\" --max-warnings=0",
+    "lint:fix": "eslint . --fix && stylelint \"**/*.{css,scss}\" --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
@@ -31,7 +31,7 @@
       "eslint --fix --max-warnings=0 --no-warn-ignored",
       "prettier --write"
     ],
-    "*.css": [
+    "*.{css,scss}": [
       "stylelint --fix --max-warnings=0",
       "prettier --write"
     ],
@@ -55,9 +55,9 @@
     "simple-git-hooks": "^2.14.0",
     "stylelint": "^17.16.0",
     "stylelint-config-css-modules": "^4.6.0",
-    "stylelint-config-standard": "^40.0.0",
+    "stylelint-config-standard-scss": "^17.0.0",
     "turbo": "^2.11.13",
-    "typescript": "~5.9.3",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }
