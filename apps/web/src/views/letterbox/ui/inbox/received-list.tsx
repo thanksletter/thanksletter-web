@@ -1,0 +1,39 @@
+'use client';
+
+import { classNames as cx } from '@thanksletter/utils';
+
+import { useLetterboxContext } from '../../model/letterbox-context';
+import styles from '../letterbox.module.scss';
+import { InboxLabel } from './inbox-label';
+import { InboxSearch } from './inbox-search';
+import { ReceivedEmpty } from './received-empty';
+import { ReceivedGroup } from './received-group';
+import { RequestBanner } from './request-banner';
+import { SearchEmpty } from './search-empty';
+
+export function ReceivedList() {
+  const { lists, navigation, currentCode } = useLetterboxContext();
+  const { received } = lists;
+  const open = (code: string) => navigation.open({ kind: 'received', code });
+  return (
+    <div className={cx(styles.inboxScroll, styles.inboxReceived)}>
+      <InboxSearch
+        label="받은 편지 검색"
+        value={received.search}
+        hidden={received.total === 0}
+        onChange={received.setSearch}
+      />
+      <RequestBanner requests={received.requests} />
+      <InboxLabel received hidden={received.fresh.length === 0}>
+        새로 온 편지
+      </InboxLabel>
+      <ReceivedGroup letters={received.fresh} currentCode={currentCode} onOpen={open} />
+      <InboxLabel received hidden={received.past.length === 0}>
+        지난 편지
+      </InboxLabel>
+      <ReceivedGroup letters={received.past} currentCode={currentCode} onOpen={open} />
+      <SearchEmpty visible={received.noMatch} query={received.search} />
+      <ReceivedEmpty hidden={received.total > 0} />
+    </div>
+  );
+}

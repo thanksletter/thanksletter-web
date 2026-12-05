@@ -1,0 +1,17 @@
+.letterboxMain {
+  background: var(--background-subtle);
+}
+
+.letterbox {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  width: calc(100% - 48px);
+  max-width: var(--app-panel-wide-width);
+  height: calc(100dvh - var(--header-height) - var(--app-panel-gap) * 2);
+  min-height: 520px;
+  margin: var(--app-panel-gap) auto;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}

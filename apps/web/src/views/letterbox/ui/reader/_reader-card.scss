@@ -1,0 +1,76 @@
+.giftCard {
+  flex: 1;
+  min-height: 240px;
+  padding: 26px 22px;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--gift-from) 0%, var(--gift-paper) 160px);
+  box-shadow: var(--shadow-card);
+  color: var(--gift-ink);
+  overscroll-behavior: contain;
+}
+
+.giftCard .giftDate {
+  color: var(--gift-ink-soft);
+}
+
+.giftCard .giftTo {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.giftBody {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--gift-ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.giftCard .giftSign {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.letterPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.letterPhotos[data-count='1'] {
+  grid-template-columns: 1fr;
+}
+
+.letterPhotos[data-count='2'] {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.letterPhotos .letterPhotosImage {
+  width: 100%;
+  height: auto;
+  margin-top: 0;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.letterPhotos[data-count='1'] .letterPhotosImage {
+  aspect-ratio: 4 / 3;
+}
+
+@keyframes gift-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .giftCard {
+    animation: gift-rise 0.7s var(--ease-out) 0.2s both;
+  }
+}

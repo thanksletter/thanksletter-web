@@ -1,0 +1,204 @@
+.inbox {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line-strong);
+}
+
+.inboxTabbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 8px 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.inboxTabs {
+  flex: 1;
+  gap: 24px;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.inboxScroll {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 16px;
+  overflow-y: auto;
+}
+
+.letterbox[data-tab='received'] .inboxReceived,
+.letterbox[data-tab='sent'] .inboxSent {
+  display: flex;
+}
+
+.inboxEmpty {
+  flex: 1;
+}
+
+.inboxSearch {
+  flex: none;
+  height: 44px;
+  margin: 12px 12px 0;
+}
+
+.inboxSearch[hidden] {
+  display: none;
+}
+
+.inboxSearch:focus-within {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.inboxSearchEmpty {
+  padding: 40px 20px;
+  font-size: 14px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.inboxSearchEmpty[hidden] {
+  display: none;
+}
+
+.inboxRequest {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.inboxRequestText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.inboxRequestLink {
+  display: flex;
+  flex: none;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.inboxRequestChevron {
+  width: 16px;
+  height: 16px;
+}
+
+.inboxLabel {
+  padding: 20px 24px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.inboxGroup {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px;
+}
+
+.inboxItem {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.inboxItem:hover {
+  background: var(--background-subtle);
+}
+
+.inboxItem[aria-current='true'] {
+  background: var(--blue-soft);
+}
+
+.inboxItemBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.inboxItemTop {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.inboxItemName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.inboxItemMeta {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.inboxItemDate {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.inboxItemPreview {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.inboxItemDot {
+  display: none;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.inboxItem[data-unread] .inboxItemName {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.inboxItem[data-unread] .inboxItemPreview {
+  color: var(--ink-2);
+}
+
+.inboxItem[data-unread] .inboxItemDate {
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.inboxItem[data-unread] .inboxItemDot {
+  display: block;
+}
