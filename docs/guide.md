@@ -4,13 +4,17 @@
 
 ## 어디에 무엇을 두나
 
-web과 admin의 `src`는 FSD 레이어(`shared` → `entities` → `features` → `pages` → `app`)로 나눕니다. web은 `pages` 대신 `views`를 씁니다. 레이어별로 두는 것과 import 규칙은 [architecture.md](architecture.md)에 있습니다.
+web과 admin의 `src`는 FSD 레이어(`shared` → `entities` → `features` → `widgets` → `pages` → `app`)로 나눕니다. web은 `pages` 대신 `views`를 씁니다. `widgets`는 지금 web에만 있습니다. 레이어별로 두는 것과 import 규칙은 [architecture.md](architecture.md)에 있습니다.
 
 ```text
 apps/web/
   app/                              Next 라우트 파일 (error, loading, not-found 포함)
-  src/app/                          QueryProvider, SiteHeader, 전역 스타일
+  src/app/                          QueryProvider, NavigationMarker, 전역 스타일
   src/views/                        화면 (FSD pages 레이어)
+  src/widgets/                      AppShell, SiteHeader, Topbar, SiteFooter
+  src/features/                     사용자 행동 (편지 쓰기 시작, 로그아웃, 친구 해제 등)
+  src/entities/                     업무 대상 (letter, friend, rolling-paper, user)과 데모 저장소
+  src/shared/lib/                   store, date, phone, clipboard, site-history 같은 범용 함수와 훅
   src/shared/api/api-client.ts      http, apiClient (클라이언트 컴포넌트)
   src/shared/api/api-server.ts      httpServer, apiServer (서버 컴포넌트 전용)
   src/shared/api/query-client-server.ts  서버 컴포넌트용 요청 단위 QueryClient
@@ -36,7 +40,7 @@ Radix는 쓸 때마다 개별 패키지를 `packages/ui`에 설치합니다. 통
    pnpm --filter @thanksletter/ui add @radix-ui/react-popover
    ```
 
-2. `packages/ui/src/popover.tsx`와 `popover.module.css`를 만들고 Radix를 감쌉니다. 상태가 있는 Radix 컴포넌트는 첫 줄에 `'use client';`를 씁니다.
+2. `packages/ui/src/popover.tsx`와 `popover.module.scss`를 만들고 Radix를 감쌉니다. 상태가 있는 Radix 컴포넌트는 첫 줄에 `'use client';`를 씁니다.
 
    ```tsx
    'use client';
@@ -44,7 +48,7 @@ Radix는 쓸 때마다 개별 패키지를 `packages/ui`에 설치합니다. 통
    import * as PopoverPrimitive from '@radix-ui/react-popover';
    import type { ReactNode } from 'react';
 
-   import styles from './popover.module.css';
+   import styles from './popover.module.scss';
 
    export const Popover = PopoverPrimitive.Root;
    export const PopoverTrigger = PopoverPrimitive.Trigger;
@@ -60,13 +64,16 @@ Radix는 쓸 때마다 개별 패키지를 `packages/ui`에 설치합니다. 통
    }
    ```
 
-3. `packages/ui/package.json`의 `exports`에 경로를 추가합니다. `'use client'` 컴포넌트는 `dialog`처럼 별도 경로로 내보내고, 서버 컴포넌트에서도 쓸 수 있는 컴포넌트(`Button` 등)만 `src/index.ts`에 모읍니다.
+3. `packages/ui/package.json`의 `exports`에 경로를 추가합니다. `'use client'` 컴포넌트는 `layer`, `toast`처럼 별도 경로로 내보내고, 서버 컴포넌트에서도 쓸 수 있는 컴포넌트(`Button` 등)만 `src/index.ts`에 모읍니다.
 
    ```json
    "exports": {
      ".": "./src/index.ts",
-     "./dialog": "./src/dialog.tsx",
+     "./async-boundary": "./src/async-boundary.tsx",
+     "./layer": "./src/layer.tsx",
      "./popover": "./src/popover.tsx",
+     "./scroll-sideways": "./src/scroll-sideways.ts",
+     "./toast": "./src/toast.tsx",
      "./tokens.css": "./src/tokens.css"
    }
    ```
@@ -76,7 +83,7 @@ Radix는 쓸 때마다 개별 패키지를 `packages/ui`에 설치합니다. 통
 ## 색이나 간격 값 추가
 
 1. `packages/ui/src/tokens.css`에 CSS 변수를 추가합니다. 가능하면 디자인 레포의 `design/styles/tokens.css`와 같은 이름을 씁니다.
-2. 컴포넌트 CSS에서는 `var(--이름)`으로만 씁니다. hex, `white`, `rgb()`를 직접 쓰면 Stylelint 오류가 납니다.
+2. 컴포넌트 SCSS에서는 `var(--이름)`으로만 씁니다. hex, `white`, `rgb()`를 직접 쓰면 Stylelint 오류가 납니다.
 
 ## API 호출
 
@@ -126,7 +133,7 @@ export function useMe() {
 - ky에 넘기는 경로는 `api/...`처럼 앞에 `/`를 붙이지 않습니다.
 - 2xx가 아니면 `HTTPError`가 던져지고, 응답 본문은 `error.data`에 있습니다. `isHTTPError(error)`로 확인합니다.
 - queryKey는 `['리소스', id, 조건]` 순서로, 넓은 범위부터 씁니다. 같은 리소스는 같은 첫 번째 키를 씁니다.
-- 업무 대상의 조회는 `entities/{대상}/api`에 `queryOptions`로 두고, 저장·삭제 같은 행동은 `features/{행동}`에 둡니다.
+- 업무 대상의 조회는 `entities/{대상}/api`에 `queryOptions`로 두고, 저장·삭제 같은 행동은 `features/{행동}`에 둡니다. 화면 흐름과 얽힌 행동도 행동 자체는 feature에 두고, 단계 전환이나 목록 새로고침 같은 화면 흐름만 view가 조합합니다. 기준은 [architecture.md](architecture.md)에 있습니다.
 
 ### 서버 컴포넌트에서
 
@@ -238,7 +245,7 @@ async function handleDownload() {
 
 ## 폼 (TanStack Form + zod)
 
-폼은 사용자 행동이므로 `features/{행동}/ui`에 둡니다. 예: `src/features/change-nickname/ui/nickname-form.tsx`
+폼과 확인 창은 사용자 행동이므로 `features/{행동}/ui`에 두고, 그 UI만 쓰는 스타일은 같은 폴더의 `*.module.scss`에 둡니다. 예: `src/features/edit-friend-memo/ui/memo-dialog.tsx`, `memo-dialog.module.scss`. view와 함께 쓰는 스타일은 view의 클래스를 `className` prop으로 받습니다. 편지 쓰기나 휴대폰 인증처럼 여러 단계로 이루어진 화면의 폼은 view에 둡니다.
 
 ```tsx
 'use client';
