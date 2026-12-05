@@ -1,0 +1,11 @@
+@keyframes paper-stick {
+  0% {
+    opacity: 0;
+    transform: translate(var(--note-x), calc(var(--note-y) - 14px)) rotate(-6deg) scale(0.7);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translate(var(--note-x), var(--note-y)) rotate(1deg) scale(1.04);
+  }
+}

@@ -1,0 +1,30 @@
+.paperViewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.paperViewport:active {
+  cursor: grabbing;
+}
+
+.paperViewport[data-placing] {
+  cursor: var(--paper-cursor);
+}
+
+.paperSheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20000px;
+  height: 14000px;
+  border-radius: 16px;
+  box-shadow:
+    0 1px 0 var(--line-strong),
+    0 20px 60px color-mix(in sRGB, var(--ink) 8%, transparent);
+  transform-origin: 0 0;
+}

@@ -1,0 +1,30 @@
+.paperHandle {
+  position: absolute;
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.paperNote[data-selected] .paperHandle {
+  display: block;
+}
+
+.paperHandleRotate {
+  top: -30px;
+  left: calc(50% - 8px);
+  cursor: grab;
+}
+
+.paperHandleResize {
+  right: -10px;
+  bottom: -10px;
+  border-radius: 4px;
+  cursor: nwse-resize;
+}
+
+.paperNote[data-selected]:not([data-mine]) .paperHandleResize {
+  display: none;
+}

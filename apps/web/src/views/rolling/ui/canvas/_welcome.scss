@@ -1,0 +1,120 @@
+.paperWelcome {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 72px 24px;
+  pointer-events: none;
+}
+
+.paperWelcome[hidden] {
+  display: none;
+}
+
+.paperWelcomeNote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 300px);
+  padding: 30px 24px 18px;
+  border-radius: 4px;
+  background: var(--note-blue);
+  box-shadow:
+    0 2px 4px color-mix(in sRGB, var(--ink) 6%, transparent),
+    0 14px 32px color-mix(in sRGB, var(--ink) 12%, transparent);
+  transform: rotate(-2deg);
+  pointer-events: auto;
+}
+
+.paperWelcomeTape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 92px;
+  height: 26px;
+  border-radius: 2px;
+  background: color-mix(in sRGB, var(--white) 60%, transparent);
+  box-shadow: 0 1px 2px color-mix(in sRGB, var(--ink) 6%, transparent);
+  transform: translateX(-50%) rotate(3deg);
+}
+
+.paperWelcomePlane {
+  position: absolute;
+  top: -56px;
+  right: -28px;
+  width: 116px;
+  height: auto;
+  transform: rotate(6deg);
+}
+
+.paperWelcomeTitle {
+  padding-right: 24px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.paperWelcomeBody {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.paperWelcomeFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.paperWelcomeSign {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.paperCoach {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in sRGB, var(--ink) 45%, transparent);
+}
+
+.paperCoach[hidden] {
+  display: none;
+}
+
+.paperCoachCard {
+  width: min(100%, 300px);
+  padding: 24px 20px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  text-align: center;
+  box-shadow: var(--shadow-card-hover);
+}
+
+.paperCoachTitle {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.paperCoachBody {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.paperCoachClose {
+  width: 100%;
+  margin-top: 18px;
+}

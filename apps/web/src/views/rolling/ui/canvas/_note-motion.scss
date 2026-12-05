@@ -1,0 +1,5 @@
+@media (prefers-reduced-motion: no-preference) {
+  .paperEditorNote {
+    animation: paper-stick 0.28s var(--ease-out) both;
+  }
+}

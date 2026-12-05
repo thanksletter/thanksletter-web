@@ -1,0 +1,89 @@
+.paperPatternList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+  padding: 4px 0;
+}
+
+.paperPatternOption.paperBgOption {
+  width: auto;
+}
+
+.paperPaintFace {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.paperBgOption[aria-checked='true'] .paperPaintFace {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 0 0 2px var(--white),
+    0 0 0 4px var(--blue);
+}
+
+.paperBgList {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 4px 4px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, var(--black) calc(100% - 40px), transparent);
+}
+
+.paperBgOption {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 56px;
+  scroll-snap-align: start;
+  padding: 0;
+  background: transparent;
+}
+
+.paperBgFace {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.paperPatternOption .paperBgFace {
+  aspect-ratio: 4 / 3;
+}
+
+.paperBgOption[aria-checked='true'] .paperBgFace {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 0 0 2px var(--white),
+    0 0 0 4px var(--blue);
+}
+
+.paperBgOption:focus-visible {
+  outline: none;
+}
+
+.paperBgOption:focus-visible .paperBgFace {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.paperBgName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+}
+
+.paperBgOption[aria-checked='true'] .paperBgName {
+  color: var(--ink);
+}
