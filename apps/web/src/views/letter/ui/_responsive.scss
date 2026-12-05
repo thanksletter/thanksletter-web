@@ -1,0 +1,11 @@
+@container (width <= 600px) {
+  .giftMain {
+    justify-content: flex-start;
+  }
+
+  .gift {
+    max-width: none;
+    height: 100dvh;
+    padding: 0 20px 20px;
+  }
+}

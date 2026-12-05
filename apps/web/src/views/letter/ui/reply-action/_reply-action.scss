@@ -1,0 +1,17 @@
+.giftAction {
+  display: flex;
+  flex: none;
+  padding-top: 16px;
+}
+
+.gift .giftAction > .giftReply {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 48px;
+  padding-block: 12px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
