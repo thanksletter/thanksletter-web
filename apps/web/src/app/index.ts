@@ -1,2 +1,2 @@
-export { SiteHeader } from './layout/site-header';
+export { NavigationMarker } from './providers/navigation-marker';
 export { QueryProvider } from './providers/query-provider';

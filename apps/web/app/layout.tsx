@@ -1,15 +1,17 @@
-import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import 'pretendard/dist/web/static/pretendard-dynamic-subset.css';
 import '@thanksletter/ui/tokens.css';
 import '@/app/styles/globals.scss';
 
+import { ToastProvider } from '@thanksletter/ui/toast';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { QueryProvider, SiteHeader } from '@/app';
+import { NavigationMarker, QueryProvider } from '@/app';
 
 export const metadata: Metadata = {
   title: { default: 'Thanks Letter', template: '%s · Thanks Letter' },
   description: '늦기 전에 고마운 마음을 전해 보세요.',
+  icons: { apple: '/apple-touch-icon.png' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -17,8 +19,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko">
       <body>
         <QueryProvider>
-          <SiteHeader />
-          {children}
+          <ToastProvider>{children}</ToastProvider>
+          <NavigationMarker />
         </QueryProvider>
       </body>
     </html>
