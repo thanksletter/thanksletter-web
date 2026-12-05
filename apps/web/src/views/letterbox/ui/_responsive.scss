@@ -1,0 +1,136 @@
+@container (width <= 600px) {
+  .letterbox {
+    --inbox-gutter: 24px;
+
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .letterboxMain {
+    background: var(--white);
+  }
+
+  .inbox {
+    border-right: 0;
+  }
+
+  .inboxTabbar {
+    padding: 0 var(--inbox-gutter);
+  }
+
+  .inboxSearch {
+    margin: 12px var(--inbox-gutter) 0;
+  }
+
+  .inboxRequest {
+    margin: 14px var(--inbox-gutter) 6px;
+    padding: 12px 14px 12px 16px;
+    border: 0;
+    background: var(--background-subtle);
+    font-size: 13px;
+  }
+
+  .inboxLabel {
+    padding: 16px var(--inbox-gutter) 6px;
+  }
+
+  .inboxGroup {
+    padding: 0;
+  }
+
+  .inboxItem[aria-current='true'] {
+    background: none;
+  }
+
+  .inboxReader {
+    display: none;
+    padding: 8px var(--inbox-gutter) 20px;
+  }
+
+  .inboxLetter {
+    max-width: none;
+  }
+
+  .letterbox[data-view='detail'] .inbox {
+    display: none;
+  }
+
+  .letterbox[data-view='detail'] .inboxReader {
+    display: flex;
+    height: calc(100dvh - var(--app-topbar-height));
+  }
+
+  .inboxLabelReceived {
+    display: none;
+  }
+
+  .inboxItem + .inboxItem::before,
+  .inboxGroup:not(:empty) ~ .inboxLabelReceived + .inboxGroup > .inboxItem:first-child::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: var(--inbox-gutter);
+    left: calc(var(--inbox-gutter) + 58px);
+    height: 1px;
+    background: var(--line);
+  }
+
+  .inboxItem {
+    position: relative;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px var(--inbox-gutter);
+    border-radius: 0;
+  }
+
+  .inboxItem .inboxAvatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .inboxItemPreview {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .inboxItemDot {
+    position: absolute;
+    top: 36px;
+    left: calc(var(--inbox-gutter) / 2 - 3px);
+    width: 6px;
+    height: 6px;
+  }
+
+  .inboxItemBody {
+    padding-right: 76px;
+  }
+
+  .inboxItemDate {
+    position: absolute;
+    top: 50%;
+    right: var(--inbox-gutter);
+    transform: translateY(-50%);
+  }
+
+  .inboxSent .inboxItemTop {
+    justify-content: flex-start;
+  }
+
+  .inboxItemMeta {
+    position: absolute;
+    top: 50%;
+    right: var(--inbox-gutter);
+    transform: translateY(-50%);
+  }
+
+  .inboxItemMeta .inboxItemDate {
+    position: static;
+    transform: none;
+  }
+}
