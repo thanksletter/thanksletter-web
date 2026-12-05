@@ -1,0 +1,32 @@
+.friendAddSheet.friendAddSheet {
+  max-height: min(720px, 90dvh);
+  overflow-y: auto;
+}
+
+.friendAddHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.friendAddClose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  border-radius: var(--radius-xs);
+  color: var(--ink-3);
+}
+
+.friendAddLabel {
+  margin-top: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.friendAddSheet .friendAddNotice {
+  margin-top: 12px;
+  font-size: 14px;
+}
