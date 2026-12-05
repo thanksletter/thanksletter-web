@@ -1,0 +1,19 @@
+.paperPerson {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.paperPersonSub {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.paperPersonSub[hidden] {
+  display: none;
+}

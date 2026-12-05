@@ -1,0 +1,26 @@
+.paperSwitchItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.paperSwitchCheck {
+  width: 18px;
+  height: 18px;
+  color: var(--blue);
+  visibility: hidden;
+}
+
+.paperSwitchItem[aria-checked='true'] {
+  color: var(--ink);
+}
+
+.paperSwitchItem[aria-checked='true'] .paperSwitchCheck {
+  visibility: visible;
+}

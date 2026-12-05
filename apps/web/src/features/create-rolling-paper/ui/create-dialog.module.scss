@@ -1,0 +1,116 @@
+.paperCreate {
+  --sheet-pad-x: 28px;
+  --sheet-pad-bottom: 28px;
+}
+
+.paperCreate .paperDock {
+  position: sticky;
+  bottom: calc(-1 * var(--sheet-pad-bottom));
+  z-index: 1;
+  margin: 24px calc(-1 * var(--sheet-pad-x)) calc(-1 * var(--sheet-pad-bottom));
+  padding: 16px var(--sheet-pad-x) var(--sheet-pad-bottom);
+  border-top: 1px solid var(--line);
+  background: var(--white);
+}
+
+.paperGroupCount {
+  margin-left: 2px;
+  color: var(--blue);
+}
+
+.paperPick {
+  position: relative;
+  cursor: pointer;
+}
+
+.paperPickMark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  color: transparent;
+}
+
+.paperPickMark .paperIcon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.paperPick:has(.paperPickInput:checked) .paperPickMark {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--white);
+}
+
+.paperPick:has(.paperPickInput:focus-visible) .paperPickMark {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .paperPick:hover {
+    background: var(--line);
+  }
+}
+
+.paperKind {
+  display: flex;
+  gap: 2px;
+  margin-top: 16px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+}
+
+.paperKindOption {
+  flex: 1;
+  height: 38px;
+  border-radius: calc(var(--radius-sm) - 3px);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.paperKindOption[aria-checked='true'] {
+  background: var(--white);
+  box-shadow: 0 1px 3px color-mix(in sRGB, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+
+.paperCreate[data-kind='solo'] .paperCreateGroup,
+.paperCreate[data-kind='group'] .paperCreateSolo {
+  display: none;
+}
+
+.paperCreateExists {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-xs);
+  background: var(--blue-soft);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--blue-strong);
+}
+
+.paperCreate[data-kind='solo'][data-exists] .paperCreateExists {
+  display: block;
+}
+
+.paperCreate[data-kind='solo'][data-exists] .paperCreateForm {
+  display: none;
+}
+
+.paperCreate .paperSheetBody {
+  margin-top: 14px;
+}
+
+@container (width <= 600px) {
+  .paperCreate {
+    --sheet-pad-x: 20px;
+    --sheet-pad-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}

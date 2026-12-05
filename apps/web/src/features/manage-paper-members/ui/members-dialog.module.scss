@@ -1,0 +1,35 @@
+.paperMembersSheet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(680px, 90dvh);
+  overflow: hidden;
+}
+
+.paperMembersScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--sheet-pad-x, 28px));
+  padding: 0 var(--sheet-pad-x, 28px) 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+.paperMembersSheet .paperDock {
+  flex: none;
+  margin: 0 calc(-1 * var(--sheet-pad-x, 28px));
+  padding: 16px var(--sheet-pad-x, 28px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.paperMemberAction {
+  flex: none;
+}
+
+@container (width <= 600px) {
+  .paperMembersSheet {
+    --sheet-pad-x: 20px;
+    --sheet-pad-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}

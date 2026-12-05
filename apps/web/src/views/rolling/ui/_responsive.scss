@@ -1,0 +1,161 @@
+@container (width <= 600px) {
+  .paperHubInner {
+    width: calc(100% - 40px);
+    margin: 20px auto 40px;
+  }
+
+  .paperHubTitle {
+    display: none;
+  }
+
+  .paperHubGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .paperCardPreview {
+    height: 84px;
+  }
+
+  .paperBar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 20px 14px;
+  }
+
+  .paperTitle {
+    font-size: 17px;
+  }
+
+  .paperSwitch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 25;
+    transform: translateX(-50%);
+  }
+
+  .paperSwitchBtn {
+    display: none;
+  }
+
+  .paperOwner {
+    flex: none;
+    width: 0;
+  }
+
+  .paperActions {
+    width: 100%;
+  }
+
+  .paperSwitchMenu {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .paperMembersMenu {
+    right: auto;
+    left: 0;
+    transform: none;
+  }
+
+  .paperView .paperTopbarTitle {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .paperView .paperTopbarTitle::after {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: -4px 0 0 8px;
+    vertical-align: middle;
+    border-right: 2px solid var(--ink-3);
+    border-bottom: 2px solid var(--ink-3);
+    transform: rotate(45deg);
+  }
+
+  .paperEditor {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    transform: none;
+  }
+
+  .paperEditorBar {
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 8px 8px 8px 10px;
+    border-radius: var(--radius-lg);
+  }
+
+  .paperEditorBar .paperOption {
+    padding: 0 8px;
+  }
+
+  .paperEditorBar .paperSwatches {
+    gap: 4px;
+  }
+
+  .paperEditorBar .paperSwatch {
+    width: 22px;
+    height: 22px;
+  }
+
+  .paperEditorBar .paperEditorCount {
+    display: none;
+  }
+
+  .paperEditorActions {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .paperZoom {
+    bottom: 12px;
+    padding: 3px;
+  }
+
+  .paperZoomBtn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .paperZoomValue {
+    min-width: 44px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .paperSelectBar {
+    bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    justify-content: center;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 10px 12px;
+    border-radius: var(--radius-lg);
+  }
+
+  .paperNotice {
+    width: max-content;
+    max-width: calc(100% - 32px);
+    text-align: center;
+    white-space: normal;
+  }
+
+  .paperMap {
+    right: 12px;
+    bottom: 12px;
+    width: 90px;
+    height: 60px;
+  }
+}

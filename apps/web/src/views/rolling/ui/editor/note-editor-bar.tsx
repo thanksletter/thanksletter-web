@@ -1,0 +1,33 @@
+import { useRollingContext } from '../../model/rolling-context';
+import styles from '../rolling.module.scss';
+import { EditorActions } from './editor-actions';
+import { EditorCount } from './editor-count';
+import { SizeOptions } from './size-options';
+import { StyleOptions } from './style-options';
+import { SwatchList } from './swatch-list';
+
+export function NoteEditorBar() {
+  const { editor } = useRollingContext();
+  return (
+    <form
+      className={styles.paperEditor}
+      hidden={!editor.session}
+      onSubmit={(event) => {
+        event.preventDefault();
+        editor.save();
+      }}
+    >
+      <div className={styles.paperEditorBar}>
+        <StyleOptions value={editor.style} onPick={editor.setStyle} />
+        <SizeOptions value={editor.size} onPick={editor.setSize} />
+        <SwatchList label="종이 색" value={editor.color} onPick={editor.setColor} />
+        <EditorCount count={editor.text.length} />
+        <EditorActions
+          canSave={Boolean(editor.text.trim())}
+          onCancel={editor.close}
+          onSave={editor.save}
+        />
+      </div>
+    </form>
+  );
+}

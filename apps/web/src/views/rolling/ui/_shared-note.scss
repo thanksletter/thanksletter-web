@@ -1,0 +1,87 @@
+.paperNote {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: var(--note-w, 220px);
+  min-height: var(--note-h, 140px);
+  padding: 18px 18px 14px;
+  border-radius: 4px;
+  background: var(--note-yellow);
+  box-shadow:
+    0 2px 4px color-mix(in sRGB, var(--ink) 6%, transparent),
+    0 10px 24px color-mix(in sRGB, var(--ink) 10%, transparent);
+  text-align: left;
+  transform: translate(var(--note-x), var(--note-y)) rotate(var(--note-tilt, 0deg));
+  transition: box-shadow 0.15s;
+}
+
+.paperNote[data-color='pink'] {
+  background: var(--note-pink);
+}
+
+.paperNote[data-color='blue'] {
+  background: var(--note-blue);
+}
+
+.paperNote[data-color='green'] {
+  background: var(--note-green);
+}
+
+.paperNote[data-color='purple'] {
+  background: var(--note-purple);
+}
+
+.paperNote[data-color='white'] {
+  background: var(--white);
+}
+
+.paperNote[data-style='text'] {
+  min-height: 0;
+  padding: 6px 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.paperNote[data-fresh]::before {
+  content: '새';
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 2px 6px color-mix(in sRGB, var(--red) 35%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.paperNote[data-mine] {
+  cursor: move;
+}
+
+.paperNote[data-selected] {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.paperNote[data-dragging] {
+  z-index: 2;
+  box-shadow:
+    0 6px 12px color-mix(in sRGB, var(--ink) 12%, transparent),
+    0 24px 48px color-mix(in sRGB, var(--ink) 18%, transparent);
+}
+
+.paperNoteText {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

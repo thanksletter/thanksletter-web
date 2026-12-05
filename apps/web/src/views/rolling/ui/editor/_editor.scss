@@ -1,0 +1,70 @@
+.paperEditor {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 6;
+  transform: translateX(-50%);
+}
+
+.paperEditorBar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px 10px 16px;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.paperOptions {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--line);
+}
+
+.paperOption {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.paperOption[aria-checked='true'] {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.paperOptionSize {
+  padding: 0 8px;
+}
+
+.paperOptionSize[data-size='s'] {
+  font-size: 11px;
+}
+
+.paperOptionSize[data-size='l'] {
+  font-size: 16px;
+}
+
+.paperSelectBar {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px 10px 16px;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateX(-50%);
+}
+
+.paperSelectBar[hidden] {
+  display: none;
+}
