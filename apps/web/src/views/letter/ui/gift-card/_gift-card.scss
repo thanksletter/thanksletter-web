@@ -1,0 +1,35 @@
+.giftCard {
+  flex: 1;
+  min-height: 240px;
+  padding: 26px 22px;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--gift-from) 0%, var(--gift-paper) 160px);
+  box-shadow: var(--shadow-card);
+  color: var(--gift-ink);
+  overscroll-behavior: contain;
+}
+
+.giftCard .giftLetterDate {
+  color: var(--gift-ink-soft);
+}
+
+.giftCard .giftLetterTo {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.giftBody {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--gift-ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.giftCard .giftLetterSign {
+  margin-top: 16px;
+  font-size: 15px;
+}
