@@ -1,0 +1,99 @@
+.policyMain {
+  overflow-y: auto;
+  background: var(--background-subtle);
+}
+
+.policy {
+  width: calc(100% - 48px);
+  max-width: var(--app-panel-width);
+  margin: var(--app-panel-gap) auto 64px;
+  padding: 28px var(--app-panel-inset);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}
+
+.policyDemo {
+  margin-top: 0;
+}
+
+.policyTitle {
+  margin-top: 24px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.policyMeta {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.policyLead {
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.policyChapter {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.policyChapterTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.policyArticle {
+  margin-top: 20px;
+}
+
+.policyArticleTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.policyText,
+.policyList {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.policyList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.policyFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+@container (width <= 600px) {
+  .policyMain {
+    background: var(--white);
+  }
+
+  .policy {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 20px 20px 40px;
+    border: 0;
+    border-radius: 0;
+  }
+}
