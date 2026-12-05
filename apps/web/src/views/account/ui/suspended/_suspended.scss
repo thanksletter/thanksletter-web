@@ -1,0 +1,113 @@
+.suspendHead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.suspendMark {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+}
+
+.suspendLead {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.suspendInfo {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--background-subtle);
+}
+
+.suspendInfoRow {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.suspendInfoRow + .suspendInfoRow {
+  border-top: 1px solid var(--line);
+}
+
+.suspendInfoLabel {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.suspendInfoValue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.suspendInfoMain {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.suspendInfoSub {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.suspendLimits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 24px 0 12px;
+  list-style: none;
+}
+
+.suspendLimit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  text-align: center;
+}
+
+.suspendLimit .leaveLoseIcon {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.suspendSteps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+  list-style: none;
+}
+
+.suspendStep {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--background-subtle);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.suspendStep[aria-current='step'] {
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1.5px var(--red);
+}
+
+.suspendAppealed {
+  margin-top: 16px;
+  background: var(--blue-soft);
+}

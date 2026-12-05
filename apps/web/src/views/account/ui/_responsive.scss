@@ -1,0 +1,22 @@
+@container (width <= 600px) {
+  .account {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 12px 16px 0;
+  }
+
+  .accountTitle {
+    display: none;
+  }
+
+  .leave {
+    min-height: 100%;
+    padding: 24px 20px 20px;
+  }
+
+  .leaveDock {
+    margin-top: auto;
+    padding: 0;
+  }
+}
