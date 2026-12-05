@@ -4,7 +4,7 @@ import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { type ReactNode, Suspense } from 'react';
 import { ErrorBoundary, type OnErrorCallback } from 'react-error-boundary';
 
-import styles from './async-boundary.module.css';
+import styles from './async-boundary.module.scss';
 import { Button } from './button';
 
 export type ErrorFallbackProps = {

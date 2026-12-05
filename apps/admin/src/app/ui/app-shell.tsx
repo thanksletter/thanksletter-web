@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import styles from './app-shell.module.css';
+import styles from './app-shell.module.scss';
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (

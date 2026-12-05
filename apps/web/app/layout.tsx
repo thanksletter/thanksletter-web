@@ -1,6 +1,6 @@
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '@thanksletter/ui/tokens.css';
-import '@/app/styles/globals.css';
+import '@/app/styles/globals.scss';
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';

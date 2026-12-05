@@ -1,6 +1,6 @@
 import { ErrorFallback } from '@thanksletter/ui/async-boundary';
 
-import styles from './fallback.module.css';
+import styles from './fallback.module.scss';
 
 export default function NotFound() {
   return (

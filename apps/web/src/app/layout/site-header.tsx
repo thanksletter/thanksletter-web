@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import styles from './site-header.module.css';
+import styles from './site-header.module.scss';
 
 export function SiteHeader() {
   return (
