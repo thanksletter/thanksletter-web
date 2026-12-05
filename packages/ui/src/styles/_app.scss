@@ -1,0 +1,75 @@
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--app-shell-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+  overflow: clip;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 0 0 100vmax var(--background-subtle);
+  container: app / inline-size;
+  transform: translateZ(0);
+}
+
+.app[data-wide] {
+  max-width: none;
+}
+
+.app.aboutApp {
+  max-width: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.app [hidden] {
+  display: none;
+}
+
+.appMain {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.dockRow {
+  display: flex;
+  gap: 8px;
+}
+
+.dockRow > .btn {
+  flex: 1;
+}
+
+@container (width <= 600px) {
+  .appMain {
+    --app-gutter: 20px;
+  }
+
+  .dock {
+    margin-top: auto;
+    padding: 12px 20px 20px;
+  }
+}

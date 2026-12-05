@@ -1,0 +1,33 @@
+.btn.ghost {
+  background: var(--line);
+  color: var(--ink-2);
+}
+
+.btn.danger {
+  background: var(--red);
+  color: var(--white);
+}
+
+.btn.kakao {
+  gap: 8px;
+  background: var(--kakao);
+  color: var(--kakao-ink);
+}
+
+.btnMark {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.btn.primary[disabled],
+.btn.disabled {
+  background: var(--blue-soft);
+  color: var(--blue-light);
+}
+
+.btn.danger[disabled],
+.btn.ghost[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}

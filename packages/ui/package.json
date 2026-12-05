@@ -5,7 +5,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./async-boundary": "./src/async-boundary.tsx",
-    "./dialog": "./src/dialog.tsx",
+    "./layer": "./src/layer.tsx",
+    "./scroll-sideways": "./src/scroll-sideways.ts",
+    "./toast": "./src/toast.tsx",
     "./tokens.css": "./src/tokens.css"
   },
   "scripts": {

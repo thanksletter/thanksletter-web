@@ -1,17 +1,36 @@
 import { classNames } from '@thanksletter/utils';
 import type { ComponentPropsWithRef } from 'react';
 
-import styles from './controls.module.scss';
+import styles from './ui.module.scss';
 
-type ButtonProps = ComponentPropsWithRef<'button'> & {
-  variant?: 'primary' | 'secondary' | 'quiet';
-  fullWidth?: boolean;
+export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'kakao' | 'light';
+export type ButtonSize = 'large' | 'medium' | 'small';
+
+export type ButtonStyle = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  round?: boolean;
+  block?: boolean;
 };
+
+export function buttonClass({ variant = 'primary', size = 'large', round, block }: ButtonStyle) {
+  return classNames(
+    styles.btn,
+    styles[variant],
+    size !== 'large' && styles[size],
+    round && styles.round,
+    block && styles.block,
+  );
+}
+
+type ButtonProps = ComponentPropsWithRef<'button'> & ButtonStyle;
 
 export function Button({
   className,
-  variant = 'primary',
-  fullWidth,
+  variant,
+  size,
+  round,
+  block,
   type = 'button',
   ...props
 }: ButtonProps) {
@@ -19,7 +38,7 @@ export function Button({
     <button
       {...props}
       type={type}
-      className={classNames(styles.button, styles[variant], fullWidth && styles.full, className)}
+      className={classNames(buttonClass({ variant, size, round, block }), className)}
     />
   );
 }

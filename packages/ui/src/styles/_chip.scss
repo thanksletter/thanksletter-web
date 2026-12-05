@@ -1,0 +1,19 @@
+.chipAction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--blue-soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.chipAction[disabled] {
+  background: var(--line);
+  color: var(--ink-3);
+  cursor: default;
+}
