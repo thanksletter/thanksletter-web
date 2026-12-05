@@ -1,0 +1,18 @@
+.question[data-part='photos'] {
+  margin-bottom: 0;
+}
+
+.photoRow {
+  padding-bottom: 12px;
+}
+
+.composerPhotos {
+  margin-bottom: 16px;
+}
+
+.composerPhotos .photoSlotState {
+  position: absolute;
+  inset: auto 0 18px;
+  font-size: 12px;
+  text-align: center;
+}

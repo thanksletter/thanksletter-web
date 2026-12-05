@@ -1,0 +1,92 @@
+.composerLetter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  margin-top: 32px;
+  padding: 32px 40px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--background-subtle);
+}
+
+.previewPhone {
+  width: 300px;
+  height: clamp(460px, 100dvh - var(--header-height) - 200px, 600px);
+  padding: 10px;
+  border-radius: 44px;
+  background: var(--phone-frame);
+  box-shadow: 0 24px 48px color-mix(in sRGB, var(--ink) 14%, transparent);
+}
+
+.previewScreen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--white);
+}
+
+.previewBrand {
+  padding: 22px 0 8px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.previewFrom {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 20px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.previewLetter {
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+  padding: 16px 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.previewDate {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.previewTo {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.previewBody {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.previewTo[data-empty],
+.previewBody[data-empty] {
+  color: var(--ink-4);
+}
+
+.previewSign {
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.composerLetterMeta {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
