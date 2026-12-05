@@ -1,0 +1,58 @@
+import type { FriendsState } from '@/entities/friend';
+
+export type Inviter = { name: string; tone: number; uid: string; own?: boolean };
+
+export type InviteState = 'ask' | 'done' | 'friend' | 'own' | 'invalid';
+
+export type InviteView = { state: InviteState; title: string; body: string };
+
+const DEMO_INVITERS: Record<string, Inviter> = {
+  m1nseo: { name: '민서', tone: 4, uid: 'minseo' },
+  j1min: { name: '지민', tone: 2, uid: 'jimin.k' },
+};
+
+export function findInviter(code: string, data: FriendsState, userName: string): Inviter | null {
+  if (code === data.invite) return { name: userName, uid: '', tone: 4, own: true };
+  return DEMO_INVITERS[code] ?? null;
+}
+
+export function inviteView(
+  inviter: Inviter | null,
+  data: FriendsState,
+  preview: boolean,
+): InviteView {
+  if (!inviter) {
+    return {
+      state: 'invalid',
+      title: '더 이상 사용할 수 없는 초대 링크예요',
+      body: '초대한 사람에게 새 링크를 받아 주세요.',
+    };
+  }
+  if (inviter.own && !preview) {
+    return {
+      state: 'own',
+      title: '내 초대 링크예요',
+      body: '이 링크를 친구에게 보내 주세요. 링크를 받은 사람이 로그인한 뒤 친구 맺기를 누르면 친구가 돼요.',
+    };
+  }
+  if (!inviter.own && data.friends.some((friend) => friend.uid === inviter.uid)) {
+    return {
+      state: 'friend',
+      title: `이미 ${inviter.name} 님과 친구예요`,
+      body: '편지를 써서 마음을 전해 보세요.',
+    };
+  }
+  return {
+    state: 'ask',
+    title: `${inviter.name} 님과 친구가 될까요?`,
+    body: '친구가 되면 서로에게 편지를 쓰거나 롤링 페이퍼에 한마디 남길 수 있어요.',
+  };
+}
+
+export const doneView = (inviter: Inviter, preview: boolean): InviteView => ({
+  state: 'done',
+  title: `${inviter.name} 님과 친구가 됐어요`,
+  body: preview
+    ? '미리 보기라 실제로 친구가 되지는 않아요.'
+    : '이제 친구 목록에서 바로 편지를 작성할 수 있어요.',
+});

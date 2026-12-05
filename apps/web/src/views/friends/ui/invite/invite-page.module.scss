@@ -1,0 +1,106 @@
+.inviteMain {
+  align-items: center;
+  padding: var(--app-panel-gap) 24px 64px;
+  background: var(--background-subtle);
+}
+
+.invite {
+  width: 100%;
+  max-width: var(--app-panel-width);
+}
+
+.invitePreview {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.inviteCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 28px 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xl);
+  background: var(--white);
+  text-align: center;
+}
+
+.inviteCard .inviteAvatar {
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+}
+
+.inviteTitle {
+  margin-top: 20px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.inviteBody {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.inviteActions {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.invite[data-state='ask'] .inviteAsk,
+.invite[data-state='done'] .inviteDone,
+.invite[data-state='friend'] .inviteFriend,
+.invite[data-state='own'] .inviteOwn,
+.invite[data-state='invalid'] .inviteInvalid {
+  display: flex;
+}
+
+.inviteActions .inviteLater {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.inviteCopied {
+  font-size: 13px;
+  color: var(--blue);
+}
+
+.inviteCard .inviteLock {
+  display: none;
+  margin-bottom: 0;
+}
+
+.invite[data-state='invalid'] .inviteAvatar {
+  display: none;
+}
+
+.invite[data-state='invalid'] .inviteLock {
+  display: grid;
+}
+
+@container (width <= 600px) {
+  .inviteMain {
+    padding: 24px 16px;
+    background: var(--white);
+  }
+
+  .invite {
+    max-width: none;
+  }
+
+  .inviteCard {
+    padding: 32px 4px 8px;
+    border: 0;
+  }
+}

@@ -1,0 +1,27 @@
+.peopleAddList {
+  margin-top: 8px;
+}
+
+.peopleAddRow {
+  width: 100%;
+  text-align: left;
+}
+
+.peopleAddRow:hover {
+  background: var(--background-subtle);
+}
+
+.peopleAddRow .peopleAddMark {
+  border: 1px dashed var(--line-strong);
+  background: var(--white);
+  color: var(--blue);
+}
+
+.peopleAddMark .peopleAddIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.peopleAddRow .peopleName {
+  color: var(--blue);
+}
