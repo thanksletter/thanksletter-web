@@ -1,0 +1,57 @@
+.aboutTocSub {
+  margin: 2px 0 4px;
+  list-style: none;
+}
+
+.aboutTocLink.aboutTocSublink {
+  padding-left: 28px;
+  font-size: 12px;
+}
+
+.aboutToc {
+  position: sticky;
+  top: calc(var(--header-height, 60px) + 32px);
+  grid-row: 1 / span 20;
+  grid-column: 1;
+  place-self: start end;
+  width: 210px;
+  margin-right: 10px;
+  margin-top: 72px;
+}
+
+.aboutTocTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.aboutTocList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  list-style: none;
+}
+
+.aboutTocLink {
+  display: block;
+  margin-left: -14px;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-3);
+  transition: color 0.2s;
+}
+
+.aboutTocLink:hover {
+  color: var(--ink);
+}
+
+.aboutTocLink[data-active] {
+  border-left-color: var(--brand-sky-deep);
+  font-weight: 700;
+  color: var(--brand-sky-deep);
+}

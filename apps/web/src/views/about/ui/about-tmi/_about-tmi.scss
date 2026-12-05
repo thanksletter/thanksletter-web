@@ -1,0 +1,31 @@
+.aboutTmi {
+  margin: 8px 0 32px;
+  padding: 16px 20px;
+  border-radius: var(--radius-xs);
+}
+
+.aboutTmiPink {
+  background: var(--brand-pastel-pink);
+}
+
+.aboutTmiCream {
+  background: var(--brand-pastel-cream);
+}
+
+.aboutTmiMint {
+  background: var(--brand-pastel-mint);
+}
+
+.aboutTmiLabel {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand-sky-deep);
+  letter-spacing: 0.08em;
+}
+
+.aboutTmiText {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
