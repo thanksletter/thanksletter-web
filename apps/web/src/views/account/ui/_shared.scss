@@ -1,0 +1,21 @@
+.accountMain {
+  overflow-y: auto;
+  background: var(--background-subtle);
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: calc(100% - 48px);
+  max-width: var(--app-panel-width);
+  margin: var(--app-panel-gap) auto 64px;
+}
+
+.accountTitle {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin-bottom: 8px;
+  font-size: 22px;
+}

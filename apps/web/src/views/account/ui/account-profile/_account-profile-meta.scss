@@ -1,0 +1,62 @@
+.accountStatus {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.accountStatusText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.accountStatusText[data-empty] {
+  color: var(--ink-4);
+}
+
+.accountStatusIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--ink-4);
+}
+
+.accountMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.accountMetaSep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+
+.accountVerified {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.accountVerifiedIcon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+
+.accountVerify {
+  font-weight: 600;
+  color: var(--blue);
+}

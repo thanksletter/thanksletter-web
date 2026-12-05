@@ -6,22 +6,22 @@
 
 ## 요약
 
-| 영역           | 결정                                                          |
-| -------------- | ------------------------------------------------------------- |
-| 레포 구성      | pnpm workspace + Turborepo 모노레포                           |
-| 폴더 구조      | FSD (shared → entities → features → pages(web은 views) → app) |
-| 서비스 웹      | Next.js 16 App Router, TypeScript                             |
-| 관리자 앱      | React, Vite, TypeScript, TanStack Router                      |
-| UI             | Radix 개별 패키지 + CSS Modules + `tokens.css`                |
-| 서버 상태      | TanStack Query                                                |
-| HTTP           | ky                                                            |
-| API 타입       | openapi-typescript + openapi-fetch (ky를 전송 계층으로 사용)  |
-| 스키마 검증    | zod                                                           |
-| 폼             | TanStack Form                                                 |
-| 로딩·에러 격리 | Suspense + react-error-boundary (`AsyncBoundary`)             |
-| Lint·Format    | ESLint, Stylelint, Prettier, simple-git-hooks + lint-staged   |
-| 테스트         | Vitest + Testing Library                                      |
-| CI             | GitHub Actions `check.yml` + Slack 실패 알림                  |
+| 영역           | 결정                                                                    |
+| -------------- | ----------------------------------------------------------------------- |
+| 레포 구성      | pnpm workspace + Turborepo 모노레포                                     |
+| 폴더 구조      | FSD (shared → entities → features → widgets → pages(web은 views) → app) |
+| 서비스 웹      | Next.js 16 App Router, TypeScript 6                                     |
+| 관리자 앱      | React, Vite, TypeScript 6, TanStack Router                              |
+| UI             | Radix 개별 패키지 + SCSS Modules + `tokens.css`                         |
+| 서버 상태      | TanStack Query                                                          |
+| HTTP           | ky                                                                      |
+| API 타입       | openapi-typescript + openapi-fetch (ky를 전송 계층으로 사용)            |
+| 스키마 검증    | zod                                                                     |
+| 폼             | TanStack Form                                                           |
+| 로딩·에러 격리 | Suspense + react-error-boundary (`AsyncBoundary`)                       |
+| Lint·Format    | ESLint, Stylelint, Prettier, simple-git-hooks + lint-staged             |
+| 테스트         | Vitest + Testing Library                                                |
+| CI             | GitHub Actions `check.yml` + Slack 실패 알림                            |
 
 ## 레포 구성
 
@@ -29,22 +29,37 @@
 - 공통 패키지는 빌드하지 않고 TypeScript 소스를 그대로 export합니다. web은 `transpilePackages`, admin은 Vite가 직접 변환합니다.
 - **이유**: 두 앱이 토큰, 컴포넌트, API 클라이언트를 같이 쓰므로 한 레포에서 바꾸고 함께 검사하는 편이 단순합니다.
 
-## UI: Radix + CSS Modules + 토큰
+## TypeScript 6
+
+변경: 2026-12-03
+
+- TypeScript는 6.0을 씁니다.
+- **이유**: 7.0이 나왔지만 typescript-eslint가 아직 6.0까지만 지원해서, lint가 동작하는 가장 높은 버전을 씁니다. typescript-eslint가 7을 지원하면 다시 올립니다.
+
+## UI: Radix + SCSS Modules + 토큰
 
 - 컴포넌트는 `packages/ui`에서 Radix를 감싸서 만들고, 앱은 `@thanksletter/ui`만 import합니다. 앱에서 `@radix-ui/*`를 직접 import하지 않습니다.
 - **Radix는 통합 패키지(`radix-ui`)를 쓰지 않고, 필요할 때 `@radix-ui/react-*` 개별 패키지를 `packages/ui`에 설치합니다.** 실제로 쓰는 컴포넌트만 의존성에 남아서 `package.json`만 봐도 무엇을 쓰는지 알 수 있습니다. 설치 방법은 [guide.md](guide.md#radix-컴포넌트-추가)에 있습니다.
-- 스타일은 CSS Modules로 작성합니다. Tailwind나 CSS-in-JS는 쓰지 않습니다.
-- 색, 그림자, 스크림 같은 값은 `packages/ui/src/tokens.css`에만 정의합니다. 그 밖의 CSS에서 hex, 색 이름(`white`), `rgb()` 같은 색 함수를 쓰면 Stylelint가 막습니다.
+- 스타일은 SCSS Modules(`*.module.scss`)로 작성합니다. Tailwind나 CSS-in-JS는 쓰지 않습니다.
+- 변경: 2026-12-03. 처음에는 CSS Modules로 정했지만, 디자인 레포 화면을 옮기면서 중첩, 믹스인, 반응형 구간을 한곳에서 다루기 위해 SCSS Modules로 바꿨습니다. 색과 크기 값은 그대로 `tokens.css`의 CSS 변수를 씁니다.
+- 색, 그림자, 스크림 같은 값은 `packages/ui/src/tokens.css`에만 정의합니다. 그 밖의 SCSS에서 hex, 색 이름(`white`), `rgb()` 같은 색 함수를 쓰면 Stylelint가 막습니다.
 - **이유**: 디자인 레포(`thanksletter-design`)의 토큰을 기준으로 값을 한곳에서 관리하기 위해서입니다.
+
+### 이미지
+
+추가: 2026-12-03
+
+- 디자인 레포에서 가져온 이미지(SVG, 크기를 정해 둔 JPG·PNG)는 `public/`에 두고 `<img>`로 씁니다. web에서는 `@next/next/no-img-element` 규칙을 끕니다.
+- **이유**: 디자인 레포의 이미지는 이미 크기와 형식이 정해진 정적 파일이라 `next/image`의 최적화가 필요 없고, 원본 마크업과 같은 결과를 유지하기 쉽습니다.
 
 ### CSS 이름 규칙
 
-| 대상                       | 규칙                        | 예                   |
-| -------------------------- | --------------------------- | -------------------- |
-| `*.module.css` 클래스      | camelCase                   | `.sheetActions`      |
-| 일반 CSS 클래스            | kebab-case                  | `.site-header`       |
-| CSS 변수, keyframes        | kebab-case                  | `--ink-2`, `fade-in` |
-| `*.module.css` 요소 선택자 | 사용하지 않음 (클래스를 씀) |                      |
+| 대상                        | 규칙                        | 예                   |
+| --------------------------- | --------------------------- | -------------------- |
+| `*.module.scss` 클래스      | camelCase                   | `.sheetActions`      |
+| 일반 CSS 클래스             | kebab-case                  | `.site-header`       |
+| CSS 변수, keyframes         | kebab-case                  | `--ink-2`, `fade-in` |
+| `*.module.scss` 요소 선택자 | 사용하지 않음 (클래스를 씀) |                      |
 
 - **이유**: 디자인 레포는 kebab-case를 쓰지만, CSS Module은 TS에서 `styles.sheetActions`로 접근하므로 camelCase가 자연스럽습니다. `styles['sheet-actions']`는 쓰기 불편하고 오타를 잡기 어렵습니다.
 
@@ -52,7 +67,8 @@
 
 추가: 2026-11-27
 
-- web과 admin의 `src`를 `shared` → `entities` → `features` → `pages` → `app` 레이어로 나눕니다. 위 레이어는 아래 레이어만 import할 수 있습니다. `widgets`, `processes` 레이어는 쓰지 않습니다.
+- web과 admin의 `src`를 `shared` → `entities` → `features` → `widgets` → `pages` → `app` 레이어로 나눕니다. 위 레이어는 아래 레이어만 import할 수 있습니다. `processes` 레이어는 쓰지 않습니다.
+- `widgets`는 2026-12-04에 추가했습니다. 헤더, 푸터, 앱 틀처럼 여러 화면이 함께 쓰면서 로그인 세션 같은 업무 로직을 가진 블록을 둡니다. 원본 디자인은 헤더가 `.app` 안에 있고 받은 편지 페이지에는 헤더가 없어서, 헤더를 `app` 레이어의 루트 레이아웃으로 올릴 수 없기 때문입니다.
 - 같은 레이어의 다른 slice는 import하지 않고, slice는 `index.ts`(공개 API)로만 import합니다.
 - 이 규칙은 `eslint-plugin-boundaries`로 강제합니다. lint에 직접 규칙을 만들지 않는다는 원칙의 유일한 예외입니다.
 - 레이어가 생기기 전에는 빈 폴더를 미리 만들지 않습니다. 처음 코드가 생길 때 만듭니다.
@@ -62,7 +78,7 @@
 
 ## 서버 상태: TanStack Query
 
-- web은 `app/providers.tsx`, admin은 `src/main.tsx`에서 `QueryClientProvider`를 연결합니다. 개발 모드에서는 Query Devtools가 왼쪽 아래에 보입니다.
+- web은 `src/app/providers/query-provider.tsx`, admin은 `src/app/main.tsx`에서 `QueryClientProvider`를 연결합니다. 개발 모드에서는 Query Devtools가 왼쪽 아래에 보입니다.
 - 기본값은 `packages/api`의 `createQueryClient()`에 모읍니다.
   - `staleTime` 60초
   - 4xx 응답은 재시도하지 않고, 5xx와 네트워크 오류는 최대 2번 재시도
@@ -118,7 +134,7 @@
 
 ## 관리자 라우팅: TanStack Router
 
-- `apps/admin/src/routes`의 파일 구조가 곧 라우트입니다 (Vite 플러그인이 `routeTree.gen.ts`를 생성). 자동 코드 분할을 켰습니다.
+- `apps/admin/src/app/routes`의 파일 구조가 곧 라우트입니다 (Vite 플러그인이 `routeTree.gen.ts`를 생성). 자동 코드 분할을 켰습니다.
 - 라우터 context에 `queryClient`를 넣어 `loader`에서 `queryClient.ensureQueryData`를 쓸 수 있습니다.
 - `routeTree.gen.ts`는 커밋합니다. CI의 타입 검사가 빌드 없이도 통과하도록 하기 위해서입니다. 직접 수정하지 않습니다.
 - **이유**: 경로, params, search params가 타입으로 검사되고 Query와 연결이 자연스럽습니다. React Router도 후보였지만 타입 안전성과 사용성을 우선했습니다.
@@ -129,7 +145,7 @@
 
 - **ESLint**: `typescript-eslint`(타입 정보 사용), `react-hooks`, `@next/eslint-plugin-next`(web), `jsx-a11y`, `simple-import-sort`, TanStack Query·Router 플러그인, `eslint-plugin-boundaries`(FSD), `eslint-config-prettier`
 - **Prettier**: `printWidth` 100(디자인 레포와 같음), 작은따옴표
-- **Stylelint**: `stylelint-config-standard` + `stylelint-config-css-modules`, 위의 토큰·이름 규칙
+- **Stylelint**: `stylelint-config-standard-scss` + `stylelint-config-css-modules`, 위의 토큰·이름 규칙
 - **커밋 훅**: simple-git-hooks + lint-staged로 바뀐 파일만 검사합니다 (디자인 레포와 같은 방식).
 
 ### 디자인 레포에서 가져온 규칙
