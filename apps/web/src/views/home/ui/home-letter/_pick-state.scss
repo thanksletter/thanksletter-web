@@ -1,0 +1,20 @@
+.pickName {
+  flex: 1;
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+.pickCheck {
+  width: 1.4em;
+  height: 1.4em;
+  border: 2px solid var(--home-line);
+  border-radius: 50%;
+}
+
+.pickCheck.pickOn {
+  border-color: var(--home-sky-deep);
+  background: var(--home-sky-deep);
+  box-shadow:
+    inset 0 0 0 0.3em var(--home-sky-deep),
+    inset 0 0 0 0.5em var(--white);
+}

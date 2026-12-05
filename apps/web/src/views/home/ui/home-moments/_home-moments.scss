@@ -1,0 +1,83 @@
+.momentGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+}
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  padding: 36px;
+  border-radius: 12px;
+  background: var(--home-card);
+}
+
+.momentIcon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.momentWhen {
+  margin-top: 32px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--home-sky-deep);
+  letter-spacing: -0.02em;
+}
+
+.momentPhrase {
+  white-space: nowrap;
+}
+
+.momentTitle {
+  margin-top: 12px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+  word-spacing: 0.12em;
+}
+
+.momentBody {
+  margin-top: 16px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--home-sub);
+  letter-spacing: -0.03em;
+}
+
+.momentFoot {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--home-line);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--home-mute);
+  letter-spacing: -0.02em;
+}
+
+.momentBody + .momentFoot {
+  margin-top: 40px;
+}
+
+@media (width <= 1024px) {
+  .momentGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 640px) {
+  .momentGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .moment {
+    padding: 28px 24px;
+  }
+}

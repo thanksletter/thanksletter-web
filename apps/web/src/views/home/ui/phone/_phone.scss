@@ -1,0 +1,58 @@
+.phone {
+  position: relative;
+  flex: none;
+  width: 15.625em;
+  height: 31.25em;
+  padding: 0.5625em;
+  border-radius: 2.75em;
+  background: var(--home-phone-frame);
+  box-shadow:
+    0 0 0 0.1875em var(--home-phone-edge),
+    0 1.5em 3em color-mix(in sRGB, var(--home-ink) 14%, transparent);
+  font-size: 16px;
+}
+
+.phoneSmall {
+  font-size: 11.5px;
+}
+
+.phoneScreen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 3.4em 1.1em 1.6em;
+  border-radius: 2.2em;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.phoneIsland {
+  position: absolute;
+  top: 0.6em;
+  left: 50%;
+  width: 4.1em;
+  height: 1.25em;
+  border-radius: 0.7em;
+  background: var(--home-phone-island);
+  transform: translateX(-50%);
+}
+
+.phoneTime {
+  position: absolute;
+  top: 0.75em;
+  left: 1.6em;
+  font-size: 0.7em;
+  font-weight: 700;
+}
+
+.phoneHome {
+  position: absolute;
+  bottom: 0.5em;
+  left: 50%;
+  width: 5em;
+  height: 0.25em;
+  border-radius: 0.2em;
+  background: var(--home-phone-frame);
+  transform: translateX(-50%);
+}

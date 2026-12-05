@@ -1,0 +1,14 @@
+@media (width <= 720px) {
+  .heroPlane {
+    translate: -4% 0;
+  }
+
+  .hero {
+    padding: calc(var(--header-height) + 28px) 20px 72px;
+  }
+
+  .cloudA,
+  .cloudC {
+    display: none;
+  }
+}

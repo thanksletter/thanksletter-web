@@ -1,0 +1,7 @@
+.hero {
+  position: relative;
+  padding: calc(var(--header-height) + 48px) 20px 96px;
+  background: linear-gradient(180deg, var(--home-hero-top), var(--home-hero-bottom));
+  color: var(--white);
+  overflow: hidden;
+}

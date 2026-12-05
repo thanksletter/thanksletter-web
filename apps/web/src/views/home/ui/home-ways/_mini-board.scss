@@ -1,0 +1,43 @@
+.screenRolling {
+  background: var(--home-board);
+}
+
+.miniBoard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.2em 0.9em;
+  margin-top: 1.2em;
+}
+
+.miniNote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  aspect-ratio: 1;
+  padding: 1.1em 0.8em;
+  border-radius: 0.25em;
+  box-shadow: 0 0.3em 0.6em color-mix(in sRGB, var(--home-ink) 6%, transparent);
+}
+
+.miniNote:nth-child(odd) {
+  transform: rotate(-5deg);
+}
+
+.miniNote:nth-child(even) {
+  transform: rotate(4deg);
+}
+
+.miniNote:last-child {
+  grid-column: 1 / -1;
+  width: 50%;
+  justify-self: center;
+}
+
+.miniName {
+  position: absolute;
+  right: 0.6em;
+  bottom: 0.5em;
+  font-size: 0.6em;
+  color: var(--home-sub);
+}
