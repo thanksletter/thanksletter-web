@@ -1,0 +1,22 @@
+.aboutSection {
+  padding: 40px 0;
+  scroll-margin-top: 80px;
+}
+
+.aboutHeading {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.aboutText {
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+.aboutText + .aboutText {
+  margin-top: 16px;
+}

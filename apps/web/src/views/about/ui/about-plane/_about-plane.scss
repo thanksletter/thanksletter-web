@@ -1,0 +1,21 @@
+.aboutBuild {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.aboutBuildArt {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.2;
+  padding: 16px;
+  border-radius: var(--radius-xs);
+  background: var(--brand-sky-soft);
+}
+
+.aboutBuildImg {
+  width: 100%;
+  height: auto;
+}
