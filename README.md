@@ -12,7 +12,6 @@
 
 - 기술 선택과 그 이유: [docs/decisions.md](docs/decisions.md)
 - 폴더 구조(FSD)와 레이어 규칙: [docs/architecture.md](docs/architecture.md)
-- 컴포넌트·API·폼·라우트 추가 방법: [docs/guide.md](docs/guide.md)
 
 ## 로컬 실행
 
@@ -25,7 +24,7 @@ pnpm dev
 
 서비스 웹은 [localhost:3000](http://localhost:3000), 관리자 앱은 [localhost:3001](http://localhost:3001)에서 열립니다. 하나만 띄우려면 `pnpm dev:web` 또는 `pnpm dev:admin`을 사용합니다.
 
-두 앱 모두 브라우저에서 같은 출처의 `/api/*`로 요청하고, 개발 서버가 이를 `thanksletter-server`로 전달합니다. 기본 주소는 `http://127.0.0.1:8080`입니다. 바꾸려면 실행할 때 환경 변수로 지정하거나, 각 앱 폴더에 `.env` 파일을 만들어 적습니다. `.env` 파일은 git에서 제외됩니다.
+두 앱 모두 브라우저에서 같은 출처의 `/api/*`로 요청하고, 개발 서버가 이를 `thanksletter-server`로 전달합니다. 서비스 웹의 기본 주소는 `http://127.0.0.1:8090`이고, 관리자 웹은 `http://127.0.0.1:8080`입니다. 바꾸려면 실행할 때 환경 변수로 지정하거나, 각 앱 폴더에 `.env` 파일을 만들어 적습니다. `.env` 파일은 git에서 제외됩니다.
 
 | 앱    | 변수                         | 용도                                            |
 | ----- | ---------------------------- | ----------------------------------------------- |
