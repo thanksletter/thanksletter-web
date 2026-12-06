@@ -6,7 +6,7 @@ import { ToastProvider } from '@thanksletter/ui/toast';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { NavigationMarker, QueryProvider } from '@/app';
+import { NavigationMarker, QueryProvider, SessionSync } from '@/app';
 
 export const metadata: Metadata = {
   title: { default: 'Thanks Letter', template: '%s · Thanks Letter' },
@@ -19,7 +19,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko">
       <body>
         <QueryProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <SessionSync />
+          </ToastProvider>
           <NavigationMarker />
         </QueryProvider>
       </body>

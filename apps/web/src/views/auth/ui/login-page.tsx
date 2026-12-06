@@ -1,6 +1,5 @@
 'use client';
 
-import { KakaoSheet } from '@/features/login';
 import { AppShell } from '@/widgets/app-shell';
 
 import { useLogin } from '../model/use-login';
@@ -17,7 +16,6 @@ export function LoginPage() {
         onClose={login.closeTerms}
         onAgree={login.agreeTerms}
       />
-      <KakaoSheet login={login} />
     </AppShell>
   );
 }
