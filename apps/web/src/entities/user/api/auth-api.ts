@@ -18,3 +18,7 @@ export async function fetchMe() {
 export async function logoutSession() {
   await http.post('/api/auth/logout');
 }
+
+export async function withdrawUser() {
+  await http.delete('/api/users/me');
+}
