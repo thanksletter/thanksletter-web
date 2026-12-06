@@ -162,7 +162,7 @@ export default tseslint.config(
           default: 'disallow',
           policies: fsdPolicies,
           message:
-            'FSD 규칙 위반: {{ from.element.type }}에서 {{ to.element.type }}을(를) import할 수 없습니다. 아래 레이어만, slice는 index.ts로만 import합니다.',
+            'FSD 규칙 위반: {{ from.element.type }}에서 {{ to.element.type }}을(를) import할 수 없습니다. 아래 레이어만, slice는 index.ts로만 import합니다. docs/architecture.md를 참고하세요.',
         },
       ],
     },

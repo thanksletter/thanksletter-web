@@ -10,6 +10,10 @@
 | `packages/api`   | ky 기반 HTTP 클라이언트, OpenAPI 타입, QueryClient 기본값 |
 | `packages/utils` | 공통 TypeScript 유틸리티                                  |
 
+- 기술 선택과 그 이유: [docs/decisions.md](docs/decisions.md)
+- 폴더 구조(FSD)와 레이어 규칙: [docs/architecture.md](docs/architecture.md)
+- 컴포넌트·API·폼·라우트 추가 방법: [docs/guide.md](docs/guide.md)
+
 ## 로컬 실행
 
 Node.js 24 이상과 pnpm 12.23.0이 필요합니다. `pnpm install`을 실행하면 커밋 전 검사 훅도 함께 설치됩니다.
