@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { syncFriends } from '@/entities/friend';
 import { useAnswerRequest } from '@/features/answer-friend-request';
 import { useMemoEditor } from '@/features/edit-friend-memo';
 import { useUnfriend } from '@/features/unfriend';
@@ -15,6 +16,9 @@ import { useRequestsView } from './use-requests-view';
 
 export function useFriendsPage() {
   const data = useFriends();
+  useEffect(() => {
+    void syncFriends().catch(() => undefined);
+  }, []);
   const [notice, setNotice] = useState('');
   const [unfriendOpen, setUnfriendOpen] = useState(false);
   const requestsView = useRequestsView();
@@ -50,7 +54,7 @@ export function useFriendsPage() {
     close: () => setUnfriendOpen(false),
     confirm: () => {
       setUnfriendOpen(false);
-      if (menu.friend) unfriendFriend(menu.friend);
+      if (menu.friend) void unfriendFriend(menu.friend);
     },
   };
 
