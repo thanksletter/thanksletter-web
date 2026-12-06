@@ -1,5 +1,7 @@
+import { readErrorMessage } from '@thanksletter/api';
 import { type PointerEvent as ReactPointerEvent, useRef } from 'react';
 
+import { type RollingNote } from '@/entities/rolling-paper';
 import { placeNote } from '@/features/edit-note';
 
 import { TAP_DISTANCE } from './constants';
@@ -10,12 +12,30 @@ import type { NoteActions } from './use-note-actions';
 import type { PaperState } from './use-paper-state';
 import { capture, type Gesture, IGNORED, type PointerPoint } from './viewport-gesture';
 
-type PointerDeps = { camera: PaperCamera; state: PaperState; actions: NoteActions };
+type PointerDeps = {
+  camera: PaperCamera;
+  state: PaperState;
+  actions: NoteActions;
+  notify: (text: string) => void;
+};
 
-export function usePointerGestures({ camera, state, actions }: PointerDeps) {
+export function usePointerGestures({ camera, state, actions, notify }: PointerDeps) {
   const pointers = useRef(new Map<number, PointerPoint>());
   const gesture = useRef<Gesture | null>(null);
   const tappedNote = useRef(false);
+
+  function place(note: RollingNote) {
+    const owner = state.owner;
+    const before = state.paper.find((item) => item.id === note.id);
+    state.update(state.paper.map((item) => (item.id === note.id ? note : item)));
+    if (!before) return;
+    placeNote(before, note).catch((error: unknown) => {
+      state.patchNotes(owner, (notes) =>
+        notes.map((item) => (item.id === note.id ? before : item)),
+      );
+      notify(readErrorMessage(error));
+    });
+  }
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     const target = event.target as Element;
@@ -68,7 +88,7 @@ export function usePointerGestures({ camera, state, actions }: PointerDeps) {
     const { note } = current;
     if (current.type !== 'pan' && current.moved && note) {
       current.node?.toggleAttribute('data-dragging', false);
-      state.update(placeNote(state.owner, state.paper, note));
+      place(note);
       return;
     }
     if (current.moved) return;

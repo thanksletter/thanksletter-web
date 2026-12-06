@@ -30,7 +30,7 @@ export function usePaperHistory({ screens, route, menus, dialogs }: HistoryDeps)
 
   function goBack() {
     if (inPageEntry() || (view !== 'paper' && history.length > 1 && cameFromSite())) history.back();
-    else if (view === 'paper') showHub('replace');
+    else if (view === 'paper') void showHub('replace');
     else router.replace(routes.home);
   }
 

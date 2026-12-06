@@ -1,18 +1,14 @@
-import { type RollingNote, savePaper, THIS_YEAR } from '@/entities/rolling-paper';
+import { movePostIt, type RollingNote, updatePostIt } from '@/entities/rolling-paper';
 
-function saveNotes(owner: string, next: RollingNote[]) {
-  savePaper(owner, THIS_YEAR, next);
+export async function recolorNote(note: RollingNote, color: string) {
+  const next = { ...note, color };
+  await updatePostIt(note.id, next);
   return next;
 }
 
-export const recolorNote = (owner: string, paper: RollingNote[], noteId: string, color: string) =>
-  saveNotes(
-    owner,
-    paper.map((note) => (note.id === noteId ? { ...note, color } : note)),
-  );
-
-export const placeNote = (owner: string, paper: RollingNote[], note: RollingNote) =>
-  saveNotes(
-    owner,
-    paper.map((item) => (item.id === note.id ? note : item)),
-  );
+export async function placeNote(before: RollingNote, note: RollingNote) {
+  const resized = before.width !== note.width || before.height !== note.height;
+  const moved = before.x !== note.x || before.y !== note.y || before.tilt !== note.tilt;
+  if (resized) await updatePostIt(note.id, note);
+  if (moved) await movePostIt(note.id, note);
+}

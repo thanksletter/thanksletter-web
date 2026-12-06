@@ -1,7 +1,8 @@
+import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
-import { composeNote, saveNotes } from '@/features/write-note';
+import { saveNote } from '@/features/write-note';
 
 import { type NoteSize, type NoteStyle, WELCOME_KEY } from './constants';
 import { draftStart } from './draft-start';
@@ -59,21 +60,27 @@ export function useNoteEditor(
     state.setWelcome(state.notes.length === 0 && !readFlag(WELCOME_KEY));
   }
 
-  function save() {
+  async function save() {
     const body = text.trim();
     if (!body || !session) return;
-    const box = draft.draft.current;
+    const owner = state.owner;
     const editing = session.editing;
-    const { savedId, next, message } = composeNote({
-      paper: state.paper,
-      editing,
-      fields: { ...box, text: body, color, style, size },
-    });
-    notify(message);
+    const fields = { ...draft.draft.current, text: body, color, style, size };
     end();
-    saveNotes(state.owner, next);
-    state.commit(next);
-    state.select(next.find((note) => note.id === savedId) ?? null);
+    let saved: Awaited<ReturnType<typeof saveNote>>;
+    try {
+      saved = await saveNote({ owner, editing, fields });
+    } catch (error) {
+      notify(readErrorMessage(error));
+      return;
+    }
+    if (!saved) return;
+    const { note, message } = saved;
+    state.patchNotes(owner, (notes) =>
+      editing ? notes.map((item) => (item.id === note.id ? note : item)) : [...notes, note],
+    );
+    notify(message);
+    if (state.owner === owner) state.select(note);
   }
 
   useScreenResize(() => {
@@ -92,7 +99,7 @@ export function useNoteEditor(
     startResize: draft.startResize,
     open,
     close,
-    save,
+    save: () => void save(),
   };
 }
 

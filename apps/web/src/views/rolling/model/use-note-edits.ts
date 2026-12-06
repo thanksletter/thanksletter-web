@@ -1,3 +1,5 @@
+import { readErrorMessage } from '@thanksletter/api';
+
 import type { RollingNote } from '@/entities/rolling-paper';
 import { useDeleteNote } from '@/features/delete-note';
 import { recolorNote } from '@/features/edit-note';
@@ -11,27 +13,36 @@ export function useNoteEdits({ state, dialogs, notify }: EditDeps) {
   const deleteNote = useDeleteNote();
 
   function remove(note: RollingNote) {
-    const loaded = state.loadId.current;
-    deleteNote({
-      owner: state.owner,
-      paper: state.paper,
+    const owner = state.owner;
+    const index = state.paper.findIndex((item) => item.id === note.id);
+    void deleteNote({
       note,
-      isCurrent: () => state.loadId.current === loaded,
-      onDelete: (next) => {
-        state.commit(next);
+      onDelete: () => {
+        state.patchNotes(owner, (notes) => notes.filter((item) => item.id !== note.id));
         dialogs.closeDialog('note');
         notify('');
       },
-      onRestore: (next) => state.commit(next),
+      onRestore: () =>
+        state.patchNotes(owner, (notes) => [
+          ...notes.slice(0, index),
+          note,
+          ...notes.slice(index).filter((item) => item.id !== note.id),
+        ]),
     });
   }
 
-  function recolor(color: string) {
+  async function recolor(color: string) {
     const target = state.notes.find((note) => note.id === state.selected);
     if (!target) return;
-    state.commit(recolorNote(state.owner, state.paper, target.id, color));
-    state.select({ ...target, color });
+    const owner = state.owner;
+    try {
+      const next = await recolorNote(target, color);
+      state.patchNotes(owner, (notes) => notes.map((note) => (note.id === next.id ? next : note)));
+      if (state.owner === owner) state.select(next);
+    } catch (error) {
+      notify(readErrorMessage(error));
+    }
   }
 
-  return { remove, recolor };
+  return { remove, recolor: (color: string) => void recolor(color) };
 }

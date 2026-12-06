@@ -1,6 +1,7 @@
+import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
-import { DEFAULT_BG, type PaperBg, paperDesc } from '@/entities/rolling-paper';
+import { DEFAULT_BG, type PaperBg, storedPaper } from '@/entities/rolling-paper';
 import { editRollingPaper } from '@/features/edit-rolling-paper';
 
 import { ownerOf } from './owner-of';
@@ -28,30 +29,47 @@ export function useSettingsForm({ state, dialogs, menus, notify }: SettingsDeps)
     setBackground({ ...state.background });
     setNamed(hasName);
     setName(hasName ? (ownerOf(state.owner)?.name ?? '') : '');
-    setDesc(paperDesc(state.owner));
+    setDesc(storedPaper(state.owner)?.desc ?? '');
     dialogs.openDialog('background');
   }
 
-  function save() {
+  async function save() {
     const trimmed = name.trim();
     const target = ownerOf(state.owner);
     const renamed = state.owner !== 'mine' && Boolean(trimmed) && trimmed !== target?.name;
-    const message = editRollingPaper({
-      owner: state.owner,
-      rename: renamed ? trimmed : null,
-      background,
-      desc,
-    });
+    let message: string | null;
+    try {
+      message = await editRollingPaper({
+        owner: state.owner,
+        rename: renamed ? trimmed : null,
+        background,
+        desc,
+      });
+    } catch (error) {
+      notify(readErrorMessage(error));
+      return;
+    }
+    if (!message) return;
+    notify(message);
     state.setBackground({ ...background });
     dialogs.closeDialog('background');
     if (renamed) {
       state.setTitle(paperTitle(state.owner));
       state.refresh();
     }
-    notify(message);
   }
 
-  return { named, name, setName, desc, setDesc, background, setBackground, open, save };
+  return {
+    named,
+    name,
+    setName,
+    desc,
+    setDesc,
+    background,
+    setBackground,
+    open,
+    save: () => void save(),
+  };
 }
 
 export type SettingsForm = ReturnType<typeof useSettingsForm>;

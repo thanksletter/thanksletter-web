@@ -1,9 +1,8 @@
-import { readFriends } from '@/entities/friend';
-import { ownerOf as paperOwnerOf, type PaperOwner } from '@/entities/rolling-paper';
+import { groupOf, MINE, type PaperOwner, storedPaper } from '@/entities/rolling-paper';
 
 export function ownerOf(key: string): PaperOwner | null {
-  const owner = paperOwnerOf(key);
-  if (owner) return owner;
-  const friend = readFriends().friends.find((item) => item.id === key);
-  return friend ? { key, name: friend.name, tone: friend.tone } : null;
+  const stored = storedPaper(key);
+  if (!stored) return null;
+  if (key === MINE) return { key, name: '', tone: 4 };
+  return { key, name: stored.name, tone: 2, group: groupOf(stored) };
 }
