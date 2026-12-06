@@ -1,4 +1,9 @@
-import { type RollingNote, savePaper, THIS_YEAR } from '@/entities/rolling-paper';
+import {
+  createPostIt,
+  type RollingNote,
+  storedPaper,
+  updatePostIt,
+} from '@/entities/rolling-paper';
 import { readUser } from '@/entities/user';
 
 type NoteFields = {
@@ -12,25 +17,21 @@ type NoteFields = {
   size: string;
 };
 
-type ComposeInput = { paper: RollingNote[]; editing: RollingNote | null; fields: NoteFields };
+type SaveInput = { owner: string; editing: RollingNote | null; fields: NoteFields };
 
-export function composeNote({ paper, editing, fields }: ComposeInput) {
-  const savedId = editing?.id ?? `n-${Date.now()}`;
-  const next = editing
-    ? paper.map((note) => (note.id === editing.id ? { ...note, ...fields } : note))
-    : [
-        ...paper,
-        {
-          id: savedId,
-          author: readUser().name,
-          ...fields,
-          tilt: Math.round(Math.random() * 6 - 3),
-        },
-      ];
-  const message = editing
-    ? '포스트잇을 수정했어요.'
-    : '포스트잇을 붙였어요. 누르면 옮기고, 크기를 변경하고 회전할 수 있어요.';
-  return { savedId, next, message };
+export async function saveNote({ owner, editing, fields }: SaveInput) {
+  if (editing) {
+    const note = { ...editing, ...fields };
+    await updatePostIt(note.id, note);
+    return { note, message: '포스트잇을 수정했어요.' };
+  }
+  const paper = storedPaper(owner);
+  if (!paper) return null;
+  const tilt = Math.round(Math.random() * 6 - 3);
+  const target = paper.linkToken ? { shareToken: paper.linkToken } : { paperId: paper.paperId };
+  const id = await createPostIt(target, { ...fields, tilt });
+  return {
+    note: { id, author: readUser().name, ...fields, tilt },
+    message: '포스트잇을 붙였어요. 누르면 옮기고, 크기를 변경하고 회전할 수 있어요.',
+  };
 }
-
-export const saveNotes = (owner: string, next: RollingNote[]) => savePaper(owner, THIS_YEAR, next);

@@ -1,3 +1,4 @@
+import type { UrlMode } from './paper-url';
 import type { Dialogs } from './use-dialogs';
 import type { NoteEditor } from './use-note-editor';
 import { usePaperHistory } from './use-paper-history';
@@ -15,12 +16,19 @@ type NavigationDeps = {
 };
 
 export function usePaperNavigation({ state, editor, menus, dialogs, notify }: NavigationDeps) {
-  const screens = usePaperScreens({ state, editor, menus });
-  const { route, join } = usePaperRoutes(screens, notify);
+  const screens = usePaperScreens({ state, editor, menus, notify });
+  const { route } = usePaperRoutes(screens);
   const { syncSearch, goBack } = usePaperHistory({ screens, route, menus, dialogs });
   const { view, gate, loadPaper, showHub } = screens;
 
-  return { view, gate, loadPaper, showHub, join, goBack, syncSearch };
+  return {
+    view,
+    gate,
+    loadPaper: (key: string, mode?: UrlMode) => void loadPaper(key, mode),
+    showHub: (mode?: UrlMode) => void showHub(mode),
+    goBack,
+    syncSearch,
+  };
 }
 
 export type PaperNavigation = ReturnType<typeof usePaperNavigation>;

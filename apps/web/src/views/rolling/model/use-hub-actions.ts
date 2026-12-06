@@ -7,7 +7,7 @@ export function useHubActions(navigation: PaperNavigation) {
   const deleteRollingPaper = useDeleteRollingPaper(() => navigation.showHub());
 
   function deletePaper(entry: PaperEntry) {
-    deleteRollingPaper(entry.group);
+    void deleteRollingPaper(entry.key);
   }
 
   return { deletePaper };

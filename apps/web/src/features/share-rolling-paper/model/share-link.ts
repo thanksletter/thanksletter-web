@@ -1,12 +1,12 @@
-import { MY_LINK, type RollingGroup } from '@/entities/rolling-paper';
+import { type RollingGroup } from '@/entities/rolling-paper';
 
-export type ShareTarget = { paper: RollingGroup | null; group: RollingGroup | null };
+export type ShareTarget = {
+  paper: RollingGroup | null;
+  group: RollingGroup | null;
+  shareToken: string | null;
+};
 
-export function shareQuery(target: ShareTarget) {
-  if (target.group) return `?join=${target.group.id}`;
-  if (target.paper) return `?link=${target.paper.id}`;
-  return `?link=${MY_LINK}`;
-}
+export const shareQuery = (shareToken: string) => `?link=${shareToken}`;
 
 export function shareMessage(target: ShareTarget) {
   if (target.group) {

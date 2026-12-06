@@ -1,4 +1,6 @@
-import { type RollingNote } from '@/entities/rolling-paper';
+import { readErrorMessage } from '@thanksletter/api';
+
+import { reportPostIt, type ReportReason, type RollingNote } from '@/entities/rolling-paper';
 import { blockNoteAuthor } from '@/features/block-user';
 import { useReport } from '@/features/report';
 
@@ -21,7 +23,14 @@ export function useNoteReport({ state, dialogs, detail, notify }: ReportDeps) {
     dialogs.openDialog('report');
   }
 
-  function confirmReport() {
+  async function confirmReport() {
+    if (!detail) return;
+    try {
+      await reportPostIt(detail.id, report.reason.toUpperCase() as ReportReason);
+    } catch (error) {
+      notify(readErrorMessage(error));
+      return;
+    }
     dialogs.closeDialog('report');
     notify(report.submit());
   }
@@ -40,7 +49,7 @@ export function useNoteReport({ state, dialogs, detail, notify }: ReportDeps) {
     reason: report.reason,
     setReason: report.setReason,
     openReport,
-    confirmReport,
+    confirmReport: () => void confirmReport(),
     openBlock: () => dialogs.openDialog('block'),
     confirmBlock,
   };

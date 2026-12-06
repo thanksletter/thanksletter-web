@@ -1,8 +1,9 @@
+import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type Friend, readFriends } from '@/entities/friend';
-import { DEFAULT_BG, isMineHidden, type PaperBg } from '@/entities/rolling-paper';
-import { createGroupPaper, createMyPaper, type PaperKind } from '@/features/create-rolling-paper';
+import { DEFAULT_BG, hasMyPaper, type PaperBg } from '@/entities/rolling-paper';
+import { createGroupPaper, type PaperKind } from '@/features/create-rolling-paper';
 
 import type { Dialogs } from './use-dialogs';
 import type { PaperMenus } from './use-paper-menus';
@@ -29,7 +30,7 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
 
   function setKind(next: PaperKind) {
     setKindState(next);
-    setExists(next === 'solo' && !isMineHidden());
+    setExists(next === 'solo' && hasMyPaper());
   }
 
   function open() {
@@ -52,31 +53,24 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
     );
   }
 
-  function submit() {
-    const trimmed = name.trim();
-    if (kind === 'solo') {
-      const message = createMyPaper(background, desc);
-      dialogs.closeDialog('group');
-      navigation.loadPaper('mine', 'push');
-      notify(message);
-      return;
-    }
-    const created = createGroupPaper({
-      name: trimmed,
-      memberIds: picked,
+  async function submit() {
+    if (kind === 'solo') return;
+    const created = await createGroupPaper({
+      name: name.trim(),
       background,
       password,
       desc,
+    }).catch((error: unknown) => {
+      notify(readErrorMessage(error));
+      return null;
     });
+    if (!created) return;
     dialogs.closeDialog('group');
     navigation.loadPaper(created.groupId, 'push');
     notify(created.message);
   }
 
-  const canCreate =
-    kind === 'solo'
-      ? !exists
-      : Boolean(name.trim()) && picked.length > 0 && PASSWORD_PATTERN.test(password);
+  const canCreate = kind === 'group' && Boolean(name.trim()) && PASSWORD_PATTERN.test(password);
 
   return {
     kind,
@@ -95,7 +89,7 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
     setBackground,
     canCreate,
     open,
-    submit,
+    submit: () => void submit(),
   };
 }
 

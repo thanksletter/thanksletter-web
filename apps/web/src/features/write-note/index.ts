@@ -1,1 +1,1 @@
-export { composeNote, saveNotes } from './model/write-note';
+export { saveNote } from './model/write-note';
