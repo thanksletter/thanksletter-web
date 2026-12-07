@@ -57,6 +57,20 @@ export async function restorePaper(paperId: string) {
   await http.post(`${PAPERS}/${paperId}/restore`);
 }
 
+export async function inviteMember(paperId: string, userSeq: string) {
+  await http.post(`${PAPERS}/${paperId}/invitations`, {
+    json: { inviteeUserSeq: Number(userSeq) },
+  });
+}
+
+export async function removeMember(paperId: string, userSeq: string) {
+  await http.delete(`${PAPERS}/${paperId}/members/${userSeq}`);
+}
+
+export async function leavePaper(paperId: string) {
+  await http.post(`${PAPERS}/${paperId}/leave`);
+}
+
 export const issueShareLink = (paperId: string) =>
   readJson<ShareLinkResponse>(http.post(`${PAPERS}/${paperId}/share-link`));
 
