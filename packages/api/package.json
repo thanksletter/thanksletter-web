@@ -6,7 +6,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "openapi-typescript \"${THANKSLETTER_OPENAPI_URL:-http://127.0.0.1:8080/v3/api-docs}\" -o src/schema.gen.ts",
+    "generate": "openapi-typescript \"${THANKSLETTER_OPENAPI_URL:-../../../thanksletter-server/app/api/thanksletter/build/api-spec/openapi3.json}\" -o src/schema.gen.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

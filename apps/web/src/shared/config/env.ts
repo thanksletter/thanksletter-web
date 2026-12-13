@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const serverEnvSchema = z.object({
-  THANKSLETTER_API_URL: z.url().default('http://127.0.0.1:8080'),
+  THANKSLETTER_API_URL: z.url().default('http://127.0.0.1:8090'),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
