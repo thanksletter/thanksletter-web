@@ -13,4 +13,8 @@
 
 </div>
 
-<br/><br/>
+<br/>
+
+# Branch
+
+<img src="assets/images/branch-strategy.png">
