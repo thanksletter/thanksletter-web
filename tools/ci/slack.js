@@ -24,7 +24,7 @@ export async function findChange(sha) {
 }
 
 export async function sendSlack(lines) {
-  if (!webhook) throw new Error('SLACK_WEBHOOK이 존재하지 않습니다.');
+  if (!webhook) throw new Error('SLACK_WEBHOOK is not set.');
   const response = await fetch(webhook, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
