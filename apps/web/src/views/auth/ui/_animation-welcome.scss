@@ -1,0 +1,36 @@
+@media (prefers-reduced-motion: no-preference) {
+  .authView.welcome .authBody > .welcomeVisual {
+    animation: none;
+  }
+
+  .envelope {
+    animation: envelope-drop 0.5s var(--ease-out) both;
+  }
+
+  .envelopeFlap {
+    animation: envelope-open 0.5s ease-in 0.45s both;
+  }
+
+  .envelopeCard {
+    animation: envelope-rise 1.2s var(--ease-out) 0.35s both;
+  }
+
+  .spark {
+    animation: spark-burst 1.1s ease-out 1.1s both;
+  }
+
+  .sparkB,
+  .sparkD {
+    animation-delay: 1.2s;
+  }
+
+  .sparkC,
+  .sparkE {
+    animation-delay: 1.3s;
+  }
+
+  .authView.welcome .authBody > :nth-child(n + 2),
+  .authView.welcome .dock {
+    animation-delay: 0.9s;
+  }
+}

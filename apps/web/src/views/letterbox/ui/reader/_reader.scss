@@ -1,0 +1,99 @@
+.inboxReader {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 28px 40px;
+}
+
+.inboxLetter {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.inboxLetterFrom {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.inboxLetterName {
+  color: var(--ink);
+}
+
+.inboxLetterTitle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.inboxLetterMeta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.inboxLetterAlert {
+  flex: none;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.inboxLetterNote {
+  flex: none;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.inboxLetter .giftCard {
+  min-height: 0;
+}
+
+.inboxLetterAction {
+  display: flex;
+  flex: none;
+  padding-top: 16px;
+}
+
+.inboxLetterAction > .inboxActionBtn {
+  flex: 1;
+}
+
+.inboxStop {
+  color: var(--red);
+}
+
+.inboxPick {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-4);
+}
+
+.inboxPickMark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--background-subtle);
+}
+
+.inboxPickText {
+  font-size: 15px;
+}

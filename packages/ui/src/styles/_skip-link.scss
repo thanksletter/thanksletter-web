@@ -1,0 +1,17 @@
+.skipLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: calc(var(--layer-header) + 1);
+  padding: 10px 16px;
+  border-radius: var(--radius-xs);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus-visible {
+  transform: none;
+}

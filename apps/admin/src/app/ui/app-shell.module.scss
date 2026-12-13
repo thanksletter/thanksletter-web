@@ -1,0 +1,20 @@
+.shell {
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--background-subtle);
+  font-family: var(--font-sans);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--background);
+  font-weight: 750;
+}
+
+.main {
+  padding: 24px;
+}

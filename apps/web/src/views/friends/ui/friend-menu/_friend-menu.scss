@@ -1,0 +1,91 @@
+.peopleMenu {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.peopleRow .peopleMenu .peopleProfile {
+  top: calc(100% - 6px);
+  right: 8px;
+  width: 280px;
+  pointer-events: auto;
+}
+
+.peopleMenu .peopleProfile {
+  padding: 18px;
+}
+
+.peopleProfileHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.peopleProfileActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.peopleProfile .peopleProfileActions .profileGhost {
+  background: var(--line);
+  color: var(--ink);
+}
+
+.peopleProfileMoreWrap {
+  position: relative;
+  margin-left: auto;
+}
+
+.peopleProfileMore {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  color: var(--ink-3);
+}
+
+.peopleProfileMore:hover {
+  background: var(--line);
+}
+
+.peopleProfileMoreMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 2;
+  display: block;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.peopleProfileMoreMenu[hidden] {
+  display: none;
+}
+
+.peopleProfileItem,
+.peopleProfileDanger {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.peopleProfileItem:hover {
+  background: var(--line);
+}
+
+.peopleProfileDanger {
+  color: var(--red);
+}
+
+.peopleProfileDanger:hover {
+  background: var(--red-soft);
+}

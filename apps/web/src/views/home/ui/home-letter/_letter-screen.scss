@@ -1,0 +1,63 @@
+.screenLock {
+  align-items: center;
+  background: var(--home-sky);
+  color: var(--white);
+}
+
+.screenLock .phoneHome {
+  background: var(--white);
+}
+
+.lockTime {
+  margin-top: 0.6em;
+  font-size: 2.5em;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+.notice {
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  width: 100%;
+  margin-top: 2em;
+  padding: 0.9em;
+  border-radius: 1em;
+  background: color-mix(in sRGB, var(--white) 92%, transparent);
+  color: var(--home-ink);
+}
+
+.noticeIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--home-sky-light);
+  color: var(--home-heart);
+}
+
+.noticeText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  font-size: 0.72em;
+  color: var(--home-sub);
+}
+
+.noticeFrom {
+  font-weight: 700;
+  color: var(--home-ink);
+}
+
+.lockPlane {
+  width: 7.5em;
+  height: auto;
+  margin-top: 2.5em;
+  rotate: -10deg;
+}
+
+.screenRead {
+  background: var(--home-card);
+}

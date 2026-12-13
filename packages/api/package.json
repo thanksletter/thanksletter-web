@@ -1,0 +1,25 @@
+{
+  "name": "@thanksletter/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript \"${THANKSLETTER_OPENAPI_URL:-../../../thanksletter-server/app/api/thanksletter/build/api-spec/openapi3.json}\" -o src/schema.gen.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ky": "^2.2.0",
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "openapi-typescript": "^7.13.0",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.108.4"
+  }
+}

@@ -1,0 +1,30 @@
+.paperEditorNote {
+  z-index: 3;
+  cursor: grab;
+  box-shadow:
+    0 0 0 2px var(--blue),
+    0 24px 48px color-mix(in sRGB, var(--ink) 18%, transparent);
+}
+
+.paperEditorNote[data-dragging] {
+  cursor: grabbing;
+}
+
+.paperEditorResize {
+  display: block;
+  touch-action: none;
+}
+
+.paperEditorText {
+  flex: 1;
+  min-height: 120px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+}

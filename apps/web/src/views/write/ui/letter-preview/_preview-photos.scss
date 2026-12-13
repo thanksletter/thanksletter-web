@@ -1,0 +1,25 @@
+.previewPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.previewPhotos[data-count='1'] {
+  grid-template-columns: 1fr;
+}
+
+.previewPhotos[data-count='2'] {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.previewPhoto {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.previewPhotos[data-count='1'] .previewPhoto {
+  aspect-ratio: 4 / 3;
+}

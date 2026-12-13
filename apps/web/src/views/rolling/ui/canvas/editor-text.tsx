@@ -1,0 +1,34 @@
+import { useEffect } from 'react';
+
+import { useRollingContext } from '../../model/rolling-context';
+import styles from '../rolling.module.scss';
+
+type EditorTextProps = { limit: number };
+
+export function EditorText({ limit }: EditorTextProps) {
+  const { editor } = useRollingContext();
+  const { focusText, bindText } = editor;
+
+  useEffect(() => {
+    focusText();
+  }, [focusText]);
+
+  return (
+    <textarea
+      className={styles.paperEditorText}
+      ref={bindText}
+      maxLength={limit}
+      placeholder="한마디 남겨 주세요"
+      aria-label="남길 말"
+      data-ref="editor-text"
+      value={editor.text}
+      onChange={(event) => editor.setText(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+        if (!(event.altKey || event.metaKey || event.ctrlKey)) return;
+        event.preventDefault();
+        editor.save();
+      }}
+    />
+  );
+}

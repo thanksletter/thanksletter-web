@@ -1,0 +1,50 @@
+@keyframes envelope-open {
+  0% {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+
+  99% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotateX(180deg);
+  }
+}
+
+@keyframes envelope-rise {
+  0%,
+  35% {
+    transform: translateY(16px);
+  }
+
+  80% {
+    transform: translateY(-58px);
+  }
+}
+
+@keyframes envelope-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+@keyframes spark-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.6) translateY(-12px);
+  }
+}

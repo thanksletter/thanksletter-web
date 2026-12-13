@@ -1,0 +1,31 @@
+.paperTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.paperIconBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--line);
+  color: var(--ink-2);
+}
+
+.paperIconBtn[hidden] {
+  display: none;
+}
+
+.paperIconBtn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.paperActions {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}

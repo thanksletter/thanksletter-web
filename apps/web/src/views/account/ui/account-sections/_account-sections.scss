@@ -1,0 +1,95 @@
+.accountSection {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px 4px;
+  border-radius: var(--radius-xs);
+  background: var(--white);
+}
+
+.accountSectionTitle {
+  padding-bottom: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.accountRow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  font-size: 15px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.accountRow + .accountRow {
+  border-top: 1px solid var(--line);
+}
+
+.accountRowLabel {
+  font-weight: 500;
+}
+
+.accountRowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accountRowSub {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.accountRowSide {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.accountChevron {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-4);
+}
+
+.accountSwitch {
+  width: 40px;
+  height: 24px;
+}
+
+.accountSwitch::after {
+  width: 18px;
+  height: 18px;
+}
+
+.accountSwitch[aria-checked='true']::after {
+  transform: translateX(16px);
+}
+
+.accountFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 0 24px;
+}
+
+.accountFootActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.accountVersion {
+  font-size: 12px;
+  color: var(--ink-4);
+}

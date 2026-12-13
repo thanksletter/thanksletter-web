@@ -1,0 +1,127 @@
+.welcomeVisual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 200px;
+}
+
+.welcomeVisual::before {
+  content: '';
+  position: absolute;
+  width: 320px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--blue-soft) 0%,
+    color-mix(in sRGB, var(--white) 0%, transparent) 70%
+  );
+}
+
+.envelope {
+  position: relative;
+  width: 168px;
+  height: 112px;
+  margin-top: 48px;
+  perspective: 600px;
+  clip-path: inset(-120px -48px 0);
+}
+
+.envelopeBack,
+.envelopeFront,
+.envelopeFlap,
+.envelopeCard {
+  position: absolute;
+}
+
+.envelopeBack {
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--envelope-back);
+}
+
+.envelopeCard {
+  inset: 10px 14px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-start;
+  height: 124px;
+  padding-top: 26px;
+  border-radius: var(--radius-xs);
+  background: var(--white);
+  box-shadow: var(--shadow-floating);
+  transform: translateY(-52px);
+}
+
+.envelopeBrand {
+  font-size: 18px;
+}
+
+.envelopeHeart {
+  width: 18px;
+  height: 18px;
+  fill: var(--red);
+  stroke: none;
+}
+
+.envelopeFront {
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--envelope-front);
+  clip-path: polygon(0 0, 50% 66%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelopeFlap {
+  inset: 0 0 auto;
+  height: 68%;
+  background: var(--envelope-flap);
+  clip-path: polygon(0 18%, 2.5% 6%, 8% 0, 92% 0, 97.5% 6%, 100% 18%, 50% 100%);
+  transform: rotateX(180deg);
+  transform-origin: top;
+  opacity: 0;
+}
+
+.spark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  opacity: 0;
+}
+
+.sparkA {
+  top: 34px;
+  left: calc(50% - 110px);
+}
+
+.sparkB {
+  top: 20px;
+  left: calc(50% + 96px);
+  background: var(--red);
+}
+
+.sparkC {
+  top: 92px;
+  left: calc(50% - 128px);
+  width: 6px;
+  height: 6px;
+  background: var(--kakao);
+}
+
+.sparkD {
+  top: 86px;
+  left: calc(50% + 120px);
+  width: 6px;
+  height: 6px;
+}
+
+.sparkE {
+  top: 0;
+  left: calc(50% - 30px);
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+}

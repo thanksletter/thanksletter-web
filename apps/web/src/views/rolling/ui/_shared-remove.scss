@@ -1,0 +1,19 @@
+.paperCardRemove,
+.paperNote[data-removable][data-selected] .paperNoteRemove {
+  display: grid;
+}
+
+@media (hover: hover) {
+  .paperCardRemove {
+    display: none;
+  }
+
+  .paperCard:hover .paperCardRemove,
+  .paperNote[data-removable]:hover .paperNoteRemove {
+    display: grid;
+  }
+
+  .paperRemove:hover {
+    color: var(--ink);
+  }
+}

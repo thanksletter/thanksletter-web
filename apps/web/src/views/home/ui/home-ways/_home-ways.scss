@@ -1,0 +1,81 @@
+.wayGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.way {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  min-height: 760px;
+  padding: 52px 48px 0;
+  border-radius: 12px;
+  background: var(--home-sky-soft);
+  overflow: hidden;
+}
+
+.wayCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.wayChips {
+  display: flex;
+  white-space: nowrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.chip {
+  flex: none;
+  padding: 7px 16px;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--home-sky-deep);
+}
+
+.chipSub {
+  flex: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--home-mute);
+  letter-spacing: 0.05em;
+}
+
+.wayTitle {
+  margin-top: 28px;
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.05em;
+  word-spacing: 0.12em;
+}
+
+.wayBody {
+  margin-top: 24px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--home-sub);
+  letter-spacing: -0.03em;
+}
+
+.wayList {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 56px;
+  list-style: none;
+}
+
+.wayItem {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}

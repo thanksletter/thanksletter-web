@@ -1,0 +1,28 @@
+@keyframes gift-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes gift-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .giftStamp {
+    animation: gift-pop 0.6s var(--ease-out) both;
+  }
+
+  .giftCard {
+    animation: gift-rise 0.7s var(--ease-out) 0.2s both;
+  }
+}

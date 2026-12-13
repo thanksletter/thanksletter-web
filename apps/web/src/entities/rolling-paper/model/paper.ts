@@ -1,0 +1,41 @@
+export const PAPER_PAINTS = [
+  'cream',
+  'white',
+  'blush',
+  'peach',
+  'lemon',
+  'mint',
+  'sky',
+  'lavender',
+  'sunset',
+  'dawn',
+] as const;
+export const PAPER_PATTERNS = ['dots', 'grid', 'lined', 'plain'] as const;
+
+export type PaperPaint = (typeof PAPER_PAINTS)[number];
+
+export type PaperPattern = (typeof PAPER_PATTERNS)[number];
+
+export type PaperBg = { paint: PaperPaint; pattern: PaperPattern };
+
+export type RollingNote = {
+  id: string;
+  author: string;
+  x: number;
+  y: number;
+  color: string;
+  tilt: number;
+  text: string;
+  style?: string;
+  size?: string;
+  width?: number;
+  height?: number;
+};
+
+export type Papers = Record<string, Record<string, RollingNote[]>>;
+
+export const THIS_YEAR = 2026;
+
+export const PAPER_SIZE = { width: 20000, height: 14000 };
+
+export const DEFAULT_BG: PaperBg = { paint: 'sky', pattern: 'dots' };

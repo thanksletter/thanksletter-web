@@ -1,0 +1,38 @@
+.menu {
+  position: absolute;
+  z-index: 10;
+  width: 180px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.menuAnchor {
+  position: relative;
+}
+
+.menuAnchor .menu {
+  top: calc(100% - 8px);
+  right: 16px;
+}
+
+.menuItem {
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.menuItem.hover {
+  background: var(--line);
+}
+
+.menuItem.danger {
+  color: var(--red);
+}
+
+.menuScrim {
+  display: none;
+}

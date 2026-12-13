@@ -1,0 +1,101 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+
+import { isRead } from '@/entities/letter';
+import { readUser } from '@/entities/user';
+
+import { findLetter, matches, normalize } from './letterbox';
+import { buildReaderView, type ReaderAlert } from './reader-view';
+import { type DialogName, useLetterActions } from './use-letter-actions';
+import { useLetterboxData } from './use-letterbox-data';
+import { useLetterboxNavigation } from './use-letterbox-navigation';
+import { useMenus } from './use-menus';
+
+function useLists(data: ReturnType<typeof useLetterboxData>['data'], unread: Set<string>) {
+  const [search, setSearch] = useState('');
+  const [sentSearch, setSentSearch] = useState('');
+  const query = normalize(search);
+  const sentQuery = normalize(sentSearch);
+  const shown = data.received.filter((letter) => matches(letter.from, letter.body, query));
+  const drafts = data.drafts.filter((draft) => matches(draft.recipient, draft.body, sentQuery));
+  const sent = data.sent.filter((letter) => matches(letter.to, letter.body, sentQuery));
+  const sentTotal = data.drafts.length + data.sent.length;
+  return {
+    received: {
+      search,
+      setSearch,
+      total: data.received.length,
+      fresh: shown.filter((letter) => unread.has(letter.code)),
+      past: shown.filter((letter) => !unread.has(letter.code)),
+      noMatch: data.received.length > 0 && shown.length === 0,
+      requests: data.requests,
+    },
+    sent: {
+      search: sentSearch,
+      setSearch: setSentSearch,
+      total: sentTotal,
+      drafts,
+      sent,
+      noMatch: sentTotal > 0 && drafts.length + sent.length === 0,
+    },
+    remaining: data.received.filter((letter) => !isRead(letter.code)).length,
+    trashCount: data.trashCount,
+  };
+}
+
+export function useLetterbox() {
+  const { data, version, unread, refresh } = useLetterboxData();
+  const menus = useMenus();
+  const userName = useMemo(() => readUser().name, []);
+  const [alert, setAlert] = useState<ReaderAlert | null>(null);
+  const [dialog, setDialog] = useState<DialogName | null>(null);
+  const navigation = useLetterboxNavigation({
+    refresh,
+    onOpen: () => {
+      setAlert(null);
+      menus.letter.setOpen(false);
+    },
+    onRestore: () => {
+      setAlert(null);
+      setDialog((value) => (value === 'stop' ? value : null));
+      menus.closeAll();
+    },
+  });
+  const current = useMemo(
+    () => (version >= 0 ? findLetter(navigation.selection) : null),
+    [navigation.selection, version],
+  );
+  const actions = useLetterActions({
+    current,
+    selection: navigation.selection,
+    refresh,
+    closeDetail: navigation.closeDetail,
+    closeMenu: () => menus.letter.setOpen(false),
+    dialog,
+    setDialog,
+    setAlert,
+  });
+  const view =
+    version >= 0
+      ? buildReaderView({
+          current,
+          selection: navigation.selection,
+          alert,
+          reported: actions.reported,
+          userName,
+        })
+      : null;
+
+  return {
+    navigation,
+    menus,
+    lists: useLists(data, unread),
+    currentCode: view?.code,
+    view,
+    reader: actions.reader,
+    dialogs: actions.dialogs,
+  };
+}
+
+export type LetterboxState = ReturnType<typeof useLetterbox>;

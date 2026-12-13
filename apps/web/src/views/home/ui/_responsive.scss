@@ -1,0 +1,274 @@
+@media (width <= 640px) {
+  .momentGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .moment {
+    align-items: center;
+    padding: 16px 8px;
+    text-align: center;
+  }
+
+  .momentIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .momentSvg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .momentWhen {
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+
+  .momentTitle {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .momentBody,
+  .momentFoot {
+    display: none;
+  }
+
+  .notelets {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    margin: 32px 0 -16px;
+  }
+
+  .notelet,
+  .notelet1,
+  .notelet2,
+  .notelet3 {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 72%;
+    padding: 16px 18px;
+    translate: none;
+  }
+
+  .notelet1 {
+    align-self: flex-start;
+    rotate: -4deg;
+  }
+
+  .notelet2 {
+    z-index: 2;
+    align-self: flex-end;
+    margin-top: -34px;
+    rotate: 3deg;
+  }
+
+  .notelet3 {
+    z-index: 3;
+    align-self: flex-start;
+    margin-top: -34px;
+    margin-left: 8%;
+    rotate: -2deg;
+  }
+
+  .noteletText {
+    font-size: 15px;
+  }
+
+  .wayGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .way {
+    flex-direction: column;
+    min-height: 0;
+    padding: 18px 12px;
+    overflow: hidden;
+  }
+
+  .wayChips {
+    gap: 6px;
+  }
+
+  .chip {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .chipSub {
+    font-size: 11px;
+  }
+
+  .wayTitle {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .wayBody {
+    margin-top: 8px;
+    font-size: 12px;
+    word-break: keep-all;
+  }
+
+  .wayList {
+    display: none;
+  }
+
+  .way .phone {
+    align-self: center;
+    margin: auto 0 0;
+    font-size: 6px;
+  }
+
+  .heroActions {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .heroActions .pill {
+    flex: 1;
+    width: auto;
+    max-width: 180px;
+    height: 52px;
+    padding: 0 10px;
+    font-size: 16px;
+  }
+
+  .heroActions .pillGhost {
+    font-size: 14px;
+  }
+
+  .board {
+    height: auto;
+    padding: 84px 16px 64px;
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+
+  .note {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 96px;
+    padding: 10px 9px;
+  }
+
+  .note:nth-child(n + 7) {
+    display: none;
+  }
+
+  .note:nth-child(3n + 1) {
+    transform: rotate(-3deg);
+  }
+
+  .note:nth-child(3n + 2) {
+    transform: rotate(2deg);
+  }
+
+  .note:nth-child(3n) {
+    transform: rotate(-1deg);
+  }
+
+  .noteText {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .noteName {
+    font-size: 10px;
+  }
+
+  .boardTitle {
+    top: 24px;
+    max-width: calc(100% - 32px);
+    padding: 10px 18px;
+    font-size: 15px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .boardPlane {
+    display: none;
+  }
+
+  .boardPeople {
+    bottom: 20px;
+    left: 16px;
+    font-size: 13px;
+  }
+
+  .feat {
+    grid-template-columns: 1fr;
+  }
+
+  .featTitle {
+    margin-top: 8px;
+    font-size: 16px;
+  }
+
+  .featBody {
+    grid-column: 1;
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  .section {
+    padding: 64px 20px 72px;
+  }
+
+  .feats {
+    display: none;
+  }
+
+  .scenes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 12px;
+  }
+
+  .scene .phoneSmall {
+    font-size: 8px;
+  }
+
+  .sceneTitle {
+    font-size: 16px;
+  }
+
+  .sceneBody {
+    font-size: 13px;
+  }
+
+  .sceneLink {
+    display: none;
+  }
+
+  .heroBody,
+  .outroLead {
+    text-shadow: 0 1px 2px color-mix(in sRGB, var(--home-ink) 18%, transparent);
+  }
+
+  .outroInner {
+    align-items: center;
+    text-align: center;
+  }
+
+  .outroCopy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}

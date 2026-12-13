@@ -1,0 +1,30 @@
+.paperNote[data-size='s'] .paperNoteText,
+.paperNote[data-size='s'] .paperEditorText {
+  font-size: 13px;
+}
+
+.paperNote[data-size='l'] .paperNoteText,
+.paperNote[data-size='l'] .paperEditorText {
+  font-size: 21px;
+  line-height: 1.45;
+}
+
+.paperNote[data-style='text'][data-color='yellow'] .paperNoteText {
+  color: var(--note-ink-yellow);
+}
+
+.paperNote[data-style='text'][data-color='pink'] .paperNoteText {
+  color: var(--note-ink-pink);
+}
+
+.paperNote[data-style='text'][data-color='blue'] .paperNoteText {
+  color: var(--note-ink-blue);
+}
+
+.paperNote[data-style='text'][data-color='green'] .paperNoteText {
+  color: var(--note-ink-green);
+}
+
+.paperNote[data-style='text'][data-color='purple'] .paperNoteText {
+  color: var(--note-ink-purple);
+}

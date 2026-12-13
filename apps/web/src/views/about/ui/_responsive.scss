@@ -1,0 +1,57 @@
+@media (width <= 1080px) {
+  .about {
+    grid-template-columns: minmax(0, 680px);
+    justify-content: center;
+  }
+
+  .aboutToc {
+    display: none;
+  }
+
+  .aboutHero,
+  .aboutSection,
+  .aboutPart,
+  .aboutTmi,
+  .aboutCta {
+    grid-column: 1;
+  }
+}
+
+@container (width <= 600px) {
+  .about {
+    padding: 0 20px 32px;
+  }
+
+  .aboutTmi {
+    margin: 0 0 24px;
+  }
+
+  .aboutShotsPair,
+  .aboutTmiGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .aboutHero {
+    padding: 48px 0 36px;
+  }
+
+  .aboutTitle {
+    font-size: 30px;
+  }
+
+  .aboutLead {
+    font-size: 16px;
+  }
+
+  .aboutText {
+    font-size: 16px;
+  }
+
+  .aboutChanges {
+    grid-template-columns: 1fr;
+  }
+
+  .aboutHeroPlane {
+    width: 170px;
+  }
+}

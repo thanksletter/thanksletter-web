@@ -1,0 +1,66 @@
+'use client';
+
+import { useState } from 'react';
+
+import { useAnswerRequest } from '@/features/answer-friend-request';
+import { useMemoEditor } from '@/features/edit-friend-memo';
+import { useUnfriend } from '@/features/unfriend';
+
+import type { FriendsApi } from './friends-context';
+import { useFriendAdd } from './use-friend-add';
+import { useFriendMenu } from './use-friend-menu';
+import { useFriends } from './use-friends';
+import { useRequestDetail } from './use-request-detail';
+import { useRequestsView } from './use-requests-view';
+
+export function useFriendsPage() {
+  const data = useFriends();
+  const [notice, setNotice] = useState('');
+  const [unfriendOpen, setUnfriendOpen] = useState(false);
+  const requestsView = useRequestsView();
+  const actions = useAnswerRequest({
+    notify: setNotice,
+    onRequestsEmpty: requestsView.closeIfOpen,
+  });
+  const unfriendFriend = useUnfriend();
+  const memo = useMemoEditor(() => setNotice('설명을 저장했어요.'));
+  const menu = useFriendMenu();
+  const detail = useRequestDetail();
+  const add = useFriendAdd(data?.invite ?? null);
+
+  const api: FriendsApi = {
+    menu,
+    memoOf: memo.memoOf,
+    onUnfriend: () => {
+      menu.close();
+      setUnfriendOpen(true);
+    },
+    onEditMemo: (friend) => {
+      menu.close();
+      memo.start(friend);
+    },
+    onOpenRequest: detail.show,
+    onAccept: actions.accept,
+    onReject: actions.reject,
+  };
+
+  const unfriend = {
+    open: unfriendOpen,
+    name: menu.friend?.name ?? '',
+    close: () => setUnfriendOpen(false),
+    confirm: () => {
+      setUnfriendOpen(false);
+      if (menu.friend) unfriendFriend(menu.friend);
+    },
+  };
+
+  const decide = (decision: 'accept' | 'reject' | 'block') => {
+    detail.close();
+    if (!detail.request) return;
+    if (decision === 'accept') actions.accept(detail.request);
+    if (decision === 'reject') actions.reject(detail.request);
+    if (decision === 'block') actions.blockRequest(detail.request);
+  };
+
+  return { data, notice, requestsView, api, memo, detail, decide, add, unfriend };
+}

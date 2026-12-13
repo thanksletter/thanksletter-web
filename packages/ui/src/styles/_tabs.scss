@@ -1,0 +1,27 @@
+.tabs {
+  display: flex;
+  gap: 20px;
+  padding: 0 var(--app-gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 44px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+
+.tabCount {
+  font-size: 13px;
+  color: var(--blue);
+}

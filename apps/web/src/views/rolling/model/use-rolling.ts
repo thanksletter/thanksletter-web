@@ -1,0 +1,79 @@
+import { useEffectEvent, useLayoutEffect, useState } from 'react';
+
+import { useShareLink } from '@/features/share-rolling-paper';
+
+import { COACH_KEY, WELCOME_KEY } from './constants';
+import { writeFlag } from './paper-texts';
+import { useCreateForm } from './use-create-form';
+import { useDialogs } from './use-dialogs';
+import { useHubActions } from './use-hub-actions';
+import { useMembers } from './use-members';
+import { useMounted } from './use-mounted';
+import { useNoteActions } from './use-note-actions';
+import { useNoteEditor } from './use-note-editor';
+import { useNotice } from './use-notice';
+import { usePaperCamera } from './use-paper-camera';
+import { usePaperKeys } from './use-paper-keys';
+import { usePaperMenus } from './use-paper-menus';
+import { usePaperNavigation } from './use-paper-navigation';
+import { usePaperState } from './use-paper-state';
+import { useSettingsForm } from './use-settings-form';
+import { useViewportGestures } from './use-viewport-gestures';
+
+export function useRolling() {
+  const ready = useMounted();
+  const { notice, showNotice: notify } = useNotice();
+  const dialogs = useDialogs();
+  const menus = usePaperMenus();
+  const cameraApi = usePaperCamera();
+  const state = usePaperState(ready);
+  const editor = useNoteEditor(cameraApi.camera, state, notify);
+  const navigation = usePaperNavigation({ state, editor, menus, dialogs, notify });
+  const actions = useNoteActions({ state, dialogs, navigation, notify });
+  const gestures = useViewportGestures({ cameraApi, state, editor, actions, notify });
+  const createForm = useCreateForm({ state, dialogs, menus, navigation, notify });
+  const settings = useSettingsForm({ state, dialogs, menus, notify });
+  const members = useMembers({ state, dialogs, menus, navigation, notify });
+  const share = useShareLink(state.access, notify);
+  const hub = useHubActions(navigation);
+  const [wide, setWide] = useState(false);
+  usePaperKeys({ cameraApi, state, editor, menus, actions });
+
+  const fitNow = useEffectEvent(() => cameraApi.fit(state.notes));
+  useLayoutEffect(() => {
+    if (state.fitToken) fitNow();
+  }, [state.fitToken]);
+
+  return {
+    ready,
+    notice,
+    dialogs,
+    menus,
+    cameraApi,
+    state,
+    editor,
+    navigation,
+    actions,
+    gestures,
+    createForm,
+    settings,
+    members,
+    share,
+    hub,
+    wide,
+    toggleWide: () => {
+      setWide((current) => !current);
+      state.requestFit();
+    },
+    closeWelcome: () => {
+      writeFlag(WELCOME_KEY);
+      state.setWelcome(false);
+    },
+    closeCoach: () => {
+      writeFlag(COACH_KEY);
+      state.setCoach(false);
+    },
+  };
+}
+
+export type Rolling = ReturnType<typeof useRolling>;

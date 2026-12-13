@@ -1,0 +1,50 @@
+.giftBarTop {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--app-topbar-height);
+}
+
+.giftBrand {
+  font-size: 17px;
+}
+
+.giftMenu {
+  position: relative;
+}
+
+.giftMore {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  margin-right: -10px;
+  color: var(--ink-3);
+}
+
+.giftMenuList {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 5;
+  width: 140px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.giftMenuItem {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  font-size: 15px;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.giftMenuItem.danger {
+  color: var(--red);
+}

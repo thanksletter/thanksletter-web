@@ -1,0 +1,42 @@
+.aboutTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.aboutTimelineItem {
+  position: relative;
+  padding: 0 0 28px 28px;
+  border-left: 2px dotted var(--brand-sky);
+}
+
+.aboutTimelineItem:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.aboutTimelineItem::before {
+  position: absolute;
+  top: 4px;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--brand-sky);
+  border-radius: 50%;
+  background: var(--white);
+  content: '';
+}
+
+.aboutTimelineItem:last-child::before {
+  border-color: var(--brand-sky-deep);
+  background: var(--brand-sky-deep);
+}
+
+.aboutTimelineTitle,
+.aboutChangeTitle {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}

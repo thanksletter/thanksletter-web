@@ -1,0 +1,58 @@
+.paperTools .paperIconBtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.paperTools .paperIconBtn .paperIcon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .paperTools .paperIconBtn:hover {
+    background: var(--line);
+  }
+}
+
+@media (width < 1024px) {
+  .paperWide {
+    display: none;
+  }
+}
+
+.paperTools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.hubView .paperTools {
+  display: none;
+}
+
+@container (width <= 600px) {
+  .paperBar {
+    height: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+
+  .paperActions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    z-index: 5;
+    width: auto;
+    pointer-events: none;
+  }
+
+  .paperActions > * {
+    pointer-events: auto;
+  }
+}

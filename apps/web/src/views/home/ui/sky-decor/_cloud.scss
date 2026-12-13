@@ -1,0 +1,26 @@
+.cloud {
+  position: absolute;
+  width: 160px;
+  height: 90px;
+  pointer-events: none;
+}
+
+.cloud::before,
+.cloud::after {
+  position: absolute;
+  border-radius: 50%;
+  background: color-mix(in sRGB, var(--white) 85%, transparent);
+  content: '';
+}
+
+.cloud::before {
+  inset: 30px 0 0;
+}
+
+.cloud::after {
+  top: 0;
+  left: 30px;
+  width: 70px;
+  height: 70px;
+  box-shadow: 45px 10px 0 -5px color-mix(in sRGB, var(--white) 85%, transparent);
+}

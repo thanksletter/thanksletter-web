@@ -1,0 +1,20 @@
+.aboutApp {
+  background: var(--white);
+  overflow: visible;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+}
+
+.aboutHero,
+.aboutSection,
+.aboutPart,
+.aboutTmi,
+.aboutCta {
+  grid-column: 2;
+}

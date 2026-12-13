@@ -1,0 +1,31 @@
+.question {
+  margin-bottom: 40px;
+}
+
+.questionTitle {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.question .remain {
+  margin: -8px 0 16px;
+}
+
+.questionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.questionLabel {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}

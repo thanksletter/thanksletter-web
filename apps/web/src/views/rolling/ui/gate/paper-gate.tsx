@@ -1,0 +1,38 @@
+import { buttonClass, LockIcon, PersonAvatar, ui } from '@thanksletter/ui';
+import { classNames as cx } from '@thanksletter/utils';
+import Link from 'next/link';
+
+import { routes } from '@/shared/config/routes';
+
+import { gateText } from '../../model/paper-texts';
+import { useRollingContext } from '../../model/rolling-context';
+import styles from '../rolling.module.scss';
+import { GateLoginLink } from './gate-login-link';
+import { GateTitle } from './gate-title';
+
+export function PaperGate() {
+  const { navigation } = useRollingContext();
+  const { gate } = navigation;
+  const text = gate ? gateText(gate) : null;
+  const joining = gate?.kind === 'join';
+  return (
+    <section className={styles.paperGate} data-state={gate?.kind ?? 'login'} hidden={!gate}>
+      <div className={styles.paperGateCard}>
+        <PersonAvatar
+          name={gate?.owner?.name ?? '민'}
+          tone={gate?.owner?.tone ?? 4}
+          className={styles.paperGateAvatar}
+        />
+        <span className={cx(ui.stateMark, styles.paperGateLock)} aria-hidden="true">
+          <LockIcon />
+        </span>
+        <GateTitle lead={text?.lead ?? ''} tail={text?.tail ?? null} />
+        <p className={styles.paperGateBody}>{text?.body}</p>
+        <GateLoginLink hidden={joining} />
+        <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
+          Thanks Letter 둘러보기
+        </Link>
+      </div>
+    </section>
+  );
+}

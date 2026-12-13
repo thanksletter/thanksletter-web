@@ -1,0 +1,11 @@
+.screenBtn {
+  display: grid;
+  place-items: center;
+  height: 2.75em;
+  margin-top: auto;
+  border-radius: 0.6em;
+  background: var(--home-sky-deep);
+  font-size: 0.875em;
+  font-weight: 700;
+  color: var(--white);
+}

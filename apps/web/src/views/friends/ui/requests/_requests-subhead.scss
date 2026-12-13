@@ -1,0 +1,18 @@
+.peopleSubhead {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 12px -12px 4px;
+}
+
+.peopleSubheadBack {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+}
+
+.peopleSubheadTitle {
+  font-size: 17px;
+  font-weight: 700;
+}

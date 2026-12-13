@@ -1,0 +1,48 @@
+.paperSwatches {
+  display: flex;
+  gap: 6px;
+}
+
+.paperSwatch {
+  width: 24px;
+  height: 24px;
+  border: 1px solid color-mix(in sRGB, var(--black) 8%, transparent);
+  border-radius: 50%;
+  background: var(--note-yellow);
+}
+
+.paperSwatch[data-color='pink'] {
+  background: var(--note-pink);
+}
+
+.paperSwatch[data-color='blue'] {
+  background: var(--note-blue);
+}
+
+.paperSwatch[data-color='green'] {
+  background: var(--note-green);
+}
+
+.paperSwatch[data-color='purple'] {
+  background: var(--note-purple);
+}
+
+.paperSwatch[data-color='white'] {
+  background: var(--white);
+}
+
+.paperSwatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--white),
+    0 0 0 4px var(--blue);
+}
+
+.paperEditorActions {
+  display: flex;
+  gap: 8px;
+}
+
+.paperEditorCount {
+  font-size: 12px;
+  color: var(--ink-4);
+}

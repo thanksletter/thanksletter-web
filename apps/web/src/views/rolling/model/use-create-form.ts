@@ -1,0 +1,101 @@
+import { readErrorMessage } from '@thanksletter/api';
+import { useState } from 'react';
+
+import { type Friend, readFriends } from '@/entities/friend';
+import { DEFAULT_BG, MINE, type PaperBg } from '@/entities/rolling-paper';
+import { type PaperKind, useCreateRollingPaper } from '@/features/create-rolling-paper';
+
+import type { Dialogs } from './use-dialogs';
+import type { PaperMenus } from './use-paper-menus';
+import type { PaperNavigation } from './use-paper-navigation';
+import type { PaperState } from './use-paper-state';
+
+type CreateDeps = {
+  state: PaperState;
+  dialogs: Dialogs;
+  menus: PaperMenus;
+  navigation: PaperNavigation;
+  notify: (text: string) => void;
+};
+
+const PASSWORD_PATTERN = /^(\d{4})?$/;
+
+export function useCreateForm({ state, dialogs, menus, navigation, notify }: CreateDeps) {
+  const createGroupPaper = useCreateRollingPaper();
+  const [kind, setKindState] = useState<PaperKind>('solo');
+  const [exists, setExists] = useState(true);
+  const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
+  const [password, setPasswordState] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [background, setBackground] = useState<PaperBg>(DEFAULT_BG);
+
+  function setKind(next: PaperKind) {
+    setKindState(next);
+    setExists(next === 'solo' && state.papers.some((paper) => paper.key === MINE));
+  }
+
+  function open() {
+    menus.setPaperMenu(false);
+    setName('');
+    setDesc('');
+    setPasswordState('');
+    setPicked([]);
+    setBackground({ ...DEFAULT_BG });
+    setFriends(readFriends().friends);
+    setKind('solo');
+    dialogs.openDialog('group');
+  }
+
+  function togglePick(id: string, checked: boolean) {
+    setPicked((current) =>
+      checked
+        ? [...current.filter((item) => item !== id), id]
+        : current.filter((item) => item !== id),
+    );
+  }
+
+  async function submit() {
+    if (kind === 'solo') return;
+    const created = await createGroupPaper
+      .mutateAsync({
+        name: name.trim(),
+        background,
+        password,
+        desc,
+      })
+      .catch((error: unknown) => {
+        notify(readErrorMessage(error));
+        return null;
+      });
+    if (!created) return;
+    dialogs.closeDialog('group');
+    navigation.loadPaper(created.groupId, 'push');
+    notify(created.message);
+  }
+
+  const canCreate = kind === 'group' && Boolean(name.trim()) && PASSWORD_PATTERN.test(password);
+
+  return {
+    kind,
+    setKind,
+    exists,
+    name,
+    setName,
+    desc,
+    setDesc,
+    password,
+    setPassword: (value: string) => setPasswordState(value.replace(/\D/g, '').slice(0, 4)),
+    picked,
+    togglePick,
+    friends,
+    background,
+    setBackground,
+    canCreate,
+    open,
+    submit: () => void submit(),
+  };
+}
+
+export type CreateForm = ReturnType<typeof useCreateForm>;

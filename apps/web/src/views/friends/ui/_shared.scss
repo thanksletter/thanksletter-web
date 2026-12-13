@@ -1,0 +1,48 @@
+.peopleMain {
+  overflow-y: auto;
+  background: var(--background-subtle);
+}
+
+.people {
+  width: calc(100% - 48px);
+  max-width: var(--app-panel-width);
+  margin: var(--app-panel-gap) auto 64px;
+  padding: 28px var(--app-panel-inset) 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}
+
+.peopleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.peopleTitle {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.peoplePanel {
+  display: none;
+}
+
+.people:not([data-view]) .peopleFriends,
+.people[data-view='requests'] .peopleRequestsAll {
+  display: block;
+}
+
+.peopleSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.peopleLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
