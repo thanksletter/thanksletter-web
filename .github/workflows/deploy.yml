@@ -90,5 +90,5 @@ jobs:
           SLACK_WEBHOOK: ${{ github.ref_name == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
           GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FAILURE_MESSAGE: '❌ [TL Web] Deploy failed'
-          LOG_LABEL: View failure logs
+          FAILURE_MESSAGE: '❌ [TL Web] 배포 실패'
+          LOG_LABEL: 로그 보기
