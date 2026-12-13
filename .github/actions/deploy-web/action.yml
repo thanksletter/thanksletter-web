@@ -1,5 +1,5 @@
 name: deploy-web
-description: 웹 이미지를 빌드해 ECR에 올리고 ECS 서비스에 배포합니다.
+description: Build the web image, push it to ECR, and deploy it to the ECS service.
 
 inputs:
   stage:
@@ -27,7 +27,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: 설정값 확인
+    - name: Check settings
       shell: bash
       env:
         PREFIX: ${{ inputs.config-prefix }}
@@ -44,7 +44,7 @@ runs:
         [ -n "$ECS_SERVICE" ] || missing+=("vars.${PREFIX}_ECS_SERVICE")
         [ "$HAS_ROLE" = "true" ] || missing+=("secrets.${PREFIX}_DEPLOY_ROLE_ARN")
         if [ ${#missing[@]} -gt 0 ]; then
-          echo "::error::설정값이 없습니다: ${missing[*]}"
+          echo "::error::Missing settings: ${missing[*]}"
           exit 1
         fi
     - uses: aws-actions/configure-aws-credentials@v4
@@ -55,8 +55,28 @@ runs:
         mask-aws-account-id: true
     - id: ecr
       uses: aws-actions/amazon-ecr-login@v2
-    - uses: docker/setup-buildx-action@v3
-    - name: 이미지 빌드와 푸시
+    - id: buildx
+      uses: docker/setup-buildx-action@v3
+    - id: build-cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          build-cache/pnpm
+          build-cache/next
+        key: web-build-cache-${{ inputs.stage }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        restore-keys: |
+          web-build-cache-${{ inputs.stage }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          web-build-cache-${{ inputs.stage }}-
+    - uses: reproducible-containers/buildkit-cache-dance@v3
+      with:
+        builder: ${{ steps.buildx.outputs.name }}
+        cache-map: |
+          {
+            "build-cache/pnpm": { "target": "/pnpm/store", "id": "pnpm" },
+            "build-cache/next": { "target": "/repo/apps/web/.next/cache", "id": "next" }
+          }
+        skip-extraction: ${{ steps.build-cache.outputs.cache-hit }}
+    - name: Build and push image
       uses: docker/build-push-action@v6
       with:
         context: .
@@ -69,11 +89,11 @@ runs:
           APP_VERSION=${{ github.sha }}
           THANKSLETTER_API_URL=${{ inputs.api-url }}
         cache-from: type=gha,scope=web-${{ inputs.stage }}
-        cache-to: type=gha,scope=web-${{ inputs.stage }},mode=max
+        cache-to: type=gha,scope=web-${{ inputs.stage }},mode=min
     - uses: actions/setup-node@v4
       with:
         node-version: 24
-    - name: ECS 롤링 배포
+    - name: ECS rolling deploy
       shell: bash
       env:
         ECS_CLUSTER: ${{ inputs.ecs-cluster }}

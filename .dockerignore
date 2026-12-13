@@ -2,6 +2,8 @@
 .github
 .idea
 .vscode
+build-cache
+scratch
 .turbo
 **/node_modules
 **/.next
