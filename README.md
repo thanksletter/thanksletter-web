@@ -14,5 +14,3 @@
 </div>
 
 <br/><br/>
-
-# thanksletter-web
