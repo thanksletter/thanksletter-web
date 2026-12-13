@@ -1,24 +1,24 @@
 'use client';
 
+import { readErrorMessage } from '@thanksletter/api';
+import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { agreedTerms } from '@/entities/user';
 import { agreeToTerms } from '@/features/agree-terms';
-import { returnAfterLogin, signIn } from '@/features/login';
+import { returnAfterLogin, signIn, startKakaoLogin } from '@/features/login';
 import { routes } from '@/shared/config/routes';
 
-const NEXT = `${routes.verify}?from=signup`;
+const DEMO_NAME = '채원';
+
+const isSuspendedDemo = () => new URLSearchParams(location.search).get('demo') === 'suspended';
 
 export function useLogin() {
   const router = useRouter();
-  const nameRef = useRef<HTMLInputElement>(null);
-  const demoApplied = useRef(false);
+  const toast = useToast();
+  const starting = useRef(false);
   const [termsOpen, setTermsOpen] = useState(false);
-  const [kakaoOpen, setKakaoOpen] = useState(false);
-  const [name, setName] = useState('채원');
-  const [agree, setAgree] = useState(true);
-  const [suspended, setSuspended] = useState(false);
 
   useEffect(() => {
     const next = new URLSearchParams(location.search).get('next');
@@ -26,51 +26,34 @@ export function useLogin() {
   }, []);
 
   useEffect(() => {
-    if (!kakaoOpen || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    nameRef.current?.focus();
-    nameRef.current?.select();
-  }, [kakaoOpen]);
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) starting.current = false;
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
-  const openKakao = () => {
-    if (!demoApplied.current) {
-      demoApplied.current = true;
-      setSuspended(new URLSearchParams(location.search).get('demo') === 'suspended');
+  const goKakao = () => {
+    if (isSuspendedDemo()) {
+      signIn(DEMO_NAME, true);
+      router.push(routes.suspended);
+      return;
     }
-    setKakaoOpen(true);
+    if (starting.current) return;
+    starting.current = true;
+    startKakaoLogin().catch((error: unknown) => {
+      starting.current = false;
+      toast.show(readErrorMessage(error));
+    });
   };
 
-  const start = () => (agreedTerms() ? openKakao() : setTermsOpen(true));
+  const start = () => (agreedTerms() ? goKakao() : setTermsOpen(true));
 
   const agreeTerms = () => {
     agreeToTerms();
     setTermsOpen(false);
-    openKakao();
+    goKakao();
   };
 
-  const submit = () => {
-    signIn(name, suspended);
-    if (suspended) {
-      router.push(routes.suspended);
-      return;
-    }
-    router.replace(NEXT);
-  };
-
-  return {
-    nameRef,
-    termsOpen,
-    closeTerms: () => setTermsOpen(false),
-    agreeTerms,
-    kakaoOpen,
-    closeKakao: () => setKakaoOpen(false),
-    start,
-    name,
-    setName,
-    agree,
-    setAgree,
-    suspended,
-    setSuspended,
-    canSubmit: Boolean(name.trim()) && agree,
-    submit,
-  };
+  return { termsOpen, closeTerms: () => setTermsOpen(false), agreeTerms, start };
 }

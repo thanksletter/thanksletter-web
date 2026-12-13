@@ -1,3 +1,4 @@
+export { fetchMe, logoutSession, requestLoginUrl } from './api/auth-api';
 export { clearAll } from './api/demo-clear-all';
 export { clearReturnTo, setReturnTo, takeReturnTo } from './api/demo-return-to';
 export {
@@ -20,5 +21,7 @@ export { clearSuspension, readSuspension, saveAppeal, suspend } from './api/demo
 export { agreedTerms, saveTerms } from './api/demo-terms';
 export { clearUser, isSignedIn, readUser, saveUser } from './api/demo-user';
 export { isVerified, markVerified } from './api/demo-verified';
+export { hasLoginPending, markLoginPending, takeLoginPending } from './api/login-pending';
 export { demoSuspension, type Suspension } from './model/suspension';
 export { useDemoSession } from './model/use-demo-session';
+export type { UserProfile } from './model/user-profile';
