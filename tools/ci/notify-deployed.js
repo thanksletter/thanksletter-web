@@ -5,9 +5,9 @@ const { GITHUB_SHA: sha, IMAGE_TAG: imageTag, RUN_URL: runUrl } = process.env;
 run(async () => {
   const change = await findChange(sha);
   await sendSlack([
-    '*✅ [TL Web] 배포 완료*',
+    '*✅ [TL Web] Deploy completed*',
     `<${change.url}|${change.title}>`,
-    `> 이미지 태그 \`${imageTag}\` · <${runUrl}|실행 로그 확인>`,
+    `> Image tag \`${imageTag}\` · <${runUrl}|View run logs>`,
   ]);
-  console.log('Slack 전송 완료: 배포');
+  console.log('Slack message sent: deploy');
 });

@@ -41,13 +41,13 @@ function requireSettings() {
   })
     .filter(([, value]) => !value)
     .map(([key]) => key);
-  if (missing.length > 0) throw new Error(`배포 설정값이 없습니다: ${missing.join(', ')}`);
+  if (missing.length > 0) throw new Error(`Missing deploy settings: ${missing.join(', ')}`);
 }
 
 function registerTaskDefinition() {
   const { taskDefinition } = aws(['ecs', 'describe-task-definition', '--task-definition', family]);
   const container = taskDefinition.containerDefinitions.find((item) => item.name === containerName);
-  if (!container) throw new Error(`작업 정의에 ${containerName} 컨테이너가 없습니다.`);
+  if (!container) throw new Error(`Task definition has no ${containerName} container.`);
   container.image = image;
   const input = Object.fromEntries(
     REGISTER_KEYS.filter((key) => taskDefinition[key] !== undefined).map((key) => [
@@ -78,22 +78,23 @@ async function waitForRollout(taskDefinitionArn) {
     const deployment = services[0].deployments.find(
       (item) => item.taskDefinition === taskDefinitionArn,
     );
-    if (!deployment) throw new Error('새 배포가 취소되고 이전 버전으로 되돌아갔습니다.');
+    if (!deployment)
+      throw new Error('New deployment was canceled and rolled back to the previous version.');
     console.log(
-      `배포 상태: ${deployment.rolloutState} (실행 ${deployment.runningCount}/${deployment.desiredCount})`,
+      `Deploy status: ${deployment.rolloutState} (running ${deployment.runningCount}/${deployment.desiredCount})`,
     );
     if (deployment.rolloutState === 'COMPLETED') return;
     if (deployment.rolloutState === 'FAILED')
-      throw new Error(`배포에 실패했습니다: ${deployment.rolloutStateReason}`);
+      throw new Error(`Deploy failed: ${deployment.rolloutStateReason}`);
     await sleep(POLL_INTERVAL_MS);
   }
-  throw new Error('배포가 제한 시간 안에 완료되지 않았습니다.');
+  throw new Error('Deploy did not complete within the time limit.');
 }
 
 run(async () => {
   requireSettings();
   const taskDefinitionArn = registerTaskDefinition();
-  console.log(`작업 정의 등록 완료: ${taskDefinitionArn.split('/').pop()}`);
+  console.log(`Task definition registered: ${taskDefinitionArn.split('/').pop()}`);
   aws([
     'ecs',
     'update-service',
@@ -105,5 +106,5 @@ run(async () => {
     taskDefinitionArn,
   ]);
   await waitForRollout(taskDefinitionArn);
-  console.log('배포 완료');
+  console.log('Deploy completed');
 });
