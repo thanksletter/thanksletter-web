@@ -2,7 +2,7 @@ name: deploy
 
 on:
   push:
-    branches: [dev, main]
+    branches: [dev]
   workflow_dispatch:
 
 concurrency:
@@ -15,41 +15,53 @@ permissions:
 
 jobs:
   check:
-    if: ${{ github.ref_name == 'dev' || github.ref_name == 'main' }}
+    if: ${{ github.ref_name == 'dev' }}
     uses: ./.github/workflows/check.yml
     secrets: inherit
 
-  image:
+  deploy:
     needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
     env:
-      STAGE: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
-      VAR_PREFIX: ${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}
+      STAGE: dev
       AWS_REGION: ${{ vars.AWS_REGION }}
-      ECR_REPOSITORY: ${{ github.ref_name == 'main' && vars.PROD_ECR_REPOSITORY || vars.DEV_ECR_REPOSITORY }}
-      THANKSLETTER_API_URL: ${{ github.ref_name == 'main' && vars.PROD_THANKSLETTER_API_URL || vars.DEV_THANKSLETTER_API_URL }}
-      SLACK_WEBHOOK: ${{ github.ref_name == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+      ECS_SERVICE: ${{ vars.DEV_ECS_SERVICE }}
+      ECS_TASK_FAMILY: ${{ vars.DEV_ECS_SERVICE }}
+      ECS_CONTAINER: web
+      THANKSLETTER_API_URL: ${{ vars.DEV_THANKSLETTER_API_URL }}
+      IMAGE_TAG: dev-${{ github.sha }}
+      SLACK_WEBHOOK: ${{ secrets.DEV_DEPLOY_WEBHOOK }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: 설정값 확인
         env:
-          HAS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
+          HAS_ROLE: ${{ secrets.DEV_DEPLOY_ROLE_ARN != '' }}
         run: |
           missing=()
           [ -n "$AWS_REGION" ] || missing+=("vars.AWS_REGION")
-          [ -n "$ECR_REPOSITORY" ] || missing+=("vars.${VAR_PREFIX}_ECR_REPOSITORY")
-          [ -n "$THANKSLETTER_API_URL" ] || missing+=("vars.${VAR_PREFIX}_THANKSLETTER_API_URL")
-          [ "$HAS_ACCESS_KEY" = "true" ] || missing+=("secrets.AWS_ACCESS_KEY_ID, secrets.AWS_SECRET_ACCESS_KEY")
+          [ -n "$ECR_REPOSITORY" ] || missing+=("vars.ECR_REPOSITORY")
+          [ -n "$ECS_CLUSTER" ] || missing+=("vars.ECS_CLUSTER")
+          [ -n "$ECS_SERVICE" ] || missing+=("vars.DEV_ECS_SERVICE")
+          [ "$HAS_ROLE" = "true" ] || missing+=("secrets.DEV_DEPLOY_ROLE_ARN")
           if [ ${#missing[@]} -gt 0 ]; then
             echo "::error::설정값이 없습니다: ${missing[*]}"
             exit 1
           fi
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ secrets.DEV_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 1800
+          mask-aws-account-id: true
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
       - uses: docker/setup-buildx-action@v3
@@ -58,8 +70,10 @@ jobs:
         with:
           context: .
           file: apps/web/Dockerfile
+          platforms: linux/amd64
+          provenance: false
           push: true
-          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
           build-args: |
             APP_VERSION=${{ github.sha }}
             THANKSLETTER_API_URL=${{ env.THANKSLETTER_API_URL }}
@@ -68,28 +82,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Image Push Slack Notify
-        run: node tools/ci/notify-image-pushed.js
+      - name: ECS 롤링 배포
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+        run: node tools/ci/deploy-ecs.js
+      - name: Deploy Slack Notify
+        run: node tools/ci/notify-deployed.js
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          IMAGE_TAG: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-  image-failed:
-    needs: image
-    if: ${{ always() && (needs.image.result == 'failure' || needs.image.result == 'cancelled') }}
+  deploy-failed:
+    needs: deploy
+    if: ${{ always() && (needs.deploy.result == 'failure' || needs.deploy.result == 'cancelled') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Image Failure Slack Notify
+      - name: Deploy Failure Slack Notify
         run: node tools/ci/notify-failure.js
         env:
-          SLACK_WEBHOOK: ${{ github.ref_name == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
+          SLACK_WEBHOOK: ${{ secrets.DEV_DEPLOY_WEBHOOK }}
           GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FAILURE_MESSAGE: '❌ [TL Web] 이미지 빌드·푸시 실패'
+          FAILURE_MESSAGE: '❌ [TL Web] 배포 실패'
           LOG_LABEL: 실패 로그 확인
