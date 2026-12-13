@@ -13,7 +13,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:coverage": "turbo run test -- --coverage.enabled --coverage.reporter=lcov",
+    "test:coverage": "turbo run test -- --coverage.enabled --coverage.reporter=lcov --coverage.include='src/**/*.{ts,tsx}'",
     "lint": "pnpm lint:js && pnpm lint:css",
     "lint:js": "eslint . --max-warnings=0",
     "lint:css": "stylelint \"**/*.{css,scss}\" --max-warnings=0",
