@@ -16,5 +16,5 @@ run(async () => {
     `<${change.url}|${change.title}>`,
     `> <${runUrl}|${logLabel}>`,
   ]);
-  console.log('Slack 전송 완료: 검사 실패');
+  console.log(`Slack 전송 완료: ${failureMessage}`);
 });

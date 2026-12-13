@@ -1,0 +1,95 @@
+name: deploy
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    if: ${{ github.ref_name == 'dev' || github.ref_name == 'main' }}
+    uses: ./.github/workflows/check.yml
+    secrets: inherit
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STAGE: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+      VAR_PREFIX: ${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECR_REPOSITORY: ${{ github.ref_name == 'main' && vars.PROD_ECR_REPOSITORY || vars.DEV_ECR_REPOSITORY }}
+      THANKSLETTER_API_URL: ${{ github.ref_name == 'main' && vars.PROD_THANKSLETTER_API_URL || vars.DEV_THANKSLETTER_API_URL }}
+      SLACK_WEBHOOK: ${{ github.ref_name == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 설정값 확인
+        env:
+          HAS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
+        run: |
+          missing=()
+          [ -n "$AWS_REGION" ] || missing+=("vars.AWS_REGION")
+          [ -n "$ECR_REPOSITORY" ] || missing+=("vars.${VAR_PREFIX}_ECR_REPOSITORY")
+          [ -n "$THANKSLETTER_API_URL" ] || missing+=("vars.${VAR_PREFIX}_THANKSLETTER_API_URL")
+          [ "$HAS_ACCESS_KEY" = "true" ] || missing+=("secrets.AWS_ACCESS_KEY_ID, secrets.AWS_SECRET_ACCESS_KEY")
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::설정값이 없습니다: ${missing[*]}"
+            exit 1
+          fi
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - name: 이미지 빌드와 푸시
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+            THANKSLETTER_API_URL=${{ env.THANKSLETTER_API_URL }}
+          cache-from: type=gha,scope=web-${{ env.STAGE }}
+          cache-to: type=gha,scope=web-${{ env.STAGE }},mode=max
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Image Push Slack Notify
+        run: node tools/ci/notify-image-pushed.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IMAGE_TAG: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  image-failed:
+    needs: image
+    if: ${{ always() && (needs.image.result == 'failure' || needs.image.result == 'cancelled') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Image Failure Slack Notify
+        run: node tools/ci/notify-failure.js
+        env:
+          SLACK_WEBHOOK: ${{ github.ref_name == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILURE_MESSAGE: '❌ [TL Web] 이미지 빌드·푸시 실패'
+          LOG_LABEL: 실패 로그 확인

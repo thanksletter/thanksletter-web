@@ -3,8 +3,7 @@ name: check
 on:
   pull_request:
     branches: [dev, main]
-  push:
-    branches: [dev, main]
+  workflow_call:
 
 concurrency:
   group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
@@ -53,12 +52,12 @@ jobs:
         run: pnpm build
       - name: Check Failure Slack Notify
         if: ${{ failure() }}
-        run: node tools/ci/notify-check-failure.js
+        run: node tools/ci/notify-failure.js
         env:
           SLACK_WEBHOOK: ${{ (github.base_ref || github.ref_name) == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
           GITHUB_TOKEN: ${{ github.token }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FAILURE_MESSAGE: '❌ [Web] Format·Lint·Typecheck·Test·Build 검사 실패'
+          FAILURE_MESSAGE: '❌ [TL Web] Format·Lint·Typecheck·Test·Build 검사 실패'
           LOG_LABEL: 실패 로그 확인
