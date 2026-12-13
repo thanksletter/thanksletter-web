@@ -25,6 +25,14 @@ export function useLogin() {
     if (next?.startsWith('/') && !next.startsWith('//')) returnAfterLogin(next);
   }, []);
 
+  useEffect(() => {
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) starting.current = false;
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
+
   const goKakao = () => {
     if (isSuspendedDemo()) {
       signIn(DEMO_NAME, true);

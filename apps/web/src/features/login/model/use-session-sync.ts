@@ -8,7 +8,8 @@ import { useEffect } from 'react';
 import {
   clearUser,
   fetchMe,
-  isVerified,
+  hasLoginPending,
+  isSignedIn,
   takeLoginPending,
   takeReturnTo,
   type UserProfile,
@@ -31,7 +32,7 @@ function takeLoginError() {
 }
 
 function nextAfterLogin(profile: UserProfile) {
-  if (!profile.phoneVerified && !isVerified()) return `${routes.verify}?from=signup`;
+  if (!profile.phoneVerified) return `${routes.verify}?from=signup`;
   return takeReturnTo() ?? routes.home;
 }
 
@@ -45,8 +46,9 @@ export function useSessionSync() {
       takeLoginPending();
       toast.show(loginErrorMessage(loginError));
     }
-    let active = true;
     const stopListening = onSessionExpired(clearUser);
+    if (!isSignedIn() && !hasLoginPending()) return stopListening;
+    let active = true;
     fetchMe()
       .then((profile) => {
         if (!active) return;
