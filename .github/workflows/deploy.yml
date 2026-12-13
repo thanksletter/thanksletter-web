@@ -2,7 +2,7 @@ name: deploy
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
   workflow_dispatch:
 
 concurrency:
@@ -15,86 +15,66 @@ permissions:
 
 jobs:
   check:
-    if: ${{ github.ref_name == 'dev' }}
+    if: ${{ github.ref_name == 'dev' || github.ref_name == 'main' }}
     uses: ./.github/workflows/check.yml
     secrets: inherit
 
-  deploy:
+  deploy-dev:
     needs: check
+    if: ${{ github.ref_name == 'dev' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: read
       id-token: write
-    env:
-      STAGE: dev
-      AWS_REGION: ${{ vars.AWS_REGION }}
-      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
-      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
-      ECS_SERVICE: ${{ vars.DEV_ECS_SERVICE }}
-      ECS_TASK_FAMILY: ${{ vars.DEV_ECS_SERVICE }}
-      ECS_CONTAINER: web
-      THANKSLETTER_API_URL: ${{ vars.DEV_THANKSLETTER_API_URL }}
-      IMAGE_TAG: dev-${{ github.sha }}
-      SLACK_WEBHOOK: ${{ secrets.DEV_DEPLOY_WEBHOOK }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: 설정값 확인
-        env:
-          HAS_ROLE: ${{ secrets.DEV_DEPLOY_ROLE_ARN != '' }}
-        run: |
-          missing=()
-          [ -n "$AWS_REGION" ] || missing+=("vars.AWS_REGION")
-          [ -n "$ECR_REPOSITORY" ] || missing+=("vars.ECR_REPOSITORY")
-          [ -n "$ECS_CLUSTER" ] || missing+=("vars.ECS_CLUSTER")
-          [ -n "$ECS_SERVICE" ] || missing+=("vars.DEV_ECS_SERVICE")
-          [ "$HAS_ROLE" = "true" ] || missing+=("secrets.DEV_DEPLOY_ROLE_ARN")
-          if [ ${#missing[@]} -gt 0 ]; then
-            echo "::error::설정값이 없습니다: ${missing[*]}"
-            exit 1
-          fi
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: ./.github/actions/deploy-web
         with:
-          role-to-assume: ${{ secrets.DEV_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-          role-duration-seconds: 1800
-          mask-aws-account-id: true
-      - id: ecr
-        uses: aws-actions/amazon-ecr-login@v2
-      - uses: docker/setup-buildx-action@v3
-      - name: 이미지 빌드와 푸시
-        uses: docker/build-push-action@v6
+          stage: dev
+          config-prefix: DEV
+          role-arn: ${{ secrets.DEV_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          ecr-repository: ${{ vars.ECR_REPOSITORY }}
+          ecs-cluster: ${{ vars.ECS_CLUSTER }}
+          ecs-service: ${{ vars.DEV_ECS_SERVICE }}
+          api-url: ${{ vars.DEV_THANKSLETTER_API_URL }}
+          slack-webhook: ${{ secrets.DEV_DEPLOY_WEBHOOK }}
+          github-token: ${{ github.token }}
+
+  deploy-prod:
+    needs: check
+    if: ${{ github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: prod
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
         with:
-          context: .
-          file: apps/web/Dockerfile
-          platforms: linux/amd64
-          provenance: false
-          push: true
-          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
-          build-args: |
-            APP_VERSION=${{ github.sha }}
-            THANKSLETTER_API_URL=${{ env.THANKSLETTER_API_URL }}
-          cache-from: type=gha,scope=web-${{ env.STAGE }}
-          cache-to: type=gha,scope=web-${{ env.STAGE }},mode=max
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: ./.github/actions/deploy-web
         with:
-          node-version: 24
-      - name: ECS 롤링 배포
-        env:
-          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
-        run: node tools/ci/deploy-ecs.js
-      - name: Deploy Slack Notify
-        run: node tools/ci/notify-deployed.js
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          stage: prod
+          config-prefix: PROD
+          role-arn: ${{ secrets.PROD_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          ecr-repository: ${{ vars.ECR_REPOSITORY }}
+          ecs-cluster: ${{ vars.ECS_CLUSTER }}
+          ecs-service: ${{ vars.PROD_ECS_SERVICE }}
+          api-url: ${{ vars.PROD_THANKSLETTER_API_URL }}
+          slack-webhook: ${{ secrets.PROD_DEPLOY_WEBHOOK }}
+          github-token: ${{ github.token }}
 
   deploy-failed:
-    needs: deploy
-    if: ${{ always() && (needs.deploy.result == 'failure' || needs.deploy.result == 'cancelled') }}
+    needs: [deploy-dev, deploy-prod]
+    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -107,7 +87,7 @@ jobs:
       - name: Deploy Failure Slack Notify
         run: node tools/ci/notify-failure.js
         env:
-          SLACK_WEBHOOK: ${{ secrets.DEV_DEPLOY_WEBHOOK }}
+          SLACK_WEBHOOK: ${{ github.ref_name == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
           GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           FAILURE_MESSAGE: '❌ [TL Web] 배포 실패'
