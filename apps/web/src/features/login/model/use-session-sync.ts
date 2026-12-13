@@ -12,7 +12,6 @@ import {
   isSignedIn,
   takeLoginPending,
   takeReturnTo,
-  type UserProfile,
 } from '@/entities/user';
 import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
@@ -29,11 +28,6 @@ function takeLoginError() {
   url.searchParams.delete(LOGIN_ERROR_PARAM);
   history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   return code;
-}
-
-function nextAfterLogin(profile: UserProfile) {
-  if (!profile.phoneVerified) return `${routes.verify}?from=signup`;
-  return takeReturnTo() ?? routes.home;
 }
 
 export function useSessionSync() {
@@ -53,7 +47,7 @@ export function useSessionSync() {
       .then((profile) => {
         if (!active) return;
         signIn(profile.nickname, false);
-        if (takeLoginPending()) router.replace(nextAfterLogin(profile));
+        if (takeLoginPending()) router.replace(takeReturnTo() ?? routes.home);
       })
       .catch((error: unknown) => {
         if (active && isUnauthorized(error)) clearUser();

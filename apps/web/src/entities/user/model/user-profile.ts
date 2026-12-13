@@ -4,5 +4,4 @@ export type UserProfile = {
   profileImageUrl: string | null;
   friendListPublic: boolean;
   invitationAutoFriend: boolean;
-  phoneVerified: boolean;
 };
