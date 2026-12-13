@@ -1,10 +1,20 @@
-import { type PaperBg, savePaperBg, savePaperDesc, updateGroup } from '@/entities/rolling-paper';
+import { type PaperBg, type StoredPaper, updatePaper } from '@/entities/rolling-paper';
 
-type PaperChange = { owner: string; rename: string | null; background: PaperBg; desc: string };
+export type PaperChange = {
+  paper: StoredPaper;
+  rename: string | null;
+  background: PaperBg;
+  desc: string;
+};
 
-export function editRollingPaper({ owner, rename, background, desc }: PaperChange) {
-  if (rename) updateGroup(owner, { name: rename });
-  savePaperBg(owner, background);
-  savePaperDesc(owner, desc.trim());
+export const changedFields = ({ paper, rename, background, desc }: PaperChange) => ({
+  name: rename ?? paper.name,
+  desc: desc.trim(),
+  background,
+});
+
+export async function editRollingPaper(change: PaperChange) {
+  const { name, desc, background } = changedFields(change);
+  await updatePaper(change.paper.paperId, { title: name, desc, background });
   return '롤링 페이퍼 설정을 변경했어요.';
 }

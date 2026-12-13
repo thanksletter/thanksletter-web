@@ -1,6 +1,8 @@
+import { readErrorMessage } from '@thanksletter/api';
+
 import type { RollingNote } from '@/entities/rolling-paper';
 import { useDeleteNote } from '@/features/delete-note';
-import { recolorNote } from '@/features/edit-note';
+import { useRecolorNote } from '@/features/edit-note';
 
 import type { Dialogs } from './use-dialogs';
 import type { PaperState } from './use-paper-state';
@@ -9,29 +11,33 @@ type EditDeps = { state: PaperState; dialogs: Dialogs; notify: (text: string) =>
 
 export function useNoteEdits({ state, dialogs, notify }: EditDeps) {
   const deleteNote = useDeleteNote();
+  const recolorNote = useRecolorNote();
 
   function remove(note: RollingNote) {
-    const loaded = state.loadId.current;
-    deleteNote({
-      owner: state.owner,
-      paper: state.paper,
+    const owner = state.owner;
+    void deleteNote({
+      paperKey: owner,
       note,
-      isCurrent: () => state.loadId.current === loaded,
-      onDelete: (next) => {
-        state.commit(next);
+      onDelete: () => {
+        state.syncNotes(owner);
         dialogs.closeDialog('note');
         notify('');
       },
-      onRestore: (next) => state.commit(next),
+      onRestore: () => state.syncNotes(owner),
     });
   }
 
-  function recolor(color: string) {
+  async function recolor(color: string) {
     const target = state.notes.find((note) => note.id === state.selected);
     if (!target) return;
-    state.commit(recolorNote(state.owner, state.paper, target.id, color));
-    state.select({ ...target, color });
+    const owner = state.owner;
+    try {
+      const next = await recolorNote.mutateAsync({ paperKey: owner, note: target, color });
+      if (state.owner === owner) state.select(next);
+    } catch (error) {
+      notify(readErrorMessage(error));
+    }
   }
 
-  return { remove, recolor };
+  return { remove, recolor: (color: string) => void recolor(color) };
 }

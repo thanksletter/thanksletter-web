@@ -1,7 +1,8 @@
+import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
-import { composeNote, saveNotes } from '@/features/write-note';
+import { useSaveNote } from '@/features/write-note';
 
 import { type NoteSize, type NoteStyle, WELCOME_KEY } from './constants';
 import { draftStart } from './draft-start';
@@ -22,6 +23,7 @@ export function useNoteEditor(
   notify: (text: string) => void,
 ) {
   const [session, setSession] = useState<EditorSession | null>(null);
+  const saveNote = useSaveNote();
   const fields = useNoteFields();
   const { text, setText, color, setColor, style, setStyle, size, setSize } = fields;
   const { noteRef, textRef, bindNote, bindText, focusText } = useEditorRefs();
@@ -59,21 +61,25 @@ export function useNoteEditor(
     state.setWelcome(state.notes.length === 0 && !readFlag(WELCOME_KEY));
   }
 
-  function save() {
+  async function save() {
     const body = text.trim();
-    if (!body || !session) return;
-    const box = draft.draft.current;
+    const paper = state.stored;
+    if (!body || !session || !paper) return;
+    const owner = state.owner;
     const editing = session.editing;
-    const { savedId, next, message } = composeNote({
-      paper: state.paper,
-      editing,
-      fields: { ...box, text: body, color, style, size },
-    });
-    notify(message);
+    const fields = { ...draft.draft.current, text: body, color, style, size };
     end();
-    saveNotes(state.owner, next);
-    state.commit(next);
-    state.select(next.find((note) => note.id === savedId) ?? null);
+    let saved: Awaited<ReturnType<typeof saveNote.mutateAsync>>;
+    try {
+      saved = await saveNote.mutateAsync({ paper, editing, fields });
+    } catch (error) {
+      notify(readErrorMessage(error));
+      return;
+    }
+    const { note, message } = saved;
+    state.syncNotes(paper.key);
+    notify(message);
+    if (state.owner === owner) state.select(note);
   }
 
   useScreenResize(() => {
@@ -92,7 +98,7 @@ export function useNoteEditor(
     startResize: draft.startResize,
     open,
     close,
-    save,
+    save: () => void save(),
   };
 }
 
