@@ -17,7 +17,8 @@ COPY tsconfig.base.json ./
 ARG THANKSLETTER_API_URL
 ARG APP_VERSION=local
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN [ -n "$THANKSLETTER_API_URL" ] || unset THANKSLETTER_API_URL; pnpm --filter @thanksletter/web build
+RUN --mount=type=cache,id=next,target=/repo/apps/web/.next/cache \
+  [ -n "$THANKSLETTER_API_URL" ] || unset THANKSLETTER_API_URL; pnpm --filter @thanksletter/web build
 
 FROM node:24-alpine AS runner
 ARG APP_VERSION=local

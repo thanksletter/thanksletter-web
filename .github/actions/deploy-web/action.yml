@@ -55,7 +55,27 @@ runs:
         mask-aws-account-id: true
     - id: ecr
       uses: aws-actions/amazon-ecr-login@v2
-    - uses: docker/setup-buildx-action@v3
+    - id: buildx
+      uses: docker/setup-buildx-action@v3
+    - id: build-cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          build-cache/pnpm
+          build-cache/next
+        key: web-build-cache-${{ inputs.stage }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        restore-keys: |
+          web-build-cache-${{ inputs.stage }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          web-build-cache-${{ inputs.stage }}-
+    - uses: reproducible-containers/buildkit-cache-dance@v3
+      with:
+        builder: ${{ steps.buildx.outputs.name }}
+        cache-map: |
+          {
+            "build-cache/pnpm": { "target": "/pnpm/store", "id": "pnpm" },
+            "build-cache/next": { "target": "/repo/apps/web/.next/cache", "id": "next" }
+          }
+        skip-extraction: ${{ steps.build-cache.outputs.cache-hit }}
     - name: Build and push image
       uses: docker/build-push-action@v6
       with:
@@ -69,7 +89,7 @@ runs:
           APP_VERSION=${{ github.sha }}
           THANKSLETTER_API_URL=${{ inputs.api-url }}
         cache-from: type=gha,scope=web-${{ inputs.stage }}
-        cache-to: type=gha,scope=web-${{ inputs.stage }},mode=max
+        cache-to: type=gha,scope=web-${{ inputs.stage }},mode=min
     - uses: actions/setup-node@v4
       with:
         node-version: 24
