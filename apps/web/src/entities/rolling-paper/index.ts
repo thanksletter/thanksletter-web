@@ -14,19 +14,16 @@ export { paperDesc, savePaperDesc } from './api/demo-paper-desc';
 export { readPaper, savePaper } from './api/demo-papers';
 export { markSeen, readSeen } from './api/demo-seen';
 export {
-  changePaper,
-  groupOf,
-  hasMyPaper,
-  linkKey,
-  listedPapers,
+  cachedPaper,
+  cachedPapers,
   loadPaper,
-  loadPaperList,
-  MINE,
-  relistPaper,
-  type StoredPaper,
-  storedPaper,
-  unlistPaper,
-} from './api/paper-store';
+  loadPapers,
+  paperListQuery,
+  paperQuery,
+  setPaper,
+  setPaperNotes,
+  setPapers,
+} from './api/paper-queries';
 export {
   createGroupPaper,
   createPostIt,
@@ -51,3 +48,4 @@ export {
   type RollingNote,
   THIS_YEAR,
 } from './model/paper';
+export { groupOf, linkKey, MINE, replaceNote, type StoredPaper } from './model/stored-paper';

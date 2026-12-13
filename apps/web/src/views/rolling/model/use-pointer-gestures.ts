@@ -2,7 +2,7 @@ import { readErrorMessage } from '@thanksletter/api';
 import { type PointerEvent as ReactPointerEvent, useRef } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
-import { placeNote } from '@/features/edit-note';
+import { usePlaceNote } from '@/features/edit-note';
 
 import { TAP_DISTANCE } from './constants';
 import { moveGesture } from './gesture-move';
@@ -23,18 +23,15 @@ export function usePointerGestures({ camera, state, actions, notify }: PointerDe
   const pointers = useRef(new Map<number, PointerPoint>());
   const gesture = useRef<Gesture | null>(null);
   const tappedNote = useRef(false);
+  const placeNote = usePlaceNote();
 
   function place(note: RollingNote) {
-    const owner = state.owner;
     const before = state.paper.find((item) => item.id === note.id);
-    state.update(state.paper.map((item) => (item.id === note.id ? note : item)));
     if (!before) return;
-    placeNote(before, note).catch((error: unknown) => {
-      state.patchNotes(owner, (notes) =>
-        notes.map((item) => (item.id === note.id ? before : item)),
-      );
-      notify(readErrorMessage(error));
-    });
+    placeNote.mutate(
+      { paperKey: state.owner, before, note },
+      { onError: (error) => notify(readErrorMessage(error)) },
+    );
   }
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {

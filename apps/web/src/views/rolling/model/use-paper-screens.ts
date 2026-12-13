@@ -1,9 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useRef, useState } from 'react';
 
 import {
   loadPaper as loadStoredPaper,
-  loadPaperList,
+  loadPapers,
   type PaperOwner,
 } from '@/entities/rolling-paper';
 
@@ -23,6 +24,7 @@ type ScreenDeps = {
 };
 
 export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
+  const queryClient = useQueryClient();
   const [view, setView] = useState<PaperView>('paper');
   const [gate, setGate] = useState<GateState | null>(null);
   const routedSearchRef = useRef<string | null>(null);
@@ -44,7 +46,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     editor.close();
     state.select(null);
     const request = ++requestRef.current;
-    const loaded = await loadStoredPaper(key).catch(() => null);
+    const loaded = await loadStoredPaper(queryClient, key).catch(() => null);
     if (request !== requestRef.current) return;
     if (!loaded) {
       showGate('invalid');
@@ -70,13 +72,12 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     setView('hub');
     writeUrl((url) => ROUTE_PARAMS.forEach((name) => url.searchParams.delete(name)), mode);
     const request = ++requestRef.current;
-    const failure = await loadPaperList().then(
+    const failure = await loadPapers(queryClient).then(
       () => null,
       (error: unknown) => error,
     );
     if (request !== requestRef.current) return;
     if (failure) notify(readErrorMessage(failure));
-    state.refresh();
   }
 
   return { view, gate, routedSearchRef, showGate, loadPaper, showHub };

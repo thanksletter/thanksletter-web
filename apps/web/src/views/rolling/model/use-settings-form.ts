@@ -1,11 +1,9 @@
 import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
-import { DEFAULT_BG, type PaperBg, storedPaper } from '@/entities/rolling-paper';
-import { editRollingPaper } from '@/features/edit-rolling-paper';
+import { DEFAULT_BG, MINE, type PaperBg } from '@/entities/rolling-paper';
+import { useEditRollingPaper } from '@/features/edit-rolling-paper';
 
-import { ownerOf } from './owner-of';
-import { paperTitle } from './paper-access';
 import type { Dialogs } from './use-dialogs';
 import type { PaperMenus } from './use-paper-menus';
 import type { PaperState } from './use-paper-state';
@@ -22,25 +20,27 @@ export function useSettingsForm({ state, dialogs, menus, notify }: SettingsDeps)
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [background, setBackground] = useState<PaperBg>(DEFAULT_BG);
+  const editRollingPaper = useEditRollingPaper();
 
   function open() {
     menus.closeAll();
-    const hasName = state.owner !== 'mine';
+    const hasName = state.owner !== MINE;
     setBackground({ ...state.background });
     setNamed(hasName);
-    setName(hasName ? (ownerOf(state.owner)?.name ?? '') : '');
-    setDesc(storedPaper(state.owner)?.desc ?? '');
+    setName(hasName ? (state.stored?.name ?? '') : '');
+    setDesc(state.stored?.desc ?? '');
     dialogs.openDialog('background');
   }
 
   async function save() {
+    const paper = state.stored;
+    if (!paper) return;
     const trimmed = name.trim();
-    const target = ownerOf(state.owner);
-    const renamed = state.owner !== 'mine' && Boolean(trimmed) && trimmed !== target?.name;
-    let message: string | null;
+    const renamed = paper.key !== MINE && Boolean(trimmed) && trimmed !== paper.name;
+    let message: string;
     try {
-      message = await editRollingPaper({
-        owner: state.owner,
+      message = await editRollingPaper.mutateAsync({
+        paper,
         rename: renamed ? trimmed : null,
         background,
         desc,
@@ -49,14 +49,9 @@ export function useSettingsForm({ state, dialogs, menus, notify }: SettingsDeps)
       notify(readErrorMessage(error));
       return;
     }
-    if (!message) return;
     notify(message);
-    state.setBackground({ ...background });
     dialogs.closeDialog('background');
-    if (renamed) {
-      state.setTitle(paperTitle(state.owner));
-      state.refresh();
-    }
+    if (renamed) state.setTitle(trimmed);
   }
 
   return {

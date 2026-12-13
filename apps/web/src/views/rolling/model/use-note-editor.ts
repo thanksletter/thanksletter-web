@@ -2,7 +2,7 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
-import { saveNote } from '@/features/write-note';
+import { useSaveNote } from '@/features/write-note';
 
 import { type NoteSize, type NoteStyle, WELCOME_KEY } from './constants';
 import { draftStart } from './draft-start';
@@ -23,6 +23,7 @@ export function useNoteEditor(
   notify: (text: string) => void,
 ) {
   const [session, setSession] = useState<EditorSession | null>(null);
+  const saveNote = useSaveNote();
   const fields = useNoteFields();
   const { text, setText, color, setColor, style, setStyle, size, setSize } = fields;
   const { noteRef, textRef, bindNote, bindText, focusText } = useEditorRefs();
@@ -62,23 +63,21 @@ export function useNoteEditor(
 
   async function save() {
     const body = text.trim();
-    if (!body || !session) return;
+    const paper = state.stored;
+    if (!body || !session || !paper) return;
     const owner = state.owner;
     const editing = session.editing;
     const fields = { ...draft.draft.current, text: body, color, style, size };
     end();
-    let saved: Awaited<ReturnType<typeof saveNote>>;
+    let saved: Awaited<ReturnType<typeof saveNote.mutateAsync>>;
     try {
-      saved = await saveNote({ owner, editing, fields });
+      saved = await saveNote.mutateAsync({ paper, editing, fields });
     } catch (error) {
       notify(readErrorMessage(error));
       return;
     }
-    if (!saved) return;
     const { note, message } = saved;
-    state.patchNotes(owner, (notes) =>
-      editing ? notes.map((item) => (item.id === note.id ? note : item)) : [...notes, note],
-    );
+    state.syncNotes(paper.key);
     notify(message);
     if (state.owner === owner) state.select(note);
   }
