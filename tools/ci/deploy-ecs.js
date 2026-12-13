@@ -83,7 +83,11 @@ async function waitForRollout(taskDefinitionArn) {
     console.log(
       `Deploy status: ${deployment.rolloutState} (running ${deployment.runningCount}/${deployment.desiredCount})`,
     );
-    if (deployment.rolloutState === 'COMPLETED') return;
+    if (deployment.rolloutState === 'COMPLETED') {
+      if (deployment.desiredCount === 0)
+        throw new Error('Deploy completed with no running tasks because the desired count is 0.');
+      return;
+    }
     if (deployment.rolloutState === 'FAILED')
       throw new Error(`Deploy failed: ${deployment.rolloutStateReason}`);
     await sleep(POLL_INTERVAL_MS);
