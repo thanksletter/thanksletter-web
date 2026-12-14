@@ -34,7 +34,7 @@
 .paperMap {
   position: absolute;
   right: 20px;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   z-index: 4;
   width: 180px;
   height: 120px;
@@ -107,7 +107,7 @@
 
 .paperZoom {
   position: absolute;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
