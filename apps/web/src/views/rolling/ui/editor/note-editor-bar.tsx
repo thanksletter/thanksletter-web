@@ -12,6 +12,7 @@ export function NoteEditorBar() {
     <form
       className={styles.paperEditor}
       hidden={!editor.session}
+      data-paper-toolbar
       onSubmit={(event) => {
         event.preventDefault();
         editor.save();

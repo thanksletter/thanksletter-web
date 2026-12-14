@@ -34,7 +34,7 @@
 .paperMap {
   position: absolute;
   right: 20px;
-  bottom: 24px;
+  bottom: max(24px, var(--toolbar-clearance, 0px));
   z-index: 4;
   width: 180px;
   height: 120px;

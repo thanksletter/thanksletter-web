@@ -59,5 +59,5 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FAILURE_MESSAGE: '❌ [TL Web] Format, Lint, Typecheck, Test, Build check failed'
-          LOG_LABEL: View failure logs
+          FAILURE_MESSAGE: '❌ [TL Web] 검증 실패'
+          LOG_LABEL: 로그 보기

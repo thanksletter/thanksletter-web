@@ -9,12 +9,13 @@
 .cloud::after {
   position: absolute;
   border-radius: 50%;
-  background: color-mix(in sRGB, var(--white) 85%, transparent);
+  background: var(--white);
   content: '';
 }
 
 .cloud::before {
   inset: 30px 0 0;
+  border-radius: 30px;
 }
 
 .cloud::after {
@@ -22,5 +23,5 @@
   left: 30px;
   width: 70px;
   height: 70px;
-  box-shadow: 45px 10px 0 -5px color-mix(in sRGB, var(--white) 85%, transparent);
+  box-shadow: 45px 10px 0 -5px var(--white);
 }
