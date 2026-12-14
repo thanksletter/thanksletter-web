@@ -83,7 +83,7 @@
 
   .paperEditor {
     right: 12px;
-    bottom: 12px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     left: 12px;
     transform: none;
   }
@@ -135,7 +135,7 @@
   }
 
   .paperSelectBar {
-    bottom: 12px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     flex-wrap: wrap;
     gap: 8px 10px;
     justify-content: center;
