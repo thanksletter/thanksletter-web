@@ -1,4 +1,4 @@
-import { characterBuilds, iconBuilds, planeBuilds } from '../../model/builds';
+import { characterBuilds, planeBuilds } from '../../model/builds';
 import { AboutAside } from '../about-section/about-aside';
 import { AboutSection } from '../about-section/about-section';
 import { AboutText } from '../about-section/about-text';
@@ -25,7 +25,6 @@ export function AboutPlane() {
         아이콘도 같은 하늘색 톤과 부드러운 입체감으로 맞췄어요.
       </AboutText>
       <BuildList builds={characterBuilds} />
-      <BuildList builds={iconBuilds} />
     </AboutSection>
   );
 }
