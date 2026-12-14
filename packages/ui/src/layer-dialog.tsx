@@ -21,6 +21,10 @@ export function Layer({ open, onClose, className, children, ...props }: LayerPro
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
+      if (!dialog.querySelector('[autofocus]')) {
+        dialog.tabIndex = -1;
+        dialog.autofocus = true;
+      }
       openedAt.current = performance.now();
       dialog.showModal();
     }
