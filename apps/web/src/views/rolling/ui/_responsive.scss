@@ -154,7 +154,7 @@
 
   .paperMap {
     right: 12px;
-    bottom: 12px;
+    bottom: max(12px, var(--toolbar-clearance, 0px));
     width: 90px;
     height: 60px;
   }
