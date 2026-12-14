@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-${{ startsWith(github.ref_name, 'thsltr-') && 'dev' || github.ref_name }}
+  group: deploy-${{ (startsWith(github.ref_name, 'thsltr-') || github.ref_name == 'dev') && 'dev' || github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
 
   deploy-dev:
     needs: check
-    if: ${{ startsWith(github.ref_name, 'thsltr-') }}
+    if: ${{ startsWith(github.ref_name, 'thsltr-') || github.ref_name == 'dev' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
