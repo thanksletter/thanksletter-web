@@ -15,8 +15,7 @@ export function AboutDesign() {
       <AboutText follow>
         브랜드도 처음과 많이 달라졌어요. 처음에는 "Thanks."라는 글자 로고 하나만 있었고, 헤더 메뉴도
         글자로만 이루어져 있었어요. 지금은 서비스 이름을 "Thanks Letter"로 정하고, 편지를 실은
-        종이비행기 마크를 이름 앞에 함께 두었어요. 헤더의 편지함과 롤링 페이퍼 메뉴는 같은 하늘색
-        톤의 아이콘 그림으로 변경했고, 브라우저 탭에도 같은 마크를 넣었어요.
+        종이비행기 마크를 이름 앞에 함께 두었어요.
       </AboutText>
       <AboutShots shots={designShots} />
     </AboutSection>
