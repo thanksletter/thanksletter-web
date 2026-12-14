@@ -130,7 +130,8 @@
     gap: 16px;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 24px calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
+      calc(24px + env(safe-area-inset-left));
     background: var(--background-subtle);
   }
 

@@ -119,7 +119,7 @@
   }
 
   .paperZoom {
-    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     padding: 3px;
   }
 
@@ -154,7 +154,7 @@
 
   .paperMap {
     right: 12px;
-    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     width: 90px;
     height: 60px;
   }
