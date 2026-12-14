@@ -160,6 +160,7 @@
   .layer:has(> .sheet.panel) {
     place-items: end center;
     padding: 0;
+    transition-duration: 360ms;
   }
 
   .sheet.panel {
@@ -168,7 +169,10 @@
     max-height: min(90%, 88dvh);
     padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    transition-duration: 320ms;
+    transition-property: transform;
+    transition-duration: 360ms;
+    transition-timing-function: var(--ease-sheet);
+    will-change: transform;
   }
 
   .sheet.panel::before {
