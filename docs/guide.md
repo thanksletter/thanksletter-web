@@ -14,7 +14,7 @@ apps/web/
   src/widgets/                      AppShell, SiteHeader, Topbar, SiteFooter
   src/features/                     사용자 행동 (편지 쓰기 시작, 로그아웃, 친구 해제 등)
   src/entities/                     업무 대상 (letter, friend, rolling-paper, user)과 데모 저장소
-  src/shared/lib/                   store, date, phone, clipboard, site-history 같은 범용 함수와 훅
+  src/shared/lib/                   store, date, clipboard, site-history 같은 범용 함수와 훅
   src/shared/api/api-client.ts      http, apiClient (클라이언트 컴포넌트)
   src/shared/api/api-server.ts      httpServer, apiServer (서버 컴포넌트 전용)
   src/shared/api/query-client-server.ts  서버 컴포넌트용 요청 단위 QueryClient
@@ -245,7 +245,7 @@ async function handleDownload() {
 
 ## 폼 (TanStack Form + zod)
 
-폼과 확인 창은 사용자 행동이므로 `features/{행동}/ui`에 두고, 그 UI만 쓰는 스타일은 같은 폴더의 `*.module.scss`에 둡니다. 예: `src/features/edit-friend-memo/ui/memo-dialog.tsx`, `memo-dialog.module.scss`. view와 함께 쓰는 스타일은 view의 클래스를 `className` prop으로 받습니다. 편지 쓰기나 휴대폰 인증처럼 여러 단계로 이루어진 화면의 폼은 view에 둡니다.
+폼과 확인 창은 사용자 행동이므로 `features/{행동}/ui`에 두고, 그 UI만 쓰는 스타일은 같은 폴더의 `*.module.scss`에 둡니다. 예: `src/features/edit-friend-memo/ui/memo-dialog.tsx`, `memo-dialog.module.scss`. view와 함께 쓰는 스타일은 view의 클래스를 `className` prop으로 받습니다. 편지 쓰기처럼 여러 단계로 이루어진 화면의 폼은 view에 둡니다.
 
 ```tsx
 'use client';
