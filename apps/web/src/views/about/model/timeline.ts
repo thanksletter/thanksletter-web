@@ -31,7 +31,7 @@ export const timeline: TimelineEntry[] = [
     ],
   },
   {
-    title: '친구와 연락처를 하나로',
+    title: '친구와 주소록을 하나로',
     text: '처음에는 친구와 주소록을 탭으로 나눴어요. 친구도 주소록도 결국 마음을 전할 사람이라 하나의 친구 목록으로 통합했어요.',
     shots: [
       {
