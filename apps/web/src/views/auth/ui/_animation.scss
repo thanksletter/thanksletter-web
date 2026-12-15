@@ -5,30 +5,6 @@
   }
 }
 
-@keyframes auth-fill {
-  from {
-    width: 0;
-  }
-}
-
-@keyframes auth-arrive {
-  0% {
-    opacity: 0;
-    transform: translateY(-40px) scale(0.96);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translateY(4px) scale(1);
-  }
-}
-
-@keyframes auth-float {
-  50% {
-    transform: translateY(-8px) rotate(-3deg);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .authView .authBody > *,
   .authView .dock {
@@ -46,17 +22,5 @@
   .authView .authBody > :nth-child(n + 4),
   .authView .dock {
     animation-delay: 0.15s;
-  }
-
-  .authSms {
-    animation: auth-arrive 0.7s var(--ease-out) 0.2s both;
-  }
-
-  .authArt .authGlow {
-    animation: auth-rise 0.8s var(--ease-out) both;
-  }
-
-  .authPaper.front {
-    animation: auth-float 6s ease-in-out infinite;
   }
 }

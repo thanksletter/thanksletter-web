@@ -12,6 +12,7 @@ import {
   isSignedIn,
   takeLoginPending,
   takeReturnTo,
+  takeWelcomePending,
 } from '@/entities/user';
 import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
@@ -47,7 +48,8 @@ export function useSessionSync() {
       .then((profile) => {
         if (!active) return;
         signIn(profile.nickname, false);
-        if (takeLoginPending()) router.replace(takeReturnTo() ?? routes.home);
+        if (!takeLoginPending()) return;
+        router.replace(takeWelcomePending() ? routes.welcome : (takeReturnTo() ?? routes.home));
       })
       .catch((error: unknown) => {
         if (active && isUnauthorized(error)) clearUser();

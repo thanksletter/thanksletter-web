@@ -5,18 +5,16 @@ import { routes } from '@/shared/config/routes';
 import styles from '../auth.module.scss';
 import { WelcomeCard } from './welcome-card';
 
-type WelcomeStepsProps = { hidden: boolean };
-
-export function WelcomeSteps({ hidden }: WelcomeStepsProps) {
+export function WelcomeSteps() {
   return (
-    <div className={styles.welcomeGroup} hidden={hidden}>
+    <div className={styles.welcomeGroup}>
       <p className={styles.welcomeLabel}>시작하기</p>
       <WelcomeCard
         href={routes.write}
         tone="1"
         icon={<MailWideIcon className={styles.icon} />}
         title="고마운 사람에게 편지 쓰기"
-        desc="원하면 문자로 편지 링크를 보낼 수 있어요"
+        desc="편지 링크를 공유해 마음을 전할 수 있어요"
       />
       <WelcomeCard
         href={`${routes.rolling}?of=mine`}

@@ -16,7 +16,7 @@ import { LeaveSection } from './shared/leave-section';
 import { LeaveTitle } from './shared/leave-title';
 
 const LEAVE_NOTES = [
-  '삭제된 편지와 연락처는 되돌릴 수 없어요.',
+  '삭제된 편지는 되돌릴 수 없어요.',
   '받는 사람에게 보낸 편지 링크도 더 이상 열리지 않아요.',
   '같은 카카오 계정으로 다시 가입해도 이전 기록은 남아 있지 않아요.',
 ];

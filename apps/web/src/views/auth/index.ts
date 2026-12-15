@@ -1,2 +1,2 @@
 export { LoginPage } from './ui/login-page';
-export { VerifyPage } from './ui/verify-page';
+export { WelcomePage } from './ui/welcome-page';
