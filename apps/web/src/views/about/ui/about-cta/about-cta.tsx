@@ -12,7 +12,7 @@ export function AboutCta() {
         고마운 사람,
         <br />한 명만 떠올려 보세요
       </p>
-      <StartWritingButton className={cx(ui.btn, ui.primary)} type="button">
+      <StartWritingButton className={cx(ui.btn, ui.primary, styles.aboutCtaButton)} type="button">
         시작하기
       </StartWritingButton>
     </section>

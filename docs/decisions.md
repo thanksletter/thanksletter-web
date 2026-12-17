@@ -39,7 +39,7 @@
 ## UI: Radix + SCSS Modules + 토큰
 
 - 컴포넌트는 `packages/ui`에서 Radix를 감싸서 만들고, 앱은 `@thanksletter/ui`만 import합니다. 앱에서 `@radix-ui/*`를 직접 import하지 않습니다.
-- **Radix는 통합 패키지(`radix-ui`)를 쓰지 않고, 필요할 때 `@radix-ui/react-*` 개별 패키지를 `packages/ui`에 설치합니다.** 실제로 쓰는 컴포넌트만 의존성에 남아서 `package.json`만 봐도 무엇을 쓰는지 알 수 있습니다.
+- **Radix는 통합 패키지(`radix-ui`)를 쓰지 않고, 필요할 때 `@radix-ui/react-*` 개별 패키지를 `packages/ui`에 설치합니다.** 실제로 쓰는 컴포넌트만 의존성에 남아서 `package.json`만 봐도 무엇을 쓰는지 알 수 있습니다. 설치 방법은 [guide.md](guide.md#radix-컴포넌트-추가)에 있습니다.
 - 스타일은 SCSS Modules(`*.module.scss`)로 작성합니다. Tailwind나 CSS-in-JS는 쓰지 않습니다.
 - 변경: 2026-12-03. 처음에는 CSS Modules로 정했지만, 디자인 레포 화면을 옮기면서 중첩, 믹스인, 반응형 구간을 한곳에서 다루기 위해 SCSS Modules로 바꿨습니다. 색과 크기 값은 그대로 `tokens.css`의 CSS 변수를 씁니다.
 - 색, 그림자, 스크림 같은 값은 `packages/ui/src/tokens.css`에만 정의합니다. 그 밖의 SCSS에서 hex, 색 이름(`white`), `rgb()` 같은 색 함수를 쓰면 Stylelint가 막습니다.

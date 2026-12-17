@@ -12,6 +12,14 @@ export function markLoginPending() {
   }
 }
 
+export function hasLoginPending() {
+  try {
+    return sessionStorage.getItem(PENDING_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function takeLoginPending() {
   try {
     const pending = sessionStorage.getItem(PENDING_KEY) !== null;

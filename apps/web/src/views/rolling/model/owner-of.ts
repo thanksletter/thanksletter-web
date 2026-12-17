@@ -1,8 +1,7 @@
-import { groupOf, MINE, type PaperOwner, storedPaper } from '@/entities/rolling-paper';
+import { groupOf, MINE, type PaperOwner, type StoredPaper } from '@/entities/rolling-paper';
 
-export function ownerOf(key: string): PaperOwner | null {
-  const stored = storedPaper(key);
+export function ownerOf(stored: StoredPaper | null): PaperOwner | null {
   if (!stored) return null;
-  if (key === MINE) return { key, name: '', tone: 4 };
-  return { key, name: stored.name, tone: 2, group: groupOf(stored) };
+  if (stored.key === MINE) return { key: stored.key, name: '', tone: 4 };
+  return { key: stored.key, name: stored.name, tone: 2, group: groupOf(stored) };
 }

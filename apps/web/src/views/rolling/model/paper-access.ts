@@ -1,11 +1,10 @@
 import { readBlocked } from '@/entities/friend';
 import {
   groupOf,
-  listedPapers,
   MINE,
   type RollingGroup,
   type RollingNote,
-  storedPaper,
+  type StoredPaper,
   THIS_YEAR,
 } from '@/entities/rolling-paper';
 
@@ -27,8 +26,7 @@ export const EMPTY_ACCESS: PaperAccess = {
   shareToken: null,
 };
 
-export function paperAccess(key: string): PaperAccess {
-  const stored = storedPaper(key);
+export function paperAccess(stored: StoredPaper | null): PaperAccess {
   if (!stored) return EMPTY_ACCESS;
   const paper = groupOf(stored);
   const group = stored.kind === 'group' ? paper : null;
@@ -41,8 +39,8 @@ export function paperAccess(key: string): PaperAccess {
   };
 }
 
-export const paperList = (): PaperEntry[] =>
-  listedPapers().map((paper) => ({
+export const paperList = (papers: StoredPaper[]): PaperEntry[] =>
+  papers.map((paper) => ({
     key: paper.key,
     year: THIS_YEAR,
     name: paper.kind === 'mine' ? '내 롤링 페이퍼' : paper.name,
@@ -56,7 +54,7 @@ export function visibleNotes(paper: RollingNote[], isOwner: boolean) {
   return paper.filter((note) => !(isOwner && blocked.has(note.author)));
 }
 
-export function paperTitle(key: string) {
-  if (key === MINE) return '내 롤링 페이퍼';
-  return storedPaper(key)?.name ?? '';
+export function paperTitle(stored: StoredPaper | null) {
+  if (!stored) return '';
+  return stored.key === MINE ? '내 롤링 페이퍼' : stored.name;
 }

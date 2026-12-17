@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
@@ -19,6 +20,7 @@ type MemberDeps = {
 };
 
 export function useMembers({ state, dialogs, menus, navigation, notify }: MemberDeps) {
+  const queryClient = useQueryClient();
   const [invited, setInvited] = useState<string[]>([]);
   const group = state.access.group;
   const manage = group?.owner === 'mine';
@@ -52,7 +54,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
 
   async function leave() {
     if (!group) return;
-    if (!(await run(() => leaveGroup(group)))) return;
+    if (!(await run(() => leaveGroup(queryClient, group)))) return;
     dialogs.closeDialog('members');
     navigation.showHub();
   }

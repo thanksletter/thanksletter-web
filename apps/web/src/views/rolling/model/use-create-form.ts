@@ -2,14 +2,16 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type Friend, readFriends } from '@/entities/friend';
-import { DEFAULT_BG, hasMyPaper, type PaperBg } from '@/entities/rolling-paper';
-import { createGroupPaper, type PaperKind } from '@/features/create-rolling-paper';
+import { DEFAULT_BG, MINE, type PaperBg } from '@/entities/rolling-paper';
+import { type PaperKind, useCreateRollingPaper } from '@/features/create-rolling-paper';
 
 import type { Dialogs } from './use-dialogs';
 import type { PaperMenus } from './use-paper-menus';
 import type { PaperNavigation } from './use-paper-navigation';
+import type { PaperState } from './use-paper-state';
 
 type CreateDeps = {
+  state: PaperState;
   dialogs: Dialogs;
   menus: PaperMenus;
   navigation: PaperNavigation;
@@ -18,7 +20,8 @@ type CreateDeps = {
 
 const PASSWORD_PATTERN = /^(\d{4})?$/;
 
-export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps) {
+export function useCreateForm({ state, dialogs, menus, navigation, notify }: CreateDeps) {
+  const createGroupPaper = useCreateRollingPaper();
   const [kind, setKindState] = useState<PaperKind>('solo');
   const [exists, setExists] = useState(true);
   const [name, setName] = useState('');
@@ -30,7 +33,7 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
 
   function setKind(next: PaperKind) {
     setKindState(next);
-    setExists(next === 'solo' && hasMyPaper());
+    setExists(next === 'solo' && state.papers.some((paper) => paper.key === MINE));
   }
 
   function open() {
@@ -55,15 +58,17 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
 
   async function submit() {
     if (kind === 'solo') return;
-    const created = await createGroupPaper({
-      name: name.trim(),
-      background,
-      password,
-      desc,
-    }).catch((error: unknown) => {
-      notify(readErrorMessage(error));
-      return null;
-    });
+    const created = await createGroupPaper
+      .mutateAsync({
+        name: name.trim(),
+        background,
+        password,
+        desc,
+      })
+      .catch((error: unknown) => {
+        notify(readErrorMessage(error));
+        return null;
+      });
     if (!created) return;
     dialogs.closeDialog('group');
     navigation.loadPaper(created.groupId, 'push');

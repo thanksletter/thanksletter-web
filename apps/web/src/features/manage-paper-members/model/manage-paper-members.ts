@@ -1,9 +1,11 @@
+import type { QueryClient } from '@tanstack/react-query';
+
 import {
   inviteMember as sendInvitation,
   leavePaper,
   removeMember,
   type RollingGroup,
-  unlistPaper,
+  setPapers,
 } from '@/entities/rolling-paper';
 
 export async function kickMember(group: RollingGroup, memberId: string, name: string) {
@@ -16,8 +18,8 @@ export async function inviteMember(group: RollingGroup, memberId: string, name: 
   return `${name} 님에게 참여 요청을 보냈어요.`;
 }
 
-export async function leaveGroup(group: RollingGroup) {
+export async function leaveGroup(queryClient: QueryClient, group: RollingGroup) {
   await leavePaper(group.id);
-  unlistPaper(group.id);
+  setPapers(queryClient, (papers) => papers.filter((paper) => paper.paperId !== group.id));
   return `${group.name} 그룹에서 나왔어요.`;
 }

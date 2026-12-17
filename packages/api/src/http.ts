@@ -35,9 +35,11 @@ function createRefreshHook(
   };
 
   return async ({ request, response, retryCount }) => {
-    if (response.status !== UNAUTHORIZED || retryCount > 0) return;
+    if (response.status !== UNAUTHORIZED) return;
     if (new URL(request.url).pathname.startsWith(skipPrefix)) return;
-    if (await reissue()) return ky.retry({ code: 'TOKEN_REFRESHED', delay: 0 });
+    if (retryCount === 0 && (await reissue())) {
+      return ky.retry({ code: 'TOKEN_REFRESHED', delay: 0 });
+    }
     onExpired();
   };
 }

@@ -1,0 +1,114 @@
+name: deploy-web
+description: Build the web image, push it to ECR, and deploy it to the ECS service.
+
+inputs:
+  stage:
+    required: true
+  config-prefix:
+    required: true
+  role-arn:
+    required: true
+  aws-region:
+    required: true
+  ecr-repository:
+    required: true
+  ecs-cluster:
+    required: true
+  ecs-service:
+    required: true
+  api-url:
+    required: false
+    default: ''
+  slack-webhook:
+    required: true
+  github-token:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Check settings
+      shell: bash
+      env:
+        PREFIX: ${{ inputs.config-prefix }}
+        AWS_REGION: ${{ inputs.aws-region }}
+        ECR_REPOSITORY: ${{ inputs.ecr-repository }}
+        ECS_CLUSTER: ${{ inputs.ecs-cluster }}
+        ECS_SERVICE: ${{ inputs.ecs-service }}
+        HAS_ROLE: ${{ inputs.role-arn != '' }}
+      run: |
+        missing=()
+        [ -n "$AWS_REGION" ] || missing+=("vars.AWS_REGION")
+        [ -n "$ECR_REPOSITORY" ] || missing+=("vars.ECR_REPOSITORY")
+        [ -n "$ECS_CLUSTER" ] || missing+=("vars.ECS_CLUSTER")
+        [ -n "$ECS_SERVICE" ] || missing+=("vars.${PREFIX}_ECS_SERVICE")
+        [ "$HAS_ROLE" = "true" ] || missing+=("secrets.${PREFIX}_DEPLOY_ROLE_ARN")
+        if [ ${#missing[@]} -gt 0 ]; then
+          echo "::error::Missing settings: ${missing[*]}"
+          exit 1
+        fi
+    - uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ inputs.role-arn }}
+        aws-region: ${{ inputs.aws-region }}
+        role-duration-seconds: 1800
+        mask-aws-account-id: true
+    - id: ecr
+      uses: aws-actions/amazon-ecr-login@v2
+    - id: buildx
+      uses: docker/setup-buildx-action@v3
+    - id: build-cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          build-cache/pnpm
+          build-cache/next
+        key: web-build-cache-${{ inputs.stage }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        restore-keys: |
+          web-build-cache-${{ inputs.stage }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          web-build-cache-${{ inputs.stage }}-
+    - uses: reproducible-containers/buildkit-cache-dance@v3
+      with:
+        builder: ${{ steps.buildx.outputs.name }}
+        cache-map: |
+          {
+            "build-cache/pnpm": { "target": "/pnpm/store", "id": "pnpm" },
+            "build-cache/next": { "target": "/repo/apps/web/.next/cache", "id": "next" }
+          }
+        skip-extraction: ${{ steps.build-cache.outputs.cache-hit }}
+    - name: Build and push image
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: apps/web/Dockerfile
+        platforms: linux/amd64
+        provenance: false
+        push: true
+        tags: ${{ steps.ecr.outputs.registry }}/${{ inputs.ecr-repository }}:${{ inputs.stage }}-${{ github.sha }}
+        build-args: |
+          APP_VERSION=${{ github.sha }}
+          THANKSLETTER_API_URL=${{ inputs.api-url }}
+        cache-from: type=gha,scope=web-${{ inputs.stage }}
+        cache-to: type=gha,scope=web-${{ inputs.stage }},mode=min
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - name: ECS rolling deploy
+      shell: bash
+      env:
+        ECS_CLUSTER: ${{ inputs.ecs-cluster }}
+        ECS_SERVICE: ${{ inputs.ecs-service }}
+        ECS_TASK_FAMILY: ${{ inputs.ecs-service }}
+        ECS_CONTAINER: web
+        IMAGE: ${{ steps.ecr.outputs.registry }}/${{ inputs.ecr-repository }}:${{ inputs.stage }}-${{ github.sha }}
+        SLACK_WEBHOOK: ${{ inputs.slack-webhook }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: node tools/ci/deploy-ecs.js
+    - name: Deploy Slack Notify
+      shell: bash
+      env:
+        IMAGE_TAG: ${{ inputs.stage }}-${{ github.sha }}
+        SLACK_WEBHOOK: ${{ inputs.slack-webhook }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: node tools/ci/notify-deployed.js

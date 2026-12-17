@@ -9,7 +9,7 @@ export function SelectBar() {
   const { state, actions, editor } = useRollingContext();
   const note = state.notes.find((item) => item.id === state.selected) ?? null;
   return (
-    <div className={styles.paperSelectBar} hidden={!state.selectBar}>
+    <div className={styles.paperSelectBar} hidden={!state.selectBar} data-paper-toolbar>
       <SwatchList label="포스트잇 색" value={note?.color ?? null} onPick={actions.recolor} />
       <Button
         variant="ghost"

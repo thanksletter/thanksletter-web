@@ -8,10 +8,11 @@ import { useEffect } from 'react';
 import {
   clearUser,
   fetchMe,
-  isVerified,
+  hasLoginPending,
+  isSignedIn,
   takeLoginPending,
   takeReturnTo,
-  type UserProfile,
+  takeWelcomePending,
 } from '@/entities/user';
 import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
@@ -30,11 +31,6 @@ function takeLoginError() {
   return code;
 }
 
-function nextAfterLogin(profile: UserProfile) {
-  if (!profile.phoneVerified && !isVerified()) return `${routes.verify}?from=signup`;
-  return takeReturnTo() ?? routes.home;
-}
-
 export function useSessionSync() {
   const router = useRouter();
   const toast = useToast();
@@ -45,13 +41,15 @@ export function useSessionSync() {
       takeLoginPending();
       toast.show(loginErrorMessage(loginError));
     }
-    let active = true;
     const stopListening = onSessionExpired(clearUser);
+    if (!isSignedIn() && !hasLoginPending()) return stopListening;
+    let active = true;
     fetchMe()
       .then((profile) => {
         if (!active) return;
         signIn(profile.nickname, false);
-        if (takeLoginPending()) router.replace(nextAfterLogin(profile));
+        if (!takeLoginPending()) return;
+        router.replace(takeWelcomePending() ? routes.welcome : (takeReturnTo() ?? routes.home));
       })
       .catch((error: unknown) => {
         if (active && isUnauthorized(error)) clearUser();

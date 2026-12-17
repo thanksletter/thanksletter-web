@@ -2,14 +2,13 @@ import { ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
 import type { ReactNode } from 'react';
 
-import type { Step } from '../../model/verify-config';
 import styles from '../auth.module.scss';
 
-type AuthViewProps = { view: Step; className?: string; actions: ReactNode; children: ReactNode };
+type AuthViewProps = { className?: string; actions: ReactNode; children: ReactNode };
 
-export function AuthView({ view, className, actions, children }: AuthViewProps) {
+export function AuthView({ className, actions, children }: AuthViewProps) {
   return (
-    <section className={cx(styles.authView, className)} data-view={view}>
+    <section className={cx(styles.authView, className)}>
       <div className={styles.authBody}>{children}</div>
       <div className={cx(ui.dock, styles.dock)}>{actions}</div>
     </section>

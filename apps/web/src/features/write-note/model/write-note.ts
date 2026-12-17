@@ -1,7 +1,7 @@
 import {
   createPostIt,
   type RollingNote,
-  storedPaper,
+  type StoredPaper,
   updatePostIt,
 } from '@/entities/rolling-paper';
 import { readUser } from '@/entities/user';
@@ -17,16 +17,14 @@ type NoteFields = {
   size: string;
 };
 
-type SaveInput = { owner: string; editing: RollingNote | null; fields: NoteFields };
+export type SaveInput = { paper: StoredPaper; editing: RollingNote | null; fields: NoteFields };
 
-export async function saveNote({ owner, editing, fields }: SaveInput) {
+export async function saveNote({ paper, editing, fields }: SaveInput) {
   if (editing) {
     const note = { ...editing, ...fields };
     await updatePostIt(note.id, note);
     return { note, message: '포스트잇을 수정했어요.' };
   }
-  const paper = storedPaper(owner);
-  if (!paper) return null;
   const tilt = Math.round(Math.random() * 6 - 3);
   const target = paper.linkToken ? { shareToken: paper.linkToken } : { paperId: paper.paperId };
   const id = await createPostIt(target, { ...fields, tilt });

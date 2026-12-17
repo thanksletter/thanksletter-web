@@ -52,6 +52,20 @@ describe('createHttp refresh', () => {
     expect(onExpired).toHaveBeenCalledTimes(1);
   });
 
+  it('재발급 후 다시 보낸 요청도 401이면 만료를 알린다', async () => {
+    const { http, calls, onExpired } = setup((request) =>
+      request.url.endsWith('/api/auth/refresh')
+        ? new Response(null, { status: 204 })
+        : unauthorized(),
+    );
+
+    const error: unknown = await http.get('/api/users/me').catch((caught: unknown) => caught);
+
+    expect(isHTTPError(error) && error.response.status).toBe(401);
+    expect(calls).toEqual(['GET /api/users/me', 'POST /api/auth/refresh', 'GET /api/users/me']);
+    expect(onExpired).toHaveBeenCalledTimes(1);
+  });
+
   it('인증 API의 401은 재발급하지 않는다', async () => {
     const { http, calls } = setup(unauthorized);
 
