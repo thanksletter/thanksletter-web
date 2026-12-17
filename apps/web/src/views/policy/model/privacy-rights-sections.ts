@@ -59,8 +59,8 @@ export const privacyRightsSections: PolicyChapterData[] = [
     blocks: [
       table(
         ['구분', '내용'],
-        ['개인정보 보호책임자', '[이름 / 직책]'],
-        ['연락처', '[이메일 주소]'],
+        ['개인정보 보호책임자', '정준우 / 대표'],
+        ['연락처', 'jungjunwoojun@gmail.com'],
       ),
       text('개인정보 침해에 대한 신고나 상담은 아래 기관에도 문의할 수 있습니다.'),
       ul(
