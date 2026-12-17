@@ -1,34 +1,64 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 
-import { readPaper, type RollingNote, savePaper, THIS_YEAR } from '@/entities/rolling-paper';
+import {
+  cachedPaper,
+  deletePostIt,
+  restorePostIt,
+  type RollingNote,
+  setPaperNotes,
+} from '@/entities/rolling-paper';
+
+type RemovedNote = { paperKey: string; note: RollingNote; index: number };
 
 type DeleteInput = {
-  owner: string;
-  paper: RollingNote[];
+  paperKey: string;
   note: RollingNote;
-  isCurrent: () => boolean;
-  onDelete: (next: RollingNote[]) => void;
-  onRestore: (next: RollingNote[]) => void;
+  onDelete: () => void;
+  onRestore: () => void;
 };
 
 export function useDeleteNote() {
   const toast = useToast();
+  const queryClient = useQueryClient();
 
-  return ({ owner, paper, note, isCurrent, onDelete, onRestore }: DeleteInput) => {
-    const index = paper.findIndex((item) => item.id === note.id);
-    if (index < 0) return;
-    const next = paper.filter((item) => item.id !== note.id);
-    savePaper(owner, THIS_YEAR, next);
-    onDelete(next);
-    toast.show('포스트잇을 삭제했어요.', '되돌리기', () => {
-      if (!isCurrent()) return;
-      const current = readPaper(owner, THIS_YEAR);
-      current.splice(Math.min(index, current.length), 0, note);
-      savePaper(owner, THIS_YEAR, current);
-      onRestore(current);
-      toast.show('포스트잇을 되돌렸어요.');
-    });
+  const remove = useMutation({
+    mutationFn: ({ note }: RemovedNote) => deletePostIt(note.id),
+    onSuccess: (_data, { paperKey, note }) =>
+      setPaperNotes(queryClient, paperKey, (notes) => notes.filter((item) => item.id !== note.id)),
+  });
+
+  const restore = useMutation({
+    mutationFn: ({ note }: RemovedNote) => restorePostIt(note.id),
+    onSuccess: (_data, { paperKey, note, index }) =>
+      setPaperNotes(queryClient, paperKey, (notes) => [
+        ...notes.slice(0, index),
+        note,
+        ...notes.slice(index).filter((item) => item.id !== note.id),
+      ]),
+  });
+
+  return async ({ paperKey, note, onDelete, onRestore }: DeleteInput) => {
+    const notes = cachedPaper(queryClient, paperKey)?.notes ?? [];
+    const removed = { paperKey, note, index: notes.findIndex((item) => item.id === note.id) };
+    try {
+      await remove.mutateAsync(removed);
+    } catch (error) {
+      toast.show(readErrorMessage(error));
+      return;
+    }
+    onDelete();
+    toast.show('포스트잇을 삭제했어요.', '되돌리기', () =>
+      restore.mutate(removed, {
+        onSuccess: () => {
+          onRestore();
+          toast.show('포스트잇을 되돌렸어요.');
+        },
+        onError: (error) => toast.show(readErrorMessage(error)),
+      }),
+    );
   };
 }

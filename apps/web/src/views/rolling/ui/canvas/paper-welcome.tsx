@@ -7,7 +7,7 @@ import styles from '../rolling.module.scss';
 
 export function PaperWelcome() {
   const { state, closeWelcome } = useRollingContext();
-  const text = state.welcome ? welcomeText(ownerOf(state.owner), state.access.mine) : null;
+  const text = state.welcome ? welcomeText(ownerOf(state.stored), state.access.mine) : null;
   return (
     <div className={styles.paperWelcome} data-ref="welcome" hidden={!state.welcome}>
       <div className={styles.paperWelcomeNote} role="dialog" aria-labelledby="welcome-title">

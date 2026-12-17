@@ -1,5 +1,3 @@
-import { classNames as cx } from '@thanksletter/utils';
-
 import type { Build } from '../../model/builds';
 import styles from '../about-page.module.scss';
 
@@ -10,7 +8,7 @@ type BuildItemProps = {
 export function BuildItem({ build }: BuildItemProps) {
   return (
     <li>
-      <span className={cx(styles.aboutBuildArt, build.sky && styles.aboutBuildArtSky)}>
+      <span className={styles.aboutBuildArt}>
         <img
           className={build.icon ? styles.aboutBuildIcon : styles.aboutBuildImg}
           src={build.src}

@@ -1,0 +1,94 @@
+name: deploy
+
+on:
+  push:
+    branches: ['thsltr-*', dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ (startsWith(github.ref_name, 'thsltr-') || github.ref_name == 'dev') && 'dev' || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    if: ${{ github.ref_name == 'dev' || github.ref_name == 'main' || startsWith(github.ref_name, 'thsltr-') }}
+    uses: ./.github/workflows/check.yml
+    secrets: inherit
+
+  deploy-dev:
+    needs: check
+    if: ${{ startsWith(github.ref_name, 'thsltr-') || github.ref_name == 'dev' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/deploy-web
+        with:
+          stage: dev
+          config-prefix: DEV
+          role-arn: ${{ secrets.DEV_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          ecr-repository: ${{ vars.ECR_REPOSITORY }}
+          ecs-cluster: ${{ vars.ECS_CLUSTER }}
+          ecs-service: ${{ vars.DEV_ECS_SERVICE }}
+          api-url: ${{ vars.DEV_THANKSLETTER_API_URL }}
+          slack-webhook: ${{ secrets.DEV_DEPLOY_WEBHOOK }}
+          github-token: ${{ github.token }}
+
+  deploy-prod:
+    needs: check
+    if: ${{ github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: prod
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/deploy-web
+        with:
+          stage: prod
+          config-prefix: PROD
+          role-arn: ${{ secrets.PROD_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          ecr-repository: ${{ vars.ECR_REPOSITORY }}
+          ecs-cluster: ${{ vars.ECS_CLUSTER }}
+          ecs-service: ${{ vars.PROD_ECS_SERVICE }}
+          api-url: ${{ vars.PROD_THANKSLETTER_API_URL }}
+          slack-webhook: ${{ secrets.PROD_DEPLOY_WEBHOOK }}
+          github-token: ${{ github.token }}
+
+  deploy-failed:
+    needs: [deploy-dev, deploy-prod]
+    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Deploy Failure Slack Notify
+        run: node tools/ci/notify-failure.js
+        env:
+          SLACK_WEBHOOK: ${{ github.ref_name == 'main' && secrets.PROD_DEPLOY_WEBHOOK || secrets.DEV_DEPLOY_WEBHOOK }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILURE_MESSAGE: '❌ [TL Web] 배포 실패'
+          LOG_LABEL: 로그 보기

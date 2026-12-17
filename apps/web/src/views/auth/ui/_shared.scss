@@ -1,8 +1,7 @@
 .auth {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 480px) minmax(0, 480px);
-  gap: 96px;
+  grid-template-columns: minmax(0, 440px);
   place-content: center center;
   padding: 40px;
 }

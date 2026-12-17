@@ -30,6 +30,6 @@
 @container (width <= 600px) {
   .paperMembersSheet {
     --sheet-pad-x: 20px;
-    --sheet-pad-bottom: calc(20px + env(safe-area-inset-bottom));
+    --sheet-pad-bottom: calc(48px + env(safe-area-inset-bottom));
   }
 }

@@ -81,7 +81,6 @@ apps/web/
       edit-friend-memo/   친구 설명 수정 창
       login/              카카오 로그인 창, 로그인 완료 저장, 로그인 후 돌아올 주소 저장과 지우기
       agree-terms/        약관 동의 저장
-      verify-phone/       번호 인증 완료 저장, 인증 건너뛰기
       edit-profile/       이름, 상태 메시지, ID 수정 창
       edit-notification/  알림 설정 변경
       logout/             로그아웃과 확인 창
@@ -101,10 +100,10 @@ apps/web/
       letter/             받은·보낸·휴지통 편지와 임시 저장, 편지 이미지 저장, LetterCard
       friend/             친구, 친구 요청, 연락처, 차단 목록, 친구 요청 버튼 상태
       rolling-paper/      롤링 페이퍼, 모임, 포스트잇
-      user/               로그인 세션, 휴대폰 인증, 이용 정지, ID, 알림 설정
+      user/               로그인 세션, 이용 정지, ID, 알림 설정
     shared/api/           api-client(브라우저), api-server(서버 전용), query-client-server
     shared/config/        환경 변수 스키마, 라우트 주소(routes.ts)
-    shared/lib/           store(localStorage JSON), date, phone, clipboard, site-history, 범용 훅
+    shared/lib/           store(localStorage JSON), date, clipboard, site-history, 범용 훅
     shared/ui/            RevealObserver, PersonText(이름과 보조 문구)
 ```
 

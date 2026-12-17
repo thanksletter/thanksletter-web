@@ -5,7 +5,7 @@ import { HubCard } from './hub-card';
 
 export function HubCardGrid() {
   const { ready, state, navigation, hub } = useRollingContext();
-  const cards = ready && navigation.view === 'hub' ? hubCards(state.userName) : [];
+  const cards = ready && navigation.view === 'hub' ? hubCards(state.papers, state.userName) : [];
   return (
     <div className={styles.paperHubGrid}>
       {cards.map((card) => (
