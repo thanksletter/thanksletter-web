@@ -1,4 +1,4 @@
-import { Button, buttonClass, LockIcon, PersonAvatar, ui } from '@thanksletter/ui';
+import { buttonClass, LockIcon, PersonAvatar, ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
 import Link from 'next/link';
 
@@ -29,9 +29,6 @@ export function PaperGate() {
         <GateTitle lead={text?.lead ?? ''} tail={text?.tail ?? null} />
         <p className={styles.paperGateBody}>{text?.body}</p>
         <GateLoginLink hidden={joining} />
-        <Button block hidden={!joining} onClick={navigation.join}>
-          참여하기
-        </Button>
         <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
           Thanks Letter 둘러보기
         </Link>

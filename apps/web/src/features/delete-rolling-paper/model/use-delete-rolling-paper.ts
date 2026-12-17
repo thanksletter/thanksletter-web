@@ -1,26 +1,60 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 
 import {
-  removeGroup,
-  restoreGroup,
-  type RollingGroup,
-  setMineHidden,
+  cachedPapers,
+  deletePaper,
+  restorePaper,
+  setPapers,
+  type StoredPaper,
 } from '@/entities/rolling-paper';
+
+type RemovedPaper = { paper: StoredPaper; index: number };
 
 export function useDeleteRollingPaper(onChange: () => void) {
   const toast = useToast();
-  return (group?: RollingGroup | null) => {
-    const removed = group ? removeGroup(group.id) : null;
-    if (group && !removed) return;
-    if (!group) setMineHidden(true);
+  const queryClient = useQueryClient();
+
+  const remove = useMutation({
+    mutationFn: ({ paper }: RemovedPaper) => deletePaper(paper.paperId),
+    onSuccess: (_data, { paper }) =>
+      setPapers(queryClient, (papers) => papers.filter((item) => item.key !== paper.key)),
+  });
+
+  const restore = useMutation({
+    mutationFn: ({ paper }: RemovedPaper) => restorePaper(paper.paperId),
+    onSuccess: (_data, { paper, index }) =>
+      setPapers(queryClient, (papers) =>
+        papers.some((item) => item.key === paper.key)
+          ? papers
+          : [...papers.slice(0, index), paper, ...papers.slice(index)],
+      ),
+  });
+
+  return async (key: string) => {
+    const papers = cachedPapers(queryClient);
+    const index = papers.findIndex((item) => item.key === key);
+    const paper = papers[index];
+    if (!paper) return;
+    const removed = { paper, index };
+    try {
+      await remove.mutateAsync(removed);
+    } catch (error) {
+      toast.show(readErrorMessage(error));
+      return;
+    }
     onChange();
-    toast.show('롤링 페이퍼를 삭제했어요.', '되돌리기', () => {
-      if (removed) restoreGroup(removed);
-      else setMineHidden(false);
-      onChange();
-      toast.show('롤링 페이퍼를 되돌렸어요.');
-    });
+    toast.show('롤링 페이퍼를 삭제했어요.', '되돌리기', () =>
+      restore.mutate(removed, {
+        onSuccess: () => {
+          onChange();
+          toast.show('롤링 페이퍼를 되돌렸어요.');
+        },
+        onError: (error) => toast.show(readErrorMessage(error)),
+      }),
+    );
   };
 }

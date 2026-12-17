@@ -11,13 +11,15 @@ type GestureDeps = {
   state: PaperState;
   editor: NoteEditor;
   actions: NoteActions;
+  notify: (text: string) => void;
 };
 
-export function useViewportGestures({ cameraApi, state, editor, actions }: GestureDeps) {
+export function useViewportGestures({ cameraApi, state, editor, actions, notify }: GestureDeps) {
   const { tappedNote, onPointerDown, onPointerMove, onPointerUp } = usePointerGestures({
     camera: cameraApi.camera,
     state,
     actions,
+    notify,
   });
   useTapListeners({ cameraApi, state, editor, actions, tappedNote });
   useWheelZoom(cameraApi);

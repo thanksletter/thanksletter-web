@@ -1,0 +1,99 @@
+import { type Payload, readData } from '@thanksletter/api';
+
+import { http } from '@/shared/api/api-client';
+
+import {
+  contentBody,
+  layoutBody,
+  type NoteContent,
+  type NoteLayout,
+  paperBody,
+  type PaperDetailResponse,
+  type PaperFields,
+  type PaperSummaryResponse,
+  type ShareLinkResponse,
+} from '../model/server-paper';
+
+const PAPERS = '/api/rolling-papers';
+const POST_ITS = `${PAPERS}/post-its`;
+const LIST_LIMIT = 50;
+
+export type NewGroupPaper = PaperFields & { password: string };
+
+export type NewPostIt = NoteContent & NoteLayout;
+
+export type ReportReason = 'ABUSE' | 'SEXUAL' | 'SPAM' | 'PRIVACY' | 'ETC';
+
+const readJson = async <T>(request: ReturnType<typeof http.get>) =>
+  readData(await request.json<Payload<T>>());
+
+export const fetchPaperList = () =>
+  readJson<PaperSummaryResponse[]>(http.get(PAPERS, { searchParams: { limit: LIST_LIMIT } }));
+
+export const fetchPaper = (paperId: string) =>
+  readJson<PaperDetailResponse>(http.get(`${PAPERS}/${paperId}`));
+
+export const fetchSharedPaper = (shareToken: string) =>
+  readJson<PaperDetailResponse>(http.get(`${PAPERS}/shared/${shareToken}`));
+
+export async function createGroupPaper({ password, ...fields }: NewGroupPaper) {
+  const created = await readJson<{ rollingPaperId: string }>(
+    http.post(PAPERS, {
+      json: { paperType: 'GROUP', ...paperBody(fields), password: password || null },
+    }),
+  );
+  return created.rollingPaperId;
+}
+
+export async function updatePaper(paperId: string, fields: PaperFields) {
+  await http.put(`${PAPERS}/${paperId}`, { json: paperBody(fields) });
+}
+
+export async function deletePaper(paperId: string) {
+  await http.delete(`${PAPERS}/${paperId}`);
+}
+
+export async function restorePaper(paperId: string) {
+  await http.post(`${PAPERS}/${paperId}/restore`);
+}
+
+export const issueShareLink = (paperId: string) =>
+  readJson<ShareLinkResponse>(http.post(`${PAPERS}/${paperId}/share-link`));
+
+const postItBody = (note: NewPostIt) => ({
+  anonymous: false,
+  authorName: null,
+  ...contentBody(note),
+  ...layoutBody(note),
+});
+
+export async function createPostIt(
+  target: { paperId?: string; shareToken?: string },
+  note: NewPostIt,
+) {
+  const path = target.shareToken
+    ? `${PAPERS}/shared/${target.shareToken}/post-its`
+    : `${PAPERS}/${target.paperId}/post-its`;
+  const created = await readJson<{ postItId: string }>(http.post(path, { json: postItBody(note) }));
+  return created.postItId;
+}
+
+export async function updatePostIt(postItId: string, note: NoteContent) {
+  await http.put(`${POST_ITS}/${postItId}`, { json: contentBody(note) });
+}
+
+export async function movePostIt(postItId: string, note: NoteLayout) {
+  await http.put(`${POST_ITS}/${postItId}/layout`, { json: layoutBody(note) });
+}
+
+export async function deletePostIt(postItId: string) {
+  await http.delete(`${POST_ITS}/${postItId}`);
+}
+
+export async function restorePostIt(postItId: string) {
+  await http.post(`${POST_ITS}/${postItId}/restore`);
+}
+
+export async function reportPostIt(postItId: string, reasonCode: ReportReason) {
+  await http.post(`${POST_ITS}/${postItId}/reports`, { json: { reasonCode, detail: null } });
+}

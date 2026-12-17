@@ -83,7 +83,7 @@
 
   .paperEditor {
     right: 12px;
-    bottom: 12px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     left: 12px;
     transform: none;
   }
@@ -135,7 +135,7 @@
   }
 
   .paperSelectBar {
-    bottom: 12px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     flex-wrap: wrap;
     gap: 8px 10px;
     justify-content: center;
@@ -154,7 +154,7 @@
 
   .paperMap {
     right: 12px;
-    bottom: 12px;
+    bottom: max(12px, var(--toolbar-clearance, 0px));
     width: 90px;
     height: 60px;
   }

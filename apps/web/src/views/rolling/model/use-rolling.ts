@@ -30,8 +30,8 @@ export function useRolling() {
   const editor = useNoteEditor(cameraApi.camera, state, notify);
   const navigation = usePaperNavigation({ state, editor, menus, dialogs, notify });
   const actions = useNoteActions({ state, dialogs, navigation, notify });
-  const gestures = useViewportGestures({ cameraApi, state, editor, actions });
-  const createForm = useCreateForm({ dialogs, menus, navigation, notify });
+  const gestures = useViewportGestures({ cameraApi, state, editor, actions, notify });
+  const createForm = useCreateForm({ state, dialogs, menus, navigation, notify });
   const settings = useSettingsForm({ state, dialogs, menus, notify });
   const members = useMembers({ state, dialogs, menus, navigation, notify });
   const share = useShareLink(state.access, notify);

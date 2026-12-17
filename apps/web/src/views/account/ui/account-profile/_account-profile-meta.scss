@@ -41,22 +41,3 @@
   border-radius: 50%;
   background: var(--ink-4);
 }
-
-.accountVerified {
-  display: inline-flex;
-  gap: 3px;
-  align-items: center;
-  font-weight: 600;
-  color: var(--green);
-}
-
-.accountVerifiedIcon {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.6;
-}
-
-.accountVerify {
-  font-weight: 600;
-  color: var(--blue);
-}

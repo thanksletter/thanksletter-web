@@ -12,7 +12,7 @@ export function LeaveLoseList() {
         보낸 편지
       </LoseItem>
       <LoseItem className={styles.leaveLoseItem} icon={<PersonIcon />}>
-        저장한 연락처
+        친구 목록
       </LoseItem>
       <LoseItem className={styles.leaveLoseItem} icon={<HeartIcon />}>
         보낸 편지의

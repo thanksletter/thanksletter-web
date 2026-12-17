@@ -13,6 +13,31 @@ export { paperBg, savePaperBg } from './api/demo-paper-bg';
 export { paperDesc, savePaperDesc } from './api/demo-paper-desc';
 export { readPaper, savePaper } from './api/demo-papers';
 export { markSeen, readSeen } from './api/demo-seen';
+export {
+  cachedPaper,
+  cachedPapers,
+  loadPaper,
+  loadPapers,
+  paperListQuery,
+  paperQuery,
+  setPaper,
+  setPaperNotes,
+  setPapers,
+} from './api/paper-queries';
+export {
+  createGroupPaper,
+  createPostIt,
+  deletePaper,
+  deletePostIt,
+  movePostIt,
+  type NewPostIt,
+  reportPostIt,
+  type ReportReason,
+  restorePaper,
+  restorePostIt,
+  updatePaper,
+  updatePostIt,
+} from './api/rolling-paper-api';
 export { isSolo, type PaperOwner, type RollingGroup } from './model/group';
 export {
   DEFAULT_BG,
@@ -23,3 +48,4 @@ export {
   type RollingNote,
   THIS_YEAR,
 } from './model/paper';
+export { groupOf, linkKey, MINE, replaceNote, type StoredPaper } from './model/stored-paper';

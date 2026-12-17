@@ -1,14 +1,12 @@
 import { readBlocked } from '@/entities/friend';
 import {
-  isMineHidden,
-  isSolo,
-  myGroups,
+  groupOf,
+  MINE,
   type RollingGroup,
   type RollingNote,
+  type StoredPaper,
   THIS_YEAR,
 } from '@/entities/rolling-paper';
-
-import { ownerOf } from './owner-of';
 
 export type PaperEntry = { key: string; year: number; name: string; group?: RollingGroup };
 
@@ -17,23 +15,37 @@ export type PaperAccess = {
   mine: boolean;
   group: RollingGroup | null;
   owner: boolean;
+  shareToken: string | null;
 };
 
-export const EMPTY_ACCESS: PaperAccess = { paper: null, mine: true, group: null, owner: true };
+export const EMPTY_ACCESS: PaperAccess = {
+  paper: null,
+  mine: true,
+  group: null,
+  owner: true,
+  shareToken: null,
+};
 
-export function paperAccess(owner: string): PaperAccess {
-  const paper = ownerOf(owner)?.group ?? null;
-  const mine = owner === 'mine' || isSolo(paper);
-  const group = paper && !isSolo(paper) ? paper : null;
-  return { paper, mine, group, owner: mine || group?.owner === 'mine' };
+export function paperAccess(stored: StoredPaper | null): PaperAccess {
+  if (!stored) return EMPTY_ACCESS;
+  const paper = groupOf(stored);
+  const group = stored.kind === 'group' ? paper : null;
+  return {
+    paper: stored.kind === 'mine' ? null : paper,
+    mine: stored.kind === 'mine',
+    group,
+    owner: stored.owner,
+    shareToken: stored.shareToken,
+  };
 }
 
-export function paperList(): PaperEntry[] {
-  const own = isMineHidden() ? [] : [{ key: 'mine', year: THIS_YEAR, name: '내 롤링 페이퍼' }];
-  return own.concat(
-    myGroups().map((group) => ({ key: group.id, year: THIS_YEAR, name: group.name, group })),
-  );
-}
+export const paperList = (papers: StoredPaper[]): PaperEntry[] =>
+  papers.map((paper) => ({
+    key: paper.key,
+    year: THIS_YEAR,
+    name: paper.kind === 'mine' ? '내 롤링 페이퍼' : paper.name,
+    group: paper.kind === 'mine' ? undefined : groupOf(paper),
+  }));
 
 export const blockedNames = () => new Set(readBlocked().map((person) => person.name));
 
@@ -42,9 +54,7 @@ export function visibleNotes(paper: RollingNote[], isOwner: boolean) {
   return paper.filter((note) => !(isOwner && blocked.has(note.author)));
 }
 
-export function paperTitle(owner: string) {
-  const target = ownerOf(owner);
-  if (owner === 'mine') return '내 롤링 페이퍼';
-  if (target?.group) return target.name;
-  return `${target?.name ?? ''} 님의 롤링 페이퍼`;
+export function paperTitle(stored: StoredPaper | null) {
+  if (!stored) return '';
+  return stored.key === MINE ? '내 롤링 페이퍼' : stored.name;
 }

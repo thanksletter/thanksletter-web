@@ -8,7 +8,7 @@ import { SwitchSettingsButton } from './switch-settings-button';
 export function PaperSwitchMenu() {
   const { ready, menus, state, navigation, createForm, settings } = useRollingContext();
   const { bindPaperMenu } = menus;
-  const papers = ready && menus.paperMenu ? paperList() : [];
+  const papers = ready && menus.paperMenu ? paperList(state.papers) : [];
   return (
     <div
       className={styles.paperSwitchMenu}

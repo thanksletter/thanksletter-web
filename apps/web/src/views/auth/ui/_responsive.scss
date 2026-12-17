@@ -1,18 +1,6 @@
-@container (width <= 960px) {
-  .auth {
-    grid-template-columns: minmax(0, 440px);
-    gap: 16px;
-  }
-
-  .authArt {
-    display: none;
-  }
-}
-
 @container (width <= 600px) {
   .auth {
     grid-template-columns: 1fr;
-    gap: 0;
     align-content: stretch;
     padding: 16px 0 0;
   }
@@ -27,15 +15,6 @@
     font-size: 15px;
   }
 
-  .authView .lineField,
-  .authView .codeInput {
-    margin-top: 44px;
-  }
-
-  .auth[data-step='done'] {
-    grid-template-columns: 1fr;
-  }
-
   .authBody {
     padding: 24px 24px 0;
   }
@@ -43,9 +22,5 @@
   .authForm .dock {
     margin-top: auto;
     padding: 24px 24px calc(48px + env(safe-area-inset-bottom));
-  }
-
-  .authArt {
-    display: none;
   }
 }
