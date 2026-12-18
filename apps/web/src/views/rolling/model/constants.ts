@@ -8,6 +8,7 @@ export const ZOOM_STEP = 1.25;
 export const COACH_KEY = 'thanksletter.demo.paper-coach';
 export const WELCOME_KEY = 'thanksletter.demo.paper-welcome';
 export const EDITOR_BAR_SPACE = 108;
+export const EDITOR_MARGIN = 12;
 export const SNAP_DEGREES = 15;
 export const CURSOR_OFFSET = 6;
 export const MOBILE_MIN_FIT = 0.45;

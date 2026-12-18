@@ -5,6 +5,7 @@ import { type ReaderAction } from '../../model/reader-view';
 import styles from '../letterbox.module.scss';
 
 const LABEL: Record<Exclude<ReaderAction, 'reply'>, string> = {
+  copy: '링크 복사',
   stop: '링크 공개 중지',
   reopen: '다시 공개하기',
   continue: '이어서 쓰기',

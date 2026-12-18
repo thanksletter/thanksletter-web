@@ -9,7 +9,7 @@ export function TermsPage() {
   return (
     <AppShell
       mainClassName={styles.policyMain}
-      topbar={<Topbar title="이용약관" back={routes.login} />}
+      topbar={<Topbar title="이용약관" back={routes.home} />}
     >
       <PolicyDocument document={terms} />
     </AppShell>

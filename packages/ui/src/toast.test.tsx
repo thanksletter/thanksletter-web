@@ -9,6 +9,7 @@ function renderToast() {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  HTMLElement.prototype.showPopover = vi.fn();
 });
 
 afterEach(() => {
@@ -37,7 +38,7 @@ describe('ToastProvider', () => {
     const toast = renderToast();
 
     act(() => toast.current.show('해제했어요', '되돌리기', onAction, onExpire));
-    fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+    fireEvent.click(screen.getByText('되돌리기'));
     act(() => {
       vi.advanceTimersByTime(5000);
     });
@@ -50,7 +51,7 @@ describe('ToastProvider', () => {
     const toast = renderToast();
 
     act(() => toast.current.show('해제했어요', '되돌리기', () => toast.current.show('되돌렸어요')));
-    fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+    fireEvent.click(screen.getByText('되돌리기'));
 
     expect(screen.getByText('되돌렸어요')).toBeInTheDocument();
   });

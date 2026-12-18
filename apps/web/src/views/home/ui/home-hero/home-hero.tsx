@@ -9,7 +9,7 @@ export function HomeHero() {
       <SkyDecor orbs={['left', 'right']} clouds={['a', 'b', 'c']} />
       <div className={styles.heroInner}>
         <h1 className={styles.heroTitle}>Thanks Letter</h1>
-        <p className={styles.heroLead}>고마운 마음을, 늦지 않게 전해요</p>
+        <p className={styles.heroLead}>고마운 마음, 늦지 않게 전해요</p>
         <img
           className={styles.heroPlane}
           src="/images/mascot/plane-fly-white.svg"
