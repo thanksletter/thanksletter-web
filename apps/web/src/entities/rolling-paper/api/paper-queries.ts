@@ -2,12 +2,18 @@ import { type QueryClient, queryOptions } from '@tanstack/react-query';
 
 import type { RollingNote } from '../model/paper';
 import { linkTokenOf, MINE, type StoredPaper, toStoredPaper } from '../model/stored-paper';
-import { fetchPaper, fetchPaperList, fetchSharedPaper } from './rolling-paper-api';
+import {
+  fetchPaper,
+  fetchPaperList,
+  fetchReceivedInvites,
+  fetchSharedPaper,
+} from './rolling-paper-api';
 
 export const paperKeys = {
   all: ['rolling-papers'] as const,
   list: () => [...paperKeys.all, 'list'] as const,
   detail: (key: string) => [...paperKeys.all, 'detail', key] as const,
+  invites: () => [...paperKeys.all, 'invites'] as const,
 };
 
 async function fetchPapers(only?: 'PERSONAL') {
@@ -27,6 +33,9 @@ async function fetchStoredPaper(key: string) {
 
 export const paperListQuery = () =>
   queryOptions({ queryKey: paperKeys.list(), queryFn: () => fetchPapers() });
+
+export const inviteListQuery = () =>
+  queryOptions({ queryKey: paperKeys.invites(), queryFn: fetchReceivedInvites });
 
 export const paperQuery = (key: string) =>
   queryOptions({ queryKey: paperKeys.detail(key), queryFn: () => fetchStoredPaper(key) });

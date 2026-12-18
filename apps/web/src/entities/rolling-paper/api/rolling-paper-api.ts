@@ -10,12 +10,14 @@ import {
   paperBody,
   type PaperDetailResponse,
   type PaperFields,
+  type PaperInviteResponse,
   type PaperSummaryResponse,
   type ShareLinkResponse,
 } from '../model/server-paper';
 
 const PAPERS = '/api/rolling-papers';
 const POST_ITS = `${PAPERS}/post-its`;
+const INVITATIONS = `${PAPERS}/invitations`;
 const LIST_LIMIT = 50;
 const PERSONAL_TITLE = '내 롤링 페이퍼';
 
@@ -75,6 +77,15 @@ export async function inviteMember(paperId: string, userSeq: string) {
   await http.post(`${PAPERS}/${paperId}/invitations`, {
     json: { inviteeUserSeq: Number(userSeq) },
   });
+}
+
+export const fetchReceivedInvites = () =>
+  readJson<PaperInviteResponse[]>(
+    http.get(`${INVITATIONS}/received`, { searchParams: { limit: LIST_LIMIT } }),
+  );
+
+export async function answerInvite(invitationSeq: number, accept: boolean) {
+  await http.post(`${INVITATIONS}/${invitationSeq}/${accept ? 'accept' : 'decline'}`);
 }
 
 export async function removeMember(paperId: string, userSeq: string) {

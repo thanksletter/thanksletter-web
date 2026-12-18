@@ -38,6 +38,15 @@ export type PaperDetailResponse = {
 
 export type ShareLinkResponse = { shareToken: string; shortUrl: string };
 
+export type PaperInviteResponse = {
+  invitationSeq: number;
+  rollingPaperId: string;
+  title: string;
+  inviterUserSeq: number;
+  inviterNickname: string;
+  memberCount: number;
+};
+
 export type NoteContent = Pick<
   RollingNote,
   'text' | 'color' | 'style' | 'size' | 'width' | 'height'

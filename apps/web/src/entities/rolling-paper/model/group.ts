@@ -11,8 +11,6 @@ export type RollingGroup = {
   password?: string;
 };
 
-export type PaperInvite = { id: string; groupId: string; from: string };
-
 export type RemovedGroup = { group: RollingGroup; index: number };
 
 export type PaperOwner = { key: string; name: string; tone: number; group?: RollingGroup };
