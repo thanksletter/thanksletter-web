@@ -5,6 +5,7 @@ import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
+import { syncFriends } from '@/entities/friend';
 import {
   clearUser,
   fetchMe,
@@ -48,6 +49,7 @@ export function useSessionSync() {
       .then((profile) => {
         if (!active) return;
         signIn(profile.nickname, false);
+        void syncFriends().catch(() => undefined);
         if (!takeLoginPending()) return;
         router.replace(takeWelcomePending() ? routes.welcome : (takeReturnTo() ?? routes.home));
       })
