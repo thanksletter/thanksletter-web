@@ -64,6 +64,7 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
         background,
         password,
         desc,
+        invitees: picked,
       })
       .catch((error: unknown) => {
         notify(readErrorMessage(error));
