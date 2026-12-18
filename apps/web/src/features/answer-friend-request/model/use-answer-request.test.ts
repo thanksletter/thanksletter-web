@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   acceptFriendRequest,
   block,
+  blockUser,
   declineFriendRequest,
   type FriendRequest,
   type FriendsState,
@@ -18,6 +19,7 @@ vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show, hide: vi.fn(
 vi.mock('@/entities/friend', () => ({
   acceptFriendRequest: vi.fn(),
   block: vi.fn(),
+  blockUser: vi.fn(),
   declineFriendRequest: vi.fn(),
   readFriends: () => structuredClone(store),
   saveFriends: (next: FriendsState) => {
@@ -91,13 +93,26 @@ describe('useAnswerRequest', () => {
     expect(declineFriendRequest).toHaveBeenCalledWith('1');
   });
 
-  it('마지막 요청까지 처리하면 빈 목록을 알린다', () => {
+  it('요청을 차단하면 서버에 차단을 요청하고 마지막 요청이면 빈 목록을 알린다', async () => {
+    vi.mocked(blockUser).mockResolvedValue();
     store.requests = [request('1')];
     const { answer, onRequestsEmpty } = setup();
 
     answer.blockRequest(request('1'));
 
-    expect(onRequestsEmpty).toHaveBeenCalled();
-    expect(block).toHaveBeenCalledWith({ id: '1', name: '요청1', date: '오늘' });
+    await vi.waitFor(() => expect(onRequestsEmpty).toHaveBeenCalled());
+    expect(blockUser).toHaveBeenCalledWith('u1');
+    expect(block).toHaveBeenCalledWith({ id: 'u1', name: '요청1', uid: 'u1', date: '오늘' });
+  });
+
+  it('차단 요청이 실패하면 요청 목록을 그대로 둔다', async () => {
+    vi.mocked(blockUser).mockRejectedValue(new Error('실패'));
+    const { answer } = setup();
+
+    answer.blockRequest(request('1'));
+
+    await vi.waitFor(() => expect(show).toHaveBeenCalled());
+    expect(requestIds()).toEqual(['1', '2']);
+    expect(block).not.toHaveBeenCalled();
   });
 });

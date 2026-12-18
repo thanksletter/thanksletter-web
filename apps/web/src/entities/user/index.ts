@@ -1,4 +1,4 @@
-export { fetchMe, logoutSession, requestLoginUrl } from './api/auth-api';
+export { fetchMe, logoutSession, requestLoginUrl, withdrawUser } from './api/auth-api';
 export { clearAll } from './api/demo-clear-all';
 export { clearReturnTo, setReturnTo, takeReturnTo } from './api/demo-return-to';
 export {
