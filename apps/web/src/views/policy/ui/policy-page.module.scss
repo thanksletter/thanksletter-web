@@ -57,7 +57,8 @@
 }
 
 .policyText,
-.policyList {
+.policyList,
+.policyTableWrap {
   margin-top: 8px;
   font-size: 14px;
   line-height: 1.7;
@@ -69,6 +70,48 @@
   flex-direction: column;
   gap: 6px;
   padding-left: 20px;
+}
+
+.policyBullet {
+  list-style: disc;
+}
+
+.policyNumbered {
+  list-style: decimal;
+}
+
+.policySubList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: circle;
+}
+
+.policyTableWrap {
+  overflow-x: auto;
+}
+
+.policyTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.policyCell,
+.policyHeadCell {
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  text-align: left;
+  vertical-align: top;
+}
+
+.policyHeadCell {
+  background: var(--background-subtle);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .policyFoot {

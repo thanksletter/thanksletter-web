@@ -1,5 +1,5 @@
 import { readErrorMessage } from '@thanksletter/api';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
 import { useSaveNote } from '@/features/write-note';
@@ -7,6 +7,7 @@ import { useSaveNote } from '@/features/write-note';
 import { type NoteSize, type NoteStyle, WELCOME_KEY } from './constants';
 import { draftStart } from './draft-start';
 import { editorBox, type EditorPoint, nudgeEditor, showEditor } from './editor-camera';
+import { useEditorBar } from './editor-keyboard';
 import { type PaperCamera } from './paper-camera';
 import { readFlag } from './paper-texts';
 import { type DraftBox, useEditorDraft } from './use-editor-draft';
@@ -27,6 +28,8 @@ export function useNoteEditor(
   const fields = useNoteFields();
   const { text, setText, color, setColor, style, setStyle, size, setSize } = fields;
   const { noteRef, textRef, bindNote, bindText, focusText } = useEditorRefs();
+  const viewportTop = useCallback(() => camera.rect().top, [camera]);
+  const { bindBar, syncBar, space } = useEditorBar(viewportTop);
   const draft = useEditorDraft({
     camera,
     noteRef,
@@ -48,11 +51,12 @@ export function useNoteEditor(
     setColor(note?.color ?? color);
     setStyle((note?.style as NoteStyle | undefined) ?? style);
     setSize((note?.size as NoteSize | undefined) ?? size);
-    showEditor(camera, draft.draft.current, client, editorBox(camera));
+    showEditor(camera, draft.draft.current, client, editorBox(camera), space());
   }
 
   function end() {
     draft.stop();
+    syncBar(false);
     setSession(null);
   }
 
@@ -82,14 +86,20 @@ export function useNoteEditor(
     if (state.owner === owner) state.select(note);
   }
 
-  useScreenResize(() => {
-    if (session && !session.editing && !text) {
-      nudgeEditor(camera, draft.draft.current, editorBox(camera));
-    }
-  });
+  useScreenResize(
+    () => {
+      const moved = syncBar(Boolean(session));
+      if (!session) return;
+      if (moved || (!session.editing && !text)) {
+        nudgeEditor(camera, draft.draft.current, editorBox(camera), space());
+      }
+    },
+    () => syncBar(Boolean(session)),
+  );
 
   return {
     session,
+    bindBar,
     ...fields,
     bindNote,
     bindText,

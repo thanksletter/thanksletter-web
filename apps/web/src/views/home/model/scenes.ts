@@ -7,10 +7,10 @@ export type Scene = {
 };
 
 export const scenes: Scene[] = [
-  { title: '문득 떠오른 얼굴', body: ['고마운 사람이 생각난', '바로 그 순간,'], screen: 'pick' },
+  { title: '문득 떠오른 사람', body: ['고마운 사람이 생각난', '바로 그 순간,'], screen: 'pick' },
   {
     title: '한 줄씩 적은 진심',
-    body: ['말로는 못 했던 이야기를', '천천히 편지에 담아요.'],
+    body: ['말로는 못 했던 감사함을', '편지에 담아요.'],
     screen: 'letter',
   },
   {
