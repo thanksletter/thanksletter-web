@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '@/shared/api/api-client';
 
 import {
+  acceptFriendInvitation,
   acceptFriendRequest,
   declineFriendRequest,
   deleteFriend,
+  fetchFriendInviter,
   fetchFriends,
   fetchReceivedRequests,
   fetchSentRequests,
@@ -94,5 +96,20 @@ describe('friend-api', () => {
 
     expect(invitation).toEqual({ token: 't', shortUrl: 'https://s/1' });
     expect(http.post).toHaveBeenCalledWith('/api/friends/invitations');
+  });
+
+  it('초대 링크로 초대한 사람을 조회한다', async () => {
+    const inviter = { inviterUserSeq: 1, nickname: '지민', own: false, friend: false };
+    vi.mocked(http.get).mockReturnValue(respond(inviter));
+
+    await expect(fetchFriendInviter('token')).resolves.toEqual(inviter);
+    expect(http.get).toHaveBeenCalledWith('/api/friends/invitations/token');
+  });
+
+  it('초대 링크를 수락하면 수락 결과를 돌려준다', async () => {
+    vi.mocked(http.post).mockReturnValue(respond({ result: 'REQUESTED' }));
+
+    await expect(acceptFriendInvitation('token')).resolves.toBe('REQUESTED');
+    expect(http.post).toHaveBeenCalledWith('/api/friends/invitations/token/accept');
   });
 });
