@@ -1,5 +1,6 @@
 import {
   createGroupPaper as requestGroupPaper,
+  createPersonalPaper as requestPersonalPaper,
   inviteMember,
   type PaperBg,
 } from '@/entities/rolling-paper';
@@ -28,4 +29,9 @@ export async function createGroupPaper({
   const invited = await Promise.allSettled(invitees.map((id) => inviteMember(groupId, id)));
   const failed = invited.filter((result) => result.status === 'rejected').length;
   return { groupId, message: createdMessage(name, failed) };
+}
+
+export async function createPersonalPaper(background: PaperBg) {
+  await requestPersonalPaper(background);
+  return { message: '내 롤링 페이퍼를 만들었어요. 링크를 공유해 마음을 받아 보세요.' };
 }

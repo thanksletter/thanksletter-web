@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/shared/api/api-client';
 
-import { inviteMember, leavePaper, removeMember } from './rolling-paper-api';
+import { createPersonalPaper, inviteMember, leavePaper, removeMember } from './rolling-paper-api';
 
 vi.mock('@/shared/api/api-client', () => ({
   http: { post: vi.fn(), delete: vi.fn() },
@@ -32,5 +32,32 @@ describe('롤링 페이퍼 멤버 API', () => {
     await leavePaper('paper00001');
 
     expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/paper00001/leave');
+  });
+});
+
+describe('createPersonalPaper', () => {
+  beforeEach(() => {
+    vi.mocked(http.post)
+      .mockReset()
+      .mockReturnValue({
+        json: () =>
+          Promise.resolve({ code: 201, message: '', data: { rollingPaperId: 'mine000001' } }),
+      } as unknown as ReturnType<typeof http.post>);
+  });
+
+  it('고른 배경으로 나에게 받기 롤링 페이퍼 생성을 요청한다', async () => {
+    const paperId = await createPersonalPaper({ paint: 'sky', pattern: 'dots' });
+
+    expect(paperId).toBe('mine000001');
+    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers', {
+      json: {
+        paperType: 'PERSONAL',
+        title: '내 롤링 페이퍼',
+        description: null,
+        backgroundColor: 'SKY',
+        backgroundPattern: 'DOTS',
+        password: null,
+      },
+    });
   });
 });
