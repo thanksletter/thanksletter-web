@@ -7,13 +7,7 @@ export {
   restoreGroup,
   updateGroup,
 } from './api/demo-groups';
-export {
-  answerInvite,
-  cancelInvite,
-  readInvites,
-  sendInvite,
-  sentInvites,
-} from './api/demo-invites';
+export { cancelInvite, sendInvite, sentInvites } from './api/demo-invites';
 export { isMineHidden, setMineHidden } from './api/demo-mine-hidden';
 export { MY_LINK, ownerOf, ownerOfLink } from './api/demo-owners';
 export { paperBg, savePaperBg } from './api/demo-paper-bg';
@@ -23,6 +17,7 @@ export { markSeen, readSeen } from './api/demo-seen';
 export {
   cachedPaper,
   cachedPapers,
+  inviteListQuery,
   loadPaper,
   loadPapers,
   paperListQuery,
@@ -32,6 +27,7 @@ export {
   setPapers,
 } from './api/paper-queries';
 export {
+  answerInvite,
   createGroupPaper,
   createPersonalPaper,
   createPostIt,
@@ -49,7 +45,7 @@ export {
   updatePaper,
   updatePostIt,
 } from './api/rolling-paper-api';
-export { isSolo, type PaperInvite, type PaperOwner, type RollingGroup } from './model/group';
+export { isSolo, type PaperOwner, type RollingGroup } from './model/group';
 export {
   DEFAULT_BG,
   PAPER_SIZE,
@@ -59,4 +55,5 @@ export {
   type RollingNote,
   THIS_YEAR,
 } from './model/paper';
+export { type PaperInviteResponse } from './model/server-paper';
 export { groupOf, linkKey, MINE, replaceNote, type StoredPaper } from './model/stored-paper';
