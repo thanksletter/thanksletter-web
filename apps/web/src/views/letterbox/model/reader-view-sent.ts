@@ -7,8 +7,8 @@ function sentStatus(letter: Letter, alert: ReaderAlert | null) {
   const name = letter.to.name;
   const readAt = readAtOf(letter);
   const notes: Record<typeof status, [string, string, ReaderAction[]]> = {
-    unread: ['', `${name} 님이 아직 편지를 열어 보지 않았어요.`, ['stop']],
-    read: ['', `${readAt ? `${readAt}에` : '오늘'} ${name} 님이 읽었어요.`, ['stop']],
+    unread: ['', `${name} 님이 아직 편지를 열어 보지 않았어요.`, ['copy', 'stop']],
+    read: ['', `${readAt ? `${readAt}에` : '오늘'} ${name} 님이 읽었어요.`, ['copy', 'stop']],
     closed: [
       `링크 공개를 중지했어요. ${name} 님은 이 편지를 더 이상 확인할 수 없어요.`,
       '',

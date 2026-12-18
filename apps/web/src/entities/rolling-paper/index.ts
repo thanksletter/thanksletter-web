@@ -7,6 +7,13 @@ export {
   restoreGroup,
   updateGroup,
 } from './api/demo-groups';
+export {
+  answerInvite,
+  cancelInvite,
+  readInvites,
+  sendInvite,
+  sentInvites,
+} from './api/demo-invites';
 export { isMineHidden, setMineHidden } from './api/demo-mine-hidden';
 export { MY_LINK, ownerOf, ownerOfLink } from './api/demo-owners';
 export { paperBg, savePaperBg } from './api/demo-paper-bg';
@@ -39,7 +46,7 @@ export {
   updatePaper,
   updatePostIt,
 } from './api/rolling-paper-api';
-export { isSolo, type PaperOwner, type RollingGroup } from './model/group';
+export { isSolo, type PaperInvite, type PaperOwner, type RollingGroup } from './model/group';
 export {
   DEFAULT_BG,
   PAPER_SIZE,

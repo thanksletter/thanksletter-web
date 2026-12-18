@@ -2,7 +2,7 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type Friend, readFriends } from '@/entities/friend';
-import { DEFAULT_BG, MINE, type PaperBg } from '@/entities/rolling-paper';
+import { DEFAULT_BG, MINE, type PaperBg, sendInvite } from '@/entities/rolling-paper';
 import {
   type PaperKind,
   useCreatePersonalPaper,
@@ -89,9 +89,14 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
         return null;
       });
     if (!created) return;
+    picked.forEach((id) => sendInvite(created.groupId, id));
     dialogs.closeDialog('group');
     navigation.loadPaper(created.groupId, 'push');
-    notify(created.message);
+    notify(
+      picked.length > 0
+        ? `${name.trim()} 롤링 페이퍼를 만들었어요. 친구 ${picked.length}명에게 초대를 보냈어요.`
+        : created.message,
+    );
   }
 
   const canCreate =

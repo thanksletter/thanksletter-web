@@ -1,9 +1,9 @@
 import { classNames } from '@thanksletter/utils';
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 
 import styles from './ui.module.scss';
 
-type SheetProps = ComponentPropsWithoutRef<'section'> & {
+type SheetProps = ComponentPropsWithRef<'section'> & {
   wide?: boolean;
   center?: boolean;
   panel?: boolean;

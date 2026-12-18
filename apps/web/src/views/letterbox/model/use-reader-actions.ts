@@ -7,6 +7,7 @@ import { useReplyLetter } from '@/features/reply-letter';
 import { continueDraft } from '@/features/save-draft';
 import { useSaveLetterImage } from '@/features/save-letter-image';
 import { requestFriend } from '@/features/send-friend-request';
+import { useCopyLetterLink } from '@/features/share-letter';
 import { useStopSharing } from '@/features/stop-sharing';
 import { useMoveToTrash } from '@/features/trash-letter';
 import { routes } from '@/shared/config/routes';
@@ -35,6 +36,7 @@ export function useReaderActions(deps: ReaderDeps) {
   const saveImage = useSaveLetterImage();
   const moveToTrash = useMoveToTrash(refresh);
   const sharing = useStopSharing();
+  const copyLetterLink = useCopyLetterLink();
 
   const remove = () => {
     if (!received) return;
@@ -54,6 +56,8 @@ export function useReaderActions(deps: ReaderDeps) {
     } else if (action === 'continue' && selection?.kind === 'draft' && current) {
       continueDraft(current as DraftItem);
       router.push(routes.write);
+    } else if (action === 'copy' && sent) {
+      void copyLetterLink(sent.code);
     } else if (action === 'stop') {
       setDialog('stop');
     } else if (action === 'reopen' && sent) {

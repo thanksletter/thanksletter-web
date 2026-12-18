@@ -6,6 +6,11 @@
   transform: translateX(-50%);
 }
 
+.paperEditor[data-keyboard] {
+  top: var(--editor-top, 12px);
+  bottom: auto;
+}
+
 .paperEditorBar {
   display: flex;
   gap: 12px;

@@ -8,8 +8,10 @@ import { SwatchList } from './swatch-list';
 
 export function NoteEditorBar() {
   const { editor } = useRollingContext();
+  const { bindBar } = editor;
   return (
     <form
+      ref={bindBar}
       className={styles.paperEditor}
       hidden={!editor.session}
       data-paper-toolbar
