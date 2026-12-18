@@ -1,6 +1,7 @@
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { pageParams, readAllPages } from '@/shared/api/read-all-pages';
 
 import { type BlockedPerson, readBlocked, saveBlocked } from './demo-blocked';
 
@@ -17,10 +18,17 @@ const toBlocked = ({ userSeq, nickname }: UserBlockSummaryResponse): BlockedPers
 });
 
 export async function syncBlocked() {
-  const payload = await http
-    .get(BLOCKS, { searchParams: { limit: LIST_LIMIT } })
-    .json<Payload<UserBlockSummaryResponse[]>>();
-  saveBlocked(readData(payload).map(toBlocked));
+  const blocks = await readAllPages(
+    async (index) =>
+      readData(
+        await http
+          .get(BLOCKS, { searchParams: pageParams(LIST_LIMIT, index) })
+          .json<Payload<UserBlockSummaryResponse[]>>(),
+      ),
+    (block) => block.userBlockSeq,
+    LIST_LIMIT,
+  );
+  saveBlocked(blocks.map(toBlocked));
   return readBlocked();
 }
 
