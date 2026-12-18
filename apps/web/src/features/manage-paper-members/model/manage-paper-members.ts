@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { readErrorStatus } from '@thanksletter/api';
 
 import {
   cancelInvite,
@@ -15,10 +16,20 @@ export async function kickMember(group: RollingGroup, memberId: string, name: st
   return `${name} 님을 그룹에서 내보냈어요.`;
 }
 
+const CONFLICT = 409;
+
 export async function inviteMember(group: RollingGroup, memberId: string, name: string) {
-  await sendInvitation(group.id, memberId);
+  const alreadySent = await sendInvitation(group.id, memberId).then(
+    () => false,
+    (error: unknown) => {
+      if (readErrorStatus(error) !== CONFLICT) throw error;
+      return true;
+    },
+  );
   sendInvite(group.id, memberId);
-  return `${name} 님에게 참여 요청을 보냈어요.`;
+  return alreadySent
+    ? `${name} 님에게는 이미 참여 요청을 보냈어요.`
+    : `${name} 님에게 참여 요청을 보냈어요.`;
 }
 
 export function cancelMemberInvite(groupId: string, memberId: string, name: string) {
