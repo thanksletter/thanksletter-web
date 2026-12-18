@@ -4,7 +4,7 @@ import { type PaperInvite } from '../model/group';
 import { findGroup, joinGroup } from './demo-groups';
 
 const INVITES_KEY = 'thanksletter.demo.paper-invites.v2';
-const SENT_INVITES_KEY = 'thanksletter.demo.paper-sent-invites';
+const SENT_INVITES_KEY = 'thanksletter.demo.sentInvites';
 
 const DEFAULT_INVITES: PaperInvite[] = [
   { id: 'i-climb', groupId: 'g-climb', from: 'f-minjun' },
@@ -22,7 +22,7 @@ const DEFAULT_INVITES: PaperInvite[] = [
 type SentInvite = { groupId: string; to: string };
 
 const readAll = () => readJSON<PaperInvite[]>(INVITES_KEY, () => structuredClone(DEFAULT_INVITES));
-const readSent = () => readJSON<SentInvite[]>(SENT_INVITES_KEY, () => []);
+const readSent = () => readJSON<SentInvite[]>(SENT_INVITES_KEY, () => [], Array.isArray);
 
 export function readInvites() {
   return readAll().filter((invite) => {

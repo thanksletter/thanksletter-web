@@ -5,7 +5,7 @@ import { discardDraft } from '@/features/save-draft';
 import type { LetterSender } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
 
-import { cameFromSite, currentLayer, type Layer } from './history-layer';
+import { currentLayer, type Layer } from './history-layer';
 import type { Recipient } from './types';
 import type { Autosave } from './use-autosave';
 import type { ComposerSteps } from './use-composer-steps';
@@ -48,10 +48,7 @@ export function useComposerBack(deps: BackDeps) {
   function leavePage() {
     autosave.cancelSave();
     discardDraft();
-    const layer = currentLayer();
-    const layers = layer === 'body' ? 1 : layer === 'preview' ? 2 : 0;
-    if (history.length > 1 && cameFromSite()) history.go(-(layers + 1));
-    else router.replace(routes.home);
+    router.replace(routes.home);
   }
 
   function goBack() {
