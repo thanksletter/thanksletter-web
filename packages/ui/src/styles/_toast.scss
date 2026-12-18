@@ -1,8 +1,10 @@
 .toast {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
+  inset: auto auto 24px 50%;
   z-index: 30;
+  margin: 0;
+  overflow: visible;
+  border: 0;
   display: flex;
   gap: 16px;
   align-items: center;

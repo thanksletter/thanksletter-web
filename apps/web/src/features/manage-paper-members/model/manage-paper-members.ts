@@ -1,4 +1,4 @@
-import { type RollingGroup, updateGroup } from '@/entities/rolling-paper';
+import { cancelInvite, type RollingGroup, sendInvite, updateGroup } from '@/entities/rolling-paper';
 
 export function kickMember(group: RollingGroup, memberId: string, nameOf: (id: string) => string) {
   updateGroup(group.id, { members: group.members.filter((item) => item !== memberId) });
@@ -6,8 +6,13 @@ export function kickMember(group: RollingGroup, memberId: string, nameOf: (id: s
 }
 
 export function inviteMember(group: RollingGroup, memberId: string, name: string) {
-  updateGroup(group.id, { members: [...group.members, memberId] });
+  sendInvite(group.id, memberId);
   return `${name} 님을 그룹에 초대했어요.`;
+}
+
+export function cancelMemberInvite(group: RollingGroup, memberId: string, name: string) {
+  cancelInvite(group.id, memberId);
+  return `${name} 님에게 보낸 초대를 취소했어요.`;
 }
 
 export function leaveGroup(group: RollingGroup) {

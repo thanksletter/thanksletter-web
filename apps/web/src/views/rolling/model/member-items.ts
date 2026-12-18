@@ -32,10 +32,17 @@ export function memberItems(members: Members, userName: string) {
         manage && id !== 'mine' ? () => members.kick(id) : null,
       ),
     ),
-    invitable: members.invitable.map((friend) =>
-      memberItem(personOf(friend.id, userName), false, '초대', () =>
-        members.invite(friend.id, friend.name),
-      ),
-    ),
+    invitable: members.invitable.map((friend) => {
+      const person = personOf(friend.id, userName);
+      if (!members.pending.includes(friend.id)) {
+        return memberItem(person, false, '초대', () => members.invite(friend.id, friend.name));
+      }
+      return {
+        ...memberItem(person, false, '초대 취소', () =>
+          members.cancelInvite(friend.id, friend.name),
+        ),
+        sub: '초대 수락을 기다리고 있어요',
+      };
+    }),
   };
 }

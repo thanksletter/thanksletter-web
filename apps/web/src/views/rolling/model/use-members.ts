@@ -1,5 +1,11 @@
 import { readFriends } from '@/entities/friend';
-import { inviteMember, kickMember, leaveGroup } from '@/features/manage-paper-members';
+import { sentInvites } from '@/entities/rolling-paper';
+import {
+  cancelMemberInvite,
+  inviteMember,
+  kickMember,
+  leaveGroup,
+} from '@/features/manage-paper-members';
 
 import { personOf } from './people';
 import type { Dialogs } from './use-dialogs';
@@ -18,9 +24,16 @@ type MemberDeps = {
 export function useMembers({ state, dialogs, menus, navigation, notify }: MemberDeps) {
   const group = state.access.group;
   const manage = group?.owner === 'mine';
+  const pending = group ? sentInvites(group.id) : [];
   const invitable =
     group && manage
-      ? readFriends().friends.filter((friend) => !group.members.includes(friend.id))
+      ? readFriends()
+          .friends.filter((friend) => !group.members.includes(friend.id))
+          .sort(
+            (left, right) =>
+              Number(pending.includes(right.id)) - Number(pending.includes(left.id)) ||
+              left.name.localeCompare(right.name, 'ko'),
+          )
       : [];
 
   function kick(id: string) {
@@ -32,6 +45,12 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   function invite(id: string, name: string) {
     if (!group) return;
     notify(inviteMember(group, id, name));
+    state.refresh();
+  }
+
+  function cancelInvite(id: string, name: string) {
+    if (!group) return;
+    notify(cancelMemberInvite(group, id, name));
     state.refresh();
   }
 
@@ -48,7 +67,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     dialogs.openDialog('members');
   }
 
-  return { group, manage, invitable, kick, invite, leave, openManage };
+  return { group, manage, invitable, pending, kick, invite, cancelInvite, leave, openManage };
 }
 
 export type Members = ReturnType<typeof useMembers>;
