@@ -11,7 +11,6 @@ const SUSPEND_GUARDED: string[] = [
   routes.friends,
   routes.rolling,
   routes.account,
-  routes.verify,
 ];
 
 export function useSuspensionGuard(suspended: boolean) {

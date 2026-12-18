@@ -1,5 +1,15 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
+import { useState } from 'react';
+
 import { readFriends } from '@/entities/friend';
-import { inviteMember, kickMember, leaveGroup } from '@/features/manage-paper-members';
+import { sentInvites } from '@/entities/rolling-paper';
+import {
+  cancelMemberInvite,
+  inviteMember,
+  kickMember,
+  leaveGroup,
+} from '@/features/manage-paper-members';
 
 import { personOf } from './people';
 import type { Dialogs } from './use-dialogs';
@@ -15,32 +25,73 @@ type MemberDeps = {
   notify: (text: string) => void;
 };
 
+type MemberConfirm = { kind: 'kick' | 'invited'; groupId: string; id: string; name: string };
+
 export function useMembers({ state, dialogs, menus, navigation, notify }: MemberDeps) {
+  const queryClient = useQueryClient();
+  const [confirm, setConfirm] = useState<MemberConfirm | null>(null);
+  const [, setVersion] = useState(0);
   const group = state.access.group;
   const manage = group?.owner === 'mine';
+  const pending = group ? sentInvites(group.id) : [];
   const invitable =
     group && manage
-      ? readFriends().friends.filter((friend) => !group.members.includes(friend.id))
+      ? readFriends()
+          .friends.filter((friend) => !group.members.includes(friend.id))
+          .sort(
+            (left, right) =>
+              Number(pending.includes(right.id)) - Number(pending.includes(left.id)) ||
+              left.name.localeCompare(right.name, 'ko'),
+          )
       : [];
+  const nameOf = (id: string) => personOf(id, state.userName).name;
+  const rerender = () => setVersion((current) => current + 1);
+
+  const run = async (call: () => Promise<string>) => {
+    try {
+      notify(await call());
+      return true;
+    } catch (error) {
+      notify(readErrorMessage(error));
+      return false;
+    }
+  };
 
   function kick(id: string) {
     if (!group) return;
-    notify(kickMember(group, id, (memberId) => personOf(memberId, state.userName).name));
-    state.refresh();
+    setConfirm({ kind: 'kick', groupId: group.id, id, name: nameOf(id) });
   }
 
-  function invite(id: string, name: string) {
-    if (!group) return;
-    notify(inviteMember(group, id, name));
-    state.refresh();
+  async function confirmKick() {
+    const target = confirm;
+    setConfirm(null);
+    if (!group || target?.kind !== 'kick' || target.groupId !== group.id) return;
+    if (await run(() => kickMember(group, target.id, target.name))) state.refresh();
   }
 
-  function leave() {
+  async function invite(id: string) {
     if (!group) return;
-    const message = leaveGroup(group);
+    const name = nameOf(id);
+    if (!(await run(() => inviteMember(group, id, name)))) return;
+    setConfirm({ kind: 'invited', groupId: group.id, id, name });
+  }
+
+  function cancelInvite(groupId: string, id: string) {
+    notify(cancelMemberInvite(groupId, id, nameOf(id)));
+    rerender();
+  }
+
+  function cancelSentInvite() {
+    const target = confirm;
+    setConfirm(null);
+    if (target?.kind === 'invited') cancelInvite(target.groupId, target.id);
+  }
+
+  async function leave() {
+    if (!group) return;
+    if (!(await run(() => leaveGroup(queryClient, group)))) return;
     dialogs.closeDialog('members');
-    notify(message);
-    navigation.loadPaper('mine');
+    navigation.showHub();
   }
 
   function openManage() {
@@ -48,7 +99,24 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     dialogs.openDialog('members');
   }
 
-  return { group, manage, invitable, kick, invite, leave, openManage };
+  return {
+    group,
+    manage,
+    invitable,
+    pending,
+    kick,
+    invite: (id: string) => void invite(id),
+    cancelInvite: (id: string) => {
+      if (group) cancelInvite(group.id, id);
+    },
+    leave: () => void leave(),
+    openManage,
+    kickName: confirm?.kind === 'kick' ? confirm.name : null,
+    invitedName: confirm?.kind === 'invited' ? confirm.name : null,
+    confirmKick: () => void confirmKick(),
+    cancelSentInvite,
+    closeConfirm: () => setConfirm(null),
+  };
 }
 
 export type Members = ReturnType<typeof useMembers>;

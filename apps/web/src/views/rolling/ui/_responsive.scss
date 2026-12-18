@@ -54,6 +54,12 @@
     transform: translateX(-50%);
   }
 
+  .paperHubMenu {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+
   .paperMembersMenu {
     right: auto;
     left: 0;

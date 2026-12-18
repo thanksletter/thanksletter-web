@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import styles from './ui.module.scss';
 
 export type ToastState = {
@@ -9,23 +11,21 @@ export type ToastState = {
 
 type ToastViewProps = {
   toast: ToastState;
-  onDone: () => void;
+  onAction: () => void;
 };
 
-export function ToastView({ toast, onDone }: ToastViewProps) {
+export function ToastView({ toast, onAction }: ToastViewProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    ref.current?.showPopover();
+  }, []);
+
   return (
-    <div className={styles.toast} role="status">
+    <div ref={ref} className={styles.toast} role="status" popover="manual">
       <span className={styles.toastText}>{toast.text}</span>
       {toast.onAction && (
-        <button
-          className={styles.toastAction}
-          type="button"
-          onClick={() => {
-            const action = toast.onAction;
-            onDone();
-            action?.();
-          }}
-        >
+        <button className={styles.toastAction} type="button" onClick={onAction}>
           {toast.actionLabel}
         </button>
       )}

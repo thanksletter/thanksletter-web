@@ -2,8 +2,12 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type Friend, readFriends } from '@/entities/friend';
-import { DEFAULT_BG, MINE, type PaperBg } from '@/entities/rolling-paper';
-import { type PaperKind, useCreateRollingPaper } from '@/features/create-rolling-paper';
+import { DEFAULT_BG, MINE, type PaperBg, sendInvite } from '@/entities/rolling-paper';
+import {
+  type PaperKind,
+  useCreatePersonalPaper,
+  useCreateRollingPaper,
+} from '@/features/create-rolling-paper';
 
 import type { Dialogs } from './use-dialogs';
 import type { PaperMenus } from './use-paper-menus';
@@ -22,6 +26,7 @@ const PASSWORD_PATTERN = /^(\d{4})?$/;
 
 export function useCreateForm({ state, dialogs, menus, navigation, notify }: CreateDeps) {
   const createGroupPaper = useCreateRollingPaper();
+  const createPersonalPaper = useCreatePersonalPaper();
   const [kind, setKindState] = useState<PaperKind>('solo');
   const [exists, setExists] = useState(true);
   const [name, setName] = useState('');
@@ -56,26 +61,45 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
     );
   }
 
+  async function submitPersonal() {
+    const created = await createPersonalPaper.mutateAsync(background).catch((error: unknown) => {
+      notify(readErrorMessage(error));
+      return null;
+    });
+    if (!created) return;
+    dialogs.closeDialog('group');
+    navigation.loadPaper(MINE, 'push');
+    notify(created.message);
+  }
+
   async function submit() {
-    if (kind === 'solo') return;
+    if (kind === 'solo') {
+      await submitPersonal();
+      return;
+    }
     const created = await createGroupPaper
       .mutateAsync({
         name: name.trim(),
         background,
         password,
         desc,
+        invitees: picked,
       })
       .catch((error: unknown) => {
         notify(readErrorMessage(error));
         return null;
       });
     if (!created) return;
+    picked.forEach((id) => sendInvite(created.groupId, id));
     dialogs.closeDialog('group');
     navigation.loadPaper(created.groupId, 'push');
     notify(created.message);
   }
 
-  const canCreate = kind === 'group' && Boolean(name.trim()) && PASSWORD_PATTERN.test(password);
+  const canCreate =
+    kind === 'solo'
+      ? !exists && !createPersonalPaper.isPending
+      : Boolean(name.trim()) && PASSWORD_PATTERN.test(password);
 
   return {
     kind,

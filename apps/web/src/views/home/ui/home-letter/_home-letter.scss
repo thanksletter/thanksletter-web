@@ -29,6 +29,10 @@
   transition: transform 0.6s var(--ease-out) 0.5s;
 }
 
+.scene .paper {
+  text-align: left;
+}
+
 .sceneTitle {
   margin-top: 28px;
   font-size: 22px;

@@ -2,7 +2,7 @@ export const routes = {
   home: '/',
   about: '/about',
   login: '/login',
-  verify: '/login/verify',
+  welcome: '/login/welcome',
   write: '/write',
   letterbox: '/letterbox',
   trash: '/letterbox/trash',

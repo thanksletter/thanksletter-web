@@ -1,3 +1,6 @@
-import { saveTerms } from '@/entities/user';
+import { markWelcomePending, saveTerms } from '@/entities/user';
 
-export const agreeToTerms = () => saveTerms();
+export function agreeToTerms() {
+  saveTerms();
+  markWelcomePending();
+}
