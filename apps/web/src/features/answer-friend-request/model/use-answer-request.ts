@@ -20,8 +20,16 @@ type AnswerRequestOptions = {
 
 function withoutRequest(target: FriendRequest) {
   const next = readFriends();
+  const index = next.requests.findIndex((item) => item.id === target.id);
   next.requests = next.requests.filter((item) => item.id !== target.id);
-  return next;
+  return { next, index };
+}
+
+function restoreRequest(target: FriendRequest, index: number) {
+  const current = readFriends();
+  if (current.requests.some((item) => item.id === target.id)) return;
+  current.requests.splice(Math.max(index, 0), 0, target);
+  saveFriends(current);
 }
 
 export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptions) {
@@ -44,7 +52,7 @@ export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptio
 
   const accept = async (target: FriendRequest) => {
     if (!(await send(() => acceptFriendRequest(target.id)))) return;
-    const next = withoutRequest(target);
+    const { next } = withoutRequest(target);
     next.friends.unshift({
       id: target.uid,
       name: target.name,
@@ -56,21 +64,30 @@ export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptio
     notify(`${target.name} 님과 친구가 됐어요.`);
   };
 
-  const reject = async (target: FriendRequest) => {
-    if (!(await send(() => declineFriendRequest(target.id)))) return;
-    saveRequests(withoutRequest(target));
-    toast.show(`${target.name} 님의 요청을 거절했어요.`);
+  const commitReject = async (target: FriendRequest, index: number) => {
+    if (!(await send(() => declineFriendRequest(target.id)))) restoreRequest(target, index);
+  };
+
+  const reject = (target: FriendRequest) => {
+    const { next, index } = withoutRequest(target);
+    saveRequests(next);
+    toast.show(
+      `${target.name} 님의 요청을 거절했어요.`,
+      '되돌리기',
+      () => restoreRequest(target, index),
+      () => void commitReject(target, index),
+    );
   };
 
   const blockRequest = (target: FriendRequest) => {
-    saveRequests(withoutRequest(target));
+    saveRequests(withoutRequest(target).next);
     block({ id: target.id, name: target.name, date: '오늘' });
     notify(`${target.name} 님을 차단했어요. 더 이상 친구 요청을 받지 않아요.`);
   };
 
   return {
     accept: (target: FriendRequest) => void accept(target),
-    reject: (target: FriendRequest) => void reject(target),
+    reject,
     blockRequest,
   };
 }

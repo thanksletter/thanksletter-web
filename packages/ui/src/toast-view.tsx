@@ -9,23 +9,15 @@ export type ToastState = {
 
 type ToastViewProps = {
   toast: ToastState;
-  onDone: () => void;
+  onAction: () => void;
 };
 
-export function ToastView({ toast, onDone }: ToastViewProps) {
+export function ToastView({ toast, onAction }: ToastViewProps) {
   return (
     <div className={styles.toast} role="status">
       <span className={styles.toastText}>{toast.text}</span>
       {toast.onAction && (
-        <button
-          className={styles.toastAction}
-          type="button"
-          onClick={() => {
-            const action = toast.onAction;
-            onDone();
-            action?.();
-          }}
-        >
+        <button className={styles.toastAction} type="button" onClick={onAction}>
           {toast.actionLabel}
         </button>
       )}

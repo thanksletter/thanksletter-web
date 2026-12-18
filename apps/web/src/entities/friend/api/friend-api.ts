@@ -36,7 +36,7 @@ export const fetchSentRequests = () =>
   listAll<FriendRequestSummaryResponse>(`${REQUESTS}/sent`, requestSeq);
 
 export async function deleteFriend(friendUserSeq: string) {
-  await http.delete(`${FRIENDS}/${friendUserSeq}`);
+  await http.delete(`${FRIENDS}/${friendUserSeq}`, { keepalive: true });
 }
 
 export async function acceptFriendRequest(friendRequestSeq: string) {
@@ -44,7 +44,7 @@ export async function acceptFriendRequest(friendRequestSeq: string) {
 }
 
 export async function declineFriendRequest(friendRequestSeq: string) {
-  await http.post(`${REQUESTS}/${friendRequestSeq}/decline`);
+  await http.post(`${REQUESTS}/${friendRequestSeq}/decline`, { keepalive: true });
 }
 
 export async function sendFriendRequest(receiverUserSeq: string) {
