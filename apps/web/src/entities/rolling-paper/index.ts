@@ -26,6 +26,7 @@ export {
 } from './api/paper-queries';
 export {
   createGroupPaper,
+  createPersonalPaper,
   createPostIt,
   deletePaper,
   deletePostIt,
