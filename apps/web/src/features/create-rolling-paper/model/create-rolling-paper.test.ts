@@ -28,15 +28,16 @@ describe('createGroupPaper', () => {
     expect(created.groupId).toBe('paper00001');
     expect(inviteMember).toHaveBeenCalledWith('paper00001', '11');
     expect(inviteMember).toHaveBeenCalledWith('paper00001', '12');
-    expect(created.message).toBe(
-      '개발팀 롤링 페이퍼를 만들었어요. 멤버들이 포스트잇을 붙일 수 있어요.',
-    );
+    expect(created.message).toBe('개발팀 롤링 페이퍼를 만들었어요. 친구 2명에게 초대를 보냈어요.');
   });
 
   it('고른 친구가 없으면 초대를 보내지 않는다', async () => {
-    await createGroupPaper({ ...PAPER, invitees: [] });
+    const created = await createGroupPaper({ ...PAPER, invitees: [] });
 
     expect(inviteMember).not.toHaveBeenCalled();
+    expect(created.message).toBe(
+      '개발팀 롤링 페이퍼를 만들었어요. 멤버들이 포스트잇을 붙일 수 있어요.',
+    );
   });
 
   it('초대에 실패한 친구 수를 알려 준다', async () => {

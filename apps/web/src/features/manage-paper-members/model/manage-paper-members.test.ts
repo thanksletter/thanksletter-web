@@ -13,6 +13,12 @@ import {
 
 import { cancelMemberInvite, inviteMember, kickMember, leaveGroup } from './manage-paper-members';
 
+vi.mock('@thanksletter/api', () => ({
+  readErrorStatus: (error: unknown) => (error instanceof ConflictError ? 409 : null),
+}));
+
+class ConflictError extends Error {}
+
 vi.mock('@/entities/rolling-paper', () => ({
   cancelInvite: vi.fn(),
   inviteMember: vi.fn(),
@@ -45,6 +51,15 @@ describe('롤링 페이퍼 멤버 관리', () => {
     expect(sendInvitation).toHaveBeenCalledWith('paper00001', '12');
     expect(sendInvite).toHaveBeenCalledWith('paper00001', '12');
     expect(message).toBe('민준 님에게 참여 요청을 보냈어요.');
+  });
+
+  it('이미 초대한 친구라 서버가 409로 응답하면 보낸 초대로 기록하고 이미 보냈다고 알려 준다', async () => {
+    vi.mocked(sendInvitation).mockRejectedValueOnce(new ConflictError('conflict'));
+
+    const message = await inviteMember(GROUP, '12', '민준');
+
+    expect(sendInvite).toHaveBeenCalledWith('paper00001', '12');
+    expect(message).toBe('민준 님에게는 이미 참여 요청을 보냈어요.');
   });
 
   it('서버 초대가 실패하면 보낸 초대로 기록하지 않는다', async () => {
