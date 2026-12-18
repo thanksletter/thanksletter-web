@@ -83,6 +83,7 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
         background,
         password,
         desc,
+        invitees: picked,
       })
       .catch((error: unknown) => {
         notify(readErrorMessage(error));
@@ -92,11 +93,7 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
     picked.forEach((id) => sendInvite(created.groupId, id));
     dialogs.closeDialog('group');
     navigation.loadPaper(created.groupId, 'push');
-    notify(
-      picked.length > 0
-        ? `${name.trim()} 롤링 페이퍼를 만들었어요. 친구 ${picked.length}명에게 초대를 보냈어요.`
-        : created.message,
-    );
+    notify(created.message);
   }
 
   const canCreate =

@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { readFriends } from '@/entities/friend';
@@ -26,6 +28,7 @@ type MemberDeps = {
 type MemberConfirm = { kind: 'kick' | 'invited'; groupId: string; id: string; name: string };
 
 export function useMembers({ state, dialogs, menus, navigation, notify }: MemberDeps) {
+  const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<MemberConfirm | null>(null);
   const [, setVersion] = useState(0);
   const group = state.access.group;
@@ -44,23 +47,33 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   const nameOf = (id: string) => personOf(id, state.userName).name;
   const rerender = () => setVersion((current) => current + 1);
 
+  const run = async (call: () => Promise<string>) => {
+    try {
+      notify(await call());
+      return true;
+    } catch (error) {
+      notify(readErrorMessage(error));
+      return false;
+    }
+  };
+
   function kick(id: string) {
     if (!group) return;
     setConfirm({ kind: 'kick', groupId: group.id, id, name: nameOf(id) });
   }
 
-  function confirmKick() {
+  async function confirmKick() {
     const target = confirm;
     setConfirm(null);
     if (!group || target?.kind !== 'kick' || target.groupId !== group.id) return;
-    notify(kickMember(group, target.id, nameOf));
-    state.refresh();
+    if (await run(() => kickMember(group, target.id, target.name))) state.refresh();
   }
 
-  function invite(id: string) {
+  async function invite(id: string) {
     if (!group) return;
-    notify(inviteMember(group, id, nameOf(id)));
-    setConfirm({ kind: 'invited', groupId: group.id, id, name: nameOf(id) });
+    const name = nameOf(id);
+    if (!(await run(() => inviteMember(group, id, name)))) return;
+    setConfirm({ kind: 'invited', groupId: group.id, id, name });
   }
 
   function cancelInvite(groupId: string, id: string) {
@@ -74,12 +87,11 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     if (target?.kind === 'invited') cancelInvite(target.groupId, target.id);
   }
 
-  function leave() {
+  async function leave() {
     if (!group) return;
-    const message = leaveGroup(group);
+    if (!(await run(() => leaveGroup(queryClient, group)))) return;
     dialogs.closeDialog('members');
-    notify(message);
-    navigation.loadPaper('mine');
+    navigation.showHub();
   }
 
   function openManage() {
@@ -93,15 +105,15 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     invitable,
     pending,
     kick,
-    invite,
+    invite: (id: string) => void invite(id),
     cancelInvite: (id: string) => {
       if (group) cancelInvite(group.id, id);
     },
-    leave,
+    leave: () => void leave(),
     openManage,
     kickName: confirm?.kind === 'kick' ? confirm.name : null,
     invitedName: confirm?.kind === 'invited' ? confirm.name : null,
-    confirmKick,
+    confirmKick: () => void confirmKick(),
     cancelSentInvite,
     closeConfirm: () => setConfirm(null),
   };
