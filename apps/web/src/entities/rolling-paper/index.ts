@@ -18,6 +18,7 @@ export { isMineHidden, setMineHidden } from './api/demo-mine-hidden';
 export { MY_LINK, ownerOf, ownerOfLink } from './api/demo-owners';
 export { paperBg, savePaperBg } from './api/demo-paper-bg';
 export { paperDesc, savePaperDesc } from './api/demo-paper-desc';
+export { readPaperOrder, savePaperOrder } from './api/demo-paper-order';
 export { readPaper, savePaper } from './api/demo-papers';
 export { markSeen, readSeen } from './api/demo-seen';
 export {
