@@ -1,6 +1,7 @@
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { pageParams, readAllPages } from '@/shared/api/read-all-pages';
 
 import {
   type FriendInvitationResponse,
@@ -16,15 +17,23 @@ const LIST_LIMIT = 50;
 const readJson = async <T>(request: ReturnType<typeof http.get>) =>
   readData(await request.json<Payload<T>>());
 
-const list = <T>(path: string) =>
-  readJson<T[]>(http.get(path, { searchParams: { limit: LIST_LIMIT } }));
+const listAll = <T>(path: string, indexOf: (item: T) => number) =>
+  readAllPages(
+    (index) => readJson<T[]>(http.get(path, { searchParams: pageParams(LIST_LIMIT, index) })),
+    indexOf,
+    LIST_LIMIT,
+  );
 
-export const fetchFriends = () => list<FriendSummaryResponse>(FRIENDS);
+const requestSeq = (request: FriendRequestSummaryResponse) => request.friendRequestSeq;
+
+export const fetchFriends = () =>
+  listAll<FriendSummaryResponse>(FRIENDS, (friend) => friend.friendSeq);
 
 export const fetchReceivedRequests = () =>
-  list<FriendRequestSummaryResponse>(`${REQUESTS}/received`);
+  listAll<FriendRequestSummaryResponse>(`${REQUESTS}/received`, requestSeq);
 
-export const fetchSentRequests = () => list<FriendRequestSummaryResponse>(`${REQUESTS}/sent`);
+export const fetchSentRequests = () =>
+  listAll<FriendRequestSummaryResponse>(`${REQUESTS}/sent`, requestSeq);
 
 export async function deleteFriend(friendUserSeq: string) {
   await http.delete(`${FRIENDS}/${friendUserSeq}`);
