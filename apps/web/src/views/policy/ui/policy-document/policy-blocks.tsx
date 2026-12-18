@@ -9,7 +9,6 @@ type PolicyBlocksProps = {
 
 export function PolicyBlocks({ blocks }: PolicyBlocksProps) {
   return blocks.map((block, index) => {
-    // 블록은 정적 문서라 순서가 바뀌지 않으므로 index를 key로 쓴다.
     const key = `${block.type}-${index}`;
 
     switch (block.type) {
