@@ -54,7 +54,7 @@ export function useFriendsPage() {
     close: () => setUnfriendOpen(false),
     confirm: () => {
       setUnfriendOpen(false);
-      if (menu.friend) void unfriendFriend(menu.friend);
+      if (menu.friend) unfriendFriend(menu.friend);
     },
   };
 

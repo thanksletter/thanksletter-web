@@ -16,7 +16,7 @@ import { type ToastState, ToastView } from './toast-view';
 const SHOW_MS = 5000;
 
 type ToastApi = {
-  show: (text: string, actionLabel?: string, onAction?: () => void) => void;
+  show: (text: string, actionLabel?: string, onAction?: () => void, onExpire?: () => void) => void;
   hide: () => void;
 };
 
@@ -29,29 +29,53 @@ type ToastProviderProps = {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const expire = useRef<(() => void) | undefined>(undefined);
+
+  const settle = useCallback(() => {
+    const pending = expire.current;
+    expire.current = undefined;
+    pending?.();
+  }, []);
 
   const hide = useCallback(() => {
     clearTimeout(timer.current);
     setToast(null);
-  }, []);
+    settle();
+  }, [settle]);
 
   const show = useCallback<ToastApi['show']>(
-    (text, actionLabel, onAction) => {
+    (text, actionLabel, onAction, onExpire) => {
       clearTimeout(timer.current);
+      settle();
+      expire.current = onExpire;
       setToast({ text, actionLabel, onAction, key: Date.now() });
       timer.current = setTimeout(hide, SHOW_MS);
     },
-    [hide],
+    [hide, settle],
   );
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    window.addEventListener('pagehide', settle);
+    return () => {
+      window.removeEventListener('pagehide', settle);
+      clearTimeout(timer.current);
+      settle();
+    };
+  }, [settle]);
+
+  const runAction = useCallback(() => {
+    const action = toast?.onAction;
+    expire.current = undefined;
+    hide();
+    action?.();
+  }, [toast, hide]);
 
   const api = useMemo(() => ({ show, hide }), [show, hide]);
 
   return (
     <ToastContext value={api}>
       {children}
-      {toast && <ToastView key={toast.key} toast={toast} onDone={hide} />}
+      {toast && <ToastView key={toast.key} toast={toast} onAction={runAction} />}
     </ToastContext>
   );
 }
