@@ -1,4 +1,5 @@
-import { EDITOR_BAR_SPACE } from './constants';
+import { EDITOR_MARGIN } from './constants';
+import type { EditorSpace } from './editor-keyboard';
 import type { PaperCamera } from './paper-camera';
 import type { DraftBox } from './use-editor-draft';
 
@@ -17,8 +18,13 @@ export function editorBox(camera: PaperCamera): ScreenBox {
   return { width: rect.width, height: visibleHeight(rect) };
 }
 
-export function nudgeEditor(camera: PaperCamera, current: DraftBox, box: ScreenBox) {
-  const margin = 12;
+export function nudgeEditor(
+  camera: PaperCamera,
+  current: DraftBox,
+  box: ScreenBox,
+  space: EditorSpace,
+) {
+  const margin = EDITOR_MARGIN;
   const view = camera.view;
   const left = view.x + current.x * view.scale;
   const top = view.y + current.y * view.scale;
@@ -28,8 +34,8 @@ export function nudgeEditor(camera: PaperCamera, current: DraftBox, box: ScreenB
   let deltaY = 0;
   if (left < margin) deltaX = margin - left;
   else if (right > box.width - margin) deltaX = box.width - margin - right;
-  if (top < margin) deltaY = margin - top;
-  else if (bottom > box.height - EDITOR_BAR_SPACE) deltaY = box.height - EDITOR_BAR_SPACE - bottom;
+  if (top < space.top + margin) deltaY = space.top + margin - top;
+  else if (bottom > box.height - space.bottom) deltaY = box.height - space.bottom - bottom;
   camera.shift(deltaX, deltaY);
   camera.apply();
 }
@@ -39,6 +45,7 @@ export function showEditor(
   current: DraftBox,
   client: EditorPoint | null,
   box: ScreenBox,
+  space: EditorSpace,
 ) {
   camera.glide();
   const scale = Math.max(camera.view.scale, 1);
@@ -48,8 +55,11 @@ export function showEditor(
     camera.set({
       scale,
       x: box.width / 2 - (current.x + current.width / 2) * scale,
-      y: (box.height - EDITOR_BAR_SPACE) / 2 - (current.y + current.height / 2) * scale,
+      y:
+        space.top +
+        (box.height - space.top - space.bottom) / 2 -
+        (current.y + current.height / 2) * scale,
     });
   }
-  nudgeEditor(camera, current, box);
+  nudgeEditor(camera, current, box, space);
 }

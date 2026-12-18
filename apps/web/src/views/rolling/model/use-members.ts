@@ -3,7 +3,13 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { readFriends } from '@/entities/friend';
-import { inviteMember, kickMember, leaveGroup } from '@/features/manage-paper-members';
+import { sentInvites } from '@/entities/rolling-paper';
+import {
+  cancelMemberInvite,
+  inviteMember,
+  kickMember,
+  leaveGroup,
+} from '@/features/manage-paper-members';
 
 import { personOf } from './people';
 import type { Dialogs } from './use-dialogs';
@@ -19,17 +25,27 @@ type MemberDeps = {
   notify: (text: string) => void;
 };
 
+type MemberConfirm = { kind: 'kick' | 'invited'; groupId: string; id: string; name: string };
+
 export function useMembers({ state, dialogs, menus, navigation, notify }: MemberDeps) {
   const queryClient = useQueryClient();
-  const [invited, setInvited] = useState<string[]>([]);
+  const [confirm, setConfirm] = useState<MemberConfirm | null>(null);
+  const [, setVersion] = useState(0);
   const group = state.access.group;
   const manage = group?.owner === 'mine';
+  const pending = group ? sentInvites(group.id) : [];
   const invitable =
     group && manage
-      ? readFriends().friends.filter(
-          (friend) => !group.members.includes(friend.id) && !invited.includes(friend.id),
-        )
+      ? readFriends()
+          .friends.filter((friend) => !group.members.includes(friend.id))
+          .sort(
+            (left, right) =>
+              Number(pending.includes(right.id)) - Number(pending.includes(left.id)) ||
+              left.name.localeCompare(right.name, 'ko'),
+          )
       : [];
+  const nameOf = (id: string) => personOf(id, state.userName).name;
+  const rerender = () => setVersion((current) => current + 1);
 
   const run = async (call: () => Promise<string>) => {
     try {
@@ -41,15 +57,34 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     }
   };
 
-  async function kick(id: string) {
+  function kick(id: string) {
     if (!group) return;
-    const name = personOf(id, state.userName).name;
-    if (await run(() => kickMember(group, id, name))) state.refresh();
+    setConfirm({ kind: 'kick', groupId: group.id, id, name: nameOf(id) });
   }
 
-  async function invite(id: string, name: string) {
+  async function confirmKick() {
+    const target = confirm;
+    setConfirm(null);
+    if (!group || target?.kind !== 'kick' || target.groupId !== group.id) return;
+    if (await run(() => kickMember(group, target.id, target.name))) state.refresh();
+  }
+
+  async function invite(id: string) {
     if (!group) return;
-    if (await run(() => inviteMember(group, id, name))) setInvited((list) => [...list, id]);
+    const name = nameOf(id);
+    if (!(await run(() => inviteMember(group, id, name)))) return;
+    setConfirm({ kind: 'invited', groupId: group.id, id, name });
+  }
+
+  function cancelInvite(groupId: string, id: string) {
+    notify(cancelMemberInvite(groupId, id, nameOf(id)));
+    rerender();
+  }
+
+  function cancelSentInvite() {
+    const target = confirm;
+    setConfirm(null);
+    if (target?.kind === 'invited') cancelInvite(target.groupId, target.id);
   }
 
   async function leave() {
@@ -68,10 +103,19 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     group,
     manage,
     invitable,
-    kick: (id: string) => void kick(id),
-    invite: (id: string, name: string) => void invite(id, name),
+    pending,
+    kick,
+    invite: (id: string) => void invite(id),
+    cancelInvite: (id: string) => {
+      if (group) cancelInvite(group.id, id);
+    },
     leave: () => void leave(),
     openManage,
+    kickName: confirm?.kind === 'kick' ? confirm.name : null,
+    invitedName: confirm?.kind === 'invited' ? confirm.name : null,
+    confirmKick: () => void confirmKick(),
+    cancelSentInvite,
+    closeConfirm: () => setConfirm(null),
   };
 }
 

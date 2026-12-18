@@ -1,11 +1,20 @@
+export type PolicyListItem = string | { text: string; items: string[] };
+
+export type PolicyBlock =
+  | { type: 'text'; lines: string[] }
+  | { type: 'list'; ordered: boolean; items: PolicyListItem[] }
+  | { type: 'table'; head: string[]; rows: string[][] };
+
 export type PolicyArticleData = {
   title: string;
-  text?: string[];
-  items?: string[];
+  blocks: PolicyBlock[];
 };
 
-export type PolicyChapterData =
-  { title: string; articles: PolicyArticleData[] } | { title: string; text: string };
+export type PolicyChapterData = {
+  title: string;
+  blocks?: PolicyBlock[];
+  articles?: PolicyArticleData[];
+};
 
 export type PolicyLink = {
   href: string;
@@ -14,7 +23,8 @@ export type PolicyLink = {
 
 export type PolicyDocument = {
   title: string;
-  lead: string;
+  effectiveDate: string;
+  lead?: string;
   chapters: PolicyChapterData[];
   link: PolicyLink;
 };

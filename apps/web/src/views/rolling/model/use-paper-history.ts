@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 
 import { routes } from '@/shared/config/routes';
-import { cameFromSite, inPageEntry, markFromSite } from '@/shared/lib/site-history';
+import { markFromSite } from '@/shared/lib/site-history';
 
 import { normalizeSearch, type UrlMode } from './paper-url';
 import type { Dialogs } from './use-dialogs';
@@ -29,8 +29,7 @@ export function usePaperHistory({ screens, route, menus, dialogs }: HistoryDeps)
   }
 
   function goBack() {
-    if (inPageEntry() || (view !== 'paper' && history.length > 1 && cameFromSite())) history.back();
-    else if (view === 'paper') void showHub('replace');
+    if (view === 'paper') void showHub('replace');
     else router.replace(routes.home);
   }
 

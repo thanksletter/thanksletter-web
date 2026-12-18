@@ -13,6 +13,7 @@ import { useNoteActions } from './use-note-actions';
 import { useNoteEditor } from './use-note-editor';
 import { useNotice } from './use-notice';
 import { usePaperCamera } from './use-paper-camera';
+import { usePaperInvites } from './use-paper-invites';
 import { usePaperKeys } from './use-paper-keys';
 import { usePaperMenus } from './use-paper-menus';
 import { usePaperNavigation } from './use-paper-navigation';
@@ -34,6 +35,7 @@ export function useRolling() {
   const createForm = useCreateForm({ state, dialogs, menus, navigation, notify });
   const settings = useSettingsForm({ state, dialogs, menus, notify });
   const members = useMembers({ state, dialogs, menus, navigation, notify });
+  const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
   const share = useShareLink(state.access, notify);
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
@@ -58,6 +60,7 @@ export function useRolling() {
     createForm,
     settings,
     members,
+    invites,
     share,
     hub,
     wide,
