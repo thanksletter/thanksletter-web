@@ -32,10 +32,15 @@ export function memberItems(members: Members, userName: string) {
         manage && id !== 'mine' ? () => members.kick(id) : null,
       ),
     ),
-    invitable: members.invitable.map((friend) =>
-      memberItem(personOf(friend.id, userName), false, '초대', () =>
-        members.invite(friend.id, friend.name),
-      ),
-    ),
+    invitable: members.invitable.map((friend) => {
+      const invited = members.pending.includes(friend.id);
+      const item = memberItem(
+        personOf(friend.id, userName),
+        false,
+        invited ? '초대 취소' : '초대',
+        invited ? () => members.cancelInvite(friend.id) : () => members.invite(friend.id),
+      );
+      return invited ? { ...item, sub: '초대 수락을 기다리고 있어요' } : item;
+    }),
   };
 }

@@ -10,6 +10,7 @@
   max-height: none;
   margin: 0;
   padding: 0;
+  overscroll-behavior: contain;
   border: 0;
   background: var(--scrim);
   color: inherit;
@@ -30,6 +31,10 @@
   }
 }
 
+:root:has(.layer:modal) {
+  overflow: hidden;
+}
+
 .layer:modal {
   position: fixed;
 }
@@ -47,6 +52,7 @@
   max-height: calc(100% - 64px);
   padding: 28px;
   overflow: auto;
+  overscroll-behavior: contain;
   border-radius: var(--radius-xl);
   background: var(--white);
   box-shadow: var(--shadow-sheet);
@@ -173,7 +179,7 @@
     max-height: min(90%, 88dvh);
     padding: 12px 20px calc(48px + env(safe-area-inset-bottom));
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    transition-property: transform;
+    transition-property: transform, height;
     transition-duration: 360ms;
     transition-timing-function: var(--ease-sheet);
     will-change: transform;
@@ -187,6 +193,10 @@
     margin: 0 auto 20px;
     border-radius: 2px;
     background: var(--ink-4);
+  }
+
+  .sheet.panel[data-dragging] {
+    transition: none;
   }
 
   .layer:not([open]) .sheet.panel {
