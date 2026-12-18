@@ -1,32 +1,51 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
 import { useSearchParams } from 'next/navigation';
 
-import { readUser, useDemoSession } from '@/entities/user';
+import { fetchFriendInviter } from '@/entities/friend';
+import { useDemoSession } from '@/entities/user';
 import { useAcceptInvite } from '@/features/accept-invite';
 import { returnAfterLogin } from '@/features/login';
 import { useInviteCopy } from '@/features/share-invite';
 import { writeTo } from '@/features/start-writing';
 
-import { doneView, findInviter, inviteView } from './invite-state';
-import { useFriends } from './use-friends';
+import {
+  doneView,
+  invalidView,
+  type InviteView,
+  inviteView,
+  isInviteCode,
+  signedOutView,
+  toInviter,
+} from './invite-state';
 
 export function useInvite() {
   const params = useSearchParams();
   const code = params.get('code') ?? '';
   const preview = params.has('preview');
-  const data = useFriends();
   const session = useDemoSession();
+  const signedIn = Boolean(session?.signedIn);
+  const validCode = isInviteCode(code);
+  const inviterQuery = useQuery({
+    queryKey: ['friend-inviter', code],
+    queryFn: () => fetchFriendInviter(code),
+    enabled: signedIn && validCode,
+    retry: false,
+  });
   const copy = useInviteCopy(code);
-  const inviter = data && session ? findInviter(code, data, readUser().name) : null;
-  const ready = Boolean(data && session);
-  const { accepted, accept } = useAcceptInvite({ code, inviter, preview });
-  const view =
-    accepted && inviter
-      ? doneView(inviter, preview)
-      : data
-        ? inviteView(inviter, data, preview)
-        : null;
+  const { result, error, pending, accept } = useAcceptInvite({ code, preview });
+  const inviter = inviterQuery.data ? toInviter(inviterQuery.data) : null;
+  const ready = session !== null && (!signedIn || !validCode || !inviterQuery.isPending);
+
+  const readView = (): InviteView => {
+    if (!validCode || inviterQuery.isError) return invalidView;
+    if (!signedIn || !inviter) return signedOutView;
+    if (result) return doneView(inviter, result, preview);
+    const view = inviteView(inviter, preview);
+    return error ? { ...view, body: readErrorMessage(error) } : view;
+  };
 
   const write = () => {
     if (!inviter) return;
@@ -35,10 +54,11 @@ export function useInvite() {
 
   return {
     ready,
-    view,
+    view: ready ? readView() : null,
     inviter,
     preview,
-    signedIn: preview || Boolean(session?.signedIn),
+    signedIn,
+    pending,
     accept,
     write,
     login: () => returnAfterLogin(location.href),

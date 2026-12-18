@@ -5,6 +5,7 @@ import { pageParams, readAllPages } from '@/shared/api/read-all-pages';
 
 import {
   type FriendInvitationResponse,
+  type FriendInviterResponse,
   type FriendRequestResult,
   type FriendRequestSummaryResponse,
   type FriendSummaryResponse,
@@ -54,5 +55,17 @@ export async function sendFriendRequest(receiverUserSeq: string) {
   return created.result;
 }
 
+const INVITATIONS = `${FRIENDS}/invitations`;
+
 export const issueFriendInvitation = () =>
-  readJson<FriendInvitationResponse>(http.post(`${FRIENDS}/invitations`));
+  readJson<FriendInvitationResponse>(http.post(INVITATIONS));
+
+export const fetchFriendInviter = (token: string) =>
+  readJson<FriendInviterResponse>(http.get(`${INVITATIONS}/${token}`));
+
+export async function acceptFriendInvitation(token: string) {
+  const accepted = await readJson<{ result: FriendRequestResult }>(
+    http.post(`${INVITATIONS}/${token}/accept`),
+  );
+  return accepted.result;
+}

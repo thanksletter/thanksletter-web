@@ -36,10 +36,3 @@ export const onFriendsChange = (handler: () => void) => {
   document.addEventListener(CHANGE, handler);
   return () => document.removeEventListener(CHANGE, handler);
 };
-
-export function renewInvite() {
-  const state = readFriends();
-  state.invite = Math.random().toString(36).slice(2, 8);
-  saveFriends(state);
-  return state.invite;
-}

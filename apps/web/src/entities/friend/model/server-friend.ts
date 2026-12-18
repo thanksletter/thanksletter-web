@@ -10,6 +10,13 @@ export type FriendRequestSummaryResponse = {
 
 export type FriendInvitationResponse = { token: string; shortUrl: string };
 
+export type FriendInviterResponse = {
+  inviterUserSeq: number;
+  nickname: string;
+  own: boolean;
+  friend: boolean;
+};
+
 export type FriendRequestResult = 'REQUESTED' | 'FRIEND';
 
 const TONES = 6;
