@@ -1,0 +1,97 @@
+.paperMembersSheet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(680px, 90dvh);
+  overflow: hidden;
+}
+
+.paperMembersScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--sheet-pad-x, 28px));
+  padding: 0 var(--sheet-pad-x, 28px) 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+.paperMembersSheet > :last-child {
+  flex: none;
+  margin: 0 calc(-1 * var(--sheet-pad-x, 28px));
+  padding: 16px var(--sheet-pad-x, 28px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.paperGroupSheet.paperInvitesSheet {
+  max-height: min(67%, 67dvh);
+}
+
+.paperInviteList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.paperInvite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.paperInviteTitle {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.paperInviteFrom {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.paperInviteName {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.paperInviteMeta {
+  grid-row: 3;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.paperInviteActions {
+  display: flex;
+  grid-row: 2 / 4;
+  grid-column: 2;
+  gap: 6px;
+}
+
+@container (width <= 600px) {
+  .paperMembersSheet {
+    --sheet-pad-x: 20px;
+    --sheet-pad-bottom: calc(48px + env(safe-area-inset-bottom));
+  }
+
+  .paperInvitesSheet {
+    touch-action: none;
+  }
+
+  .paperInvitesSheet .paperMembersScroll {
+    touch-action: pan-y;
+  }
+}

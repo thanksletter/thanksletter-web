@@ -10,8 +10,8 @@ export function inviteMember(group: RollingGroup, memberId: string, name: string
   return `${name} 님을 그룹에 초대했어요.`;
 }
 
-export function cancelMemberInvite(group: RollingGroup, memberId: string, name: string) {
-  cancelInvite(group.id, memberId);
+export function cancelMemberInvite(groupId: string, memberId: string, name: string) {
+  cancelInvite(groupId, memberId);
   return `${name} 님에게 보낸 초대를 취소했어요.`;
 }
 

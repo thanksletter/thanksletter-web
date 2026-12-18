@@ -11,7 +11,7 @@ import { draftView } from './reader-view-draft';
 import { receivedView } from './reader-view-received';
 import { sentView } from './reader-view-sent';
 
-export type ReaderAction = 'reply' | 'stop' | 'reopen' | 'continue';
+export type ReaderAction = 'reply' | 'copy' | 'stop' | 'reopen' | 'continue';
 
 export type ReaderAlert = { text: string; kind: 'info' | 'error' };
 

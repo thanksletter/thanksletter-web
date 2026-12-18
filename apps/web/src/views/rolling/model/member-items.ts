@@ -33,16 +33,14 @@ export function memberItems(members: Members, userName: string) {
       ),
     ),
     invitable: members.invitable.map((friend) => {
-      const person = personOf(friend.id, userName);
-      if (!members.pending.includes(friend.id)) {
-        return memberItem(person, false, '초대', () => members.invite(friend.id, friend.name));
-      }
-      return {
-        ...memberItem(person, false, '초대 취소', () =>
-          members.cancelInvite(friend.id, friend.name),
-        ),
-        sub: '초대 수락을 기다리고 있어요',
-      };
+      const invited = members.pending.includes(friend.id);
+      const item = memberItem(
+        personOf(friend.id, userName),
+        false,
+        invited ? '초대 취소' : '초대',
+        invited ? () => members.cancelInvite(friend.id) : () => members.invite(friend.id),
+      );
+      return invited ? { ...item, sub: '초대 수락을 기다리고 있어요' } : item;
     }),
   };
 }
