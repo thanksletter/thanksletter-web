@@ -2,10 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/shared/api/api-client';
 
-import { createPersonalPaper, inviteMember, leavePaper, removeMember } from './rolling-paper-api';
+import {
+  answerInvite,
+  createPersonalPaper,
+  fetchReceivedInvites,
+  inviteMember,
+  leavePaper,
+  removeMember,
+} from './rolling-paper-api';
 
 vi.mock('@/shared/api/api-client', () => ({
-  http: { post: vi.fn(), delete: vi.fn() },
+  http: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
 }));
 
 describe('롤링 페이퍼 멤버 API', () => {
@@ -59,5 +66,45 @@ describe('createPersonalPaper', () => {
         password: null,
       },
     });
+  });
+});
+
+describe('롤링 페이퍼 참여 요청 API', () => {
+  beforeEach(() => {
+    vi.mocked(http.get).mockReset();
+    vi.mocked(http.post).mockReset();
+  });
+
+  it('받은 참여 요청 목록을 조회한다', async () => {
+    const invites = [
+      {
+        invitationSeq: 7,
+        rollingPaperId: 'paper00001',
+        title: '개발팀',
+        inviterUserSeq: 11,
+        inviterNickname: '가람',
+        memberCount: 3,
+      },
+    ];
+    vi.mocked(http.get).mockReturnValue({
+      json: () => Promise.resolve({ code: 200, message: '', data: invites }),
+    } as unknown as ReturnType<typeof http.get>);
+
+    await expect(fetchReceivedInvites()).resolves.toEqual(invites);
+    expect(http.get).toHaveBeenCalledWith('/api/rolling-papers/invitations/received', {
+      searchParams: { limit: 50 },
+    });
+  });
+
+  it('참여 요청을 승인하면 승인 경로로 요청한다', async () => {
+    await answerInvite(7, true);
+
+    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/invitations/7/accept');
+  });
+
+  it('참여 요청을 거절하면 거절 경로로 요청한다', async () => {
+    await answerInvite(7, false);
+
+    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/invitations/7/decline');
   });
 });
