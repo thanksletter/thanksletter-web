@@ -13,7 +13,7 @@ export function BlockedRow({ person, onUnblock }: BlockedRowProps) {
       <Avatar tone={8}>{person.name.slice(0, 1)}</Avatar>
       <span className={ui.listItemBody}>
         <span className={ui.listItemTitle}>{person.name}</span>
-        <span className={ui.listItemSub}>{person.date} 차단</span>
+        {person.date && <span className={ui.listItemSub}>{person.date} 차단</span>}
       </span>
       <Button size="small" variant="ghost" onClick={onUnblock}>
         차단 해제
