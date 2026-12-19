@@ -5,7 +5,6 @@ import { http } from '@/shared/api/api-client';
 import {
   dataUrlToBlob,
   recipientSeqOf,
-  rememberPhotoIds,
   sendNote,
   UPLOAD_ERROR,
   uploadNotePhotos,
@@ -85,9 +84,9 @@ describe('uploadNotePhotos 재사용', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('이미 올린 사진은 다시 올리지 않고 같은 파일 번호를 쓴다', async () => {
-    rememberPhotoIds([{ fileId: 'file-7', url: 'https://photo/7' }]);
-
-    await expect(uploadNotePhotos(['https://photo/7'])).resolves.toEqual(['file-7']);
+    await expect(
+      uploadNotePhotos(['https://photo/7'], { 'https://photo/7': 'file-7' }),
+    ).resolves.toEqual(['file-7']);
     expect(http.post).not.toHaveBeenCalled();
   });
 

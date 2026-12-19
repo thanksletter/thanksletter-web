@@ -54,7 +54,7 @@ describe('useTermsConsent', () => {
 
     await act(() => onAgreed());
 
-    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false);
+    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq);
     expect(syncFriends).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith(routes.welcome);
   });

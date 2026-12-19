@@ -65,6 +65,6 @@ describe('useSessionSync', () => {
     renderHook(() => useSessionSync());
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith(routes.home));
-    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false);
+    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq);
   });
 });

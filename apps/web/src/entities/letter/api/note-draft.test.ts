@@ -10,7 +10,6 @@ import { uploadNotePhotos } from './note-send';
 vi.mock('@/shared/api/api-client', () => ({ http: { get: vi.fn(), put: vi.fn() } }));
 vi.mock('./note-send', () => ({
   recipientSeqOf: (uid?: string) => (uid ? Number(uid) : null),
-  rememberPhotoIds: vi.fn(),
   uploadNotePhotos: vi.fn(),
 }));
 
@@ -32,6 +31,7 @@ describe('noteDraft', () => {
       body: 'content',
       sign: 'sign',
       photos: ['https://photo/1'],
+      photoFileIds: { 'https://photo/1': 'file-1' },
     });
   });
 
@@ -79,7 +79,7 @@ describe('임시 저장 요청', () => {
       photos: ['photo'],
     });
 
-    expect(uploadNotePhotos).toHaveBeenCalledWith(['photo']);
+    expect(uploadNotePhotos).toHaveBeenCalledWith(['photo'], undefined);
     expect(http.put).toHaveBeenCalledWith('/api/notes/draft', {
       json: {
         draftId: 'draft-1',
