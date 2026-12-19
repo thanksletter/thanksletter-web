@@ -36,6 +36,7 @@ export {
   createPostIt,
   deletePaper,
   deletePostIt,
+  fetchFriendShareToken,
   fetchSharePreview,
   inviteMember,
   joinSharedPaper,
