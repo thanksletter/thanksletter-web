@@ -1,6 +1,7 @@
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { pageParams, readAllPages } from '@/shared/api/read-all-pages';
 
 import type { Letter } from '../model/letter';
 import { DELETED_USER, noteDate, notePages } from './note-paging';
@@ -54,4 +55,22 @@ export async function fetchReceivedLetter(
     photos: note.photos.map((photo) => photo.url),
     readAt: note.readAt ?? undefined,
   };
+}
+
+const SENDER_PAGE = 50;
+
+export async function receivedSeqsFrom(senderSeq: string) {
+  const notes = await readAllPages(
+    async (index) =>
+      readData(
+        await http
+          .get('/api/notes/received', { searchParams: pageParams(SENDER_PAGE, index) })
+          .json<Payload<Summary[]>>(),
+      ),
+    (note) => note.noteSeq,
+    SENDER_PAGE,
+  );
+  return notes
+    .filter((note) => String(note.senderUserSeq) === senderSeq)
+    .map((note) => note.noteSeq);
 }
