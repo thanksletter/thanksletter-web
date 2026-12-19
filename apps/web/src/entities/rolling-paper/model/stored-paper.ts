@@ -27,7 +27,7 @@ export const linkTokenOf = (key: string) =>
   key.startsWith(LINK_PREFIX) ? key.slice(LINK_PREFIX.length) : null;
 
 const keyOf = (detail: PaperDetailResponse, linkToken: string | null) => {
-  if (detail.paperType === 'PERSONAL' && detail.shareToken) return MINE;
+  if (detail.paperType === 'PERSONAL' && detail.owner) return MINE;
   if (detail.paperType === 'GROUP') return detail.rollingPaperId;
   return linkKey(linkToken ?? detail.rollingPaperId);
 };
@@ -46,7 +46,7 @@ export function toStoredPaper(
     name: detail.title,
     desc: detail.description ?? '',
     background: toBackground(detail.backgroundColor, detail.backgroundPattern),
-    owner: Boolean(detail.shareToken),
+    owner: detail.owner,
     notes: detail.postIts.map(toNote),
   };
 }

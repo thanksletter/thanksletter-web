@@ -33,7 +33,9 @@ export {
   createPostIt,
   deletePaper,
   deletePostIt,
+  fetchSharePreview,
   inviteMember,
+  joinSharedPaper,
   leavePaper,
   movePostIt,
   type NewPostIt,
@@ -55,5 +57,12 @@ export {
   type RollingNote,
   THIS_YEAR,
 } from './model/paper';
-export { type PaperInviteResponse } from './model/server-paper';
-export { groupOf, linkKey, MINE, replaceNote, type StoredPaper } from './model/stored-paper';
+export { type PaperInviteResponse, type SharePreviewResponse } from './model/server-paper';
+export {
+  groupOf,
+  linkKey,
+  linkTokenOf,
+  MINE,
+  replaceNote,
+  type StoredPaper,
+} from './model/stored-paper';

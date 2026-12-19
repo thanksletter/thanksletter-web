@@ -6,7 +6,9 @@ import {
   answerInvite,
   createPersonalPaper,
   fetchReceivedInvites,
+  fetchSharePreview,
   inviteMember,
+  joinSharedPaper,
   leavePaper,
   removeMember,
 } from './rolling-paper-api';
@@ -106,5 +108,42 @@ describe('롤링 페이퍼 참여 요청 API', () => {
     await answerInvite(7, false);
 
     expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/invitations/7/decline');
+  });
+});
+
+describe('공유 링크 함께 쓰기 참여 API', () => {
+  beforeEach(() => {
+    vi.mocked(http.get).mockReset();
+    vi.mocked(http.post).mockReset();
+  });
+
+  it('공유 링크 미리보기를 조회한다', async () => {
+    const preview = {
+      rollingPaperId: 'paper00001',
+      title: '개발팀',
+      ownerUserSeq: 11,
+      ownerNickname: '가람',
+      memberCount: 3,
+      member: false,
+      passwordRequired: true,
+    };
+    vi.mocked(http.get).mockReturnValue({
+      json: () => Promise.resolve({ code: 200, message: '', data: preview }),
+    } as unknown as ReturnType<typeof http.get>);
+
+    await expect(fetchSharePreview('token')).resolves.toEqual(preview);
+    expect(http.get).toHaveBeenCalledWith('/api/rolling-papers/shared/token/preview');
+  });
+
+  it('비밀번호와 함께 참여를 요청하고 롤링 페이퍼 아이디를 돌려준다', async () => {
+    vi.mocked(http.post).mockReturnValue({
+      json: () =>
+        Promise.resolve({ code: 200, message: '', data: { rollingPaperId: 'paper00001' } }),
+    } as unknown as ReturnType<typeof http.post>);
+
+    await expect(joinSharedPaper('token', '1234')).resolves.toBe('paper00001');
+    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/shared/token/join', {
+      json: { password: '1234' },
+    });
   });
 });

@@ -33,10 +33,21 @@ export type PaperDetailResponse = {
   backgroundColor: string;
   backgroundPattern: string;
   shareToken: string | null;
+  owner: boolean;
   postIts: PostItResponse[];
 };
 
 export type ShareLinkResponse = { shareToken: string; shortUrl: string };
+
+export type SharePreviewResponse = {
+  rollingPaperId: string;
+  title: string;
+  ownerUserSeq: number;
+  ownerNickname: string;
+  memberCount: number;
+  member: boolean;
+  passwordRequired: boolean;
+};
 
 export type PaperInviteResponse = {
   invitationSeq: number;
