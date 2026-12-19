@@ -48,6 +48,15 @@ describe('useFriendShortcuts', () => {
     expect(show).toHaveBeenCalledWith('지민 님의 롤링 페이퍼를 확인할 수 없어요.');
   });
 
+  it('공유 토큰이 비어 있으면 이동하지 않고 안내한다', async () => {
+    vi.mocked(fetchFriendShareToken).mockResolvedValue('');
+
+    await shortcuts().paper(friend);
+
+    expect(push).not.toHaveBeenCalled();
+    expect(show).toHaveBeenCalledWith('지민 님의 롤링 페이퍼를 확인할 수 없어요.');
+  });
+
   it('요청 중에 다시 누르면 한 번만 요청한다', async () => {
     let resolve: (token: string) => void = () => undefined;
     vi.mocked(fetchFriendShareToken).mockReturnValue(
