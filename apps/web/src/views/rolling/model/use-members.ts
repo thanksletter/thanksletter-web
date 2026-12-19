@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { readFriends } from '@/entities/friend';
 import { sentInvites } from '@/entities/rolling-paper';
@@ -31,6 +31,8 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<MemberConfirm | null>(null);
   const [, setVersion] = useState(0);
+  const working = useRef(new Set<string>());
+  const [busyKeys, setBusyKeys] = useState<string[]>([]);
   const group = state.access.group;
   const manage = group?.owner === 'mine';
   const pending = group ? sentInvites(group.id) : [];
@@ -57,6 +59,19 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     }
   };
 
+  async function once(groupId: string, id: string, task: () => Promise<void>) {
+    const key = `${groupId}:${id}`;
+    if (working.current.has(key)) return;
+    working.current.add(key);
+    setBusyKeys([...working.current]);
+    try {
+      await task();
+    } finally {
+      working.current.delete(key);
+      setBusyKeys([...working.current]);
+    }
+  }
+
   function kick(id: string) {
     if (!group) return;
     setConfirm({ kind: 'kick', groupId: group.id, id, name: nameOf(id) });
@@ -72,13 +87,17 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   async function invite(id: string) {
     if (!group) return;
     const name = nameOf(id);
-    if (!(await run(() => inviteMember(group, id, name)))) return;
-    setConfirm({ kind: 'invited', groupId: group.id, id, name });
+    await once(group.id, id, async () => {
+      if (!(await run(() => inviteMember(group, id, name)))) return;
+      setConfirm({ kind: 'invited', groupId: group.id, id, name });
+    });
   }
 
   async function cancelInvite(groupId: string, id: string) {
-    await run(() => cancelMemberInvite(groupId, id, nameOf(id)));
-    rerender();
+    await once(groupId, id, async () => {
+      await run(() => cancelMemberInvite(groupId, id, nameOf(id)));
+      rerender();
+    });
   }
 
   function cancelSentInvite() {
@@ -104,6 +123,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     manage,
     invitable,
     pending,
+    busy: (id: string) => (group ? busyKeys.includes(`${group.id}:${id}`) : false),
     kick,
     invite: (id: string) => void invite(id),
     cancelInvite: (id: string) => {

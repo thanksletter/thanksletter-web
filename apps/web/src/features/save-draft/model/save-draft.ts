@@ -3,20 +3,32 @@ import {
   clearNoteDraft,
   type Draft,
   handOffDraft,
+  markDraftSynced,
   readDraft,
   saveDraft,
   saveNoteDraft,
 } from '@/entities/letter';
 
-export async function autosaveDraft(draft: Draft) {
-  saveDraft(draft);
-  if (!draft.draftId) return 'saved';
-  try {
-    await saveNoteDraft({ ...draft, draftId: draft.draftId });
-  } catch {
-    return 'failed';
-  }
-  return 'saved';
+let serverQueue: Promise<unknown> = Promise.resolve();
+let latestRequest = 0;
+
+export function autosaveDraft(draft: Draft) {
+  const revision = saveDraft(draft);
+  const { draftId } = draft;
+  if (!draftId) return Promise.resolve('saved' as const);
+  const request = ++latestRequest;
+  const saving = serverQueue.then(async () => {
+    if (request !== latestRequest) return 'saving' as const;
+    try {
+      await saveNoteDraft({ ...draft, draftId });
+    } catch {
+      return 'failed' as const;
+    }
+    markDraftSynced(draftId, revision);
+    return 'saved' as const;
+  });
+  serverQueue = saving;
+  return saving;
 }
 
 export const finishDraft = (draft: Draft) => saveDraft({ ...draft, done: true });

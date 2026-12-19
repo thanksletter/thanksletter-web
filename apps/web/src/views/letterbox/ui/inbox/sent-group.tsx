@@ -1,4 +1,4 @@
-import { type Letter, preview, STATUS, statusOf } from '@/entities/letter';
+import { type Letter, preview, STATUS } from '@/entities/letter';
 
 import styles from '../letterbox.module.scss';
 import { SentItem } from './sent-item';
@@ -13,7 +13,7 @@ export function SentGroup({ letters, currentCode, onOpen }: SentGroupProps) {
   return (
     <div className={styles.inboxGroup}>
       {letters.map((letter) => {
-        const status = STATUS[statusOf(letter)];
+        const status = STATUS[letter.status ?? 'unread'];
         return (
           <SentItem
             key={letter.code}

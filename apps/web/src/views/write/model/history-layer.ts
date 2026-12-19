@@ -8,10 +8,6 @@ export function pushLayer(name: Layer) {
   history.pushState({ ...(history.state as object), write: name }, '');
 }
 
-export function clearLayer() {
-  history.replaceState({ ...(history.state as object), write: undefined }, '');
-}
-
 export function cameFromSite() {
   try {
     return document.referrer !== '' && new URL(document.referrer).origin === location.origin;

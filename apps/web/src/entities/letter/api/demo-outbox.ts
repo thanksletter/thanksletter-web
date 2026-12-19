@@ -57,19 +57,7 @@ function readClosed() {
   return readJSON<string[]>(CLOSED_KEY, () => DEFAULT_CLOSED);
 }
 
-function writeClosed(codes: string[]) {
-  writeJSON(CLOSED_KEY, codes);
-}
-
 export const isClosed = (code: string) => readClosed().includes(code);
-
-export function closeLink(code: string) {
-  if (!isClosed(code)) writeClosed([code, ...readClosed()]);
-}
-
-export function reopenLink(code: string) {
-  writeClosed(readClosed().filter((item) => item !== code));
-}
 
 function readOpened() {
   return readJSON<Record<string, string>>(OPENED_KEY, () => ({}));
@@ -88,15 +76,6 @@ export function markOpened(letter: Letter) {
   const opened = readOpened();
   if (opened[letter.code]) return;
   writeJSON(OPENED_KEY, { ...opened, [letter.code]: openedAt() });
-}
-
-export const readAtOf = (letter: Letter): string | undefined =>
-  readOpened()[letter.code] ?? letter.readAt;
-
-export function statusOf(letter: Letter): OutboxStatus {
-  if (isClosed(letter.code)) return 'closed';
-  if (readOpened()[letter.code]) return 'read';
-  return letter.status ?? 'unread';
 }
 
 export const STATUS: Record<OutboxStatus, StatusBadge> = {

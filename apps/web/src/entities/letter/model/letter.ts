@@ -30,6 +30,8 @@ export type Draft = {
   photos?: string[];
   photoFileIds?: Record<string, string>;
   savedAt?: number;
+  revision?: number;
+  synced?: boolean;
   removeOn?: string;
   handoff?: boolean;
   done?: boolean;

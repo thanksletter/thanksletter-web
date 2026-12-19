@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { DEFAULT_ERROR_MESSAGE } from '@thanksletter/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { saveUser } from '@/entities/user';
@@ -337,6 +338,55 @@ describe('웹 쪽지 흐름', () => {
         content: '답장 본문',
       }),
     );
+  });
+
+  it('신고 제출 중에는 Esc로 닫히지 않고 실패 문구를 신고 창 안에 표시한다', async () => {
+    let failReport = () => undefined as void;
+    mocks.post.mockImplementation((path: string) => {
+      if (path !== '/api/notes/15/reports') return response({ noteSeq: 25 });
+      return new Promise((_, reject) => {
+        failReport = () => reject(new Error('신고 실패'));
+      }) as unknown as ReturnType<typeof response>;
+    });
+    renderPage(<LetterboxPage />, routes.letterbox);
+    await screen.findByText(received.preview);
+    fireEvent.click(element('button[data-code="15"]'));
+    await screen.findByText(received.content);
+    const openReport = () => {
+      fireEvent.click(element('button[class*="giftMore"]'));
+      const item = [
+        ...element('[class*="inboxLetterMenu"]').querySelectorAll('[role="menuitem"]'),
+      ].at(-1);
+      if (!item) throw new Error('Missing report menu item');
+      fireEvent.click(item);
+      return element('dialog[data-name="report"][open]');
+    };
+
+    const dialog = openReport();
+    fireEvent.click(element('input[value="spam"]', dialog));
+    fireEvent.click(lastButton(dialog));
+    await waitFor(() => expect(lastButton(dialog)).toBeDisabled());
+    const cancel = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+
+    failReport();
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent(DEFAULT_ERROR_MESSAGE);
+    expect(screen.getAllByText(DEFAULT_ERROR_MESSAGE)).toHaveLength(1);
+
+    fireEvent.click(lastButton(dialog));
+    await waitFor(() => expect(alert).not.toBeVisible());
+    failReport();
+    await waitFor(() => expect(alert).toBeVisible());
+
+    const closing = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(closing);
+    expect(closing.defaultPrevented).toBe(false);
+    fireEvent(dialog, new Event('close'));
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+    expect(openReport()).toBe(dialog);
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('받은 편지를 휴지통으로 옮기고 복원하며 전체 삭제는 확인 후 요청한다', async () => {
