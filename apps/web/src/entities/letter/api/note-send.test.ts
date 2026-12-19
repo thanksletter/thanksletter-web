@@ -5,6 +5,7 @@ import { http } from '@/shared/api/api-client';
 import {
   dataUrlToBlob,
   recipientSeqOf,
+  rememberPhotoIds,
   sendNote,
   UPLOAD_ERROR,
   uploadNotePhotos,
@@ -12,7 +13,8 @@ import {
 
 vi.mock('@/shared/api/api-client', () => ({ http: { post: vi.fn() } }));
 
-const PHOTO = `data:image/jpeg;base64,${btoa('photo')}`;
+const photoOf = (name: string) => `data:image/jpeg;base64,${btoa(name)}`;
+const PHOTO = photoOf('photo');
 
 function respond(data: unknown) {
   vi.mocked(http.post).mockReturnValueOnce({
@@ -39,7 +41,10 @@ describe('dataUrlToBlob', () => {
 });
 
 describe('uploadNotePhotos', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(http.post).mockReset();
+  });
   afterEach(() => vi.unstubAllGlobals());
 
   it('사진이 없으면 서버에 요청하지 않는다', async () => {
@@ -66,9 +71,42 @@ describe('uploadNotePhotos', () => {
 
   it('사진 올리기가 실패하면 오류를 던진다', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
-    respond([{ fileId: 'file-1', objectKey: 'key', uploadUrl: 'https://upload/1', expiresAt: '' }]);
+    respond([{ fileId: 'file-3', objectKey: 'key', uploadUrl: 'https://upload/3', expiresAt: '' }]);
 
-    await expect(uploadNotePhotos([PHOTO])).rejects.toThrow(UPLOAD_ERROR);
+    await expect(uploadNotePhotos([photoOf('broken')])).rejects.toThrow(UPLOAD_ERROR);
+  });
+});
+
+describe('uploadNotePhotos 재사용', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(http.post).mockReset();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('이미 올린 사진은 다시 올리지 않고 같은 파일 번호를 쓴다', async () => {
+    rememberPhotoIds([{ fileId: 'file-7', url: 'https://photo/7' }]);
+
+    await expect(uploadNotePhotos(['https://photo/7'])).resolves.toEqual(['file-7']);
+    expect(http.post).not.toHaveBeenCalled();
+  });
+
+  it('올린 적 없는 사진 주소는 오류를 던진다', async () => {
+    await expect(uploadNotePhotos(['https://photo/unknown'])).rejects.toThrow(UPLOAD_ERROR);
+  });
+
+  it('같은 사진을 두 번 보내면 한 번만 올린다', async () => {
+    const put = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', put);
+    const other = photoOf('other');
+    respond([{ fileId: 'file-2', objectKey: 'key', uploadUrl: 'https://upload/2', expiresAt: '' }]);
+
+    const first = await uploadNotePhotos([other]);
+    const second = await uploadNotePhotos([other]);
+
+    expect(first).toEqual(['file-2']);
+    expect(second).toEqual(['file-2']);
+    expect(http.post).toHaveBeenCalledTimes(1);
   });
 });
 
