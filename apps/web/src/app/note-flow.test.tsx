@@ -1,0 +1,302 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { saveUser } from '@/entities/user';
+import { routes } from '@/shared/config/routes';
+import { LetterboxPage, TrashPage } from '@/views/letterbox';
+import { WritePage } from '@/views/write';
+
+const mocks = vi.hoisted(() => {
+  const get = vi.fn<(path: string) => ReturnType<typeof response> | undefined>();
+  const post = vi.fn<(path: string, init?: { json?: unknown }) => ReturnType<typeof response>>();
+  const put = vi.fn();
+  const remove = vi.fn();
+  return {
+    get,
+    post,
+    put,
+    remove,
+    router: { push: vi.fn(), replace: vi.fn() },
+    toast: { show: vi.fn(), hide: vi.fn() },
+  };
+});
+
+vi.mock('@/shared/api/api-client', () => ({
+  http: { get: mocks.get, post: mocks.post, put: mocks.put, delete: mocks.remove },
+}));
+vi.mock('next/navigation', () => ({
+  useRouter: () => mocks.router,
+  usePathname: () => location.pathname,
+  useSearchParams: () => new URLSearchParams(location.search),
+}));
+vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => mocks.toast }));
+
+// jsdom has the dialog element but does not implement its modal methods.
+Object.defineProperties(HTMLDialogElement.prototype, {
+  showModal: {
+    value(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    configurable: true,
+  },
+  close: {
+    value(this: HTMLDialogElement) {
+      this.open = false;
+    },
+    configurable: true,
+  },
+});
+
+const date = '2026-12-05T11:00:00Z';
+const friend = { friendSeq: 71, userSeq: 8, nickname: '테스트 친구' };
+const received = {
+  noteSeq: 15,
+  senderUserSeq: friend.userSeq,
+  senderNickname: friend.nickname,
+  preview: '받은 쪽지 일부',
+  content: '받은 쪽지 전체',
+  signature: '친구',
+  receivedAt: date,
+  status: 'NEW',
+  hasPhoto: false,
+  photos: [],
+};
+const photo = { fileId: 'restored-file', url: 'https://photo.test/1' };
+const serverDraft = {
+  draftId: 'test-draft',
+  recipientUserSeq: friend.userSeq,
+  recipientNickname: friend.nickname,
+  content: '저장한 본문',
+  signature: '저장한 서명',
+  photos: [photo],
+  savedAt: date,
+};
+const trashItem = { ...received, trashedAt: date, permanentDeleteAt: '2027-01-04T11:00:00Z' };
+const sent = {
+  noteSeq: 25,
+  recipientUserSeq: friend.userSeq,
+  recipientNickname: friend.nickname,
+  preview: '보낸 쪽지 일부',
+  sentAt: date,
+  readAt: date,
+};
+const response = (data: unknown) => ({
+  json: () => Promise.resolve({ code: 200, message: '', data }),
+});
+
+let draft: typeof serverDraft | null;
+let inbox: (typeof received)[];
+let trash: (typeof trashItem)[];
+const upload = vi.fn();
+
+function renderPage(page: React.ReactElement, path: string) {
+  history.replaceState(null, '', path);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
+}
+
+function element(selector: string, parent: ParentNode = document) {
+  const result = parent.querySelector<HTMLElement>(selector);
+  if (!result) throw new Error(`Missing element: ${selector}`);
+  return result;
+}
+
+function lastButton(parent: ParentNode) {
+  const button = [...parent.querySelectorAll('button')].at(-1);
+  if (!button) throw new Error('Missing confirmation button');
+  return button;
+}
+
+function sentPayload() {
+  return mocks.post.mock.calls.find(([path]) => path === '/api/notes')?.[1]?.json;
+}
+
+function sendComposer() {
+  fireEvent.click(element('[data-step="body"] button[class*="composerDone"]'));
+  fireEvent.click(lastButton(element('dialog[aria-labelledby="confirm-title"][open]')));
+}
+
+describe('웹 쪽지 흐름', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    localStorage.clear();
+    saveUser('테스트 작성자', 3);
+    vi.stubGlobal('fetch', upload);
+    draft = null;
+    inbox = [received];
+    trash = [];
+    mocks.get.mockImplementation((path: string) => {
+      switch (path) {
+        case '/api/friends':
+          return response([friend]);
+        case '/api/notes/draft':
+          return response(draft);
+        case '/api/notes/received':
+          return response(inbox);
+        case '/api/notes/sent':
+          return response([sent]);
+        case '/api/notes/trash':
+          return response(trash);
+        case '/api/notes/15':
+          return response(received);
+        default:
+          throw new Error(`Unexpected GET ${path}`);
+      }
+    });
+    mocks.post.mockImplementation((path: string) => {
+      if (path === '/api/notes/trash/restore') {
+        inbox = [received];
+        trash = [];
+      }
+      return response({ noteSeq: 25 });
+    });
+    mocks.remove.mockImplementation((path: string) => {
+      if (path === '/api/notes/received') {
+        inbox = [];
+        trash = [trashItem];
+      }
+      if (path === '/api/notes/trash/all') trash = [];
+      return response(null);
+    });
+    mocks.put.mockReturnValue(response(null));
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('친구 목록이 실패하면 예시 친구 대신 재시도를 제공한다', async () => {
+    const originalGet = mocks.get.getMockImplementation();
+    let failures = 0;
+    mocks.get.mockImplementation((path: string) => {
+      if (path === '/api/friends' && failures++ === 0) throw new Error('offline');
+      return originalGet?.(path);
+    });
+    renderPage(<WritePage />, routes.write);
+
+    const failure = await screen.findByRole('alert');
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    fireEvent.click(lastButton(failure.parentElement ?? document));
+
+    expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
+  });
+
+  it('서버에서 선택한 친구의 사용자 번호로 쪽지를 보낸다', async () => {
+    renderPage(<WritePage />, routes.write);
+
+    const contact = await screen.findByRole('option', { name: new RegExp(friend.nickname) });
+    fireEvent.click(contact);
+    fireEvent.click(element('[data-step="recipient"] button[class*="composerNext"]'));
+    fireEvent.change(element('#letter-body'), { target: { value: '새 본문' } });
+    sendComposer();
+
+    await waitFor(() =>
+      expect(sentPayload()).toMatchObject({
+        recipientUserSeq: friend.userSeq,
+        content: '새 본문',
+        fileIds: [],
+      }),
+    );
+  });
+
+  it('직접 연 작성 화면에서 임시 저장 사진을 재업로드 없이 보낸다', async () => {
+    draft = serverDraft;
+    renderPage(<WritePage />, routes.write);
+
+    await screen.findByDisplayValue(serverDraft.content);
+    sendComposer();
+
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/api/notes', {
+        json: {
+          recipientUserSeq: friend.userSeq,
+          content: serverDraft.content,
+          signature: serverDraft.signature,
+          draftId: serverDraft.draftId,
+          fileIds: [photo.fileId],
+        },
+      }),
+    );
+    expect(upload).not.toHaveBeenCalled();
+    expect(mocks.post).not.toHaveBeenCalledWith('/api/notes/photos/upload-urls', expect.anything());
+  });
+
+  it('받은 편지를 열고 기타 신고를 제출한 뒤 원래 보낸 사람에게 답장한다', async () => {
+    const box = renderPage(<LetterboxPage />, routes.letterbox);
+    await screen.findByText(received.preview);
+    fireEvent.click(element('button[data-code="15"]'));
+    await screen.findByText(received.content);
+
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith('/api/notes/15/read'));
+    const menu = element('button[class*="giftMore"]');
+    fireEvent.click(menu);
+    const report = [
+      ...element('[class*="inboxLetterMenu"]').querySelectorAll('[role="menuitem"]'),
+    ].at(-1);
+    if (!report) throw new Error('Missing report menu item');
+    fireEvent.click(report);
+    const dialog = element('dialog[data-name="report"][open]');
+    fireEvent.click(element('input[value="etc"]', dialog));
+    const confirm = lastButton(dialog);
+    expect(confirm).toBeDisabled();
+    fireEvent.change(element('textarea', dialog), { target: { value: '  신고 상세 🙂  ' } });
+    fireEvent.click(confirm);
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/api/notes/15/reports', {
+        json: { reasonCode: 'ETC', detail: '신고 상세 🙂' },
+      }),
+    );
+
+    fireEvent.click(element('button[class*="inboxActionBtn"]'));
+    expect(mocks.router.push).toHaveBeenCalledWith(routes.write);
+    box.unmount();
+    renderPage(<WritePage />, routes.write);
+    await waitFor(() => expect(element('[data-step="body"]')).toBeInTheDocument());
+    fireEvent.change(element('#letter-body'), { target: { value: '답장 본문' } });
+    sendComposer();
+
+    await waitFor(() =>
+      expect(sentPayload()).toMatchObject({
+        recipientUserSeq: received.senderUserSeq,
+        content: '답장 본문',
+      }),
+    );
+  });
+
+  it('받은 편지를 휴지통으로 옮기고 복원하며 전체 삭제는 확인 후 요청한다', async () => {
+    const box = renderPage(<LetterboxPage />, routes.letterbox);
+    await screen.findByText(received.preview);
+    fireEvent.click(element('button[data-code="15"]'));
+    await screen.findByText(received.content);
+    fireEvent.click(element('button[class*="giftMore"]'));
+    fireEvent.click(element('[class*="inboxLetterMenu"] [role="menuitem"]'));
+    await waitFor(() =>
+      expect(mocks.remove).toHaveBeenCalledWith('/api/notes/received', {
+        json: { noteSeqs: [received.noteSeq] },
+      }),
+    );
+    box.unmount();
+
+    const page = renderPage(<TrashPage />, routes.trash);
+    await screen.findByText(trashItem.preview);
+    fireEvent.click(element('[class*="trashActions"] button'));
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/api/notes/trash/restore', {
+        json: { noteSeqs: [trashItem.noteSeq] },
+      }),
+    );
+    await waitFor(() => expect(screen.queryByText(trashItem.preview)).not.toBeInTheDocument());
+
+    page.unmount();
+    trash = [trashItem];
+    renderPage(<TrashPage />, routes.trash);
+    await screen.findByText(trashItem.preview);
+    fireEvent.click(element('button[class*="trashClear"]'));
+    expect(mocks.remove).not.toHaveBeenCalledWith('/api/notes/trash/all');
+    fireEvent.click(lastButton(element('dialog[data-name="purge"][open]')));
+    await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith('/api/notes/trash/all'));
+    await waitFor(() => expect(screen.queryByText(trashItem.preview)).not.toBeInTheDocument());
+  });
+});

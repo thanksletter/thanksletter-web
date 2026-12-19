@@ -19,8 +19,11 @@ describe('isDirectEntryAllowed', () => {
     expect(isDirectEntryAllowed('/friends/invite', '?code=')).toBe(false);
   });
 
+  it('쪽지 작성에 직접 진입하거나 새로고침할 수 있다', () => {
+    expect(isDirectEntryAllowed('/write', '')).toBe(true);
+  });
+
   it('그 밖의 페이지는 막는다', () => {
-    expect(isDirectEntryAllowed('/write', '')).toBe(false);
     expect(isDirectEntryAllowed('/letterbox', '?tab=sent')).toBe(false);
     expect(isDirectEntryAllowed('/account', '')).toBe(false);
   });
