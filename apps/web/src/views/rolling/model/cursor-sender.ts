@@ -4,8 +4,10 @@ export type CursorPoint = { x: number; y: number };
 
 export type CursorIdentity = CursorStyle & { name: string };
 
+type CursorSpot = { x: number | null; y: number | null };
+
 export type CursorPayload =
-  | (CursorIdentity & { type: 'hello' })
+  | (CursorIdentity & CursorSpot & { type: 'hello'; ask: boolean })
   | (CursorIdentity & { type: 'cursor'; x: number; y: number })
   | { type: 'leave' }
   | { type: 'bye' };
@@ -25,13 +27,13 @@ export class CursorSender {
     private readonly identity: () => CursorIdentity,
   ) {}
 
-  hello() {
-    this.send({ type: 'hello', ...this.identity() });
+  hello(ask = false) {
+    const spot = this.sent ?? { x: null, y: null };
+    this.send({ type: 'hello', ask, ...spot, ...this.identity() });
   }
 
   restyle() {
     this.hello();
-    if (this.sent !== null) this.send({ type: 'cursor', ...this.sent, ...this.identity() });
   }
 
   move(point: CursorPoint) {

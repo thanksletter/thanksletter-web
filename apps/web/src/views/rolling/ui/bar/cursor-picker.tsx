@@ -10,6 +10,7 @@ export function CursorPicker() {
   const { style, setStyle } = paperCursors;
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -17,13 +18,16 @@ export function CursorPicker() {
       if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setOpen(false);
+      buttonRef.current?.focus();
     };
     document.addEventListener('click', onClick);
-    document.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     return () => {
       document.removeEventListener('click', onClick);
-      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
     };
   }, [open]);
 
@@ -31,6 +35,7 @@ export function CursorPicker() {
   return (
     <div className={styles.cursorPickerWrap} ref={wrapRef}>
       <button
+        ref={buttonRef}
         className={styles.cursorPickerBtn}
         type="button"
         aria-label="내 커서 모양과 색"

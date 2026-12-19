@@ -24,7 +24,7 @@ const MAX_NAME_LENGTH = 20;
 type Identity = { name: string; shape: CursorShape; tone: number };
 
 type CursorFields =
-  | (Identity & { type: 'hello' })
+  | (Identity & { type: 'hello'; ask: boolean; x?: number | null; y?: number | null })
   | (Identity & { type: 'cursor'; x: number; y: number })
   | { type: 'leave' }
   | { type: 'bye' };
@@ -39,6 +39,18 @@ function identityOf(fields: Record<string, unknown>, userSeq: number): Identity 
   };
 }
 
+function spotOf(fields: Record<string, unknown>) {
+  const { x, y } = fields;
+  if (x === undefined && y === undefined) return {};
+  if (Number.isFinite(x) && Number.isFinite(y)) return { x: x as number, y: y as number };
+  return { x: null, y: null };
+}
+
+export function asksHello(message: CursorMessage) {
+  const fields = cursorFields(message.payload, message.userSeq);
+  return fields?.type === 'hello' && fields.ask;
+}
+
 function cursorFields(payload: unknown, userSeq: number): CursorFields | null {
   if (typeof payload !== 'object' || payload === null) return null;
   const fields = payload as Record<string, unknown>;
@@ -48,7 +60,7 @@ function cursorFields(payload: unknown, userSeq: number): CursorFields | null {
   if (type !== 'hello' && type !== 'cursor') return null;
   const identity = identityOf(fields, userSeq);
   if (identity === null) return null;
-  if (type === 'hello') return { type, ...identity };
+  if (type === 'hello') return { type, ...identity, ask: fields.ask === true, ...spotOf(fields) };
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
   return { type, ...identity, x: x as number, y: y as number };
 }
@@ -70,9 +82,9 @@ export function applyCursorMessage(cursors: RemoteCursors, message: CursorMessag
   }
   const identity = { name: fields.name, shape: fields.shape, tone: fields.tone };
   const point =
-    fields.type === 'cursor'
-      ? { x: fields.x, y: fields.y }
-      : { x: current?.x ?? null, y: current?.y ?? null };
+    fields.x === undefined || fields.y === undefined
+      ? { x: current?.x ?? null, y: current?.y ?? null }
+      : { x: fields.x, y: fields.y };
   next.set(userSeq, { userSeq, ...identity, ...point, seenAt: now });
   return next;
 }

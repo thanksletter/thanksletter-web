@@ -42,7 +42,11 @@ export function useRolling() {
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions });
-  const paperCursors = usePaperCursors({ cameraApi, state });
+  const paperCursors = usePaperCursors({
+    cameraApi,
+    state,
+    active: navigation.view === 'paper' && navigation.gate === null,
+  });
   const presence = usePaperPresence({ state, paperCursors });
 
   const fitNow = useEffectEvent(() => cameraApi.fit(state.notes));

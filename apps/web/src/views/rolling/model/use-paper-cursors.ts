@@ -13,7 +13,13 @@ import {
   saveCursorStyle,
 } from './cursor-style';
 import { isNoteMutation, isNotesChanged, NOTE_RELOAD_DELAY, NOTES_CHANGED } from './note-sync';
-import { applyCursorMessage, NO_CURSORS, pruneCursors, type RemoteCursors } from './remote-cursors';
+import {
+  applyCursorMessage,
+  asksHello,
+  NO_CURSORS,
+  pruneCursors,
+  type RemoteCursors,
+} from './remote-cursors';
 import type { PaperCameraApi } from './use-paper-camera';
 import type { PaperState } from './use-paper-state';
 
@@ -21,9 +27,9 @@ const PRUNE_INTERVAL = 5_000;
 const HELLO_INTERVAL = 10_000;
 const MOUSE = 'mouse';
 
-type CursorDeps = { cameraApi: PaperCameraApi; state: PaperState };
+type CursorDeps = { cameraApi: PaperCameraApi; state: PaperState; active: boolean };
 
-export function usePaperCursors({ cameraApi, state }: CursorDeps) {
+export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
   const queryClient = useQueryClient();
   const [cursors, setCursors] = useState<RemoteCursors>(NO_CURSORS);
   const [style, setStyleState] = useState<CursorStyle>(() =>
@@ -32,7 +38,7 @@ export function usePaperCursors({ cameraApi, state }: CursorDeps) {
   const styleRef = useRef(style);
   const senderRef = useRef<CursorSender | null>(null);
   const paperKey = state.stored?.key ?? null;
-  const paperId = state.access.group ? (state.stored?.paperId ?? null) : null;
+  const paperId = active && state.access.group ? (state.stored?.paperId ?? null) : null;
   const { camera, getViewport } = cameraApi;
 
   const reload = useEffectEvent(async () => {
@@ -57,12 +63,11 @@ export function usePaperCursors({ cameraApi, state }: CursorDeps) {
           reloadTimer = setTimeout(() => void reload(), NOTE_RELOAD_DELAY);
           return;
         }
-        const next = applyCursorMessage(known, message, Date.now());
-        if (next.has(message.userSeq) && !known.has(message.userSeq)) sender.hello();
-        known = next;
-        setCursors(next);
+        known = applyCursorMessage(known, message, Date.now());
+        if (asksHello(message)) sender.hello();
+        setCursors(known);
       },
-      onOpen: () => sender.hello(),
+      onOpen: () => sender.hello(true),
       onReconnect: () => void reload(),
     });
     senderRef.current = sender;
