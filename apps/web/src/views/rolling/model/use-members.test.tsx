@@ -110,6 +110,29 @@ describe('useMembers', () => {
     expect(cancelMemberInvite).toHaveBeenCalledWith('paper00001', '13', '친구13');
   });
 
+  it('같은 친구의 초대 취소가 끝나기 전에는 취소와 초대를 다시 요청하지 않는다', async () => {
+    let finish: (text: string) => void = () => undefined;
+    vi.mocked(cancelMemberInvite).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    vi.mocked(inviteMember).mockResolvedValue('보냈어요');
+    const { result, deps } = setup();
+
+    act(() => result.current.cancelInvite('13'));
+    act(() => result.current.cancelInvite('13'));
+    act(() => result.current.invite('13'));
+    act(() => finish('취소했어요'));
+
+    expect(cancelMemberInvite).toHaveBeenCalledOnce();
+    expect(inviteMember).not.toHaveBeenCalled();
+    await waitFor(() => expect(deps.notify).toHaveBeenCalledWith('취소했어요'));
+
+    act(() => result.current.invite('13'));
+    await waitFor(() => expect(inviteMember).toHaveBeenCalledOnce());
+  });
+
   it('초대 취소가 실패하면 서버 오류 문구를 알린다', async () => {
     vi.mocked(cancelMemberInvite).mockRejectedValue(new Error('취소 실패'));
     const { result, deps } = setup();
