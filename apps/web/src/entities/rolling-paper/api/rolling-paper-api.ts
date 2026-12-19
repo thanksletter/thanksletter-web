@@ -47,6 +47,13 @@ export const fetchSharedPaper = (shareToken: string) =>
 export const fetchSharePreview = (shareToken: string) =>
   readJson<SharePreviewResponse>(http.get(`${PAPERS}/shared/${shareToken}/preview`));
 
+export async function fetchFriendShareToken(friendUserSeq: string) {
+  const paper = await readJson<{ shareToken: string }>(
+    http.get(`${PAPERS}/friends/${friendUserSeq}`),
+  );
+  return paper.shareToken;
+}
+
 export async function joinSharedPaper(shareToken: string, password: string | null) {
   const joined = await readJson<{ rollingPaperId: string }>(
     http.post(`${PAPERS}/shared/${shareToken}/join`, { json: { password } }),

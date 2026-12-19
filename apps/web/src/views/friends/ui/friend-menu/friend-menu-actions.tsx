@@ -26,7 +26,7 @@ export function FriendMenuActions({ friend }: FriendMenuActionsProps) {
         size="medium"
         role="menuitem"
         className={styles.profileGhost}
-        onClick={() => shortcuts.paper(friend)}
+        onClick={() => void shortcuts.paper(friend)}
       >
         롤링 페이퍼
       </Button>
