@@ -29,9 +29,6 @@ export function LetterMenu({ menu }: LetterMenuProps) {
       <div className={styles.giftMenuList} role="menu" hidden={!open}>
         <MenuItem onClick={reader.remove}>삭제</MenuItem>
         <MenuItem onClick={reader.save}>저장</MenuItem>
-        <MenuItem hidden={!menu.block} onClick={() => reader.openDialog('block')}>
-          차단
-        </MenuItem>
         <MenuItem
           className={cx(ui.danger, styles.giftDanger)}
           hidden={!menu.report}

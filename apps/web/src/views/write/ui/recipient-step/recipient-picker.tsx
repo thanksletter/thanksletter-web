@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import { fetchNoteRecipients } from '@/entities/friend';
 import { readUserSeq } from '@/entities/user';
@@ -10,16 +11,19 @@ import styles from '../write-page.module.scss';
 import { ContactEmpty } from './contact-empty';
 import { ContactList } from './contact-list';
 import { ContactSearch } from './contact-search';
-import { DirectOpenRow } from './direct-open-row';
 
 export function RecipientPicker() {
-  const { picker, chosen, choose, openDirect } = useComposerContext();
+  const { picker, chosen, choose, step } = useComposerContext();
   const recipients = useQuery({
     queryKey: ['note-recipient-friends', readUserSeq()],
     queryFn: fetchNoteRecipients,
-    enabled: picker.open,
+    enabled: step === 'recipient',
     retry: false,
   });
+  const { refetch } = recipients;
+  useEffect(() => {
+    if (picker.open) void refetch({ cancelRefetch: false });
+  }, [picker.open, refetch]);
   const query = picker.query.trim();
   const people = (recipients.data ?? []).filter((person) => person.name.includes(query));
 
@@ -45,7 +49,6 @@ export function RecipientPicker() {
           <ContactEmpty hidden={people.length > 0} />
         </>
       )}
-      <DirectOpenRow onClick={openDirect} />
     </div>
   );
 }

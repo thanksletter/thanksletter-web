@@ -11,7 +11,6 @@ import {
   uploadNotePhotos,
 } from '@/entities/letter';
 import { readUserId, readUserSeq } from '@/entities/user';
-import { routes } from '@/shared/config/routes';
 
 type LetterInput = {
   sign: string;
@@ -32,7 +31,6 @@ export function useSendLetter(initialOpen: boolean) {
   const [confirmOpen, setConfirmOpen] = useState(initialOpen);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
-  const [sentLink, setSentLink] = useState('');
   const [sentName, setSentName] = useState('');
 
   const openConfirm = () => {
@@ -54,7 +52,7 @@ export function useSendLetter(initialOpen: boolean) {
       if (!recipientUserSeq) throw new Error(RECIPIENT_ERROR);
       const fileIds = await uploadNotePhotos(input.photos, input.photoFileIds);
       if (userSeq !== readUserSeq()) return;
-      const noteSeq = await sendNote({
+      await sendNote({
         recipientUserSeq,
         content: input.body,
         signature: input.sign,
@@ -67,7 +65,6 @@ export function useSendLetter(initialOpen: boolean) {
         client.invalidateQueries({ queryKey: noteBoxKey(String(userSeq), 'draft') }),
       ]);
       if (userSeq !== readUserSeq()) return;
-      setSentLink(new URL(`${routes.letter}?code=${noteSeq}`, location.origin).href);
       setSentName(input.to.name);
       setConfirmOpen(false);
       onSent();
@@ -83,7 +80,6 @@ export function useSendLetter(initialOpen: boolean) {
     setConfirmOpen,
     sending,
     sendError,
-    sentLink,
     sentName,
     openConfirm,
     closeConfirm,

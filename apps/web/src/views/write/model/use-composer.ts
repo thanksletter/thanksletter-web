@@ -10,7 +10,6 @@ import { useComposerBack } from './use-composer-back';
 import { useComposerParts } from './use-composer-parts';
 import { useComposerSend } from './use-composer-send';
 import { useComposerSteps } from './use-composer-steps';
-import { useDirectEntry } from './use-direct-entry';
 import { useHandoffCleanup } from './use-handoff-cleanup';
 
 export function useComposer(serverDraft?: Draft | null) {
@@ -21,11 +20,7 @@ export function useComposer(serverDraft?: Draft | null) {
   const [chosen, setChosen] = useState<Recipient | null>(init.chosen);
   const [body, setBody] = useState(init.body);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const { picker, photos, sign, sender, share, draft, autosave } = useComposerParts(
-    init,
-    chosen,
-    body,
-  );
+  const { picker, photos, sign, sender, draft, autosave } = useComposerParts(init, chosen, body);
 
   useHandoffCleanup();
 
@@ -38,20 +33,17 @@ export function useComposer(serverDraft?: Draft | null) {
     picker.setOpen(false);
   }
 
-  const direct = useDirectEntry({ picker, choose, enterBody });
   const { finish, sendLetter } = useComposerSend({
     ready,
     draft,
     chosen,
     autosave,
     sender,
-    share,
     setStep,
   });
 
   function next() {
     if (step === 'body') finish();
-    else if (picker.mode === 'direct') direct.applyDirect(true);
     else if (chosen) enterBody();
   }
 
@@ -94,14 +86,12 @@ export function useComposer(serverDraft?: Draft | null) {
     photos,
     sign,
     sender,
-    share,
     save: autosave.save,
     flushSave: autosave.flushSave,
     leaveOpen,
     closeLeave: () => setLeaveOpen(false),
     resetComposer,
     choose,
-    ...direct,
     changeBody,
     next,
     finish,

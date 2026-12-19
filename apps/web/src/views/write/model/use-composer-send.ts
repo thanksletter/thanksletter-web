@@ -1,6 +1,5 @@
 import { discardDraft, finishDraft } from '@/features/save-draft';
 import type { LetterSender } from '@/features/send-letter';
-import type { LetterShare } from '@/features/share-letter';
 
 import type { Recipient, Step } from './types';
 import type { Autosave } from './use-autosave';
@@ -20,12 +19,11 @@ type SendDeps = {
   chosen: Recipient | null;
   autosave: Autosave;
   sender: LetterSender;
-  share: LetterShare;
   setStep: (next: Step) => void;
 };
 
 export function useComposerSend(deps: SendDeps) {
-  const { ready, draft, chosen, autosave, sender, share, setStep } = deps;
+  const { ready, draft, chosen, autosave, sender, setStep } = deps;
 
   function finish() {
     if (!ready) return;
@@ -45,7 +43,6 @@ export function useComposerSend(deps: SendDeps) {
       photoFileIds: draft.photoFileIds,
     };
     void sender.send(input, () => {
-      share.reset();
       autosave.cancelSave();
       discardDraft();
       setStep('sent');

@@ -41,7 +41,6 @@ export function useComposerBack(deps: BackDeps) {
   function stepBack() {
     if (preview) setPreview(false);
     else if (step === 'body') setStep('recipient');
-    else if (picker.mode === 'direct') picker.setMode('pick');
     else return false;
     return true;
   }
@@ -66,13 +65,9 @@ export function useComposerBack(deps: BackDeps) {
     } else if (layer === 'body') {
       setPreview(false);
       if (step !== 'body' && chosen) setStep('body');
-    } else if (layer === 'direct') {
-      setStep('recipient');
-      picker.setMode('direct');
     } else {
       setPreview(false);
       if (step === 'body' && !bodyBaseRef.current) setStep('recipient');
-      if (picker.mode === 'direct') picker.setMode('pick');
     }
   }
 

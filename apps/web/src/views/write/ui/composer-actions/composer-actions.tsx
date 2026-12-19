@@ -8,9 +8,8 @@ import styles from '../write-page.module.scss';
 import { SaveState } from './save-state';
 
 export function ComposerActions() {
-  const { step, picker, chosen, ready, save, finish, next } = useComposerContext();
-  const nextDisabled =
-    step === 'body' ? !ready : picker.mode === 'direct' ? !picker.directValid : !chosen;
+  const { step, chosen, ready, save, finish, next } = useComposerContext();
+  const nextDisabled = step === 'body' ? !ready : !chosen;
 
   return (
     <div className={styles.composerActions}>

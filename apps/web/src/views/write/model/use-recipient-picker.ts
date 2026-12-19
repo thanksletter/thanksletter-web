@@ -1,25 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { Mode } from './types';
-
 export function useRecipientPicker() {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<Mode>('pick');
   const [query, setQuery] = useState('');
-  const [directId, setDirectId] = useState('');
-  const [idError, setIdError] = useState('');
-  const [directSave, setDirectSave] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const directRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) searchRef.current?.focus();
   }, [open]);
-
-  useEffect(() => {
-    if (mode === 'direct') directRef.current?.focus();
-  }, [mode]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -38,30 +27,7 @@ export function useRecipientPicker() {
     };
   }, []);
 
-  const changeDirectId = (value: string) => {
-    setDirectId(value);
-    setIdError('');
-  };
-
-  return {
-    open,
-    setOpen,
-    mode,
-    setMode,
-    query,
-    setQuery,
-    directId,
-    setDirectId,
-    changeDirectId,
-    directValid: directId.trim() !== '',
-    idError,
-    setIdError,
-    directSave,
-    setDirectSave,
-    rootRef,
-    searchRef,
-    directRef,
-  };
+  return { open, setOpen, query, setQuery, rootRef, searchRef };
 }
 
 export type RecipientPicker = ReturnType<typeof useRecipientPicker>;
