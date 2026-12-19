@@ -72,8 +72,22 @@
   flex: 1;
 }
 
-.inboxStop {
-  color: var(--red);
+.sentPreview {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+
+  .sentPreviewTitle {
+    margin-bottom: 8px;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+
+  .sentPreviewBody {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
 }
 
 .inboxPick {

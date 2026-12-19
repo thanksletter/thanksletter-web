@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { deleteTrashNotes, emptyTrashNotes } from '@/entities/letter';
 
+import { PURGE_TEXT } from './purge-text';
 import { usePurge } from './use-purge';
 
 const toast = vi.hoisted(() => ({ show: vi.fn(), hide: vi.fn() }));
@@ -23,7 +24,7 @@ function setup() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
   );
-  return renderHook(() => usePurge(3), { wrapper }).result;
+  return renderHook(() => usePurge(), { wrapper }).result;
 }
 
 describe('usePurge', () => {
@@ -43,6 +44,8 @@ describe('usePurge', () => {
     const result = setup();
 
     act(() => result.current.openPurge('all'));
+    expect(result.current.purge.body).toBe(PURGE_TEXT.all[1]);
+    expect(emptyTrashNotes).not.toHaveBeenCalled();
     act(() => result.current.purge.onConfirm());
 
     await vi.waitFor(() => expect(emptyTrashNotes).toHaveBeenCalled());
