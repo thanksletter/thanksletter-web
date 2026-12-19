@@ -3,10 +3,8 @@
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { agreedTerms } from '@/entities/user';
-import { agreeToTerms } from '@/features/agree-terms';
 import { returnAfterLogin, signIn, startKakaoLogin } from '@/features/login';
 import { routes } from '@/shared/config/routes';
 
@@ -18,7 +16,6 @@ export function useLogin() {
   const router = useRouter();
   const toast = useToast();
   const starting = useRef(false);
-  const [termsOpen, setTermsOpen] = useState(false);
 
   useEffect(() => {
     const next = new URLSearchParams(location.search).get('next');
@@ -47,13 +44,5 @@ export function useLogin() {
     });
   };
 
-  const start = () => (agreedTerms() ? goKakao() : setTermsOpen(true));
-
-  const agreeTerms = () => {
-    agreeToTerms();
-    setTermsOpen(false);
-    goKakao();
-  };
-
-  return { termsOpen, closeTerms: () => setTermsOpen(false), agreeTerms, start };
+  return { start: goKakao };
 }
