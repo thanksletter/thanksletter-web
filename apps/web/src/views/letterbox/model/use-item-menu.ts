@@ -6,7 +6,7 @@ import { useToast } from '@thanksletter/ui/toast';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { block, blockUser } from '@/entities/friend';
-import { type Letter, noteBoxKey, receivedSeqsFrom, removeReceivedNotes } from '@/entities/letter';
+import { type Letter, noteKeys, receivedSeqsFrom, removeReceivedNotes } from '@/entities/letter';
 import { readUserId } from '@/entities/user';
 import { markLetterRead } from '@/features/read-letter';
 import { useMoveToTrash } from '@/features/trash-letter';
@@ -53,8 +53,8 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
 
   const refreshBoxes = () =>
     Promise.all([
-      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'received') }),
-      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'trash') }),
+      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'received') }),
+      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'trash') }),
     ]);
 
   const choose = (action: ItemAction | 'unread', letter: Letter) => {

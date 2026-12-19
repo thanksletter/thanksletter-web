@@ -9,12 +9,10 @@ export {
   acceptFriendRequest,
   declineFriendRequest,
   deleteFriend,
-  fetchFriendInviter,
-  fetchNoteRecipients,
   issueFriendInvitation,
-  noteRecipientsKey,
   sendFriendRequest,
 } from './api/friend-api';
+export { friendKeys, inviterQuery, noteRecipientsQuery } from './api/friend-queries';
 export { syncFriends } from './api/friend-sync';
 export { inviteLink } from './lib/invite-link';
 export { type Friend, type FriendRequest, type FriendsState, type Member } from './model/friend';

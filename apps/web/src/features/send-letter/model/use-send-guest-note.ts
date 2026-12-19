@@ -5,7 +5,7 @@ import {
   clearNoteDraft,
   GUEST_PASSWORD_RULE,
   guestPasswordError,
-  noteBoxKey,
+  noteKeys,
   sendGuestNote,
   uploadNotePhotos,
 } from '@/entities/letter';
@@ -60,7 +60,7 @@ export function useSendGuestNote() {
       });
       if (userSeq !== readUserSeq()) return;
       await clearNoteDraft(input.draftId).catch(() => undefined);
-      await client.invalidateQueries({ queryKey: noteBoxKey(String(userSeq), 'draft') });
+      await client.invalidateQueries({ queryKey: noteKeys.draft(String(userSeq)) });
       if (userSeq !== readUserSeq()) return;
       setResult({
         link: `${location.origin}${routes.guestNote}?token=${sent.linkToken}`,
