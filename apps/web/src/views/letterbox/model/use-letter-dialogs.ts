@@ -1,10 +1,11 @@
 'use client';
 
+import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import type { Letter } from '@/entities/letter';
 import { blockLetterSender } from '@/features/block-user';
-import { useReport } from '@/features/report';
+import { reportNote, useReport } from '@/features/report';
 import { useStopSharing } from '@/features/stop-sharing';
 
 import type { DialogName, DialogState } from './use-letter-actions';
@@ -18,7 +19,7 @@ type DialogDeps = DialogState & {
 };
 
 export function useLetterDialogs(deps: DialogDeps) {
-  const { dialog, setDialog, received, sent, refresh, closeMenu, info } = deps;
+  const { dialog, setDialog, setAlert, received, sent, refresh, closeMenu, info } = deps;
   const report = useReport();
   const sharing = useStopSharing();
   const [reported, setReported] = useState<string[]>([]);
@@ -37,9 +38,15 @@ export function useLetterDialogs(deps: DialogDeps) {
     info(message);
   };
 
-  const confirmReport = () => {
+  const confirmReport = async () => {
     setDialog(null);
     if (!received) return;
+    try {
+      await reportNote(received.code, report.reason);
+    } catch (error) {
+      setAlert({ text: readErrorMessage(error), kind: 'error' });
+      return;
+    }
     setReported((codes) => [...codes, received.code]);
     info(report.submit());
   };
@@ -62,7 +69,7 @@ export function useLetterDialogs(deps: DialogDeps) {
       close: () => setDialog(null),
       confirmStop,
       confirmBlock,
-      confirmReport,
+      confirmReport: () => void confirmReport(),
     },
   };
 }

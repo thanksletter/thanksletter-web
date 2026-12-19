@@ -24,8 +24,10 @@ export {
 export {
   deleteTrashNotes,
   emptyTrashNotes,
+  type NoteReportReason,
   noteSeqOf,
   removeReceivedNotes,
+  reportReceivedNote,
   restoreTrashNotes,
 } from './api/note-commands';
 export {

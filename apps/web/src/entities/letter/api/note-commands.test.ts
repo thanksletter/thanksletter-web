@@ -6,6 +6,7 @@ import {
   deleteTrashNotes,
   emptyTrashNotes,
   removeReceivedNotes,
+  reportReceivedNote,
   restoreTrashNotes,
 } from './note-commands';
 
@@ -38,5 +39,13 @@ describe('쪽지 명령 API', () => {
     await emptyTrashNotes();
 
     expect(http.delete).toHaveBeenCalledWith('/api/notes/trash/all');
+  });
+
+  it('쪽지를 신고하면 신고 사유와 내용을 본문에 담아 요청한다', async () => {
+    await reportReceivedNote(6, 'ETC', 'detail');
+
+    expect(http.post).toHaveBeenCalledWith('/api/notes/6/reports', {
+      json: { reasonCode: 'ETC', detail: 'detail' },
+    });
   });
 });

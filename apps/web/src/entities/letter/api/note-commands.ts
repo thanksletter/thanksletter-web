@@ -19,3 +19,13 @@ export async function deleteTrashNotes(noteSeqs: number[]) {
 export async function emptyTrashNotes() {
   await http.delete(`${NOTES}/trash/all`);
 }
+
+export type NoteReportReason = 'SPAM' | 'HARASSMENT' | 'ETC';
+
+export async function reportReceivedNote(
+  noteSeq: number,
+  reasonCode: NoteReportReason,
+  detail?: string,
+) {
+  await http.post(`${NOTES}/${noteSeq}/reports`, { json: { reasonCode, detail } });
+}
