@@ -12,6 +12,7 @@ export {
   fetchFriendInviter,
   fetchNoteRecipients,
   issueFriendInvitation,
+  noteRecipientsKey,
   sendFriendRequest,
 } from './api/friend-api';
 export { syncFriends } from './api/friend-sync';

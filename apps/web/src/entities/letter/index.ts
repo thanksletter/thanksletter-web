@@ -12,6 +12,7 @@ export {
   saveDraft,
 } from './api/demo-letters';
 export { isClosed, markOpened, OUTBOX, STATUS, type StatusBadge } from './api/demo-outbox';
+export { type AcceptedGuestNote, acceptGuestNote } from './api/guest-note-accept';
 export { type OpenedGuestNote, openGuestNote } from './api/guest-note-open';
 export {
   GUEST_PASSWORD_RULE,

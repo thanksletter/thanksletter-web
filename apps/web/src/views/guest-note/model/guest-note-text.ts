@@ -9,6 +9,7 @@ export const GUEST_NOTE_VIEW_TEXT = {
   opening: '여는 중',
   wrongPassword: '비밀번호가 올바르지 않아요.',
   locked: `비밀번호를 ${GUEST_NOTE_LOCK.maxAttempts}번 틀려 ${GUEST_NOTE_LOCK.minutes}분 동안 열람할 수 없어요.`,
+  replyConflict: '이미 다른 사람이 답장하기를 수락한 쪽지예요.',
   expiredTitle: '열람 기간이 지난 쪽지예요.',
   missingTitle: '쪽지를 찾을 수 없어요.',
   noteLabel: '쪽지 내용',

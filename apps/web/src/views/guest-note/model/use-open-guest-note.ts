@@ -7,19 +7,21 @@ import { type GuestNoteFailure, guestNoteFailureOf } from './guest-note-failure'
 
 export function useOpenGuestNote(token: string) {
   const [note, setNote] = useState<OpenedGuestNote | null>(null);
+  const [password, setPassword] = useState<string | null>(null);
   const [failure, setFailure] = useState<GuestNoteFailure | null>(null);
   const sending = useRef(false);
   const mutation = useMutation({
     gcTime: 0,
-    mutationFn: (password: string) => openGuestNote(token, password),
+    mutationFn: (typed: string) => openGuestNote(token, typed),
   });
 
-  const open = (password: string, onFailed: () => void) => {
+  const open = (typed: string, onFailed: () => void) => {
     if (sending.current) return;
     sending.current = true;
     setFailure(null);
-    mutation.mutate(password, {
+    mutation.mutate(typed, {
       onSuccess: (opened) => {
+        setPassword(typed);
         setNote(opened);
         mutation.reset();
       },
@@ -33,5 +35,13 @@ export function useOpenGuestNote(token: string) {
     });
   };
 
-  return { note, failure, opening: mutation.isPending, open };
+  const expire = () => {
+    setPassword(null);
+    setNote(null);
+    setFailure('expired');
+  };
+
+  const forgetPassword = () => setPassword(null);
+
+  return { note, password, failure, opening: mutation.isPending, open, expire, forgetPassword };
 }
