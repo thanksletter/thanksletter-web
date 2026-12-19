@@ -1,5 +1,6 @@
 'use client';
 
+import { readMemo } from '@/entities/friend';
 import { type Letter, preview } from '@/entities/letter';
 
 import { useLetterboxContext } from '../../model/letterbox-context';
@@ -18,6 +19,7 @@ type ReceivedItemProps = {
 export function ReceivedItem({ letter, unread, current, onOpen }: ReceivedItemProps) {
   const { itemMenu } = useLetterboxContext();
   const menuOpen = itemMenu.openCode === letter.code;
+  const memo = letter.from.uid ? readMemo(letter.from.uid) : '';
   const press = useLongPress(() => itemMenu.open(letter.code), onOpen);
   return (
     <div className={styles.inboxItemWrap} ref={menuOpen ? itemMenu.wrapRef : undefined}>
@@ -34,7 +36,10 @@ export function ReceivedItem({ letter, unread, current, onOpen }: ReceivedItemPr
         <ItemAvatar person={letter.from} />
         <span className={styles.inboxItemBody}>
           <span className={styles.inboxItemTop}>
-            <span className={styles.inboxItemName}>{letter.from.name}</span>
+            <span className={styles.inboxItemWho}>
+              <span className={styles.inboxItemName}>{letter.from.name}</span>
+              {memo && <span className={styles.inboxItemMemo}>{memo}</span>}
+            </span>
             <span className={styles.inboxItemDate}>{letter.short ?? letter.date}</span>
           </span>
           <span className={styles.inboxItemPreview}>{preview(letter.body)}</span>

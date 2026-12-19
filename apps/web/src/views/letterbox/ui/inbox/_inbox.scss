@@ -154,7 +154,24 @@
   justify-content: space-between;
 }
 
+.inboxItemWho {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.inboxItemMemo {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .inboxItemName {
+  flex: none;
+  max-width: 60%;
   overflow: hidden;
   font-size: 15px;
   font-weight: 600;
