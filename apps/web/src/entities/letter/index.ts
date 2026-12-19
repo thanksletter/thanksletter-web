@@ -34,6 +34,7 @@ export {
   type TrashItem,
   trashLetter,
 } from './api/demo-trash';
+export { noteSeqOf, removeReceivedNotes, restoreTrashNotes } from './api/note-commands';
 export { fetchReceivedLetter, receivedLetter, receivedQuery } from './api/received-notes';
 export { sentLetter, sentQuery } from './api/sent-notes';
 export { saveLetterImage } from './lib/letter-image';

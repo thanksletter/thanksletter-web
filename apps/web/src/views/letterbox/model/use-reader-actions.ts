@@ -41,7 +41,7 @@ export function useReaderActions(deps: ReaderDeps) {
   const remove = () => {
     if (!received) return;
     closeMenu();
-    moveToTrash(received.code, closeDetail);
+    void moveToTrash(received.code, closeDetail);
   };
 
   const save = async () => {
