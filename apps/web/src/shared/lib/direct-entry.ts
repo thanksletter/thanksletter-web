@@ -7,7 +7,7 @@ const SHARED_LINKS: Record<string, string> = {
 };
 
 export function isDirectEntryAllowed(pathname: string, search: string) {
-  if (pathname === routes.home) return true;
+  if (pathname === routes.home || pathname === routes.write) return true;
   const param = SHARED_LINKS[pathname];
   return Boolean(param && new URLSearchParams(search).get(param));
 }
