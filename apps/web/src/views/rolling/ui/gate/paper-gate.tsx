@@ -31,9 +31,15 @@ export function PaperGate() {
         <p className={styles.paperGateBody}>{text?.body}</p>
         <GateLoginLink hidden={joining} />
         <GateJoinForm />
-        <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
-          Thanks Letter 둘러보기
-        </Link>
+        {gate?.kind === 'invalid' ? (
+          <Link className={buttonClass({ variant: 'kakao', block: true })} href={routes.login}>
+            카카오로 로그인하기
+          </Link>
+        ) : (
+          <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
+            Thanks Letter 둘러보기
+          </Link>
+        )}
       </div>
     </section>
   );
