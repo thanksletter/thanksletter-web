@@ -10,13 +10,10 @@
 @use 'letter-preview/preview-photos';
 @use 'recipient-step/recipient-step';
 @use 'body-step/body-step';
-@use 'composer-actions/composer-actions';
+@use 'body-step/composer-actions';
 @use 'sent-screen/sent-screen';
-@use 'shared-sent-layout';
 @use 'sent-screen/sent-actions';
 @use 'sent-screen/guest-sent';
 @use 'animation';
-@use 'recipient-step/recipient-state';
 @use 'letter-preview/preview-close';
 @use 'write-topbar/write-topbar';
-@use 'responsive';

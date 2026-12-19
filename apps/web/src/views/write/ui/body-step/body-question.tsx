@@ -8,11 +8,11 @@ export function BodyQuestion() {
   const { chosen, body, changeBody } = useComposerContext();
 
   return (
-    <div className={styles.question} data-part="body">
+    <div className={styles.question}>
       <label className={styles.questionTitle} htmlFor="letter-body">
         {chosen ? `${chosen.name}에게 어떤 점이 고마웠나요?` : '어떤 점이 고마웠나요?'}
       </label>
-      <div className={styles.bodyBox}>
+      <div>
         <textarea
           className={styles.bodyControl}
           id="letter-body"

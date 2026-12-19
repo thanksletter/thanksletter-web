@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
 import type { Draft } from '@/entities/letter';
-import { discardDraft } from '@/features/save-draft';
 
-import { currentLayer } from './history-layer';
 import { readInitialState } from './initial-state';
 import type { Recipient } from './types';
 import { useComposerBack } from './use-composer-back';
@@ -16,8 +14,9 @@ export function useComposer(serverDraft?: Draft | null) {
   const [init] = useState(() => readInitialState(serverDraft));
   const { userName } = init;
   const steps = useComposerSteps(init);
-  const { step, setStep, preview, enterBody, openPreview, closePreview } = steps;
+  const { step, setStep, preview, enterRecipient, openPreview, closePreview } = steps;
   const [chosen, setChosen] = useState<Recipient | null>(init.chosen);
+  const [pickedInRecipientStep, setPickedInRecipientStep] = useState(false);
   const [body, setBody] = useState(init.body);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const { picker, photos, sign, sender, guest, draft, autosave } = useComposerParts(
@@ -30,14 +29,7 @@ export function useComposer(serverDraft?: Draft | null) {
 
   const ready = body.trim() !== '' && !photos.busy;
 
-  function choose(contact: Recipient, save = true) {
-    setChosen(contact);
-    if (save) autosave.markSaving();
-    picker.setQuery('');
-    picker.setOpen(false);
-  }
-
-  const { finish, sendLetter, sendGuestNote } = useComposerSend({
+  const { confirmSend, sendLetter, sendGuestNote } = useComposerSend({
     ready,
     draft,
     chosen,
@@ -47,37 +39,34 @@ export function useComposer(serverDraft?: Draft | null) {
     setStep,
   });
 
-  function next() {
-    if (step === 'body') finish();
-    else if (chosen) enterBody();
+  function finish() {
+    if (chosen) confirmSend(chosen);
   }
 
-  const { changeRecipient, goBack } = useComposerBack({
+  function chooseFriend(contact: Recipient) {
+    setChosen(contact);
+    setPickedInRecipientStep(true);
+    picker.setQuery('');
+    confirmSend(contact);
+  }
+
+  function chooseLink() {
+    setChosen(null);
+    guest.openPassword();
+  }
+
+  const { changeRecipient, goBack, leavePage } = useComposerBack({
     steps,
-    picker,
     autosave,
     sender,
     draftId: init.draftId,
+    pickedInRecipientStep,
+    clearPickedRecipient: () => {
+      setChosen(null);
+      setPickedInRecipientStep(false);
+    },
     openLeave: () => setLeaveOpen(true),
   });
-
-  function chooseFriendForNote() {
-    guest.closeChoice();
-    changeRecipient();
-  }
-
-  function resetComposer() {
-    setLeaveOpen(false);
-    autosave.cancelSave();
-    discardDraft(init.draftId);
-    setChosen(null);
-    setBody('');
-    photos.restore([]);
-    sign.setSign(userName);
-    autosave.resetSave();
-    setStep('recipient');
-    if (currentLayer()) history.back();
-  }
 
   const changeBody = (value: string) => {
     setBody(value);
@@ -100,15 +89,14 @@ export function useComposer(serverDraft?: Draft | null) {
     flushSave: autosave.flushSave,
     leaveOpen,
     closeLeave: () => setLeaveOpen(false),
-    resetComposer,
-    choose,
+    leavePage,
+    chooseFriend,
+    chooseLink,
     changeBody,
-    next,
     finish,
+    goRecipient: enterRecipient,
     sendLetter,
     sendGuestNote,
-    startWithoutRecipient: enterBody,
-    chooseFriendForNote,
     changeRecipient,
     openPreview,
     closePreview,
