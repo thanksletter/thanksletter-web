@@ -5,7 +5,6 @@ import {
   type Letter,
   type LetterPerson,
   readDraft,
-  readSent,
 } from '@/entities/letter';
 import { blockIdOf } from '@/features/block-user';
 
@@ -32,10 +31,6 @@ export function collectDrafts(): DraftItem[] {
     ...own,
     { ...DEMO_DRAFT, recipient: demo, removeOn: DEMO_DRAFT.removeOn ?? '', code: 'demo-draft' },
   ];
-}
-
-export function collectSent(): Letter[] {
-  return readSent().map((letter) => ({ ...letter, short: '오늘' }));
 }
 
 export function requestText(requests: FriendRequest[]) {
@@ -78,7 +73,6 @@ export function findLetter(selection: Selection | null, sent: Letter[]): Letter 
 export function collectAll() {
   return {
     drafts: collectDrafts(),
-    sent: collectSent(),
     requests: readFriends().requests,
   };
 }

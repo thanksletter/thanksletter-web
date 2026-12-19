@@ -1,8 +1,6 @@
 export {
-  addSent,
   clearDraft,
   collectReceived,
-  createCode,
   handOffDraft,
   isMine,
   isSentLetter,
@@ -10,7 +8,6 @@ export {
   preview,
   readDraft,
   readLetter,
-  readSent,
   saveDraft,
 } from './api/demo-letters';
 export {
@@ -33,6 +30,13 @@ export {
   restoreTrashNotes,
 } from './api/note-commands';
 export { noteBoxKey } from './api/note-paging';
+export {
+  RECIPIENT_ERROR,
+  recipientSeqOf,
+  sendNote,
+  UPLOAD_ERROR,
+  uploadNotePhotos,
+} from './api/note-send';
 export { fetchReceivedLetter, receivedLetter, receivedQuery } from './api/received-notes';
 export { sentLetter, sentQuery } from './api/sent-notes';
 export { type TrashEntry, trashEntry, trashQuery } from './api/trash-notes';

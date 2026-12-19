@@ -53,7 +53,7 @@ export function SendConfirmDialog({
           onChange={onChangeRecipient}
         />
         <p className={cx(ui.note, ui.spaced)}>링크를 가진 사람은 누구나 편지를 확인할 수 있어요.</p>
-        <SendErrorMessage hidden={!sender.sendError} />
+        <SendErrorMessage message={sender.sendError} />
         <ConfirmDock
           cancelLabel="수정하기"
           confirmLabel={sending ? '보내는 중' : '보내기'}

@@ -4,7 +4,6 @@ import { type Draft, type Letter, type LetterPerson } from '../model/letter';
 import { OUTBOX } from './demo-outbox';
 
 const DRAFT_KEY = 'thanksletter.demo.draft';
-const SENT_KEY = 'thanksletter.demo.sent';
 const RECEIVED_KEY = 'thanksletter.demo.received';
 
 export const readDraft = () => readJSON<Draft | null>(DRAFT_KEY, () => null);
@@ -21,22 +20,13 @@ export function clearDraft() {
   }
 }
 
-export const readSent = () => readJSON<Letter[]>(SENT_KEY, () => []);
-
-export const addSent = (letter: Letter) => writeJSON(SENT_KEY, [letter, ...readSent()]);
-
 export function readLetter(code?: string | null): Letter | null {
   if (!code) return null;
-  const all = [...readSent(), ...OUTBOX];
-  return all.find((letter) => letter.code === code) ?? null;
+  return OUTBOX.find((letter) => letter.code === code) ?? null;
 }
 
 export function isSentLetter(code: string) {
-  return [...readSent(), ...OUTBOX].some((letter) => letter.code === code);
-}
-
-export function createCode() {
-  return Math.random().toString(36).slice(2, 6);
+  return OUTBOX.some((letter) => letter.code === code);
 }
 
 const readReceived = () => readJSON<string[]>(RECEIVED_KEY, () => []);

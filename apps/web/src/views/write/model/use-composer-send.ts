@@ -10,7 +10,6 @@ type ComposerDraft = { recipient: Recipient | null; body: string; sign: string; 
 type SendDeps = {
   ready: boolean;
   draft: ComposerDraft;
-  userName: string;
   chosen: Recipient | null;
   autosave: Autosave;
   sender: LetterSender;
@@ -19,7 +18,7 @@ type SendDeps = {
 };
 
 export function useComposerSend(deps: SendDeps) {
-  const { ready, draft, userName, chosen, autosave, sender, share, setStep } = deps;
+  const { ready, draft, chosen, autosave, sender, share, setStep } = deps;
 
   function finish() {
     if (!ready) return;
@@ -31,13 +30,12 @@ export function useComposerSend(deps: SendDeps) {
   function sendLetter() {
     if (sender.sending || !ready || !chosen) return;
     const input = {
-      userName,
       sign: draft.sign,
       to: chosen,
       body: draft.body,
       photos: draft.photos,
     };
-    sender.send(input, () => {
+    void sender.send(input, () => {
       share.reset();
       autosave.cancelSave();
       discardDraft();

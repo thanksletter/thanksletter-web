@@ -41,7 +41,6 @@ export function useComposer() {
   const { finish, sendLetter } = useComposerSend({
     ready,
     draft,
-    userName,
     chosen,
     autosave,
     sender,

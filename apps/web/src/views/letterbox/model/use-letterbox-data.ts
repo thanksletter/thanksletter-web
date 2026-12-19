@@ -23,10 +23,7 @@ export function useLetterboxData() {
   const trashCount = trashPages.flat().length;
   const received = pages.data.pages.flat().map(receivedLetter);
   const userName = readUser().name;
-  const sent = [
-    ...localData.sent,
-    ...sentPages.data.pages.flat().map((note) => sentLetter(note, userName)),
-  ];
+  const sent = sentPages.data.pages.flat().map((note) => sentLetter(note, userName));
   const data = { ...localData, received, sent, trashCount, trashMore: trash.hasNextPage };
   const refresh = () => setLocalData(collectAll());
   return { data, pages, sentPages, refresh };
