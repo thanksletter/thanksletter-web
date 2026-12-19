@@ -1,6 +1,6 @@
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
-export type NotifySettings = { paper: boolean; friend: boolean; read: boolean };
+export type NotifySettings = { paper: boolean; friend: boolean; letter: boolean };
 
 export type NotifyKey = keyof NotifySettings;
 
@@ -18,7 +18,7 @@ export const USER_ID_MAX = 20;
 export const USER_ID_PATTERN = /^.{2,20}$/u;
 
 export const normalizeUserId = (value: string) => value.trim();
-const DEFAULT_NOTIFY: NotifySettings = { paper: true, friend: true, read: true };
+const DEFAULT_NOTIFY: NotifySettings = { paper: true, friend: true, letter: true };
 
 export const JOINED = '2026년 11월 가입';
 
