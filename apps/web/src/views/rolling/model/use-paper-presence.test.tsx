@@ -31,6 +31,10 @@ const cursorOf = (userSeq: number): RemoteCursor => ({
 });
 
 function setup(cursors: Map<number, RemoteCursor>) {
+  return setupWith({ current: cursors });
+}
+
+function setupWith(cursors: { current: Map<number, RemoteCursor> }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -41,9 +45,14 @@ function setup(cursors: Map<number, RemoteCursor>) {
       stored: { paperId: 'rp1' },
       userName: '민준',
     },
-    paperCursors: { cursors, style: { shape: 'arrow', tone: 1 }, live: true },
-  } as unknown as Parameters<typeof usePaperPresence>[0];
-  return renderHook(() => usePaperPresence(deps), { wrapper });
+  } as unknown as Omit<Parameters<typeof usePaperPresence>[0], 'paperCursors'>;
+  const paperCursors = () =>
+    ({
+      cursors: cursors.current,
+      style: { shape: 'arrow', tone: 1 },
+      live: true,
+    }) as unknown as Parameters<typeof usePaperPresence>[0]['paperCursors'];
+  return renderHook(() => usePaperPresence({ ...deps, paperCursors: paperCursors() }), { wrapper });
 }
 
 describe('usePaperPresence', () => {
@@ -65,5 +74,19 @@ describe('usePaperPresence', () => {
     await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(2));
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(fetchMembers).toHaveBeenCalledTimes(2);
+  });
+
+  it('목록에 없는 사람이 나갔다가 다시 들어오면 멤버 목록을 다시 조회한다', async () => {
+    fetchMembers.mockReset().mockResolvedValue([OWNER]);
+    const cursors = { current: new Map([[9, cursorOf(9)]]) };
+    const { rerender } = setupWith(cursors);
+    await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(2));
+
+    cursors.current = new Map();
+    rerender();
+    cursors.current = new Map([[9, cursorOf(9)]]);
+    rerender();
+
+    await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(3));
   });
 });
