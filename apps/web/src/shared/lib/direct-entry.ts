@@ -4,6 +4,7 @@ const SHARED_LINKS: Record<string, string> = {
   [routes.letter]: 'code',
   [routes.rolling]: 'link',
   [routes.friendsInvite]: 'code',
+  [routes.guestNote]: 'token',
 };
 
 export function isDirectEntryAllowed(pathname: string, search: string) {
