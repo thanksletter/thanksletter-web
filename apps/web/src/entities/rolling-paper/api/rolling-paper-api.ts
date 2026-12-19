@@ -13,6 +13,7 @@ import {
   type PaperInviteResponse,
   type PaperSummaryResponse,
   type ShareLinkResponse,
+  type SharePreviewResponse,
 } from '../model/server-paper';
 
 const PAPERS = '/api/rolling-papers';
@@ -38,6 +39,16 @@ export const fetchPaper = (paperId: string) =>
 
 export const fetchSharedPaper = (shareToken: string) =>
   readJson<PaperDetailResponse>(http.get(`${PAPERS}/shared/${shareToken}`));
+
+export const fetchSharePreview = (shareToken: string) =>
+  readJson<SharePreviewResponse>(http.get(`${PAPERS}/shared/${shareToken}/preview`));
+
+export async function joinSharedPaper(shareToken: string, password: string | null) {
+  const joined = await readJson<{ rollingPaperId: string }>(
+    http.post(`${PAPERS}/shared/${shareToken}/join`, { json: { password } }),
+  );
+  return joined.rollingPaperId;
+}
 
 export async function createGroupPaper({ password, ...fields }: NewGroupPaper) {
   const created = await readJson<{ rollingPaperId: string }>(

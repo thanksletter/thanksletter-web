@@ -19,13 +19,14 @@ export function usePaperNavigation({ state, editor, menus, dialogs, notify }: Na
   const screens = usePaperScreens({ state, editor, menus, notify });
   const { route } = usePaperRoutes(screens);
   const { syncSearch, goBack } = usePaperHistory({ screens, route, menus, dialogs });
-  const { view, gate, loadPaper, showHub } = screens;
+  const { view, gate, loadPaper, showHub, joinPaper } = screens;
 
   return {
     view,
     gate,
     loadPaper: (key: string, mode?: UrlMode) => void loadPaper(key, mode),
     showHub: (mode?: UrlMode) => void showHub(mode),
+    joinPaper,
     goBack,
     syncSearch,
   };
