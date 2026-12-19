@@ -12,6 +12,7 @@ export {
   saveDraft,
 } from './api/demo-letters';
 export { isClosed, markOpened, OUTBOX, STATUS, type StatusBadge } from './api/demo-outbox';
+export { type OpenedGuestNote, openGuestNote } from './api/guest-note-open';
 export {
   GUEST_PASSWORD_RULE,
   guestPasswordError,
@@ -35,7 +36,7 @@ export {
   type NoteDraft,
   saveNoteDraft,
 } from './api/note-draft';
-export { noteBoxKey } from './api/note-paging';
+export { DELETED_USER, noteBoxKey } from './api/note-paging';
 export {
   RECIPIENT_ERROR,
   recipientSeqOf,
