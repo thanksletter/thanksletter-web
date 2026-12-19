@@ -11,7 +11,7 @@ import {
   sentQuery,
   trashQuery,
 } from '@/entities/letter';
-import { readUser, readUserId } from '@/entities/user';
+import { readUser, readUserId, readUserSeq } from '@/entities/user';
 
 import { collectAll, draftItemOf } from './letterbox';
 
@@ -19,7 +19,10 @@ export function useLetterboxData() {
   const [localData, setLocalData] = useState(collectAll);
   const pages = useSuspenseInfiniteQuery(receivedQuery(readUserId()));
   const sentPages = useSuspenseInfiniteQuery(sentQuery(readUserId()));
-  const drafts = draftItemOf(useQuery(draftQuery(readUserId())).data);
+  const userSeq = readUserSeq();
+  const drafts = draftItemOf(
+    useQuery({ ...draftQuery(String(userSeq)), enabled: userSeq !== undefined }).data,
+  );
   const trash = useInfiniteQuery(trashQuery(readUserId()));
   const trashPages = trash.data?.pages ?? [];
   const trashCount = trashPages.flat().length;

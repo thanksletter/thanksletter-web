@@ -24,6 +24,7 @@ export function useComposerParts(init: InitialState, chosen: Recipient | null, b
     body,
     sign: sign.sign,
     photos: photos.urls,
+    photoFileIds: init.photoFileIds,
     draftId: init.draftId,
   };
   const autosave = useAutosave(draft);

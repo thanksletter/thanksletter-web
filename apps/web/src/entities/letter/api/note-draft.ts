@@ -2,10 +2,11 @@ import { queryOptions } from '@tanstack/react-query';
 import { type Payload } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { readUserSeq } from '@/shared/lib/session-user';
 
 import type { Draft } from '../model/letter';
 import { DELETED_USER, noteDate } from './note-paging';
-import { recipientSeqOf, rememberPhotoIds, uploadNotePhotos } from './note-send';
+import { recipientSeqOf, uploadNotePhotos } from './note-send';
 
 const DRAFT = '/api/notes/draft';
 const DAY = 24 * 60 * 60 * 1000;
@@ -28,7 +29,6 @@ export const newDraftId = () => crypto.randomUUID();
 export function noteDraft(response: DraftResponse): NoteDraft | null {
   const { recipientUserSeq, recipientNickname, content, signature, photos } = response;
   if (recipientUserSeq === null && !content && !signature && photos.length === 0) return null;
-  rememberPhotoIds(photos);
   const expiresAt = new Date(Date.parse(response.savedAt) + KEEP_DAYS * DAY);
   return {
     draftId: response.draftId,
@@ -39,6 +39,8 @@ export function noteDraft(response: DraftResponse): NoteDraft | null {
     body: content,
     sign: signature ?? undefined,
     photos: photos.map((photo) => photo.url),
+    photoFileIds: Object.fromEntries(photos.map(({ url, fileId }) => [url, fileId])),
+    savedAt: Date.parse(response.savedAt),
     removeOn: noteDate(expiresAt.toISOString()),
   };
 }
@@ -53,10 +55,14 @@ export const draftQuery = (userId: string) =>
     },
   });
 
-type DraftInput = Pick<Draft, 'recipient' | 'body' | 'sign' | 'photos'> & { draftId: string };
+type DraftInput = Pick<Draft, 'recipient' | 'body' | 'sign' | 'photos' | 'photoFileIds'> & {
+  draftId: string;
+};
 
 export async function saveNoteDraft(draft: DraftInput) {
-  const fileIds = await uploadNotePhotos(draft.photos ?? []);
+  const userSeq = readUserSeq();
+  const fileIds = await uploadNotePhotos(draft.photos ?? [], draft.photoFileIds);
+  if (userSeq !== readUserSeq()) return;
   await http.put(DRAFT, {
     json: {
       draftId: draft.draftId,

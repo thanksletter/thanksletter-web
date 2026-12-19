@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { fetchNoteRecipients } from '@/entities/friend';
+import { readUserSeq } from '@/entities/user';
 
 import { useComposerContext } from '../../model/composer-context';
 import styles from '../write-page.module.scss';
@@ -14,7 +15,7 @@ import { DirectOpenRow } from './direct-open-row';
 export function RecipientPicker() {
   const { picker, chosen, choose, openDirect } = useComposerContext();
   const recipients = useQuery({
-    queryKey: ['note-recipient-friends'],
+    queryKey: ['note-recipient-friends', readUserSeq()],
     queryFn: fetchNoteRecipients,
     enabled: picker.open,
     retry: false,

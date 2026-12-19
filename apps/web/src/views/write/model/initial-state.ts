@@ -1,4 +1,4 @@
-import { newDraftId, readDraft } from '@/entities/letter';
+import { type Draft, newDraftId, readDraft } from '@/entities/letter';
 import { readUser } from '@/entities/user';
 
 import { currentLayer } from './history-layer';
@@ -12,11 +12,12 @@ export type InitialState = {
   body: string;
   sign: string;
   photos: string[];
+  photoFileIds?: Record<string, string>;
   bodyBase: boolean;
   confirm: boolean;
 };
 
-export function readInitialState(): InitialState {
+export function readInitialState(serverDraft?: Draft | null): InitialState {
   const user = readUser();
   const base: InitialState = {
     userName: user.name,
@@ -29,19 +30,25 @@ export function readInitialState(): InitialState {
     bodyBase: false,
     confirm: false,
   };
-  const draft = readDraft();
+  const local = readDraft();
+  const draft =
+    local && (local.handoff || (local.savedAt ?? 0) >= (serverDraft?.savedAt ?? 0))
+      ? local
+      : serverDraft;
   const confirming = new URLSearchParams(location.search).get('step') === 'confirm';
-  if (!draft?.recipient?.name || !(draft.handoff || confirming)) return base;
+  if (!draft) return base;
+  const chosen = draft.recipient?.name ? draft.recipient : null;
   const body = draft.body ?? '';
   return {
     ...base,
-    step: 'body',
+    step: chosen ? 'body' : 'recipient',
     draftId: draft.draftId ?? base.draftId,
-    chosen: draft.recipient,
+    chosen,
     body,
     sign: draft.sign || user.name,
     photos: draft.photos ?? [],
+    photoFileIds: draft.photoFileIds,
     bodyBase: !currentLayer(),
-    confirm: confirming && body.trim() !== '',
+    confirm: Boolean(chosen) && (confirming || Boolean(draft.done)) && body.trim() !== '',
   };
 }

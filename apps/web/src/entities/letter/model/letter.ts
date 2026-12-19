@@ -28,6 +28,8 @@ export type Draft = {
   body?: string;
   sign?: string;
   photos?: string[];
+  photoFileIds?: Record<string, string>;
+  savedAt?: number;
   removeOn?: string;
   handoff?: boolean;
   done?: boolean;

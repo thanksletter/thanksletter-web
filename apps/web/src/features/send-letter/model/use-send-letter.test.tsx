@@ -8,7 +8,7 @@ import { RECIPIENT_ERROR, sendNote, uploadNotePhotos } from '@/entities/letter';
 import { useSendLetter } from './use-send-letter';
 
 vi.mock('@thanksletter/api', () => ({ readErrorMessage: () => 'server error' }));
-vi.mock('@/entities/user', () => ({ readUserId: () => 'user' }));
+vi.mock('@/entities/user', () => ({ readUserId: () => 'user', readUserSeq: () => 1 }));
 vi.mock('@/entities/letter', () => ({
   noteBoxKey: (userId: string, box: string) => ['notes', userId, box],
   RECIPIENT_ERROR: 'recipient error',
@@ -45,7 +45,7 @@ describe('useSendLetter', () => {
 
     await act(() => result.current.send(input('4'), onSent));
 
-    expect(uploadNotePhotos).toHaveBeenCalledWith(['photo']);
+    expect(uploadNotePhotos).toHaveBeenCalledWith(['photo'], undefined);
     expect(sendNote).toHaveBeenCalledWith({
       recipientUserSeq: 4,
       content: 'body',
