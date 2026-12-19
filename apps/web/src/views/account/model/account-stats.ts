@@ -1,5 +1,5 @@
 import { readBlocked, readFriends } from '@/entities/friend';
-import { collectReceived, OUTBOX, readSent } from '@/entities/letter';
+import { collectReceived, OUTBOX } from '@/entities/letter';
 import { readPaper, THIS_YEAR } from '@/entities/rolling-paper';
 import { readUserId } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
@@ -16,7 +16,7 @@ export function readStats(): AccountStat[] {
     { label: '받은 편지', count: collectReceived(readUserId).length, href: routes.letterbox },
     {
       label: '보낸 편지',
-      count: readSent().length + OUTBOX.length,
+      count: OUTBOX.length,
       href: `${routes.letterbox}?tab=sent`,
     },
     { label: '친구', count: readFriends().friends.length, href: routes.friends },
