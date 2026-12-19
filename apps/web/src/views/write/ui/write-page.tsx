@@ -1,58 +1,61 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { AsyncBoundary } from '@thanksletter/ui/async-boundary';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { type Draft, draftQuery, readDraft } from '@/entities/letter';
+import { draftRestoreQuery, readDraft } from '@/entities/letter';
 import { useDemoSession } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
 import { AppShell, Topbar } from '@/widgets/app-shell';
 
 import { useClientReady } from '../model/use-client-ready';
+import { WRITE_TEXT } from '../model/write-text';
 import { WriteScreen } from './write-screen';
+import { WriteSkeleton } from './write-skeleton/write-skeleton';
+
+type RestoredScreenProps = {
+  userSeq: number;
+  entryId: string;
+  round: number;
+  onRestart: () => void;
+};
+
+function RestoredScreen({ userSeq, entryId, round, onRestart }: RestoredScreenProps) {
+  const { data } = useSuspenseQuery(draftRestoreQuery(String(userSeq), entryId));
+
+  return <WriteScreen key={round} serverDraft={round === 0 ? data : null} onRestart={onRestart} />;
+}
+
+function DraftFailure({ onRetry }: { onRetry: () => void }) {
+  return (
+    <AppShell topbar={<Topbar title="" />}>
+      <p role="alert">{WRITE_TEXT.draftFailed}</p>
+      <button type="button" onClick={onRetry}>
+        {WRITE_TEXT.retry}
+      </button>
+    </AppShell>
+  );
+}
 
 function RestoreDraft({ userSeq }: { userSeq: number }) {
   const [local] = useState(readDraft);
+  const [entryId] = useState(() => crypto.randomUUID());
   const [round, setRound] = useState(0);
-  const [restored, setRestored] = useState<{ draft?: Draft | null } | undefined>(
-    local?.handoff ? { draft: null } : undefined,
-  );
-  const draft = useQuery({
-    ...draftQuery(String(userSeq)),
-    enabled: restored === undefined,
-    retry: false,
-  });
+  const restart = () => setRound((value) => value + 1);
 
-  if (restored === undefined) {
-    if (draft.isFetchedAfterMount && draft.isSuccess) {
-      setRestored({ draft: draft.data });
-    } else if (local && (draft.isError || draft.isPaused)) {
-      setRestored({});
-    }
-
-    return (
-      <AppShell topbar={<Topbar title="" />}>
-        {draft.isError || draft.isPaused ? (
-          <>
-            <p role="alert">임시 저장을 불러오지 못했어요</p>
-            <button type="button" onClick={() => void draft.refetch()}>
-              다시 시도
-            </button>
-          </>
-        ) : (
-          <p role="status">임시 저장을 불러오는 중이에요</p>
-        )}
-      </AppShell>
-    );
-  }
+  if (local?.handoff) return <WriteScreen key={round} serverDraft={null} onRestart={restart} />;
 
   return (
-    <WriteScreen
-      key={round}
-      serverDraft={round === 0 ? restored.draft : null}
-      onRestart={() => setRound((value) => value + 1)}
-    />
+    <AsyncBoundary
+      pendingFallback={<WriteSkeleton />}
+      errorFallback={({ reset }) =>
+        local ? <WriteScreen key={round} onRestart={restart} /> : <DraftFailure onRetry={reset} />
+      }
+    >
+      <RestoredScreen userSeq={userSeq} entryId={entryId} round={round} onRestart={restart} />
+    </AsyncBoundary>
   );
 }
 

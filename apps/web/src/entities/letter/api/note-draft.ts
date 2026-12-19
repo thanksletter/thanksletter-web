@@ -5,6 +5,7 @@ import { http } from '@/shared/api/api-client';
 import { readUserSeq } from '@/shared/lib/session-user';
 
 import type { Draft } from '../model/letter';
+import { noteKeys } from './note-keys';
 import { DELETED_USER, noteDate } from './note-paging';
 import { recipientSeqOf, uploadNotePhotos } from './note-send';
 
@@ -45,14 +46,22 @@ export function noteDraft(response: DraftResponse): NoteDraft | null {
   };
 }
 
+async function fetchDraft({ signal }: { signal: AbortSignal }) {
+  const payload = await http.get(DRAFT, { signal }).json<Payload<DraftResponse>>();
+  return payload.data ? noteDraft(payload.data) : null;
+}
+
 export const draftQuery = (userId: string) =>
+  queryOptions({ queryKey: noteKeys.draft(userId), staleTime: 0, queryFn: fetchDraft });
+
+export const draftRestoreQuery = (userId: string, entryId: string) =>
   queryOptions({
-    queryKey: ['notes', userId, 'draft'],
+    queryKey: noteKeys.draftRestore(userId, entryId),
+    queryFn: fetchDraft,
     staleTime: 0,
-    queryFn: async ({ signal }) => {
-      const payload = await http.get(DRAFT, { signal }).json<Payload<DraftResponse>>();
-      return payload.data ? noteDraft(payload.data) : null;
-    },
+    gcTime: 0,
+    retry: false,
+    networkMode: 'always',
   });
 
 type DraftInput = Pick<Draft, 'recipient' | 'body' | 'sign' | 'photos' | 'photoFileIds'> & {

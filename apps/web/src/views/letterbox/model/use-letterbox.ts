@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { fetchReceivedLetter, fetchSentLetter } from '@/entities/letter';
+import { fetchReceivedLetter, fetchSentLetter, noteKeys } from '@/entities/letter';
 import { readUser, readUserId } from '@/entities/user';
 
 import { findLetter, matches, normalize } from './letterbox';
@@ -70,7 +70,7 @@ export function useLetterbox() {
   const detailKind = detailSelection?.kind ?? null;
   const code = detailSelection?.code ?? '';
   const detail = useQuery({
-    queryKey: ['notes', readUserId(), 'detail', detailKind, code, userName],
+    queryKey: noteKeys.detail(readUserId(), detailKind, code, userName),
     enabled: Boolean(code),
     queryFn: ({ signal }) =>
       detailKind === 'sent'

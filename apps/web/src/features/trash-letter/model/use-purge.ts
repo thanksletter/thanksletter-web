@@ -5,7 +5,7 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useState } from 'react';
 
-import { deleteTrashNotes, emptyTrashNotes, noteBoxKey, noteSeqOf } from '@/entities/letter';
+import { deleteTrashNotes, emptyTrashNotes, noteKeys, noteSeqOf } from '@/entities/letter';
 import { readUserId } from '@/entities/user';
 
 import { PURGE_TEXT, type PurgeKind, type PurgePending } from './purge-text';
@@ -32,7 +32,7 @@ export function usePurge() {
       toast.show(readErrorMessage(error));
       return;
     }
-    await client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'trash') });
+    await client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'trash') });
     toast.show(target.kind === 'all' ? '휴지통을 비웠어요.' : '편지를 영구 삭제했어요.');
   };
 

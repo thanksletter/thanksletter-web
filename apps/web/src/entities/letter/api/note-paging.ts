@@ -3,6 +3,8 @@ import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
 
+import { type NoteBox, noteKeys } from './note-keys';
+
 const LIMIT = 20;
 
 export const noteDate = (value: string) => new Date(value).toLocaleDateString('ko-KR');
@@ -11,15 +13,9 @@ export const noteDateTime = (value: string) => new Date(value).toLocaleString('k
 
 export const DELETED_USER = '탈퇴한 사용자';
 
-export type NoteBox = 'received' | 'sent' | 'trash';
-
-export type NoteKey = NoteBox | 'draft' | 'detail';
-
-export const noteBoxKey = (userId: string, box: NoteKey) => ['notes', userId, box];
-
 export const notePages = <T extends { noteSeq: number }>(userId: string, box: NoteBox) =>
   infiniteQueryOptions({
-    queryKey: noteBoxKey(userId, box),
+    queryKey: noteKeys.box(userId, box),
     initialPageParam: undefined as number | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const searchParams =

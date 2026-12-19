@@ -10,7 +10,10 @@ import { useSendLetter } from './use-send-letter';
 vi.mock('@thanksletter/api', () => ({ readErrorMessage: () => 'server error' }));
 vi.mock('@/entities/user', () => ({ readUserId: () => 'user', readUserSeq: () => 1 }));
 vi.mock('@/entities/letter', () => ({
-  noteBoxKey: (userId: string, box: string) => ['notes', userId, box],
+  noteKeys: {
+    box: (userId: string, box: string) => ['notes', userId, box],
+    draft: (userId: string) => ['notes', userId, 'draft'],
+  },
   RECIPIENT_ERROR: 'recipient error',
   recipientSeqOf: (uid?: string) => (uid && /^\d+$/.test(uid) ? Number(uid) : null),
   sendNote: vi.fn(),

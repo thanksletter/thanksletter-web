@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 
-import { noteBoxKey, noteSeqOf, restoreTrashNotes } from '@/entities/letter';
+import { noteKeys, noteSeqOf, restoreTrashNotes } from '@/entities/letter';
 import { readUserId } from '@/entities/user';
 
 export function useRestoreLetter() {
@@ -18,8 +18,8 @@ export function useRestoreLetter() {
       return;
     }
     await Promise.all([
-      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'trash') }),
-      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'received') }),
+      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'trash') }),
+      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'received') }),
     ]);
     toast.show('편지를 편지함으로 되돌렸어요.');
   };

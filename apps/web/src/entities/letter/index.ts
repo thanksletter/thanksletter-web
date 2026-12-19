@@ -33,11 +33,13 @@ export {
 export {
   clearNoteDraft,
   draftQuery,
+  draftRestoreQuery,
   newDraftId,
   type NoteDraft,
   saveNoteDraft,
 } from './api/note-draft';
-export { DELETED_USER, noteBoxKey } from './api/note-paging';
+export { noteKeys } from './api/note-keys';
+export { DELETED_USER } from './api/note-paging';
 export {
   RECIPIENT_ERROR,
   recipientSeqOf,

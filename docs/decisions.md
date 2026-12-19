@@ -84,6 +84,7 @@
   - 4xx 응답은 재시도하지 않고, 5xx와 네트워크 오류는 최대 2번 재시도
   - mutation은 재시도하지 않음
 - `@tanstack/eslint-plugin-query`로 queryKey 누락 같은 실수를 잡습니다.
+- queryKey는 entity마다 `{entity}Keys` 팩토리로 정의하고, queryOptions 옆에 둡니다. 직접 쓴 배열 대신 팩토리를 써서 무효화 범위를 한곳에서 관리합니다.
 
 ## HTTP: ky
 
@@ -126,6 +127,7 @@
 - 조회는 `useSuspenseQuery`를 기본으로 하고, 화면을 `AsyncBoundary`(`@thanksletter/ui/async-boundary`)로 나눠서 로딩과 에러를 영역별로 처리합니다.
 - `AsyncBoundary`는 `QueryErrorResetBoundary`, `ErrorBoundary`(react-error-boundary), `Suspense`를 한 번에 감쌉니다. "다시 시도"를 누르면 경계 안의 실패한 쿼리를 다시 실행합니다.
 - 기본 화면은 `ErrorFallback`, `LoadingFallback`입니다. 영역마다 `pendingFallback`, `errorFallback`으로 바꿀 수 있습니다.
+- 화면 모양이 정해진 영역은 `pendingFallback`에 `Skeleton`, `SkeletonGroup`(`@thanksletter/ui`)으로 만든 스켈레톤을 둡니다. `SkeletonGroup`이 `role="status"`와 숨김 안내 문구를 제공하고, 움직임 줄이기 설정에서는 반짝임을 끕니다. 쪽지 쓰기 화면이 사용합니다(`apps/web/src/views/write/ui/write-skeleton/write-skeleton.tsx`).
 - `shouldCatch`로 특정 에러(예: 401)는 안쪽 경계를 지나 바깥 경계에서 처리하게 할 수 있습니다.
 - 페이지 단위는 각 프레임워크의 경계를 씁니다. web은 `app/error.tsx`, `global-error.tsx`, `loading.tsx`, `not-found.tsx`를 쓰고, admin은 라우터의 `defaultErrorComponent`, `defaultPendingComponent`, `defaultNotFoundComponent`를 씁니다. 두 앱 모두 다시 시도할 때 Query 에러 상태도 함께 초기화합니다.
 - mutation 에러는 경계로 보내지 않고 `onError`에서 처리합니다. 저장에 실패했다고 화면 전체를 에러로 바꾸지 않기 위해서입니다.
