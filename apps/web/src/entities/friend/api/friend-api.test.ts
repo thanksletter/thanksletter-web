@@ -9,6 +9,7 @@ import {
   deleteFriend,
   fetchFriendInviter,
   fetchFriends,
+  fetchNoteRecipients,
   fetchReceivedRequests,
   fetchSentRequests,
   issueFriendInvitation,
@@ -48,6 +49,15 @@ describe('friend-api', () => {
     expect(http.get).toHaveBeenNthCalledWith(2, '/api/friends', {
       searchParams: { limit: 50, index: 51 },
     });
+  });
+
+  it('쪽지 받는 사람은 서버 사용자 번호와 닉네임을 사용한다', async () => {
+    vi.mocked(http.get).mockReturnValue(
+      respond([{ friendSeq: 13, userSeq: 46, nickname: '친구' }]),
+    );
+
+    expect(await fetchNoteRecipients()).toMatchObject([{ uid: '46', name: '친구' }]);
+    expect(http.get).toHaveBeenCalledTimes(1);
   });
 
   it('받은 요청과 보낸 요청을 각각의 경로로 조회한다', async () => {

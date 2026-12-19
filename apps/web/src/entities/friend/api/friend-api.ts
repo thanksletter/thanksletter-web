@@ -9,6 +9,7 @@ import {
   type FriendRequestResult,
   type FriendRequestSummaryResponse,
   type FriendSummaryResponse,
+  toFriend,
 } from '../model/server-friend';
 
 const FRIENDS = '/api/friends';
@@ -29,6 +30,11 @@ const requestSeq = (request: FriendRequestSummaryResponse) => request.friendRequ
 
 export const fetchFriends = () =>
   listAll<FriendSummaryResponse>(FRIENDS, (friend) => friend.friendSeq);
+
+export async function fetchNoteRecipients() {
+  const friends = (await fetchFriends()).map(toFriend);
+  return friends.sort((left, right) => left.name.localeCompare(right.name, 'ko'));
+}
 
 export const fetchReceivedRequests = () =>
   listAll<FriendRequestSummaryResponse>(`${REQUESTS}/received`, requestSeq);

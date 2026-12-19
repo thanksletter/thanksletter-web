@@ -10,6 +10,7 @@ export {
   declineFriendRequest,
   deleteFriend,
   fetchFriendInviter,
+  fetchNoteRecipients,
   issueFriendInvitation,
   sendFriendRequest,
 } from './api/friend-api';
