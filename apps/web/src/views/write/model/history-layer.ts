@@ -1,4 +1,4 @@
-export type Layer = 'direct' | 'body' | 'preview';
+export type Layer = 'body' | 'preview';
 
 type LayerState = { write?: Layer } | null;
 

@@ -7,7 +7,7 @@ import { type ReaderAlert } from './reader-view';
 import { useLetterDialogs } from './use-letter-dialogs';
 import { useReaderActions } from './use-reader-actions';
 
-export type DialogName = 'stop' | 'block' | 'report';
+export type DialogName = 'report';
 
 export type DialogState = {
   dialog: DialogName | null;
@@ -34,26 +34,20 @@ export function useLetterActions({
   setAlert,
 }: ActionOptions) {
   const received = selection?.kind === 'received' ? (current as Letter | null) : null;
-  const sent = selection?.kind === 'sent' ? (current as Letter | null) : null;
   const info = (text: string) => setAlert({ text, kind: 'info' });
   const reader = useReaderActions({
     current,
     selection,
     received,
-    sent,
     refresh,
     closeDetail,
     closeMenu,
-    setDialog,
-    info,
   });
   const { reported, openDialog, dialogs } = useLetterDialogs({
     dialog,
     setDialog,
     setAlert,
     received,
-    sent,
-    refresh,
     closeMenu,
     info,
   });

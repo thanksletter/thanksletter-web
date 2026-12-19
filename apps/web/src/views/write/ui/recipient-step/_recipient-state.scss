@@ -1,5 +1,3 @@
-.recipient:not([data-open]) .recipientPicker,
-.recipient[data-mode='direct'] .recipientPicker,
-.recipient:not([data-mode='direct']) .recipientForm {
+.recipient:not([data-open]) .recipientPicker {
   display: none;
 }

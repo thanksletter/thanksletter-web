@@ -1,6 +1,5 @@
-import { type FriendRequest, readBlocked, readFriends } from '@/entities/friend';
+import { type FriendRequest, readFriends } from '@/entities/friend';
 import { type Draft, type Letter, type LetterPerson, type NoteDraft } from '@/entities/letter';
-import { blockIdOf } from '@/features/block-user';
 
 export const TABS = ['received', 'sent'] as const;
 
@@ -41,11 +40,6 @@ export function matches(
 export const normalize = (value: string) => value.trim().toLowerCase();
 
 export const emptyText = (value: string) => `'${value.trim()}'에 맞는 편지가 없어요`;
-
-export const isBlocked = (letter: Letter) =>
-  readBlocked().some(
-    (item) => item.id === blockIdOf(letter) || (item.uid && item.uid === letter.from.uid),
-  );
 
 export const toneOf = (person: LetterPerson) => person.tone ?? 8;
 

@@ -8,7 +8,6 @@ import { ComposerContext } from '../model/composer-context';
 import { useComposer } from '../model/use-composer';
 import { ComposerForm } from './composer-form/composer-form';
 import { ComposerLayout } from './composer-layout/composer-layout';
-import { CopiedDialog } from './copied-dialog/copied-dialog';
 import { LeaveDialog } from './leave-dialog/leave-dialog';
 import { LetterPreview } from './letter-preview/letter-preview';
 import { SentScreen } from './sent-screen/sent-screen';
@@ -25,7 +24,7 @@ export function WriteScreen({ onRestart, serverDraft }: WriteScreenProps) {
         <ComposerLayout step={composer.step} preview={composer.preview}>
           <LetterPreview />
           <ComposerForm />
-          <SentScreen />
+          <SentScreen onRestart={onRestart} />
         </ComposerLayout>
         <SendConfirmDialog
           recipient={composer.chosen}
@@ -33,7 +32,6 @@ export function WriteScreen({ onRestart, serverDraft }: WriteScreenProps) {
           onSend={composer.sendLetter}
           onChangeRecipient={composer.changeRecipient}
         />
-        <CopiedDialog onRestart={onRestart} />
         <LeaveDialog />
       </AppShell>
     </ComposerContext>

@@ -60,7 +60,7 @@ export function useLetterbox() {
     },
     onRestore: () => {
       setAlert(null);
-      setDialog((value) => (value === 'stop' ? value : null));
+      setDialog(null);
       menus.closeAll();
     },
   });
