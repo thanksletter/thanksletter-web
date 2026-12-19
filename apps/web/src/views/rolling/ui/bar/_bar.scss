@@ -132,22 +132,72 @@
 
 .paperFace {
   position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
   width: 26px;
   height: 26px;
-  font-size: 11px;
+  border-radius: 50%;
+  background: var(--face-ink);
   box-shadow: 0 0 0 2px var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--white);
 }
 
-.paperFace + .paperFace {
-  margin-left: -15px;
+.paperFace[data-away] {
+  background: var(--line-strong);
+  color: var(--ink-3);
 }
 
-.paperFace:nth-child(1) {
-  z-index: 3;
+.paperFace[data-large] {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  box-shadow: none;
 }
 
-.paperFace:nth-child(2) {
-  z-index: 2;
+.paperMembersFaces .paperFace + .paperFace,
+.paperMembersMore {
+  margin-left: -7px;
+}
+
+.paperMembersMore {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  background: var(--line);
+  box-shadow: 0 0 0 2px var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.paperMembersMore[hidden] {
+  display: none;
+}
+
+.paperMembersLive {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.paperMembersLive::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone-2-ink);
+}
+
+@for $tone from 1 through 8 {
+  .paperFace[data-tone='#{$tone}'] {
+    --face-ink: var(--tone-#{$tone}-ink);
+  }
 }
 
 .paperMembersChevron {
@@ -163,7 +213,31 @@
 .paperMembersMenu {
   right: auto;
   left: 0;
-  width: 220px;
+  width: 260px;
+}
+
+.paperMembersHead {
+  margin: 0;
+  padding: 6px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.paperMembersList {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.paperMembersState {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.paperMembersState[data-viewing] {
+  color: var(--tone-2-ink);
 }
 
 .paperMembersManage {

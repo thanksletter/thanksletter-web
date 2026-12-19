@@ -11,6 +11,7 @@ import {
   type PaperDetailResponse,
   type PaperFields,
   type PaperInviteResponse,
+  type PaperMemberResponse,
   type PaperSummaryResponse,
   type ShareLinkResponse,
   type SharePreviewResponse,
@@ -36,6 +37,9 @@ export const fetchPaperList = () =>
 
 export const fetchPaper = (paperId: string) =>
   readJson<PaperDetailResponse>(http.get(`${PAPERS}/${paperId}`));
+
+export const fetchPaperMembers = (paperId: string) =>
+  readJson<PaperMemberResponse[]>(http.get(`${PAPERS}/${paperId}/members`));
 
 export const fetchSharedPaper = (shareToken: string) =>
   readJson<PaperDetailResponse>(http.get(`${PAPERS}/shared/${shareToken}`));

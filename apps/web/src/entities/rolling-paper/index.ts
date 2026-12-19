@@ -22,6 +22,7 @@ export {
   loadPapers,
   noteMutationKey,
   paperListQuery,
+  paperMembersQuery,
   paperQuery,
   setPaper,
   setPaperNotes,
@@ -58,7 +59,11 @@ export {
   type RollingNote,
   THIS_YEAR,
 } from './model/paper';
-export { type PaperInviteResponse, type SharePreviewResponse } from './model/server-paper';
+export {
+  type PaperInviteResponse,
+  type PaperMemberResponse,
+  type SharePreviewResponse,
+} from './model/server-paper';
 export {
   groupOf,
   linkKey,

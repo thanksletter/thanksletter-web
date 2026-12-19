@@ -18,6 +18,7 @@ import { usePaperInvites } from './use-paper-invites';
 import { usePaperKeys } from './use-paper-keys';
 import { usePaperMenus } from './use-paper-menus';
 import { usePaperNavigation } from './use-paper-navigation';
+import { usePaperPresence } from './use-paper-presence';
 import { usePaperState } from './use-paper-state';
 import { useSettingsForm } from './use-settings-form';
 import { useViewportGestures } from './use-viewport-gestures';
@@ -42,6 +43,7 @@ export function useRolling() {
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions });
   const paperCursors = usePaperCursors({ cameraApi, state });
+  const presence = usePaperPresence({ state, paperCursors });
 
   const fitNow = useEffectEvent(() => cameraApi.fit(state.notes));
   useLayoutEffect(() => {
@@ -66,6 +68,7 @@ export function useRolling() {
     share,
     hub,
     paperCursors,
+    presence,
     wide,
     toggleWide: () => {
       setWide((current) => !current);

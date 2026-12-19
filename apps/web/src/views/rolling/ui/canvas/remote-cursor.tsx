@@ -1,9 +1,8 @@
 import type { CSSProperties } from 'react';
 
-import { toneOf } from '@/entities/friend';
-
 import type { RemoteCursor as Cursor } from '../../model/remote-cursors';
 import styles from '../rolling.module.scss';
+import { CursorShape } from './cursor-shape';
 
 export function RemoteCursor({ cursor }: { cursor: Cursor }) {
   const position = {
@@ -14,12 +13,10 @@ export function RemoteCursor({ cursor }: { cursor: Cursor }) {
     <span
       className={styles.remoteCursor}
       style={position}
-      data-tone={toneOf(cursor.userSeq)}
+      data-tone={cursor.tone}
       aria-hidden="true"
     >
-      <svg className={styles.remoteCursorArrow} viewBox="0 0 16 20">
-        <path d="M1 1 L1 16 L5 12 L8 19 L11 18 L8 11 L14 11 Z" />
-      </svg>
+      <CursorShape shape={cursor.shape} tone={cursor.tone} variant="solid" />
       <span className={styles.remoteCursorName}>{cursor.name}</span>
     </span>
   );

@@ -12,7 +12,7 @@ vi.mock('@/entities/rolling-paper', async (importOriginal) => ({
   ...(await importOriginal<typeof rollingPaper>()),
   loadPaper: vi.fn(() => Promise.resolve(null)),
 }));
-vi.mock('@/entities/user', () => ({ readUser: () => ({ name: '민준' }) }));
+vi.mock('@/entities/user', () => ({ readUser: () => ({ name: '민준' }), readUserSeq: () => 1 }));
 
 class FakeSocket extends EventTarget {
   static readonly OPEN = 1;
@@ -83,6 +83,7 @@ function setup(group = true) {
 describe('usePaperCursors', () => {
   beforeEach(() => {
     FakeSocket.instances = [];
+    localStorage.clear();
     vi.stubGlobal('WebSocket', FakeSocket);
     vi.useFakeTimers();
   });
@@ -115,7 +116,10 @@ describe('usePaperCursors', () => {
     viewport.dispatchEvent(pointer('pointermove', 'touch'));
     viewport.dispatchEvent(pointer('pointermove', 'mouse'));
 
-    expect(socket.sent).toEqual([{ type: 'cursor', x: 240, y: 160, name: '민준' }]);
+    expect(socket.sent).toEqual([
+      { type: 'hello', name: '민준', shape: 'arrow', tone: 2 },
+      { type: 'cursor', x: 240, y: 160, name: '민준', shape: 'arrow', tone: 2 },
+    ]);
   });
 
   it('다른 멤버의 커서 위치를 받으면 표시할 커서에 추가한다', () => {
@@ -151,6 +155,46 @@ describe('usePaperCursors', () => {
     expect(socket.sent).toContainEqual({ type: 'notes' });
   });
 
+  it('처음 보는 멤버가 접속하면 내 접속도 다시 알린다', () => {
+    setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    act(() => socket.receive({ userSeq: 7, payload: { type: 'hello', name: '서연' } }));
+    act(() => socket.receive({ userSeq: 7, payload: { type: 'hello', name: '서연' } }));
+
+    expect(
+      socket.sent.filter((payload) => (payload as { type: string }).type === 'hello'),
+    ).toHaveLength(2);
+  });
+
+  it('커서 모양과 색을 바꾸면 저장하고 다른 멤버에게 알린다', () => {
+    const { result } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    act(() => result.current.paperCursors.setStyle({ shape: 'star', tone: 7 }));
+
+    expect(result.current.paperCursors.style).toEqual({ shape: 'star', tone: 7 });
+    expect(JSON.parse(localStorage.getItem('thanksletter.cursor-style') ?? 'null')).toEqual({
+      shape: 'star',
+      tone: 7,
+    });
+    expect(socket.sent).toContainEqual({ type: 'hello', name: '민준', shape: 'star', tone: 7 });
+  });
+
+  it('일정 시간마다 접속을 다시 알린다', async () => {
+    setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+
+    expect(
+      socket.sent.filter((payload) => (payload as { type: string }).type === 'hello'),
+    ).toHaveLength(2);
+  });
+
   it('화면을 닫으면 떠났다고 알리고 연결을 종료한다', () => {
     const { viewport, unmount } = setup();
     const socket = FakeSocket.instances[0];
@@ -159,7 +203,7 @@ describe('usePaperCursors', () => {
 
     unmount();
 
-    expect(socket.sent).toContainEqual({ type: 'leave' });
+    expect(socket.sent).toContainEqual({ type: 'bye' });
     expect(socket.readyState).toBe(3);
   });
 });

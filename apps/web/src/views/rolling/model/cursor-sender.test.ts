@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CURSOR_SEND_INTERVAL, CursorSender } from './cursor-sender';
 
+const ME = { name: '민준', shape: 'star', tone: 3 } as const;
+const identity = () => ME;
+
 describe('CursorSender', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -13,16 +16,16 @@ describe('CursorSender', () => {
 
   it('처음 움직이면 즉시 반올림한 위치와 이름을 보낸다', () => {
     const send = vi.fn();
-    const sender = new CursorSender(send, '민준');
+    const sender = new CursorSender(send, identity);
 
     sender.move({ x: 10.4, y: 20.6 });
 
-    expect(send).toHaveBeenCalledWith({ type: 'cursor', x: 10, y: 21, name: '민준' });
+    expect(send).toHaveBeenCalledWith({ type: 'cursor', x: 10, y: 21, ...ME });
   });
 
   it('전송 간격 안의 움직임은 마지막 위치만 모아서 보낸다', () => {
     const send = vi.fn();
-    const sender = new CursorSender(send, '민준');
+    const sender = new CursorSender(send, identity);
 
     sender.move({ x: 1, y: 1 });
     sender.move({ x: 2, y: 2 });
@@ -30,12 +33,12 @@ describe('CursorSender', () => {
     vi.advanceTimersByTime(CURSOR_SEND_INTERVAL);
 
     expect(send).toHaveBeenCalledTimes(2);
-    expect(send).toHaveBeenLastCalledWith({ type: 'cursor', x: 3, y: 3, name: '민준' });
+    expect(send).toHaveBeenLastCalledWith({ type: 'cursor', x: 3, y: 3, ...ME });
   });
 
   it('위치가 그대로면 다시 보내지 않는다', () => {
     const send = vi.fn();
-    const sender = new CursorSender(send, '민준');
+    const sender = new CursorSender(send, identity);
 
     sender.move({ x: 1, y: 1 });
     sender.move({ x: 1.2, y: 0.8 });
@@ -46,18 +49,18 @@ describe('CursorSender', () => {
 
   it('간격이 지난 뒤 움직이면 즉시 보낸다', () => {
     const send = vi.fn();
-    const sender = new CursorSender(send, '민준');
+    const sender = new CursorSender(send, identity);
 
     sender.move({ x: 1, y: 1 });
     vi.advanceTimersByTime(CURSOR_SEND_INTERVAL);
     sender.move({ x: 5, y: 5 });
 
-    expect(send).toHaveBeenLastCalledWith({ type: 'cursor', x: 5, y: 5, name: '민준' });
+    expect(send).toHaveBeenLastCalledWith({ type: 'cursor', x: 5, y: 5, ...ME });
   });
 
   it('도화지를 벗어나면 떠났다고 한 번만 알린다', () => {
     const send = vi.fn();
-    const sender = new CursorSender(send, '민준');
+    const sender = new CursorSender(send, identity);
     sender.move({ x: 1, y: 1 });
 
     sender.leave();
@@ -70,8 +73,50 @@ describe('CursorSender', () => {
   it('보낸 위치가 없으면 떠났다고 알리지 않는다', () => {
     const send = vi.fn();
 
-    new CursorSender(send, '민준').leave();
+    new CursorSender(send, identity).leave();
 
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('접속을 알릴 때 이름, 모양, 색을 보낸다', () => {
+    const send = vi.fn();
+
+    new CursorSender(send, identity).hello();
+
+    expect(send).toHaveBeenCalledWith({ type: 'hello', ...ME });
+  });
+
+  it('모양이나 색을 바꾸면 접속 알림과 마지막 위치를 다시 보낸다', () => {
+    const send = vi.fn();
+    let current: { name: string; shape: 'star' | 'heart'; tone: number } = { ...ME };
+    const sender = new CursorSender(send, () => current);
+    sender.move({ x: 4, y: 5 });
+
+    current = { ...ME, shape: 'heart', tone: 7 };
+    sender.restyle();
+
+    expect(send).toHaveBeenNthCalledWith(2, { type: 'hello', ...current });
+    expect(send).toHaveBeenNthCalledWith(3, { type: 'cursor', x: 4, y: 5, ...current });
+  });
+
+  it('위치를 보낸 적이 없으면 모양을 바꿔도 접속 알림만 보낸다', () => {
+    const send = vi.fn();
+
+    new CursorSender(send, identity).restyle();
+
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it('화면을 닫으면 나갔다고 알리고 대기 중인 전송을 멈춘다', () => {
+    const send = vi.fn();
+    const sender = new CursorSender(send, identity);
+    sender.move({ x: 1, y: 1 });
+    sender.move({ x: 2, y: 2 });
+
+    sender.bye();
+    vi.advanceTimersByTime(CURSOR_SEND_INTERVAL);
+
+    expect(send).toHaveBeenLastCalledWith({ type: 'bye' });
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });

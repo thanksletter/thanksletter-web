@@ -43,7 +43,7 @@ function setup() {
   const onReconnect = vi.fn();
   const channel = new CursorChannel(
     URL,
-    { onMessage, onReconnect },
+    { onMessage, onOpen: vi.fn(), onReconnect },
     () => {
       const socket = new FakeSocket();
       sockets.push(socket);

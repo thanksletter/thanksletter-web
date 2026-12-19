@@ -1,6 +1,17 @@
-import type { CursorMessage } from './cursor-channel';
+import { toneOf } from '@/entities/friend';
 
-export type RemoteCursor = { userSeq: number; name: string; x: number; y: number; seenAt: number };
+import type { CursorMessage } from './cursor-channel';
+import { type CursorShape, isCursorShape, isCursorTone } from './cursor-style';
+
+export type RemoteCursor = {
+  userSeq: number;
+  name: string;
+  shape: CursorShape;
+  tone: number;
+  x: number | null;
+  y: number | null;
+  seenAt: number;
+};
 
 export type RemoteCursors = ReadonlyMap<number, RemoteCursor>;
 
@@ -10,34 +21,64 @@ export const CURSOR_STALE_MS = 30_000;
 
 const MAX_NAME_LENGTH = 20;
 
-type CursorFields = { type: 'cursor'; x: number; y: number; name: string };
+type Identity = { name: string; shape: CursorShape; tone: number };
 
-function cursorFields(payload: unknown): CursorFields | 'leave' | null {
+type CursorFields =
+  | (Identity & { type: 'hello' })
+  | (Identity & { type: 'cursor'; x: number; y: number })
+  | { type: 'leave' }
+  | { type: 'bye' };
+
+function identityOf(fields: Record<string, unknown>, userSeq: number): Identity | null {
+  const { name, shape, tone } = fields;
+  if (typeof name !== 'string') return null;
+  return {
+    name: name.slice(0, MAX_NAME_LENGTH),
+    shape: isCursorShape(shape) ? shape : 'arrow',
+    tone: isCursorTone(tone) ? tone : toneOf(userSeq),
+  };
+}
+
+function cursorFields(payload: unknown, userSeq: number): CursorFields | null {
   if (typeof payload !== 'object' || payload === null) return null;
-  const { type, x, y, name } = payload as Record<string, unknown>;
-  if (type === 'leave') return 'leave';
-  if (type !== 'cursor') return null;
-  if (!Number.isFinite(x) || !Number.isFinite(y) || typeof name !== 'string') return null;
-  return { type, x: x as number, y: y as number, name: name.slice(0, MAX_NAME_LENGTH) };
+  const fields = payload as Record<string, unknown>;
+  const { type, x, y } = fields;
+  if (type === 'leave') return { type };
+  if (type === 'bye') return { type };
+  if (type !== 'hello' && type !== 'cursor') return null;
+  const identity = identityOf(fields, userSeq);
+  if (identity === null) return null;
+  if (type === 'hello') return { type, ...identity };
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return { type, ...identity, x: x as number, y: y as number };
 }
 
 export function applyCursorMessage(cursors: RemoteCursors, message: CursorMessage, now: number) {
-  const fields = cursorFields(message.payload);
+  const fields = cursorFields(message.payload, message.userSeq);
   if (fields === null) return cursors;
+  const { userSeq } = message;
+  const current = cursors.get(userSeq);
   const next = new Map(cursors);
-  if (fields === 'leave') {
-    if (!next.delete(message.userSeq)) return cursors;
+  if (fields.type === 'bye') {
+    if (!next.delete(userSeq)) return cursors;
     return next;
   }
-  next.set(message.userSeq, {
-    userSeq: message.userSeq,
-    name: fields.name,
-    x: fields.x,
-    y: fields.y,
-    seenAt: now,
-  });
+  if (fields.type === 'leave') {
+    if (!current) return cursors;
+    next.set(userSeq, { ...current, x: null, y: null, seenAt: now });
+    return next;
+  }
+  const identity = { name: fields.name, shape: fields.shape, tone: fields.tone };
+  const point =
+    fields.type === 'cursor'
+      ? { x: fields.x, y: fields.y }
+      : { x: current?.x ?? null, y: current?.y ?? null };
+  next.set(userSeq, { userSeq, ...identity, ...point, seenAt: now });
   return next;
 }
+
+export const visibleCursors = (cursors: RemoteCursors) =>
+  [...cursors.values()].filter((cursor) => cursor.x !== null && cursor.y !== null);
 
 export function pruneCursors(cursors: RemoteCursors, now: number) {
   const alive = [...cursors.values()].filter((cursor) => now - cursor.seenAt < CURSOR_STALE_MS);
