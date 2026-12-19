@@ -43,18 +43,23 @@ class FakeSocket extends EventTarget {
   }
 }
 
-function pointer(type: string, pointerType: string) {
+function pointer(type: string, pointerType: string, clientX = 120, pointerId = 1) {
   const event = new Event(type);
-  Object.assign(event, { pointerType, clientX: 120, clientY: 80 });
+  Object.assign(event, { pointerType, pointerId, clientX, clientY: 80 });
   return event;
 }
+
+const HELLO = { type: 'hello', ask: true, x: null, y: null, name: '민준', shape: 'arrow', tone: 2 };
+const at = (x: number) => ({ type: 'cursor', x, y: 160, name: '민준', shape: 'arrow', tone: 2 });
+
+const camera = { offset: 0 };
 
 function setup(group = true, active = true) {
   const viewport = document.createElement('div');
   const syncNotes = vi.fn();
   const deps = {
     cameraApi: {
-      camera: { toPaper: (x: number, y: number) => ({ x: x * 2, y: y * 2 }) },
+      camera: { toPaper: (x: number, y: number) => ({ x: x * 2 - camera.offset, y: y * 2 }) },
       getViewport: () => viewport,
     },
     state: {
@@ -84,6 +89,7 @@ function setup(group = true, active = true) {
 describe('usePaperCursors', () => {
   beforeEach(() => {
     FakeSocket.instances = [];
+    camera.offset = 0;
     localStorage.clear();
     vi.stubGlobal('WebSocket', FakeSocket);
     vi.useFakeTimers();
@@ -115,18 +121,124 @@ describe('usePaperCursors', () => {
     expect(FakeSocket.instances).toHaveLength(0);
   });
 
-  it('마우스를 움직이면 도화지 좌표로 보내고 터치는 보내지 않는다', () => {
+  it('마우스를 움직이면 도화지 좌표로 보낸다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointermove', 'mouse'));
+
+    expect(socket.sent).toEqual([HELLO, at(240)]);
+  });
+
+  it('손가락을 대지 않은 터치 이동은 보내지 않는다', () => {
     const { viewport } = setup();
     const socket = FakeSocket.instances[0];
     act(() => socket.open());
 
     viewport.dispatchEvent(pointer('pointermove', 'touch'));
-    viewport.dispatchEvent(pointer('pointermove', 'mouse'));
 
-    expect(socket.sent).toEqual([
-      { type: 'hello', ask: true, x: null, y: null, name: '민준', shape: 'arrow', tone: 2 },
-      { type: 'cursor', x: 240, y: 160, name: '민준', shape: 'arrow', tone: 2 },
-    ]);
+    expect(socket.sent).toEqual([HELLO]);
+  });
+
+  it('한 손가락을 대고 움직이면 터치 위치를 보낸다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    vi.advanceTimersByTime(100);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 130));
+    vi.advanceTimersByTime(16);
+
+    expect(socket.sent).toEqual([HELLO, at(200), at(260)]);
+  });
+
+  it('손가락을 떼면 2초 동안 커서를 남긴 뒤 숨긴다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    window.dispatchEvent(pointer('pointerup', 'touch', 100));
+    viewport.dispatchEvent(pointer('pointerleave', 'touch', 100));
+    vi.advanceTimersByTime(1_999);
+    expect(socket.sent).toEqual([HELLO, at(200)]);
+
+    vi.advanceTimersByTime(1);
+    expect(socket.sent).toEqual([HELLO, at(200), { type: 'leave' }]);
+  });
+
+  it('2초 안에 다시 누르면 커서를 숨기지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    window.dispatchEvent(pointer('pointerup', 'touch', 100));
+    vi.advanceTimersByTime(1_000);
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100, 2));
+    vi.advanceTimersByTime(3_000);
+
+    expect(socket.sent).not.toContainEqual({ type: 'leave' });
+  });
+
+  it('두 손가락으로 확대하는 동안에는 보내지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100, 1));
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 300, 2));
+    vi.advanceTimersByTime(100);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 140, 1));
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 340, 2));
+    vi.advanceTimersByTime(200);
+
+    expect(socket.sent).toEqual([HELLO]);
+  });
+
+  it('확대를 시작하기 전에 기다리던 위치는 보내지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100, 1));
+    vi.advanceTimersByTime(20);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 110, 1));
+    vi.advanceTimersByTime(20);
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 300, 2));
+    vi.advanceTimersByTime(200);
+
+    expect(socket.sent).toEqual([HELLO, at(200)]);
+  });
+
+  it('화면을 끌어 이동하면 이동을 반영한 도화지 좌표를 보낸다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    vi.advanceTimersByTime(100);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 150));
+    camera.offset = 100;
+    vi.advanceTimersByTime(16);
+
+    expect(socket.sent).toEqual([HELLO, at(200)]);
+  });
+
+  it('터치를 뗀 뒤 마우스를 움직이면 커서를 숨기지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    window.dispatchEvent(pointer('pointerup', 'touch', 100));
+    vi.advanceTimersByTime(1_000);
+    viewport.dispatchEvent(pointer('pointermove', 'mouse', 120));
+    vi.advanceTimersByTime(3_000);
+
+    expect(socket.sent).not.toContainEqual({ type: 'leave' });
   });
 
   it('다른 멤버의 커서 위치를 받으면 표시할 커서에 추가한다', () => {
