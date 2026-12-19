@@ -10,12 +10,15 @@ import {
 } from '@/entities/letter';
 
 let serverQueue: Promise<unknown> = Promise.resolve();
+let latestRequest = 0;
 
 export function autosaveDraft(draft: Draft) {
   const revision = saveDraft(draft);
   const { draftId } = draft;
   if (!draftId) return Promise.resolve('saved' as const);
+  const request = ++latestRequest;
   const saving = serverQueue.then(async () => {
+    if (request !== latestRequest) return 'saving' as const;
     try {
       await saveNoteDraft({ ...draft, draftId });
     } catch {
