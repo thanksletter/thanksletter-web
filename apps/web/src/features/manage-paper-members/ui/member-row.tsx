@@ -8,7 +8,7 @@ import styles from './members-dialog.module.scss';
 type MemberRowProps = { member: MemberItem; rowClassName: string; nameClassName: string };
 
 export function MemberRow({ member, rowClassName, nameClassName }: MemberRowProps) {
-  const { avatarName, name, tone, sub, maker, actionLabel, onAction } = member;
+  const { avatarName, name, tone, sub, maker, actionLabel, onAction, busy = false } = member;
   return (
     <div className={rowClassName}>
       <PersonAvatar name={avatarName} tone={tone} />
@@ -19,6 +19,7 @@ export function MemberRow({ member, rowClassName, nameClassName }: MemberRowProp
         variant="ghost"
         size="small"
         hidden={!onAction}
+        disabled={busy}
         onClick={() => onAction?.()}
       >
         {onAction ? actionLabel : ''}

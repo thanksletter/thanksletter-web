@@ -7,6 +7,7 @@ export type MemberItem = {
   maker: boolean;
   actionLabel: string;
   onAction: (() => void) | null;
+  busy?: boolean;
 };
 
 export type MembersDialogClasses = { label: string; list: string; row: string; name: string };
