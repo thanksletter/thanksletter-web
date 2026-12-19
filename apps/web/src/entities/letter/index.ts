@@ -13,6 +13,13 @@ export {
 } from './api/demo-letters';
 export { isClosed, markOpened, OUTBOX, STATUS, type StatusBadge } from './api/demo-outbox';
 export {
+  GUEST_PASSWORD_RULE,
+  guestPasswordError,
+  sendGuestNote,
+  type SendGuestNoteInput,
+  type SentGuestNote,
+} from './api/guest-note-send';
+export {
   deleteTrashNotes,
   emptyTrashNotes,
   type NoteReportReason,

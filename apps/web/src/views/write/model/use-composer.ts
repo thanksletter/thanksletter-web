@@ -20,11 +20,15 @@ export function useComposer(serverDraft?: Draft | null) {
   const [chosen, setChosen] = useState<Recipient | null>(init.chosen);
   const [body, setBody] = useState(init.body);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const { picker, photos, sign, sender, draft, autosave } = useComposerParts(init, chosen, body);
+  const { picker, photos, sign, sender, guest, draft, autosave } = useComposerParts(
+    init,
+    chosen,
+    body,
+  );
 
   useHandoffCleanup();
 
-  const ready = Boolean(chosen) && body.trim() !== '' && !photos.busy;
+  const ready = body.trim() !== '' && !photos.busy;
 
   function choose(contact: Recipient, save = true) {
     setChosen(contact);
@@ -33,12 +37,13 @@ export function useComposer(serverDraft?: Draft | null) {
     picker.setOpen(false);
   }
 
-  const { finish, sendLetter } = useComposerSend({
+  const { finish, sendLetter, sendGuestNote } = useComposerSend({
     ready,
     draft,
     chosen,
     autosave,
     sender,
+    guest,
     setStep,
   });
 
@@ -49,13 +54,17 @@ export function useComposer(serverDraft?: Draft | null) {
 
   const { changeRecipient, goBack } = useComposerBack({
     steps,
-    chosen,
     picker,
     autosave,
     sender,
     draftId: init.draftId,
     openLeave: () => setLeaveOpen(true),
   });
+
+  function chooseFriendForNote() {
+    guest.closeChoice();
+    changeRecipient();
+  }
 
   function resetComposer() {
     setLeaveOpen(false);
@@ -86,6 +95,7 @@ export function useComposer(serverDraft?: Draft | null) {
     photos,
     sign,
     sender,
+    guest,
     save: autosave.save,
     flushSave: autosave.flushSave,
     leaveOpen,
@@ -96,6 +106,9 @@ export function useComposer(serverDraft?: Draft | null) {
     next,
     finish,
     sendLetter,
+    sendGuestNote,
+    startWithoutRecipient: enterBody,
+    chooseFriendForNote,
     changeRecipient,
     openPreview,
     closePreview,

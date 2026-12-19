@@ -6,14 +6,12 @@ import type { LetterSender } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
 
 import { currentLayer, type Layer } from './history-layer';
-import type { Recipient } from './types';
 import type { Autosave } from './use-autosave';
 import type { ComposerSteps } from './use-composer-steps';
 import type { RecipientPicker } from './use-recipient-picker';
 
 type BackDeps = {
   steps: ComposerSteps;
-  chosen: Recipient | null;
   picker: RecipientPicker;
   autosave: Autosave;
   sender: LetterSender;
@@ -22,7 +20,7 @@ type BackDeps = {
 };
 
 export function useComposerBack(deps: BackDeps) {
-  const { steps, chosen, picker, autosave, sender, draftId, openLeave } = deps;
+  const { steps, picker, autosave, sender, draftId, openLeave } = deps;
   const { step, setStep, preview, setPreview, bodyBaseRef, closePreview } = steps;
   const router = useRouter();
   const openPicker = useRef(false);
@@ -64,7 +62,7 @@ export function useComposerBack(deps: BackDeps) {
       setPreview(true);
     } else if (layer === 'body') {
       setPreview(false);
-      if (step !== 'body' && chosen) setStep('body');
+      if (step !== 'body') setStep('body');
     } else {
       setPreview(false);
       if (step === 'body' && !bodyBaseRef.current) setStep('recipient');

@@ -10,6 +10,7 @@ export const routes = {
   friends: '/friends',
   friendsInvite: '/friends/invite',
   letter: '/letter',
+  guestNote: '/guest-note',
   rolling: '/rolling',
   account: '/account',
   accountLeave: '/account/leave',

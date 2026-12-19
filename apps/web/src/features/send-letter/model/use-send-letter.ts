@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import type { LetterPerson } from '@/entities/letter';
@@ -12,6 +11,8 @@ import {
 } from '@/entities/letter';
 import { readUserId, readUserSeq } from '@/entities/user';
 
+import { errorTextOf } from './error-text';
+
 type LetterInput = {
   sign: string;
   to: LetterPerson;
@@ -20,11 +21,6 @@ type LetterInput = {
   photoFileIds?: Record<string, string>;
   draftId: string;
 };
-
-function errorTextOf(error: unknown) {
-  if (error instanceof Error && !('response' in error)) return error.message;
-  return readErrorMessage(error);
-}
 
 export function useSendLetter(initialOpen: boolean) {
   const client = useQueryClient();

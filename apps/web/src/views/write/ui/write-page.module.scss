@@ -14,6 +14,7 @@
 @use 'sent-screen/sent-screen';
 @use 'shared-sent-layout';
 @use 'sent-screen/sent-actions';
+@use 'sent-screen/guest-sent';
 @use 'animation';
 @use 'recipient-step/recipient-state';
 @use 'letter-preview/preview-close';
