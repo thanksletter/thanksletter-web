@@ -26,6 +26,7 @@ import type { PaperState } from './use-paper-state';
 const PRUNE_INTERVAL = 5_000;
 const HELLO_INTERVAL = 10_000;
 const MOUSE = 'mouse';
+const TOUCH_LINGER = 2_000;
 
 type CursorDeps = { cameraApi: PaperCameraApi; state: PaperState; active: boolean };
 
@@ -71,10 +72,56 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
       onReconnect: () => void reload(),
     });
     senderRef.current = sender;
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType === MOUSE) sender.move(camera.toPaper(event.clientX, event.clientY));
+    const touches = new Set<number>();
+    let lingerTimer: ReturnType<typeof setTimeout> | undefined;
+    let touchFrame = 0;
+    let touchPoint: { x: number; y: number } | null = null;
+    const sendPoint = (event: PointerEvent) =>
+      sender.move(camera.toPaper(event.clientX, event.clientY));
+    const sendTouch = () => {
+      touchFrame = 0;
+      if (touchPoint && touches.size === 1) sender.move(camera.toPaper(touchPoint.x, touchPoint.y));
     };
-    const onLeave = () => sender.leave();
+    const queueTouch = (event: PointerEvent) => {
+      touchPoint = { x: event.clientX, y: event.clientY };
+      if (touchFrame === 0) touchFrame = requestAnimationFrame(sendTouch);
+    };
+    const cancelTouch = () => {
+      cancelAnimationFrame(touchFrame);
+      touchFrame = 0;
+      touchPoint = null;
+    };
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === MOUSE) return;
+      clearTimeout(lingerTimer);
+      touches.add(event.pointerId);
+      if (touches.size === 1) {
+        queueTouch(event);
+        return;
+      }
+      cancelTouch();
+      sender.stop();
+    };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === MOUSE) {
+        clearTimeout(lingerTimer);
+        sendPoint(event);
+      } else if (touches.size === 1 && touches.has(event.pointerId)) queueTouch(event);
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!touches.has(event.pointerId)) return;
+      if (touchFrame !== 0) {
+        cancelAnimationFrame(touchFrame);
+        sendTouch();
+      }
+      touches.delete(event.pointerId);
+      if (touches.size > 0) return;
+      touchPoint = null;
+      lingerTimer = setTimeout(() => sender.leave(), TOUCH_LINGER);
+    };
+    const onLeave = (event: PointerEvent) => {
+      if (event.pointerType === MOUSE) sender.leave();
+    };
     const onHide = () => sender.bye();
     const pruneTimer = setInterval(() => {
       known = pruneCursors(known, Date.now());
@@ -85,13 +132,21 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
       if (event.type !== 'updated' || event.action.type !== 'success') return;
       if (isNoteMutation(event.mutation)) channel.send(NOTES_CHANGED);
     });
+    viewport.addEventListener('pointerdown', onDown);
     viewport.addEventListener('pointermove', onMove);
     viewport.addEventListener('pointerleave', onLeave);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     window.addEventListener('pagehide', onHide);
     channel.open();
     return () => {
+      viewport.removeEventListener('pointerdown', onDown);
       viewport.removeEventListener('pointermove', onMove);
       viewport.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      clearTimeout(lingerTimer);
+      cancelTouch();
       window.removeEventListener('pagehide', onHide);
       clearInterval(pruneTimer);
       clearInterval(helloTimer);
