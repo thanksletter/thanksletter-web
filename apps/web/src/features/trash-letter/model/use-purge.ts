@@ -10,7 +10,7 @@ import { readUserId } from '@/entities/user';
 
 import { PURGE_TEXT, type PurgeKind, type PurgePending } from './purge-text';
 
-export function usePurge(count: number) {
+export function usePurge() {
   const toast = useToast();
   const client = useQueryClient();
   const [pending, setPending] = useState<PurgePending | null>(null);
@@ -43,7 +43,7 @@ export function usePurge(count: number) {
     purge: {
       open: dialogOpen,
       title,
-      body: body.replace('{count}', String(count)),
+      body,
       action,
       onClose: () => setDialogOpen(false),
       onConfirm: () => void confirmPurge(),

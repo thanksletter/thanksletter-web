@@ -10,7 +10,7 @@ import { usePurge } from '@/features/trash-letter';
 export function useTrash() {
   const pages = useSuspenseInfiniteQuery(trashQuery(readUserId()));
   const items = pages.data.pages.flat().map((note) => trashEntry(note));
-  const { openPurge, purge } = usePurge(items.length);
+  const { openPurge, purge } = usePurge();
   const restore = useRestoreLetter();
 
   return { items, pages, restore, openPurge, purge };

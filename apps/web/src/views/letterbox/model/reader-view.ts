@@ -25,9 +25,8 @@ export type ReaderView = {
   menu: LetterMenuState | null;
   alert: ReaderAlert | null;
   note: string;
-  card: LetterCardData;
   actions: ReaderAction[];
-};
+} & ({ card: LetterCardData } | { preview: string });
 
 export type ViewInput = {
   current: Letter | DraftItem | null;

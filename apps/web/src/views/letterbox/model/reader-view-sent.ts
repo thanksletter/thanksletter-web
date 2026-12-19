@@ -9,13 +9,7 @@ export function sentView(letter: Letter, input: ViewInput): ReaderView {
     suffix: ' 님에게 보낸 편지',
     meta: `${letter.short ?? letter.date} 보냄`,
     menu: null,
-    card: {
-      date: letter.date,
-      to: `${letter.to.name}에게`,
-      body: letter.body,
-      sign: `${letter.sign ?? letter.from.name ?? input.userName} 드림`,
-      photos: letter.photos ?? [],
-    },
+    preview: letter.body,
     badge: STATUS[letter.status ?? 'unread'],
     alert: input.alert,
     note:

@@ -20,7 +20,11 @@ export function TrashContent() {
       <div className={styles.trash}>
         <h1 className={ui.visuallyHidden}>휴지통</h1>
         <TrashHint />
-        <TrashHead total={items.length} onClear={() => openPurge('all')} />
+        <TrashHead
+          loaded={items.length}
+          hasMore={pages.hasNextPage}
+          onClear={() => openPurge('all')}
+        />
         <TrashList
           items={items}
           onRestore={(code) => void restore(code)}
