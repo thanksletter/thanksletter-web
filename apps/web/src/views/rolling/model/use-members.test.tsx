@@ -123,8 +123,15 @@ describe('useMembers', () => {
     act(() => result.current.cancelInvite('13'));
     act(() => result.current.cancelInvite('13'));
     act(() => result.current.invite('13'));
-    act(() => finish('취소했어요'));
 
+    expect(result.current.busy('13')).toBe(true);
+    expect(result.current.busy('14')).toBe(false);
+    await act(async () => {
+      finish('취소했어요');
+      await Promise.resolve();
+    });
+
+    expect(result.current.busy('13')).toBe(false);
     expect(cancelMemberInvite).toHaveBeenCalledOnce();
     expect(inviteMember).not.toHaveBeenCalled();
     await waitFor(() => expect(deps.notify).toHaveBeenCalledWith('취소했어요'));
