@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { saveUser } from '@/entities/user';
+import { GUEST_NOTE_TEXT } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
 import { LetterboxPage, TrashPage } from '@/views/letterbox';
-import { WritePage } from '@/views/write';
+import { START_WITHOUT_RECIPIENT, WritePage } from '@/views/write';
 
 const mocks = vi.hoisted(() => {
   const get = vi.fn<(path: string) => ReturnType<typeof response> | undefined>();
@@ -199,6 +200,79 @@ describe('웹 쪽지 흐름', () => {
         fileIds: [],
       }),
     );
+  });
+
+  it('받는 사람 없이 쓴 쪽지는 비밀번호를 정해 링크로 보내고 링크와 비밀번호를 보여 준다', async () => {
+    const guest = { guestNoteSeq: 9, linkToken: 'guest-token', expiresAt: '2027-01-04T11:00:00Z' };
+    mocks.post.mockImplementation((path: string) =>
+      response(path === '/api/guest-notes' ? guest : { noteSeq: 25 }),
+    );
+    renderPage(<WritePage />, routes.write);
+
+    fireEvent.click(await screen.findByRole('button', { name: START_WITHOUT_RECIPIENT }));
+    fireEvent.change(element('#letter-body'), { target: { value: '링크로 보낼 본문' } });
+    fireEvent.click(screen.getAllByRole('button', { name: '작성 완료' })[0]);
+    const choice = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.choiceTitle });
+    fireEvent.click(within(choice).getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
+    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+    const create = within(passwordDialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink });
+    expect(create).toBeDisabled();
+    fireEvent.change(within(passwordDialog).getByLabelText(GUEST_NOTE_TEXT.passwordLabel), {
+      target: { value: 'pass1234' },
+    });
+    fireEvent.click(create);
+
+    const link = `${location.origin}${routes.guestNote}?token=${guest.linkToken}`;
+    expect(await screen.findByText(link)).toBeVisible();
+    expect(screen.getByText('pass1234')).toBeVisible();
+    expect(mocks.post).toHaveBeenCalledWith('/api/guest-notes', {
+      json: {
+        content: '링크로 보낼 본문',
+        signature: '테스트 작성자',
+        password: 'pass1234',
+        fileIds: [],
+      },
+    });
+    expect(sentPayload()).toBeUndefined();
+  });
+
+  it('받는 사람 없이 쓴 쪽지에서 친구에게 보내기를 고르면 받는 사람 선택으로 돌아간다', async () => {
+    renderPage(<WritePage />, routes.write);
+
+    fireEvent.click(await screen.findByRole('button', { name: START_WITHOUT_RECIPIENT }));
+    fireEvent.change(element('#letter-body'), { target: { value: '먼저 쓴 본문' } });
+    fireEvent.click(screen.getAllByRole('button', { name: '작성 완료' })[0]);
+    const choice = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.choiceTitle });
+    fireEvent.click(within(choice).getByRole('button', { name: GUEST_NOTE_TEXT.chooseFriend }));
+
+    await waitFor(() => expect(element('[data-step="recipient"]')).toBeInTheDocument());
+    expect(element('#letter-body')).toHaveValue('먼저 쓴 본문');
+    expect(mocks.post).not.toHaveBeenCalledWith('/api/guest-notes', expect.anything());
+  });
+
+  it('링크 쪽지를 만들지 못하면 서버가 알려 준 문구를 보여 주고 결과 화면으로 넘어가지 않는다', async () => {
+    mocks.post.mockImplementation((path: string) => {
+      if (path === '/api/guest-notes') throw new Error('서버가 알려 준 문구');
+      return response({ noteSeq: 25 });
+    });
+    renderPage(<WritePage />, routes.write);
+
+    fireEvent.click(await screen.findByRole('button', { name: START_WITHOUT_RECIPIENT }));
+    fireEvent.change(element('#letter-body'), { target: { value: '본문' } });
+    fireEvent.click(screen.getAllByRole('button', { name: '작성 완료' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
+    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+    fireEvent.change(within(passwordDialog).getByLabelText(GUEST_NOTE_TEXT.passwordLabel), {
+      target: { value: 'pass1234' },
+    });
+    fireEvent.click(
+      within(passwordDialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink }),
+    );
+
+    expect(await within(passwordDialog).findByRole('alert')).toHaveTextContent(
+      '서버가 알려 준 문구',
+    );
+    expect(element('[data-step="body"]')).toBeInTheDocument();
   });
 
   it('직접 연 작성 화면에서 임시 저장 사진을 재업로드 없이 보낸다', async () => {
