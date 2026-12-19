@@ -4,6 +4,7 @@ import { blockedNames, type PaperEntry, paperList } from './paper-access';
 
 export type HubCardData = {
   entry: PaperEntry;
+  made: boolean;
   desc: string;
   meta: string;
   fresh: number;
@@ -21,6 +22,7 @@ export function hubCards(papers: StoredPaper[], userName: string): HubCardData[]
     const notes = stored.notes.filter((note) => !(stored.owner && blocked.has(note.author)));
     return {
       entry,
+      made: stored.owner,
       desc: stored.desc,
       meta: `포스트잇 ${notes.length}장`,
       fresh:
@@ -31,4 +33,16 @@ export function hubCards(papers: StoredPaper[], userName: string): HubCardData[]
       dots: notes.slice(0, 4).map((note) => ({ id: note.id, color: note.color })),
     };
   });
+}
+
+export type HubTabKey = 'made' | 'joined';
+
+export type HubTab = { key: HubTabKey; title: string; cards: HubCardData[]; fresh: number };
+
+export function hubTabs(cards: HubCardData[]): HubTab[] {
+  const tab = (key: HubTabKey, title: string, made: boolean): HubTab => {
+    const picked = cards.filter((card) => card.made === made);
+    return { key, title, cards: picked, fresh: picked.reduce((sum, card) => sum + card.fresh, 0) };
+  };
+  return [tab('made', '내가 만든', true), tab('joined', '참여한', false)];
 }
