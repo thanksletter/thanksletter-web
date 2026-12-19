@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DEFAULT_ERROR_MESSAGE } from '@thanksletter/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +7,7 @@ import { saveUser } from '@/entities/user';
 import { GUEST_NOTE_TEXT } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
 import { LetterboxPage, TrashPage } from '@/views/letterbox';
-import { START_WITHOUT_RECIPIENT, WritePage } from '@/views/write';
+import { WRITE_TEXT, WritePage } from '@/views/write';
 
 const mocks = vi.hoisted(() => {
   const get = vi.fn<(path: string) => ReturnType<typeof response> | undefined>();
@@ -114,9 +114,18 @@ function sentPayload() {
   return mocks.post.mock.calls.find(([path]) => path === '/api/notes')?.[1]?.json;
 }
 
-function sendComposer() {
-  fireEvent.click(element('[data-step="body"] button[class*="composerDone"]'));
+function confirmSend() {
   fireEvent.click(lastButton(element('dialog[aria-labelledby="confirm-title"][open]')));
+}
+
+function sendComposer() {
+  fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.done }));
+  confirmSend();
+}
+
+async function writeBodyAndGoNext(body: string) {
+  fireEvent.change(await screen.findByLabelText(/고마웠나요/), { target: { value: body } });
+  fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.next }));
 }
 
 describe('웹 쪽지 흐름', () => {
@@ -177,6 +186,7 @@ describe('웹 쪽지 흐름', () => {
       return originalGet?.(path);
     });
     renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('본문');
 
     const failure = await screen.findByRole('alert');
     expect(screen.queryAllByRole('option')).toHaveLength(0);
@@ -187,12 +197,11 @@ describe('웹 쪽지 흐름', () => {
 
   it('서버에서 선택한 친구의 사용자 번호로 쪽지를 보낸다', async () => {
     renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('새 본문');
 
     const contact = await screen.findByRole('option', { name: new RegExp(friend.nickname) });
     fireEvent.click(contact);
-    fireEvent.click(element('[data-step="recipient"] button[class*="composerNext"]'));
-    fireEvent.change(element('#letter-body'), { target: { value: '새 본문' } });
-    sendComposer();
+    confirmSend();
 
     await waitFor(() =>
       expect(sentPayload()).toMatchObject({
@@ -210,11 +219,8 @@ describe('웹 쪽지 흐름', () => {
     );
     renderPage(<WritePage />, routes.write);
 
-    fireEvent.click(await screen.findByRole('button', { name: START_WITHOUT_RECIPIENT }));
-    fireEvent.change(element('#letter-body'), { target: { value: '링크로 보낼 본문' } });
-    fireEvent.click(screen.getAllByRole('button', { name: '작성 완료' })[0]);
-    const choice = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.choiceTitle });
-    fireEvent.click(within(choice).getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
+    await writeBodyAndGoNext('링크로 보낼 본문');
+    fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
     const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
     const create = within(passwordDialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink });
     expect(create).toBeDisabled();
@@ -237,18 +243,41 @@ describe('웹 쪽지 흐름', () => {
     expect(sentPayload()).toBeUndefined();
   });
 
-  it('받는 사람 없이 쓴 쪽지에서 친구에게 보내기를 고르면 받는 사람 선택으로 돌아간다', async () => {
+  it('본문을 먼저 쓰고 다음을 누르면 받는 사람을 고르는 단계로 넘어간다', async () => {
     renderPage(<WritePage />, routes.write);
 
-    fireEvent.click(await screen.findByRole('button', { name: START_WITHOUT_RECIPIENT }));
-    fireEvent.change(element('#letter-body'), { target: { value: '먼저 쓴 본문' } });
-    fireEvent.click(screen.getAllByRole('button', { name: '작성 완료' })[0]);
-    const choice = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.choiceTitle });
-    fireEvent.click(within(choice).getByRole('button', { name: GUEST_NOTE_TEXT.chooseFriend }));
+    expect(await screen.findByLabelText(/고마웠나요/)).toBeVisible();
+    expect(screen.queryByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeNull();
+    await writeBodyAndGoNext('먼저 쓴 본문');
 
-    await waitFor(() => expect(element('[data-step="recipient"]')).toBeInTheDocument());
-    expect(element('#letter-body')).toHaveValue('먼저 쓴 본문');
+    expect(screen.getByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeVisible();
+    expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
+    expect(screen.queryByLabelText(/고마웠나요/)).toBeNull();
     expect(mocks.post).not.toHaveBeenCalledWith('/api/guest-notes', expect.anything());
+  });
+
+  it('받는 사람을 고르고 보내기 확인을 취소한 뒤 본문 단계로 돌아가면 다음 버튼이 다시 보인다', async () => {
+    renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('돌아갈 본문');
+    fireEvent.click(await screen.findByRole('option', { name: new RegExp(friend.nickname) }));
+    const dialog = element('dialog[aria-labelledby="confirm-title"][open]');
+
+    fireEvent(dialog, new Event('close'));
+    act(() => history.back());
+
+    expect(await screen.findByRole('button', { name: WRITE_TEXT.next })).toBeVisible();
+    expect(screen.queryByRole('button', { name: WRITE_TEXT.done })).toBeNull();
+  });
+
+  it('받는 사람이 정해져 있으면 작성 완료에서 받는 사람 단계 없이 보내기 확인 창이 열린다', async () => {
+    draft = serverDraft;
+    renderPage(<WritePage />, routes.write);
+
+    await screen.findByDisplayValue(serverDraft.content);
+    fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.done }));
+
+    expect(element('dialog[aria-labelledby="confirm-title"][open]')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeNull();
   });
 
   it('링크 쪽지를 만들지 못하면 서버가 알려 준 문구를 보여 주고 결과 화면으로 넘어가지 않는다', async () => {
@@ -258,9 +287,7 @@ describe('웹 쪽지 흐름', () => {
     });
     renderPage(<WritePage />, routes.write);
 
-    fireEvent.click(await screen.findByRole('button', { name: START_WITHOUT_RECIPIENT }));
-    fireEvent.change(element('#letter-body'), { target: { value: '본문' } });
-    fireEvent.click(screen.getAllByRole('button', { name: '작성 완료' })[0]);
+    await writeBodyAndGoNext('본문');
     fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
     const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
     fireEvent.change(within(passwordDialog).getByLabelText(GUEST_NOTE_TEXT.passwordLabel), {
@@ -273,7 +300,7 @@ describe('웹 쪽지 흐름', () => {
     expect(await within(passwordDialog).findByRole('alert')).toHaveTextContent(
       '서버가 알려 준 문구',
     );
-    expect(element('[data-step="body"]')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeVisible();
   });
 
   it('직접 연 작성 화면에서 임시 저장 사진을 재업로드 없이 보낸다', async () => {
@@ -328,8 +355,9 @@ describe('웹 쪽지 흐름', () => {
     expect(mocks.router.push).toHaveBeenCalledWith(routes.write);
     box.unmount();
     renderPage(<WritePage />, routes.write);
-    await waitFor(() => expect(element('[data-step="body"]')).toBeInTheDocument());
-    fireEvent.change(element('#letter-body'), { target: { value: '답장 본문' } });
+    fireEvent.change(await screen.findByLabelText(/고마웠나요/), {
+      target: { value: '답장 본문' },
+    });
     sendComposer();
 
     await waitFor(() =>

@@ -47,6 +47,13 @@ describe('쪽지 작성 화면 새로고침 복원', () => {
     expect(readInitialState(draft)).toMatchObject({ ...fields, chosen, step: 'body' });
   });
 
+  it('받는 사람이 없는 임시 저장도 본문 단계에서 시작한다', () => {
+    expect(readInitialState({ ...draft, recipient: null })).toMatchObject({
+      chosen: null,
+      step: 'body',
+    });
+  });
+
   it('서버에서 불러온 내용보다 최근에 저장한 작업을 우선한다', () => {
     saveDraft({ ...draft, body: '최근에 편집한 내용', done: true });
 
