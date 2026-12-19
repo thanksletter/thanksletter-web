@@ -1,9 +1,9 @@
 'use client';
 
 import { classNames as cx } from '@thanksletter/utils';
-import { useEffect, useRef } from 'react';
 
 import { useLetterboxContext } from '../../model/letterbox-context';
+import { useLoadMore } from '../../model/use-load-more';
 import styles from '../letterbox.module.scss';
 import { InboxLabel } from './inbox-label';
 import { InboxSearch } from './inbox-search';
@@ -15,23 +15,8 @@ import { SearchEmpty } from './search-empty';
 export function ReceivedList() {
   const { lists, navigation, currentCode, pages } = useLetterboxContext();
   const { received } = lists;
-  const end = useRef<HTMLDivElement>(null);
-  const { fetchNextPage, hasNextPage, isFetching, isFetchNextPageError } = pages;
-  useEffect(() => {
-    if (
-      !end.current ||
-      !hasNextPage ||
-      isFetching ||
-      isFetchNextPageError ||
-      navigation.tab !== 'received'
-    )
-      return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) void fetchNextPage({ cancelRefetch: false });
-    });
-    observer.observe(end.current);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetching, isFetchNextPageError, navigation.tab, fetchNextPage]);
+  const end = useLoadMore(pages, navigation.tab === 'received');
+  const { isFetchNextPageError, fetchNextPage } = pages;
   const open = (code: string) => navigation.open({ kind: 'received', code });
   return (
     <div className={cx(styles.inboxScroll, styles.inboxReceived)}>

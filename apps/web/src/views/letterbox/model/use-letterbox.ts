@@ -46,7 +46,7 @@ function useLists(data: ReturnType<typeof useLetterboxData>['data']) {
 }
 
 export function useLetterbox() {
-  const { data, pages, refresh } = useLetterboxData();
+  const { data, pages, sentPages, refresh } = useLetterboxData();
   const menus = useMenus();
   const userName = useMemo(() => readUser().name, []);
   const [alert, setAlert] = useState<ReaderAlert | null>(null);
@@ -70,7 +70,7 @@ export function useLetterbox() {
     queryFn: ({ signal }) => fetchReceivedLetter(code, userName, signal),
     throwOnError: true,
   });
-  const current = code ? (detail.data ?? null) : findLetter(navigation.selection);
+  const current = code ? (detail.data ?? null) : findLetter(navigation.selection, data.sent);
   const actions = useLetterActions({
     current,
     selection: navigation.selection,
@@ -93,6 +93,7 @@ export function useLetterbox() {
     navigation,
     menus,
     pages,
+    sentPages,
     lists: useLists(data),
     currentCode: view?.code,
     view,

@@ -4,7 +4,6 @@ import {
   type Draft,
   type Letter,
   type LetterPerson,
-  OUTBOX,
   readDraft,
   readSent,
   readTrash,
@@ -37,8 +36,7 @@ export function collectDrafts(): DraftItem[] {
 }
 
 export function collectSent(): Letter[] {
-  const own = readSent().map((letter) => ({ ...letter, short: '오늘' }));
-  return [...own, ...OUTBOX];
+  return readSent().map((letter) => ({ ...letter, short: '오늘' }));
 }
 
 export function requestText(requests: FriendRequest[]) {
@@ -70,11 +68,11 @@ export const toneOf = (person: LetterPerson) => person.tone ?? 8;
 
 export const initialOf = (person: LetterPerson) => person.name.slice(0, 1);
 
-export function findLetter(selection: Selection | null): Letter | DraftItem | null {
+export function findLetter(selection: Selection | null, sent: Letter[]): Letter | DraftItem | null {
   if (!selection) return null;
   const { kind, code } = selection;
   if (kind === 'received') return null;
-  if (kind === 'sent') return collectSent().find((item) => item.code === code) ?? null;
+  if (kind === 'sent') return sent.find((item) => item.code === code) ?? null;
   return collectDrafts().find((item) => item.code === code) ?? null;
 }
 

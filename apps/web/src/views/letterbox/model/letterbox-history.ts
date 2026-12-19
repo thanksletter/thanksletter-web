@@ -10,7 +10,9 @@ export function tabOf(entry: HistoryEntry, fallback: string | null): Tab {
 export function restorable(entry: HistoryEntry) {
   const target = selectionOf(entry);
   return target &&
-    (target.kind === 'received' ? /^[1-9]\d*$/.test(target.code) : findLetter(target))
+    (target.kind === 'received' || target.kind === 'sent'
+      ? /^[1-9]\d*$/.test(target.code)
+      : findLetter(target, []))
     ? target
     : null;
 }
