@@ -33,7 +33,7 @@ export function useRolling() {
   const navigation = usePaperNavigation({ state, editor, menus, dialogs, notify });
   const actions = useNoteActions({ state, dialogs, navigation, notify });
   const gestures = useViewportGestures({ cameraApi, state, editor, actions, notify });
-  const createForm = useCreateForm({ state, dialogs, menus, navigation, notify });
+  const createForm = useCreateForm({ dialogs, menus, navigation, notify });
   const settings = useSettingsForm({ state, dialogs, menus, notify });
   const members = useMembers({ state, dialogs, menus, navigation, notify });
   const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
