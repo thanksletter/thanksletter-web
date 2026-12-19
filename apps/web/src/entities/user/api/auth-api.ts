@@ -28,6 +28,10 @@ export async function cancelSignUp() {
   await http.delete('/api/users/me/signup');
 }
 
+export async function updateNickname(nickname: string) {
+  await http.put('/api/users/settings/nickname', { json: { nickname } });
+}
+
 export async function withdrawUser() {
   await http.delete('/api/users/me');
 }
