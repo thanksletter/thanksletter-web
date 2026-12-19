@@ -94,6 +94,10 @@ export async function inviteMember(paperId: string, userSeq: string) {
   });
 }
 
+export async function cancelInvitation(paperId: string, userSeq: string) {
+  await http.delete(`${PAPERS}/${paperId}/invitations/${userSeq}`);
+}
+
 export const fetchReceivedInvites = () =>
   readJson<PaperInviteResponse[]>(
     http.get(`${INVITATIONS}/received`, { searchParams: { limit: LIST_LIMIT } }),

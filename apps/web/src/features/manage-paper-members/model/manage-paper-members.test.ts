@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  cancelInvitation,
   cancelInvite,
   inviteMember as sendInvitation,
   leavePaper,
@@ -14,12 +15,19 @@ import {
 import { cancelMemberInvite, inviteMember, kickMember, leaveGroup } from './manage-paper-members';
 
 vi.mock('@thanksletter/api', () => ({
-  readErrorStatus: (error: unknown) => (error instanceof ConflictError ? 409 : null),
+  readErrorStatus: (error: unknown) => {
+    if (error instanceof ConflictError) return 409;
+    if (error instanceof NotFoundError) return 404;
+    return null;
+  },
 }));
 
 class ConflictError extends Error {}
 
+class NotFoundError extends Error {}
+
 vi.mock('@/entities/rolling-paper', () => ({
+  cancelInvitation: vi.fn(),
   cancelInvite: vi.fn(),
   inviteMember: vi.fn(),
   leavePaper: vi.fn(),
@@ -69,11 +77,28 @@ describe('롤링 페이퍼 멤버 관리', () => {
     expect(sendInvite).not.toHaveBeenCalled();
   });
 
-  it('보낸 초대를 취소하면 기록을 지우고 안내 문구를 돌려준다', () => {
-    const message = cancelMemberInvite('paper00001', '12', '민준');
+  it('보낸 초대를 취소하면 서버 초대를 취소하고 기록을 지운다', async () => {
+    const message = await cancelMemberInvite('paper00001', '12', '민준');
 
+    expect(cancelInvitation).toHaveBeenCalledWith('paper00001', '12');
     expect(cancelInvite).toHaveBeenCalledWith('paper00001', '12');
     expect(message).toBe('민준 님에게 보낸 초대를 취소했어요.');
+  });
+
+  it('서버에 남은 초대가 없으면 기록만 지운다', async () => {
+    vi.mocked(cancelInvitation).mockRejectedValueOnce(new NotFoundError());
+
+    await expect(cancelMemberInvite('paper00001', '12', '민준')).resolves.toBe(
+      '민준 님에게 보낸 초대를 취소했어요.',
+    );
+    expect(cancelInvite).toHaveBeenCalledWith('paper00001', '12');
+  });
+
+  it('서버 초대 취소가 실패하면 기록을 지우지 않는다', async () => {
+    vi.mocked(cancelInvitation).mockRejectedValueOnce(new Error('실패'));
+
+    await expect(cancelMemberInvite('paper00001', '12', '민준')).rejects.toThrow('실패');
+    expect(cancelInvite).not.toHaveBeenCalled();
   });
 
   it('롤링 페이퍼에서 나가면 목록에서 해당 롤링 페이퍼를 뺀다', async () => {

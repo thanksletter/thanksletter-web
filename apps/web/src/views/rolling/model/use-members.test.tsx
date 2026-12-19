@@ -89,7 +89,7 @@ describe('useMembers', () => {
 
   it('보낸 초대 확인 창에서 취소하면 초대를 취소한다', async () => {
     vi.mocked(inviteMember).mockResolvedValue('보냈어요');
-    vi.mocked(cancelMemberInvite).mockReturnValue('취소했어요');
+    vi.mocked(cancelMemberInvite).mockResolvedValue('취소했어요');
     const { result, deps } = setup();
 
     act(() => result.current.invite('12'));
@@ -97,16 +97,26 @@ describe('useMembers', () => {
     act(() => result.current.cancelSentInvite());
 
     expect(cancelMemberInvite).toHaveBeenCalledWith('paper00001', '12', '친구12');
-    expect(deps.notify).toHaveBeenCalledWith('취소했어요');
+    await waitFor(() => expect(deps.notify).toHaveBeenCalledWith('취소했어요'));
     expect(result.current.invitedName).toBeNull();
   });
 
   it('목록에서 초대를 취소하면 해당 친구의 초대를 취소한다', () => {
+    vi.mocked(cancelMemberInvite).mockResolvedValue('취소했어요');
     const { result } = setup();
 
     act(() => result.current.cancelInvite('13'));
 
     expect(cancelMemberInvite).toHaveBeenCalledWith('paper00001', '13', '친구13');
+  });
+
+  it('초대 취소가 실패하면 서버 오류 문구를 알린다', async () => {
+    vi.mocked(cancelMemberInvite).mockRejectedValue(new Error('취소 실패'));
+    const { result, deps } = setup();
+
+    act(() => result.current.cancelInvite('13'));
+
+    await waitFor(() => expect(deps.notify).toHaveBeenCalled());
   });
 
   it('내보내기를 확인하면 서버에 요청하고 화면을 새로 고친다', async () => {

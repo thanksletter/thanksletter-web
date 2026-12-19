@@ -30,6 +30,7 @@ export {
 } from './api/paper-queries';
 export {
   answerInvite,
+  cancelInvitation,
   createGroupPaper,
   createPersonalPaper,
   createPostIt,

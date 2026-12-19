@@ -76,15 +76,15 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     setConfirm({ kind: 'invited', groupId: group.id, id, name });
   }
 
-  function cancelInvite(groupId: string, id: string) {
-    notify(cancelMemberInvite(groupId, id, nameOf(id)));
+  async function cancelInvite(groupId: string, id: string) {
+    await run(() => cancelMemberInvite(groupId, id, nameOf(id)));
     rerender();
   }
 
   function cancelSentInvite() {
     const target = confirm;
     setConfirm(null);
-    if (target?.kind === 'invited') cancelInvite(target.groupId, target.id);
+    if (target?.kind === 'invited') void cancelInvite(target.groupId, target.id);
   }
 
   async function leave() {
@@ -107,7 +107,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     kick,
     invite: (id: string) => void invite(id),
     cancelInvite: (id: string) => {
-      if (group) cancelInvite(group.id, id);
+      if (group) void cancelInvite(group.id, id);
     },
     leave: () => void leave(),
     openManage,
