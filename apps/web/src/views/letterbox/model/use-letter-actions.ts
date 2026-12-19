@@ -46,7 +46,6 @@ export function useLetterActions({
   const { reported, openDialog, dialogs } = useLetterDialogs({
     dialog,
     setDialog,
-    setAlert,
     received,
     closeMenu,
     info,

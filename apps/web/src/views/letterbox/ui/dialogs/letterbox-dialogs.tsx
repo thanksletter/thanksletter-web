@@ -15,6 +15,7 @@ export function LetterboxDialogs() {
       onConfirm={dialogs.confirmReport}
       detail={{ value: dialogs.reportDetail, onChange: dialogs.setReportDetail }}
       submitting={dialogs.reporting}
+      error={dialogs.reportError}
       dataName="report"
     />
   );

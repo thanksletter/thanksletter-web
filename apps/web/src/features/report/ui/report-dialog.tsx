@@ -19,6 +19,7 @@ type ReportDialogProps = {
   dataName?: string;
   detail?: { value: string; onChange: (value: string) => void };
   submitting?: boolean;
+  error?: string;
 };
 
 export function ReportDialog({
@@ -33,10 +34,19 @@ export function ReportDialog({
   dataName,
   detail,
   submitting = false,
+  error = '',
 }: ReportDialogProps) {
   const etcDetail = reason === 'etc' ? detail : undefined;
   return (
-    <Layer open={open} onClose={onClose} data-name={dataName} aria-labelledby={titleId}>
+    <Layer
+      open={open}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (submitting) event.preventDefault();
+      }}
+      data-name={dataName}
+      aria-labelledby={titleId}
+    >
       <Sheet panel>
         <h2 className={ui.sheetTitle} id={titleId}>
           {title}
@@ -72,6 +82,9 @@ export function ReportDialog({
             </p>
           </div>
         )}
+        <p className={ui.fieldError} role="alert" hidden={error === ''}>
+          {error}
+        </p>
         <ConfirmDock
           confirmLabel="신고"
           variant="danger"

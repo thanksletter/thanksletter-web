@@ -5,22 +5,13 @@ export {
   isMine,
   isSentLetter,
   keepReceived,
+  markDraftSynced,
   preview,
   readDraft,
   readLetter,
   saveDraft,
 } from './api/demo-letters';
-export {
-  closeLink,
-  isClosed,
-  markOpened,
-  OUTBOX,
-  readAtOf,
-  reopenLink,
-  STATUS,
-  type StatusBadge,
-  statusOf,
-} from './api/demo-outbox';
+export { isClosed, markOpened, OUTBOX, STATUS, type StatusBadge } from './api/demo-outbox';
 export {
   deleteTrashNotes,
   emptyTrashNotes,
