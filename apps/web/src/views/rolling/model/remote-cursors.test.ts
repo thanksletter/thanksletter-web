@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   applyCursorMessage,
+  asksHello,
   CURSOR_STALE_MS,
   NO_CURSORS,
   pruneCursors,
@@ -62,6 +63,29 @@ describe('applyCursorMessage', () => {
     expect(cursors.get(3)).toMatchObject({ x: 5, y: 6, seenAt: NOW + 1 });
   });
 
+  it('접속 알림에 위치가 있으면 그 위치로, 위치 없음이면 커서를 숨긴다', () => {
+    const moved = applyCursorMessage(
+      NO_CURSORS,
+      from(3, { type: 'cursor', x: 5, y: 6, ...SEOYEON }),
+      NOW,
+    );
+
+    const shifted = applyCursorMessage(
+      moved,
+      from(3, { type: 'hello', x: 8, y: 9, ...SEOYEON }),
+      NOW + 1,
+    );
+    const hidden = applyCursorMessage(
+      shifted,
+      from(3, { type: 'hello', x: null, y: null, ...SEOYEON }),
+      NOW + 2,
+    );
+
+    expect(shifted.get(3)).toMatchObject({ x: 8, y: 9 });
+    expect(hidden.get(3)).toMatchObject({ x: null, y: null, seenAt: NOW + 2 });
+    expect(visibleCursors(hidden)).toEqual([]);
+  });
+
   it('도화지를 벗어나면 커서만 숨기고 보는 중으로 남긴다', () => {
     const moved = applyCursorMessage(
       NO_CURSORS,
@@ -110,5 +134,14 @@ describe('pruneCursors', () => {
 
   it('지울 멤버가 없으면 같은 목록을 응답한다', () => {
     expect(pruneCursors(cursors, NOW + 1)).toBe(cursors);
+  });
+});
+
+describe('asksHello', () => {
+  it('새로 접속한 멤버의 접속 알림만 응답을 요청한 것으로 본다', () => {
+    expect(asksHello(from(3, { type: 'hello', ask: true, ...SEOYEON }))).toBe(true);
+    expect(asksHello(from(3, { type: 'hello', ask: false, ...SEOYEON }))).toBe(false);
+    expect(asksHello(from(3, { type: 'hello', ...SEOYEON }))).toBe(false);
+    expect(asksHello(from(3, { type: 'cursor', x: 1, y: 2, ask: true, ...SEOYEON }))).toBe(false);
   });
 });

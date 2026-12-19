@@ -1,0 +1,69 @@
+import { QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { RemoteCursor } from './remote-cursors';
+
+type PaperMember = { userSeq: number; nickname: string; owner: boolean };
+import { usePaperPresence } from './use-paper-presence';
+
+const fetchMembers = vi.hoisted(() => vi.fn<(paperId: string) => Promise<PaperMember[]>>());
+
+vi.mock('@/entities/rolling-paper', () => ({
+  paperMembersQuery: (paperId: string) =>
+    queryOptions({ queryKey: ['members', paperId], queryFn: () => fetchMembers(paperId) }),
+}));
+
+vi.mock('@/entities/user', () => ({ readUserSeq: () => 1 }));
+
+const OWNER = { userSeq: 1, nickname: '민준', owner: true };
+const NEWCOMER = { userSeq: 9, nickname: '준호', owner: false };
+
+const cursorOf = (userSeq: number): RemoteCursor => ({
+  userSeq,
+  name: '준호',
+  shape: 'arrow',
+  tone: 3,
+  x: null,
+  y: null,
+  seenAt: 0,
+});
+
+function setup(cursors: Map<number, RemoteCursor>) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  const deps = {
+    state: {
+      access: { group: { id: 'rp1', owner: '1', members: [] } },
+      stored: { paperId: 'rp1' },
+      userName: '민준',
+    },
+    paperCursors: { cursors, style: { shape: 'arrow', tone: 1 }, live: true },
+  } as unknown as Parameters<typeof usePaperPresence>[0];
+  return renderHook(() => usePaperPresence(deps), { wrapper });
+}
+
+describe('usePaperPresence', () => {
+  it('멤버 목록에 없는 사람이 접속하면 멤버 목록을 한 번 다시 조회한다', async () => {
+    fetchMembers.mockResolvedValueOnce([OWNER]).mockResolvedValue([OWNER, NEWCOMER]);
+
+    const { result } = setup(new Map([[9, cursorOf(9)]]));
+
+    await waitFor(() => expect(result.current?.members).toHaveLength(2));
+    await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(2));
+    expect(result.current?.members.map((member) => member.name)).toEqual(['민준', '준호']);
+  });
+
+  it('다시 조회해도 목록에 없으면 더 조회하지 않는다', async () => {
+    fetchMembers.mockReset().mockResolvedValue([OWNER]);
+
+    setup(new Map([[9, cursorOf(9)]]));
+
+    await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fetchMembers).toHaveBeenCalledTimes(2);
+  });
+});

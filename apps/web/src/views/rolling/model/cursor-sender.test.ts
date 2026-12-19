@@ -78,15 +78,26 @@ describe('CursorSender', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('접속을 알릴 때 이름, 모양, 색을 보낸다', () => {
+  it('접속을 알릴 때 이름, 모양, 색과 위치 없음을 보낸다', () => {
     const send = vi.fn();
 
-    new CursorSender(send, identity).hello();
+    new CursorSender(send, identity).hello(true);
 
-    expect(send).toHaveBeenCalledWith({ type: 'hello', ...ME });
+    expect(send).toHaveBeenCalledWith({ type: 'hello', ask: true, x: null, y: null, ...ME });
   });
 
-  it('모양이나 색을 바꾸면 접속 알림과 마지막 위치를 다시 보낸다', () => {
+  it('도화지를 벗어난 뒤 접속을 알리면 위치 없음을 보낸다', () => {
+    const send = vi.fn();
+    const sender = new CursorSender(send, identity);
+    sender.move({ x: 4, y: 5 });
+    sender.leave();
+
+    sender.hello();
+
+    expect(send).toHaveBeenLastCalledWith({ type: 'hello', ask: false, x: null, y: null, ...ME });
+  });
+
+  it('모양이나 색을 바꾸면 마지막 위치와 함께 접속을 다시 알린다', () => {
     const send = vi.fn();
     let current: { name: string; shape: 'star' | 'heart'; tone: number } = { ...ME };
     const sender = new CursorSender(send, () => current);
@@ -95,11 +106,10 @@ describe('CursorSender', () => {
     current = { ...ME, shape: 'heart', tone: 7 };
     sender.restyle();
 
-    expect(send).toHaveBeenNthCalledWith(2, { type: 'hello', ...current });
-    expect(send).toHaveBeenNthCalledWith(3, { type: 'cursor', x: 4, y: 5, ...current });
+    expect(send).toHaveBeenNthCalledWith(2, { type: 'hello', ask: false, x: 4, y: 5, ...current });
   });
 
-  it('위치를 보낸 적이 없으면 모양을 바꿔도 접속 알림만 보낸다', () => {
+  it('모양을 바꾸면 접속 알림 하나만 보낸다', () => {
     const send = vi.fn();
 
     new CursorSender(send, identity).restyle();
