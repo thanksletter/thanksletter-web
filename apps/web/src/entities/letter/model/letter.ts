@@ -16,6 +16,7 @@ export type Letter = {
   short?: string;
   sign?: string;
   photos?: string[];
+  fresh?: boolean;
   status?: SentStatus;
   readAt?: string;
   sentAt?: number;
