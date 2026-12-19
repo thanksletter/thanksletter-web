@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readFriends } from '@/entities/friend';
-import { sentInvites } from '@/entities/rolling-paper';
+import { type PaperMemberResponse, sentInvites } from '@/entities/rolling-paper';
 import {
   cancelMemberInvite,
   inviteMember,
@@ -15,7 +15,16 @@ import {
 import { useMembers } from './use-members';
 
 vi.mock('@/entities/friend', () => ({ readFriends: vi.fn() }));
-vi.mock('@/entities/rolling-paper', () => ({ sentInvites: vi.fn() }));
+const fetchMembers = vi.fn<(paperId: string) => Promise<PaperMemberResponse[] | null>>();
+
+vi.mock('@/entities/rolling-paper', () => ({
+  sentInvites: vi.fn(),
+  paperMembersQuery: (paperId: string) => ({
+    queryKey: ['paper-members', paperId],
+    queryFn: () => fetchMembers(paperId),
+  }),
+}));
+vi.mock('@/entities/user', () => ({ readUserSeq: () => 1 }));
 vi.mock('@/features/manage-paper-members', () => ({
   cancelMemberInvite: vi.fn(),
   inviteMember: vi.fn(),
@@ -58,6 +67,41 @@ describe('useMembers', () => {
       ],
     } as ReturnType<typeof readFriends>);
     vi.mocked(sentInvites).mockReturnValue(['13']);
+    fetchMembers.mockResolvedValue(null);
+  });
+
+  it('서버 멤버 목록으로 멤버를 보여 주고 이미 참여한 친구는 초대 목록에서 뺀다', async () => {
+    fetchMembers.mockResolvedValue([
+      { userSeq: 1, nickname: '나', owner: true },
+      { userSeq: 11, nickname: '가람', owner: false },
+      { userSeq: 13, nickname: '다온', owner: false },
+    ]);
+    const { result } = setup();
+
+    await waitFor(() => expect(result.current.roster).toHaveLength(3));
+    expect(result.current.roster).toEqual([
+      { id: 'mine', name: '나', owner: true },
+      { id: '11', name: '가람', owner: false },
+      { id: '13', name: '다온', owner: false },
+    ]);
+    expect(result.current.invitable.map((friend) => friend.id)).toEqual(['12']);
+    expect(result.current.pending).toEqual([]);
+  });
+
+  it('내보내면 서버 멤버 목록을 다시 조회한다', async () => {
+    fetchMembers.mockResolvedValue([
+      { userSeq: 1, nickname: '나', owner: true },
+      { userSeq: 11, nickname: '가람', owner: false },
+    ]);
+    vi.mocked(kickMember).mockResolvedValue('내보냈어요');
+    const { result } = setup();
+    await waitFor(() => expect(result.current.roster[1]?.name).toBe('가람'));
+
+    act(() => result.current.kick('11'));
+    expect(result.current.kickName).toBe('가람');
+    act(() => result.current.confirmKick());
+
+    await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(2));
   });
 
   it('멤버가 아닌 친구를 보낸 초대 먼저 정렬해 초대 목록으로 보여 준다', () => {
