@@ -28,20 +28,20 @@ export function ProfileMore({ friend }: ProfileMoreProps) {
       </button>
       <span className={styles.peopleProfileMoreMenu} hidden={!menu.moreOpen}>
         <button
-          className={styles.peopleProfileDanger}
-          type="button"
-          role="menuitem"
-          onClick={onUnfriend}
-        >
-          친구 해제
-        </button>
-        <button
           className={styles.peopleProfileItem}
           type="button"
           role="menuitem"
           onClick={() => onEditMemo(friend)}
         >
           설명 수정
+        </button>
+        <button
+          className={styles.peopleProfileDanger}
+          type="button"
+          role="menuitem"
+          onClick={onUnfriend}
+        >
+          친구 해제
         </button>
       </span>
     </span>
