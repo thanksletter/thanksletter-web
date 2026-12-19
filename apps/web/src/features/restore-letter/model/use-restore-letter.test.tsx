@@ -14,7 +14,10 @@ vi.mock('@thanksletter/api', () => ({ readErrorMessage: (error: Error) => error.
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => toast }));
 vi.mock('@/entities/user', () => ({ readUserId: () => 'user' }));
 vi.mock('@/entities/letter', () => ({
-  noteBoxKey: (userId: string, box: string) => ['notes', userId, box],
+  noteKeys: {
+    box: (userId: string, box: string) => ['notes', userId, box],
+    draft: (userId: string) => ['notes', userId, 'draft'],
+  },
   noteSeqOf: Number,
   restoreTrashNotes: vi.fn(),
 }));

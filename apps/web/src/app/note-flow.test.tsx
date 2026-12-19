@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { DEFAULT_ERROR_MESSAGE } from '@thanksletter/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { draftQuery, handOffDraft, type NoteDraft, saveDraft } from '@/entities/letter';
 import { saveUser } from '@/entities/user';
 import { GUEST_NOTE_TEXT } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
@@ -92,10 +93,34 @@ let inbox: (typeof received)[];
 let trash: (typeof trashItem)[];
 const upload = vi.fn();
 
-function renderPage(page: React.ReactElement, path: string) {
+function renderPage(
+  page: React.ReactElement,
+  path: string,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   history.replaceState(null, '', path);
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
+}
+
+function deferredResponse() {
+  let resolve: (data: unknown) => void = () => undefined;
+  const promise = new Promise<{ code: number; message: string; data: unknown }>((done) => {
+    resolve = (data) => done({ code: 200, message: '', data });
+  });
+  return { resolve, request: { json: () => promise } };
+}
+
+function failDraftFetchOnce() {
+  const originalGet = mocks.get.getMockImplementation();
+  let failures = 0;
+  mocks.get.mockImplementation((path: string) => {
+    if (path === '/api/notes/draft' && failures++ === 0) throw new Error('offline');
+    return originalGet?.(path);
+  });
+}
+
+function draftFetchCount() {
+  return mocks.get.mock.calls.filter(([path]) => path === '/api/notes/draft').length;
 }
 
 function element(selector: string, parent: ParentNode = document) {
@@ -189,10 +214,88 @@ describe('웹 쪽지 흐름', () => {
     await writeBodyAndGoNext('본문');
 
     const failure = await screen.findByRole('alert');
+    expect(failure).toHaveTextContent(WRITE_TEXT.recipientsFailed);
     expect(screen.queryAllByRole('option')).toHaveLength(0);
-    fireEvent.click(lastButton(failure.parentElement ?? document));
+    fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.retry }));
 
     expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
+  });
+
+  it('친구 목록을 불러오는 동안 검색창은 쓸 수 있고 목록 자리에 스켈레톤을 보여 준다', async () => {
+    const friends = deferredResponse();
+    const originalGet = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path: string) =>
+      path === '/api/friends' ? friends.request : originalGet?.(path),
+    );
+    renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('본문');
+
+    expect(await screen.findByRole('status')).toHaveTextContent(WRITE_TEXT.recipientsLoading);
+    expect(screen.getByRole('searchbox')).toBeEnabled();
+    act(() => friends.resolve([friend]));
+
+    expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('임시 저장을 불러오는 동안 스켈레톤 상태를 보여 주고 불러오면 서버 본문을 보여 준다', async () => {
+    const pendingDraft = deferredResponse();
+    mocks.get.mockImplementation((path: string) =>
+      path === '/api/notes/draft' ? pendingDraft.request : undefined,
+    );
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByRole('status')).toHaveTextContent(WRITE_TEXT.draftLoading);
+    expect(screen.queryByLabelText(/고마웠나요/)).toBeNull();
+    act(() => pendingDraft.resolve(serverDraft));
+
+    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('임시 저장 조회가 실패해도 이 기기에 저장된 임시 저장이 있으면 그 본문으로 연다', async () => {
+    saveDraft({ recipient: null, body: '이 기기에 저장한 본문' });
+    failDraftFetchOnce();
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByDisplayValue('이 기기에 저장한 본문')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('임시 저장 조회가 실패하고 이 기기에 저장된 임시 저장도 없으면 다시 시도로 불러온다', async () => {
+    draft = serverDraft;
+    failDraftFetchOnce();
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(WRITE_TEXT.draftFailed);
+    fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.retry }));
+
+    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+  });
+
+  it('다른 화면에서 넘겨받은 임시 저장이면 서버 임시 저장을 조회하지 않는다', async () => {
+    handOffDraft({ recipient: null, body: '넘겨받은 본문' });
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByDisplayValue('넘겨받은 본문')).toBeVisible();
+    expect(draftFetchCount()).toBe(0);
+  });
+
+  it('편지함이 캐시해 둔 예전 임시 저장 대신 이번에 조회한 임시 저장을 쓴다', async () => {
+    draft = serverDraft;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const cached: NoteDraft = {
+      draftId: 'old-draft',
+      recipient: null,
+      body: '예전 본문',
+      removeOn: '',
+    };
+    client.setQueryData(draftQuery('3').queryKey, cached);
+    renderPage(<WritePage />, routes.write, client);
+
+    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+    expect(screen.queryByDisplayValue('예전 본문')).toBeNull();
+    expect(draftFetchCount()).toBe(1);
   });
 
   it('서버에서 선택한 친구의 사용자 번호로 쪽지를 보낸다', async () => {
