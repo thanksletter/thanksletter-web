@@ -19,6 +19,10 @@ export function CursorPicker() {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      if (document.querySelector('dialog[open]')) {
+        setOpen(false);
+        return;
+      }
       event.stopPropagation();
       setOpen(false);
       buttonRef.current?.focus();

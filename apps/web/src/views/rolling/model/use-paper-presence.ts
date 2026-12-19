@@ -25,7 +25,11 @@ export function usePaperPresence({ state, paperCursors }: PresenceDeps) {
           .join();
 
   useEffect(() => {
-    if (unlisted === '' || refreshedFor.current === unlisted) return;
+    if (unlisted === '') {
+      refreshedFor.current = '';
+      return;
+    }
+    if (refreshedFor.current === unlisted) return;
     refreshedFor.current = unlisted;
     void queryClient.invalidateQueries({ queryKey: paperMembersQuery(paperId).queryKey });
   }, [unlisted, paperId, queryClient]);
