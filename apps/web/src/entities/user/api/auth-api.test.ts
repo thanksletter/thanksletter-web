@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '@/shared/api/api-client';
 
 import { REQUIRED_TERMS_CODES } from '../model/terms';
-import { agreeTerms, cancelSignUp } from './auth-api';
+import { agreeTerms, cancelSignUp, updateNickname } from './auth-api';
 
 vi.mock('@/shared/api/api-client', () => ({
-  http: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
+  http: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 
 describe('auth-api', () => {
@@ -20,6 +20,14 @@ describe('auth-api', () => {
 
     expect(http.post).toHaveBeenCalledWith('/api/users/me/terms-agreements', {
       json: { termsCodes: ['SERVICE', 'PRIVACY'] },
+    });
+  });
+
+  it('이름 수정은 닉네임 변경을 요청한다.', async () => {
+    await updateNickname('가람');
+
+    expect(http.put).toHaveBeenCalledWith('/api/users/settings/nickname', {
+      json: { nickname: '가람' },
     });
   });
 

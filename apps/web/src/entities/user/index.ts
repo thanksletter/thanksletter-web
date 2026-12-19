@@ -4,6 +4,7 @@ export {
   fetchMe,
   logoutSession,
   requestLoginUrl,
+  updateNickname,
   withdrawUser,
 } from './api/auth-api';
 export { clearAll } from './api/demo-clear-all';
