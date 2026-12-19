@@ -1,5 +1,6 @@
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
+import { CursorPicker } from './cursor-picker';
 import { SettingsButton } from './settings-button';
 import { ShareButton } from './share-button';
 import { WideButton } from './wide-button';
@@ -10,6 +11,7 @@ export function PaperTools() {
   const { access } = state;
   return (
     <div className={styles.paperTools}>
+      <CursorPicker />
       <WideButton wide={wide} onClick={toggleWide} />
       <ShareButton
         hidden={shown && !access.mine && !access.group}

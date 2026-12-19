@@ -37,6 +37,8 @@ export type PaperDetailResponse = {
   postIts: PostItResponse[];
 };
 
+export type PaperMemberResponse = { userSeq: number; nickname: string; owner: boolean };
+
 export type ShareLinkResponse = { shareToken: string; shortUrl: string };
 
 export type SharePreviewResponse = {

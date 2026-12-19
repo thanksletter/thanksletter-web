@@ -2,6 +2,7 @@ export type CursorMessage = { userSeq: number; payload: unknown };
 
 type CursorChannelHandlers = {
   onMessage: (message: CursorMessage) => void;
+  onOpen: () => void;
   onReconnect: () => void;
 };
 
@@ -66,6 +67,7 @@ export class CursorChannel {
     const socket = this.create(this.url);
     this.socket = socket;
     socket.addEventListener('open', () => {
+      this.handlers.onOpen();
       if (this.attempt > 0) this.handlers.onReconnect();
       this.attempt = 0;
     });

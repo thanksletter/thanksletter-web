@@ -2,28 +2,28 @@ import { classNames as cx } from '@thanksletter/utils';
 
 import type { RollingGroup } from '@/entities/rolling-paper';
 
-import { personOf } from '../../model/people';
+import type { Presence } from '../../model/paper-presence';
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
 import { MembersMenuRow } from './members-menu-row';
 
-type MembersMenuProps = { group: RollingGroup };
+type MembersMenuProps = { group: RollingGroup; presence: Presence };
 
-export function MembersMenu({ group }: MembersMenuProps) {
-  const { menus, state, share, members } = useRollingContext();
+export function MembersMenu({ group, presence }: MembersMenuProps) {
+  const { menus, share, members, paperCursors } = useRollingContext();
   return (
     <div
       className={cx(styles.paperSwitchMenu, styles.paperMembersMenu)}
       role="menu"
       hidden={!menus.membersMenu}
     >
-      <div className={styles.paperSwitchList}>
-        {group.members.map((id) => (
-          <MembersMenuRow
-            key={id}
-            person={personOf(id, state.userName)}
-            maker={id === group.owner}
-          />
+      <p className={styles.paperMembersHead}>
+        멤버 {presence.members.length}명
+        {paperCursors.live ? ` · ${presence.viewing}명 보는 중` : ''}
+      </p>
+      <div className={cx(styles.paperSwitchList, styles.paperMembersList)}>
+        {presence.members.map((member) => (
+          <MembersMenuRow key={member.id} member={member} live={paperCursors.live} />
         ))}
       </div>
       <button

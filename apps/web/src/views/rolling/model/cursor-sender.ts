@@ -1,7 +1,14 @@
+import type { CursorStyle } from './cursor-style';
+
 export type CursorPoint = { x: number; y: number };
 
+export type CursorIdentity = CursorStyle & { name: string };
+
 export type CursorPayload =
-  { type: 'cursor'; x: number; y: number; name: string } | { type: 'leave' };
+  | (CursorIdentity & { type: 'hello' })
+  | (CursorIdentity & { type: 'cursor'; x: number; y: number })
+  | { type: 'leave' }
+  | { type: 'bye' };
 
 export const CURSOR_SEND_INTERVAL = 100;
 
@@ -15,8 +22,17 @@ export class CursorSender {
 
   constructor(
     private readonly send: (payload: CursorPayload) => void,
-    private readonly name: string,
+    private readonly identity: () => CursorIdentity,
   ) {}
+
+  hello() {
+    this.send({ type: 'hello', ...this.identity() });
+  }
+
+  restyle() {
+    this.hello();
+    if (this.sent !== null) this.send({ type: 'cursor', ...this.sent, ...this.identity() });
+  }
 
   move(point: CursorPoint) {
     this.pending = { x: Math.round(point.x), y: Math.round(point.y) };
@@ -29,6 +45,13 @@ export class CursorSender {
     if (this.sent === null) return;
     this.sent = null;
     this.send({ type: 'leave' });
+  }
+
+  bye() {
+    this.stop();
+    this.pending = null;
+    this.sent = null;
+    this.send({ type: 'bye' });
   }
 
   stop() {
@@ -44,7 +67,7 @@ export class CursorSender {
       return;
     }
     this.sent = point;
-    this.send({ type: 'cursor', ...point, name: this.name });
+    this.send({ type: 'cursor', ...point, ...this.identity() });
     this.timer = setTimeout(() => this.flush(), CURSOR_SEND_INTERVAL);
   }
 }

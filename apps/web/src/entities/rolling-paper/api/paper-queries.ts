@@ -5,6 +5,7 @@ import { linkTokenOf, MINE, type StoredPaper, toStoredPaper } from '../model/sto
 import {
   fetchPaper,
   fetchPaperList,
+  fetchPaperMembers,
   fetchReceivedInvites,
   fetchSharedPaper,
 } from './rolling-paper-api';
@@ -16,6 +17,7 @@ export const paperKeys = {
   list: () => [...paperKeys.all, 'list'] as const,
   detail: (key: string) => [...paperKeys.all, 'detail', key] as const,
   invites: () => [...paperKeys.all, 'invites'] as const,
+  members: (paperId: string) => [...paperKeys.all, 'members', paperId] as const,
 };
 
 async function fetchPapers(only?: 'PERSONAL') {
@@ -35,6 +37,13 @@ async function fetchStoredPaper(key: string) {
 
 export const paperListQuery = () =>
   queryOptions({ queryKey: paperKeys.list(), queryFn: () => fetchPapers() });
+
+export const paperMembersQuery = (paperId: string) =>
+  queryOptions({
+    queryKey: paperKeys.members(paperId),
+    queryFn: () => fetchPaperMembers(paperId),
+    retry: false,
+  });
 
 export const inviteListQuery = () =>
   queryOptions({ queryKey: paperKeys.invites(), queryFn: fetchReceivedInvites });
