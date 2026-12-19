@@ -1,19 +1,45 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 
-import { restoreLetter, trashLetter } from '@/entities/letter';
+import {
+  noteSeqOf,
+  receivedQuery,
+  removeReceivedNotes,
+  restoreTrashNotes,
+} from '@/entities/letter';
+import { readUserId } from '@/entities/user';
 
 export function useMoveToTrash(onChange: () => void) {
   const toast = useToast();
-  return (code: string, onMoved?: () => void) => {
-    trashLetter(code);
+  const client = useQueryClient();
+  const refreshReceived = () =>
+    client.invalidateQueries({ queryKey: receivedQuery(readUserId()).queryKey });
+
+  const undo = async (code: string) => {
+    try {
+      await restoreTrashNotes([noteSeqOf(code)]);
+    } catch (error) {
+      toast.show(readErrorMessage(error));
+      return;
+    }
+    await refreshReceived();
+    onChange();
+    toast.show('편지를 편지함으로 되돌렸어요.');
+  };
+
+  return async (code: string, onMoved?: () => void) => {
+    try {
+      await removeReceivedNotes([noteSeqOf(code)]);
+    } catch (error) {
+      toast.show(readErrorMessage(error));
+      return;
+    }
+    await refreshReceived();
     onChange();
     onMoved?.();
-    toast.show('편지를 휴지통으로 옮겼어요.', '되돌리기', () => {
-      restoreLetter(code);
-      onChange();
-      toast.show('편지를 편지함으로 되돌렸어요.');
-    });
+    toast.show('편지를 휴지통으로 옮겼어요.', '되돌리기', () => void undo(code));
   };
 }
