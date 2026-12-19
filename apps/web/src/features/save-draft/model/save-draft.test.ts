@@ -47,6 +47,30 @@ describe('autosaveDraft', () => {
     expect(markDraftSynced).not.toHaveBeenCalled();
   });
 
+  it('앞선 저장이 끝나기 전에 여러 번 저장하면 마지막 내용만 서버에 보낸다', async () => {
+    let finish: () => void = () => undefined;
+    vi.mocked(saveNoteDraft).mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const first = autosaveDraft({ ...draft, body: '첫째' });
+    await Promise.resolve();
+    const second = autosaveDraft({ ...draft, body: '둘째' });
+    const third = autosaveDraft({ ...draft, body: '셋째' });
+
+    finish();
+
+    await expect(first).resolves.toBe('saved');
+    await expect(second).resolves.toBe('saving');
+    await expect(third).resolves.toBe('saved');
+    expect(vi.mocked(saveNoteDraft).mock.calls.map(([saved]) => saved.body)).toEqual([
+      '첫째',
+      '셋째',
+    ]);
+  });
+
   it('임시 저장 번호가 없으면 서버에 저장하지 않는다', async () => {
     await expect(autosaveDraft({ recipient: null, body: 'body' })).resolves.toBe('saved');
 

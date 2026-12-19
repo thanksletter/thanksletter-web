@@ -70,8 +70,8 @@ describe('쪽지 작성 화면 새로고침 복원', () => {
     vi.mocked(saveNoteDraft).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
     const savingA = autosaveDraft({ ...draft, body: '본문 A' });
-    const savingB = autosaveDraft({ ...draft, body: '본문 B' });
     await Promise.resolve();
+    const savingB = autosaveDraft({ ...draft, body: '본문 B' });
     expect(saveNoteDraft).toHaveBeenCalledTimes(1);
 
     first.resolve();
