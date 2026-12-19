@@ -1,19 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 
+import { trashEntry, trashQuery } from '@/entities/letter';
+import { readUserId } from '@/entities/user';
 import { useRestoreLetter } from '@/features/restore-letter';
 import { usePurge } from '@/features/trash-letter';
 
-import { collectTrash } from './trash';
-
 export function useTrash() {
-  const [version, setVersion] = useState(0);
-  const items = useMemo(() => (version >= 0 ? collectTrash() : []), [version]);
-  const refresh = () => setVersion((value) => value + 1);
-  const { openPurge, purge } = usePurge(items.length, refresh);
+  const pages = useSuspenseInfiniteQuery(trashQuery(readUserId()));
+  const items = pages.data.pages.flat().map((note) => trashEntry(note));
+  const { openPurge, purge } = usePurge(items.length);
+  const restore = useRestoreLetter();
 
-  const restore = useRestoreLetter(refresh);
-
-  return { items, restore, openPurge, purge };
+  return { items, pages, restore, openPurge, purge };
 }

@@ -2,7 +2,6 @@ import { readJSON, writeJSON } from '@/shared/lib/store';
 
 import { type Draft, type Letter, type LetterPerson } from '../model/letter';
 import { OUTBOX } from './demo-outbox';
-import { removedCodes } from './demo-trash';
 
 const DRAFT_KEY = 'thanksletter.demo.draft';
 const SENT_KEY = 'thanksletter.demo.sent';
@@ -54,8 +53,7 @@ export function collectReceived(readMyId: () => string): Letter[] {
     .map(readLetter)
     .filter((letter): letter is Letter => letter !== null)
     .map((letter) => ({ ...letter, short: '오늘' }));
-  const removed = removedCodes();
-  return kept.filter((letter) => isMine(letter.to, readMyId) && !removed.has(letter.code));
+  return kept.filter((letter) => isMine(letter.to, readMyId));
 }
 
 export function preview(body: string) {
