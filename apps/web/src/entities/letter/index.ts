@@ -12,7 +12,6 @@ export {
 } from './api/demo-letters';
 export {
   closeLink,
-  DEMO_DRAFT,
   isClosed,
   markOpened,
   OUTBOX,
@@ -29,6 +28,13 @@ export {
   removeReceivedNotes,
   restoreTrashNotes,
 } from './api/note-commands';
+export {
+  clearNoteDraft,
+  draftQuery,
+  newDraftId,
+  type NoteDraft,
+  saveNoteDraft,
+} from './api/note-draft';
 export { noteBoxKey } from './api/note-paging';
 export {
   RECIPIENT_ERROR,

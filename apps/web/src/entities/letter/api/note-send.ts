@@ -28,9 +28,13 @@ export function dataUrlToBlob(url: string) {
   return new Blob([bytes], { type });
 }
 
-export async function uploadNotePhotos(dataUrls: string[]) {
-  if (dataUrls.length === 0) return [];
-  const blobs = dataUrls.map(dataUrlToBlob);
+const photoIds = new Map<string, string>();
+
+export function rememberPhotoIds(photos: { fileId: string; url: string }[]) {
+  photos.forEach((photo) => photoIds.set(photo.url, photo.fileId));
+}
+
+async function issueUploads(blobs: Blob[]) {
   const photos = blobs.map((blob) => ({ contentType: blob.type, fileSize: blob.size }));
   const uploads = readData(
     await http
@@ -49,6 +53,16 @@ export async function uploadNotePhotos(dataUrls: string[]) {
     }),
   );
   return uploads.map((upload) => upload.fileId);
+}
+
+export async function uploadNotePhotos(urls: string[]) {
+  const fresh = [...new Set(urls)].filter((url) => !photoIds.has(url));
+  if (fresh.some((url) => !url.startsWith('data:'))) throw new Error(UPLOAD_ERROR);
+  if (fresh.length > 0) {
+    const fileIds = await issueUploads(fresh.map(dataUrlToBlob));
+    fresh.forEach((url, index) => photoIds.set(url, fileIds[index] ?? ''));
+  }
+  return urls.map((url) => photoIds.get(url) ?? '');
 }
 
 export async function sendNote(input: SendNoteInput) {

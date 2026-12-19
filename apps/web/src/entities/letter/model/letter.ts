@@ -23,6 +23,7 @@ export type Letter = {
 };
 
 export type Draft = {
+  draftId?: string;
   recipient: LetterPerson | null;
   body?: string;
   sign?: string;

@@ -1,10 +1,30 @@
-import { clearDraft, type Draft, handOffDraft, readDraft, saveDraft } from '@/entities/letter';
+import {
+  clearDraft,
+  clearNoteDraft,
+  type Draft,
+  handOffDraft,
+  readDraft,
+  saveDraft,
+  saveNoteDraft,
+} from '@/entities/letter';
 
-export const autosaveDraft = (draft: Draft) => (saveDraft(draft) ? 'saved' : 'failed');
+export async function autosaveDraft(draft: Draft) {
+  saveDraft(draft);
+  if (!draft.draftId) return 'saved';
+  try {
+    await saveNoteDraft({ ...draft, draftId: draft.draftId });
+  } catch {
+    return 'failed';
+  }
+  return 'saved';
+}
 
 export const finishDraft = (draft: Draft) => saveDraft({ ...draft, done: true });
 
-export const discardDraft = () => clearDraft();
+export function discardDraft(draftId?: string) {
+  clearDraft();
+  if (draftId) void clearNoteDraft(draftId).catch(() => undefined);
+}
 
 export const continueDraft = (draft: Draft) => handOffDraft(draft);
 

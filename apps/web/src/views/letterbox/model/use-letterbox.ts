@@ -71,7 +71,9 @@ export function useLetterbox() {
     queryFn: ({ signal }) => fetchReceivedLetter(code, userName, signal),
     throwOnError: true,
   });
-  const current = code ? (detail.data ?? null) : findLetter(navigation.selection, data.sent);
+  const current = code
+    ? (detail.data ?? null)
+    : findLetter(navigation.selection, data.sent, data.drafts);
   const actions = useLetterActions({
     current,
     selection: navigation.selection,

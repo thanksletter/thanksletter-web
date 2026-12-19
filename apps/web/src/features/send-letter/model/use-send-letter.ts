@@ -18,6 +18,7 @@ type LetterInput = {
   to: LetterPerson;
   body: string;
   photos: string[];
+  draftId: string;
 };
 
 function errorTextOf(error: unknown) {
@@ -55,8 +56,12 @@ export function useSendLetter(initialOpen: boolean) {
         content: input.body,
         signature: input.sign,
         fileIds,
+        draftId: input.draftId,
       });
-      await client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'sent') });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'sent') }),
+        client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'draft') }),
+      ]);
       setSentLink(new URL(`${routes.letter}?code=${noteSeq}`, location.origin).href);
       setSentName(input.to.name);
       setConfirmOpen(false);

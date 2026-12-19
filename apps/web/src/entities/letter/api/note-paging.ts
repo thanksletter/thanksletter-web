@@ -13,7 +13,9 @@ export const DELETED_USER = '탈퇴한 사용자';
 
 export type NoteBox = 'received' | 'sent' | 'trash';
 
-export const noteBoxKey = (userId: string, box: NoteBox) => ['notes', userId, box];
+export type NoteKey = NoteBox | 'draft' | 'detail';
+
+export const noteBoxKey = (userId: string, box: NoteKey) => ['notes', userId, box];
 
 export const notePages = <T extends { noteSeq: number }>(userId: string, box: NoteBox) =>
   infiniteQueryOptions({

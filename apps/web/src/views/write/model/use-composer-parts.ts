@@ -19,7 +19,13 @@ export function useComposerParts(init: InitialState, chosen: Recipient | null, b
   const sign = useSign(init.sign, init.userName, markSaving);
   const sender = useSendLetter(init.confirm);
   const share = useShareLetter(sender.sentLink);
-  const draft = { recipient: chosen, body, sign: sign.sign, photos: photos.urls };
+  const draft = {
+    recipient: chosen,
+    body,
+    sign: sign.sign,
+    photos: photos.urls,
+    draftId: init.draftId,
+  };
   const autosave = useAutosave(draft);
 
   useLayoutEffect(() => {

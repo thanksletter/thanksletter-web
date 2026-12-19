@@ -22,6 +22,7 @@ const input = (uid: string) => ({
   to: { name: 'name', uid },
   body: 'body',
   photos: ['photo'],
+  draftId: 'draft-1',
 });
 
 function setup() {
@@ -50,6 +51,7 @@ describe('useSendLetter', () => {
       content: 'body',
       signature: 'sign',
       fileIds: ['file-1'],
+      draftId: 'draft-1',
     });
     expect(onSent).toHaveBeenCalled();
     expect(result.current.sentLink).toContain('31');
