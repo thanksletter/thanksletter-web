@@ -20,6 +20,7 @@ export {
   inviteListQuery,
   loadPaper,
   loadPapers,
+  noteMutationKey,
   paperListQuery,
   paperQuery,
   setPaper,

@@ -13,6 +13,7 @@ import { useNoteActions } from './use-note-actions';
 import { useNoteEditor } from './use-note-editor';
 import { useNotice } from './use-notice';
 import { usePaperCamera } from './use-paper-camera';
+import { usePaperCursors } from './use-paper-cursors';
 import { usePaperInvites } from './use-paper-invites';
 import { usePaperKeys } from './use-paper-keys';
 import { usePaperMenus } from './use-paper-menus';
@@ -40,6 +41,7 @@ export function useRolling() {
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions });
+  const paperCursors = usePaperCursors({ cameraApi, state });
 
   const fitNow = useEffectEvent(() => cameraApi.fit(state.notes));
   useLayoutEffect(() => {
@@ -63,6 +65,7 @@ export function useRolling() {
     invites,
     share,
     hub,
+    paperCursors,
     wide,
     toggleWide: () => {
       setWide((current) => !current);

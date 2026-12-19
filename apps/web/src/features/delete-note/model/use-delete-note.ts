@@ -7,6 +7,7 @@ import { useToast } from '@thanksletter/ui/toast';
 import {
   cachedPaper,
   deletePostIt,
+  noteMutationKey,
   restorePostIt,
   type RollingNote,
   setPaperNotes,
@@ -26,12 +27,14 @@ export function useDeleteNote() {
   const queryClient = useQueryClient();
 
   const remove = useMutation({
+    mutationKey: noteMutationKey,
     mutationFn: ({ note }: RemovedNote) => deletePostIt(note.id),
     onSuccess: (_data, { paperKey, note }) =>
       setPaperNotes(queryClient, paperKey, (notes) => notes.filter((item) => item.id !== note.id)),
   });
 
   const restore = useMutation({
+    mutationKey: noteMutationKey,
     mutationFn: ({ note }: RemovedNote) => restorePostIt(note.id),
     onSuccess: (_data, { paperKey, note, index }) =>
       setPaperNotes(queryClient, paperKey, (notes) => [

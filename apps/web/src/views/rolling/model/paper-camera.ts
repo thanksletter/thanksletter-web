@@ -44,7 +44,10 @@ export class PaperCamera {
 
   apply() {
     const { x, y, scale } = this.current;
-    if (this.sheet) this.sheet.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    if (this.sheet) {
+      this.sheet.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      this.sheet.style.setProperty('--paper-scale', String(scale));
+    }
     this.listeners.forEach((listener) => listener(this.view));
   }
 

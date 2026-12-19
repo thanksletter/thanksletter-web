@@ -9,6 +9,8 @@ import {
   fetchSharedPaper,
 } from './rolling-paper-api';
 
+export const noteMutationKey = ['rolling-paper-note'] as const;
+
 export const paperKeys = {
   all: ['rolling-papers'] as const,
   list: () => [...paperKeys.all, 'list'] as const,
