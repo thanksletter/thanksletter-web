@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import type { Letter } from '@/entities/letter';
 import { blockLetterSender } from '@/features/block-user';
-import { reportNote, useReport } from '@/features/report';
+import { isReportDetailValid, reportNote, useReport } from '@/features/report';
 import { useStopSharing } from '@/features/stop-sharing';
 
 import type { DialogName, DialogState } from './use-letter-actions';
@@ -21,6 +21,8 @@ type DialogDeps = DialogState & {
 export function useLetterDialogs(deps: DialogDeps) {
   const { dialog, setDialog, setAlert, received, sent, refresh, closeMenu, info } = deps;
   const report = useReport();
+  const [reportDetail, setReportDetail] = useState('');
+  const [reporting, setReporting] = useState(false);
   const sharing = useStopSharing();
   const [reported, setReported] = useState<string[]>([]);
 
@@ -39,21 +41,28 @@ export function useLetterDialogs(deps: DialogDeps) {
   };
 
   const confirmReport = async () => {
-    setDialog(null);
-    if (!received) return;
+    if (reporting || !received || !report.reason) return;
+    if (report.reason === 'etc' && !isReportDetailValid(reportDetail)) return;
+    setReporting(true);
     try {
-      await reportNote(received.code, report.reason);
+      await reportNote(received.code, report.reason, reportDetail);
     } catch (error) {
       setAlert({ text: readErrorMessage(error), kind: 'error' });
       return;
+    } finally {
+      setReporting(false);
     }
+    setDialog(null);
     setReported((codes) => [...codes, received.code]);
     info(report.submit());
   };
 
   const openDialog = (name: DialogName) => {
     closeMenu();
-    if (name === 'report') report.clear();
+    if (name === 'report') {
+      report.clear();
+      setReportDetail('');
+    }
     setDialog(name);
   };
 
@@ -66,7 +75,12 @@ export function useLetterDialogs(deps: DialogDeps) {
       blockName: received?.from.name ?? '',
       reason: report.reason,
       setReason: report.setReason,
-      close: () => setDialog(null),
+      reportDetail,
+      setReportDetail,
+      reporting,
+      close: () => {
+        if (!reporting) setDialog(null);
+      },
       confirmStop,
       confirmBlock,
       confirmReport: () => void confirmReport(),

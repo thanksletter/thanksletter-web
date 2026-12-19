@@ -1,6 +1,13 @@
 import { type NoteReportReason, noteSeqOf, reportReceivedNote } from '@/entities/letter';
 
-import { REPORT_REASONS } from './report-reasons';
+export const REPORT_DETAIL_LIMIT = 500;
+export const REPORT_DETAIL_ERROR = '신고 내용을 1자 이상 500자 이하로 입력해 주세요.';
+export const reportDetailLength = (detail: string) => [...detail.trim()].length;
+
+export function isReportDetailValid(detail: string) {
+  const length = reportDetailLength(detail);
+  return length > 0 && length <= REPORT_DETAIL_LIMIT;
+}
 
 const REASON_CODES: Record<string, NoteReportReason> = {
   spam: 'SPAM',
@@ -8,10 +15,13 @@ const REASON_CODES: Record<string, NoteReportReason> = {
   etc: 'ETC',
 };
 
-export async function reportNote(code: string, reason: string) {
+export async function reportNote(code: string, reason: string, detail = '') {
   const reasonCode = REASON_CODES[reason];
   if (!reasonCode) return;
-  const detail =
-    reasonCode === 'ETC' ? REPORT_REASONS.find((item) => item.value === reason)?.label : undefined;
-  await reportReceivedNote(noteSeqOf(code), reasonCode, detail);
+  if (reasonCode === 'ETC' && !isReportDetailValid(detail)) throw new Error(REPORT_DETAIL_ERROR);
+  await reportReceivedNote(
+    noteSeqOf(code),
+    reasonCode,
+    reasonCode === 'ETC' ? detail.trim() : undefined,
+  );
 }
