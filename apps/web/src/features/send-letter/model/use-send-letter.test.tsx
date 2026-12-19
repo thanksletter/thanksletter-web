@@ -54,7 +54,7 @@ describe('useSendLetter', () => {
       draftId: 'draft-1',
     });
     expect(onSent).toHaveBeenCalled();
-    expect(result.current.sentLink).toContain('31');
+    expect(result.current.sentName).toBe(input('4').to.name);
     expect(result.current.confirmOpen).toBe(false);
   });
 
