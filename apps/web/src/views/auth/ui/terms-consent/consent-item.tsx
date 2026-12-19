@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import styles from './consent-sheet.module.scss';
+import styles from './terms-consent.module.scss';
 
 type ConsentItemProps = { href: string; label: string };
 

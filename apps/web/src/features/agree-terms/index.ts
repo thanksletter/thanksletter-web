@@ -1,1 +1,1 @@
-export { agreeToTerms } from './model/agree-terms';
+export { useAgreeTerms } from './model/use-agree-terms';

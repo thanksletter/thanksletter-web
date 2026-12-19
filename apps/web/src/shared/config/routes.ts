@@ -2,6 +2,7 @@ export const routes = {
   home: '/',
   about: '/about',
   login: '/login',
+  loginTerms: '/login/terms',
   welcome: '/login/welcome',
   write: '/write',
   letterbox: '/letterbox',
@@ -17,3 +18,5 @@ export const routes = {
   terms: '/terms',
   privacy: '/privacy',
 } as const;
+
+export const SIGN_UP_REFERRER = 'signup';

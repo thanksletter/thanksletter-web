@@ -1,19 +1,8 @@
-.consentSheet {
-  padding-top: 28px;
-}
-
-.consentTitle {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--ink);
-}
-
 .consentList {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 24px;
+  gap: 12px;
+  margin-bottom: 8px;
   padding: 2px 0 2px 16px;
   border-left: 2px solid var(--line);
   list-style: none;
@@ -30,11 +19,6 @@
   flex: none;
   font-weight: 600;
   color: var(--blue);
-}
-
-.consentDock.dock {
-  gap: 4px;
-  margin-top: 32px;
 }
 
 .consentClose {
