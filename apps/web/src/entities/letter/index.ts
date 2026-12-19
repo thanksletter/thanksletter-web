@@ -43,7 +43,12 @@ export {
   UPLOAD_ERROR,
   uploadNotePhotos,
 } from './api/note-send';
-export { fetchReceivedLetter, receivedLetter, receivedQuery } from './api/received-notes';
+export {
+  fetchReceivedLetter,
+  receivedLetter,
+  receivedQuery,
+  receivedSeqsFrom,
+} from './api/received-notes';
 export { fetchSentLetter, sentLetter, sentQuery } from './api/sent-notes';
 export { type TrashEntry, trashEntry, trashQuery } from './api/trash-notes';
 export { saveLetterImage } from './lib/letter-image';

@@ -8,6 +8,7 @@ import { readUser, readUserId } from '@/entities/user';
 
 import { findLetter, matches, normalize } from './letterbox';
 import { buildReaderView, type ReaderAlert } from './reader-view';
+import { useItemMenu } from './use-item-menu';
 import { type DialogName, useLetterActions } from './use-letter-actions';
 import { useLetterboxData } from './use-letterbox-data';
 import { useLetterboxNavigation } from './use-letterbox-navigation';
@@ -90,6 +91,14 @@ export function useLetterbox() {
     setDialog,
     setAlert,
   });
+  const itemMenu = useItemMenu({
+    refresh,
+    closeDetailOf: (codes) => {
+      if (selection?.kind === 'received' && codes.includes(selection.code)) {
+        navigation.closeDetail();
+      }
+    },
+  });
   const view = buildReaderView({
     current,
     selection: navigation.selection,
@@ -108,6 +117,7 @@ export function useLetterbox() {
     view,
     reader: actions.reader,
     dialogs: actions.dialogs,
+    itemMenu,
   };
 }
 

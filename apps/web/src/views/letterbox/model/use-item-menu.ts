@@ -1,0 +1,124 @@
+'use client';
+
+import { useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
+import { useToast } from '@thanksletter/ui/toast';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+
+import { block, blockUser } from '@/entities/friend';
+import { type Letter, noteBoxKey, receivedSeqsFrom, removeReceivedNotes } from '@/entities/letter';
+import { readUserId } from '@/entities/user';
+import { markLetterRead } from '@/features/read-letter';
+import { useMoveToTrash } from '@/features/trash-letter';
+import { today } from '@/shared/lib/date';
+
+export type ItemAction = 'remove' | 'read' | 'block';
+
+export type ItemPending = { action: ItemAction; letter: Letter };
+
+type ItemMenuDeps = {
+  refresh: () => void;
+  closeDetailOf: (codes: string[]) => void;
+};
+
+export const UNREAD_NOT_READY = '안 읽음 처리는 아직 준비 중이에요.';
+
+export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
+  const toast = useToast();
+  const client = useQueryClient();
+  const moveToTrash = useMoveToTrash(refresh);
+  const [openCode, setOpenCode] = useState<string | null>(null);
+  const [pending, setPending] = useState<ItemPending | null>(null);
+  const [busy, setBusy] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  const onDocumentClick = useEffectEvent((event: globalThis.MouseEvent) => {
+    if (!wrapRef.current?.contains(event.target as Node)) setOpenCode(null);
+  });
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === 'Escape') setOpenCode(null);
+  });
+
+  useEffect(() => {
+    if (!openCode) return;
+    const click = (event: globalThis.MouseEvent) => onDocumentClick(event);
+    const keyDown = (event: KeyboardEvent) => onKeyDown(event);
+    document.addEventListener('click', click);
+    document.addEventListener('keydown', keyDown);
+    return () => {
+      document.removeEventListener('click', click);
+      document.removeEventListener('keydown', keyDown);
+    };
+  }, [openCode]);
+
+  const refreshBoxes = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'received') }),
+      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'trash') }),
+    ]);
+
+  const choose = (action: ItemAction | 'unread', letter: Letter) => {
+    setOpenCode(null);
+    if (action === 'unread') {
+      toast.show(UNREAD_NOT_READY);
+      return;
+    }
+    setPending({ action, letter });
+  };
+
+  const blockSender = async (letter: Letter, senderSeq: string) => {
+    await blockUser(senderSeq);
+    block({ id: senderSeq, name: letter.from.name, uid: senderSeq, date: today() });
+    const seqs = await receivedSeqsFrom(senderSeq);
+    if (seqs.length > 0) await removeReceivedNotes(seqs);
+    await refreshBoxes();
+    refresh();
+    closeDetailOf(seqs.map(String));
+    return seqs.length;
+  };
+
+  const run = async ({ action, letter }: ItemPending) => {
+    if (action === 'remove') {
+      await moveToTrash(letter.code, () => closeDetailOf([letter.code]));
+      return;
+    }
+    if (action === 'read') {
+      await markLetterRead(letter.code);
+      await refreshBoxes();
+      toast.show('편지를 읽음으로 표시했어요.');
+      return;
+    }
+    const senderSeq = letter.from.uid;
+    if (!senderSeq) return;
+    const moved = await blockSender(letter, senderSeq);
+    toast.show(`${letter.from.name} 님을 차단했어요. 편지 ${moved}통을 휴지통으로 옮겼어요.`);
+  };
+
+  const confirm = async () => {
+    if (!pending || busy) return;
+    setBusy(true);
+    try {
+      await run(pending);
+    } catch (error) {
+      toast.show(readErrorMessage(error));
+    } finally {
+      setBusy(false);
+      setPending(null);
+    }
+  };
+
+  return {
+    openCode,
+    wrapRef,
+    open: (code: string) => setOpenCode(code),
+    choose,
+    pending,
+    busy,
+    close: () => {
+      if (!busy) setPending(null);
+    },
+    confirm: () => void confirm(),
+  };
+}
+
+export type ItemMenu = ReturnType<typeof useItemMenu>;
