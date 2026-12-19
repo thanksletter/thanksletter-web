@@ -32,9 +32,7 @@ export function readInitialState(serverDraft?: Draft | null): InitialState {
   };
   const local = readDraft();
   const draft =
-    local && (local.handoff || (local.savedAt ?? 0) >= (serverDraft?.savedAt ?? 0))
-      ? local
-      : serverDraft;
+    local && (local.handoff || !local.synced || serverDraft === undefined) ? local : serverDraft;
   const confirming = new URLSearchParams(location.search).get('step') === 'confirm';
   if (!draft) return base;
   const chosen = draft.recipient?.name ? draft.recipient : null;

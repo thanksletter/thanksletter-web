@@ -8,27 +8,29 @@ import { isReportDetailValid, reportNote, useReport } from '@/features/report';
 
 import type { DialogName, DialogState } from './use-letter-actions';
 
-type DialogDeps = DialogState & {
+type DialogDeps = Omit<DialogState, 'setAlert'> & {
   received: Letter | null;
   closeMenu: () => void;
   info: (text: string) => void;
 };
 
 export function useLetterDialogs(deps: DialogDeps) {
-  const { dialog, setDialog, setAlert, received, closeMenu, info } = deps;
+  const { dialog, setDialog, received, closeMenu, info } = deps;
   const report = useReport();
   const [reportDetail, setReportDetail] = useState('');
   const [reporting, setReporting] = useState(false);
+  const [reportError, setReportError] = useState('');
   const [reported, setReported] = useState<string[]>([]);
 
   const confirmReport = async () => {
     if (reporting || !received || !report.reason) return;
     if (report.reason === 'etc' && !isReportDetailValid(reportDetail)) return;
     setReporting(true);
+    setReportError('');
     try {
       await reportNote(received.code, report.reason, reportDetail);
     } catch (error) {
-      setAlert({ text: readErrorMessage(error), kind: 'error' });
+      setReportError(readErrorMessage(error));
       return;
     } finally {
       setReporting(false);
@@ -43,6 +45,7 @@ export function useLetterDialogs(deps: DialogDeps) {
     if (name === 'report') {
       report.clear();
       setReportDetail('');
+      setReportError('');
     }
     setDialog(name);
   };
@@ -57,6 +60,7 @@ export function useLetterDialogs(deps: DialogDeps) {
       reportDetail,
       setReportDetail,
       reporting,
+      reportError,
       close: () => {
         if (!reporting) setDialog(null);
       },

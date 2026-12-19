@@ -6,20 +6,36 @@ import { OUTBOX } from './demo-outbox';
 
 const DRAFT_KEY = 'thanksletter.demo.draft';
 const RECEIVED_KEY = 'thanksletter.demo.received';
+const DRAFT_KEEP_MS = 90 * 24 * 60 * 60 * 1000;
 
 function draftKey() {
   const userSeq = readUserSeq();
   return userSeq === undefined ? null : `${DRAFT_KEY}.${userSeq}`;
 }
 
+const isExpired = (draft: Draft) => Date.now() - (draft.savedAt ?? 0) > DRAFT_KEEP_MS;
+
 export function readDraft() {
   const key = draftKey();
-  return key ? readJSON<Draft | null>(key, () => null) : null;
+  const draft = key ? readJSON<Draft | null>(key, () => null) : null;
+  if (!draft || !isExpired(draft)) return draft;
+  clearDraft();
+  return null;
 }
 
 export function saveDraft(draft: Draft) {
   const key = draftKey();
-  if (key) writeJSON(key, { ...draft, savedAt: Date.now() });
+  const revision = (readDraft()?.revision ?? 0) + 1;
+  if (key) writeJSON(key, { ...draft, revision, synced: false, savedAt: Date.now() });
+  return revision;
+}
+
+export function markDraftSynced(draftId: string, revision: number) {
+  const key = draftKey();
+  const saved = readDraft();
+  if (key && saved?.draftId === draftId && saved.revision === revision) {
+    writeJSON(key, { ...saved, synced: true });
+  }
 }
 
 export const handOffDraft = (draft: Draft) => saveDraft({ ...draft, handoff: true });

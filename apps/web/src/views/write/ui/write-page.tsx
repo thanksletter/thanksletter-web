@@ -15,7 +15,7 @@ import { WriteScreen } from './write-screen';
 function RestoreDraft({ userSeq }: { userSeq: number }) {
   const [local] = useState(readDraft);
   const [round, setRound] = useState(0);
-  const [restored, setRestored] = useState<{ draft: Draft | null } | undefined>(
+  const [restored, setRestored] = useState<{ draft?: Draft | null } | undefined>(
     local?.handoff ? { draft: null } : undefined,
   );
   const draft = useQuery({
@@ -28,7 +28,7 @@ function RestoreDraft({ userSeq }: { userSeq: number }) {
     if (draft.isFetchedAfterMount && draft.isSuccess) {
       setRestored({ draft: draft.data });
     } else if (local && (draft.isError || draft.isPaused)) {
-      setRestored({ draft: null });
+      setRestored({});
     }
 
     return (
