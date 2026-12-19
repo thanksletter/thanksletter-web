@@ -10,6 +10,7 @@ type ComposerDraft = {
   body: string;
   sign: string;
   photos: string[];
+  photoFileIds?: Record<string, string>;
   draftId: string;
 };
 
@@ -41,6 +42,7 @@ export function useComposerSend(deps: SendDeps) {
       draftId: draft.draftId,
       body: draft.body,
       photos: draft.photos,
+      photoFileIds: draft.photoFileIds,
     };
     void sender.send(input, () => {
       share.reset();

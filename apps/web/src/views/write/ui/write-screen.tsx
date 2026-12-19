@@ -1,5 +1,6 @@
 'use client';
 
+import type { Draft } from '@/entities/letter';
 import { SendConfirmDialog } from '@/features/send-letter';
 import { AppShell } from '@/widgets/app-shell';
 
@@ -13,10 +14,10 @@ import { LetterPreview } from './letter-preview/letter-preview';
 import { SentScreen } from './sent-screen/sent-screen';
 import { WriteTopbar } from './write-topbar/write-topbar';
 
-type WriteScreenProps = { onRestart: () => void };
+type WriteScreenProps = { onRestart: () => void; serverDraft?: Draft | null };
 
-export function WriteScreen({ onRestart }: WriteScreenProps) {
-  const composer = useComposer();
+export function WriteScreen({ onRestart, serverDraft }: WriteScreenProps) {
+  const composer = useComposer(serverDraft);
 
   return (
     <ComposerContext value={composer}>

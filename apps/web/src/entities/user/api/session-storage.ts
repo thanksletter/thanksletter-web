@@ -1,7 +1,6 @@
 'use client';
 
 export const DEMO_PREFIX = 'thanksletter.demo.';
-export const USER_KEY = `${DEMO_PREFIX}user`;
 export const SUSPENSION_KEY = `${DEMO_PREFIX}suspension`;
 export const RETURN_KEY = `${DEMO_PREFIX}return`;
 export const CHANGE_EVENT = 'thanksletter:demo-session';

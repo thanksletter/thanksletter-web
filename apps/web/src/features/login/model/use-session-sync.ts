@@ -53,7 +53,7 @@ export function useSessionSync() {
           router.replace(routes.loginTerms);
           return;
         }
-        signIn(profile.nickname, false);
+        signIn(profile.nickname, false, profile.userSeq);
         void syncFriends().catch(() => undefined);
         if (!takeLoginPending()) return;
         router.replace(takeReturnTo() ?? routes.home);

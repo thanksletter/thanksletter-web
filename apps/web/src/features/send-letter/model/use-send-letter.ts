@@ -10,7 +10,7 @@ import {
   sendNote,
   uploadNotePhotos,
 } from '@/entities/letter';
-import { readUserId } from '@/entities/user';
+import { readUserId, readUserSeq } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
 
 type LetterInput = {
@@ -18,6 +18,7 @@ type LetterInput = {
   to: LetterPerson;
   body: string;
   photos: string[];
+  photoFileIds?: Record<string, string>;
   draftId: string;
 };
 
@@ -47,10 +48,12 @@ export function useSendLetter(initialOpen: boolean) {
   const send = async (input: LetterInput, onSent: () => void) => {
     setSendError('');
     setSending(true);
+    const userSeq = readUserSeq();
     try {
       const recipientUserSeq = recipientSeqOf(input.to.uid);
       if (!recipientUserSeq) throw new Error(RECIPIENT_ERROR);
-      const fileIds = await uploadNotePhotos(input.photos);
+      const fileIds = await uploadNotePhotos(input.photos, input.photoFileIds);
+      if (userSeq !== readUserSeq()) return;
       const noteSeq = await sendNote({
         recipientUserSeq,
         content: input.body,
@@ -58,10 +61,12 @@ export function useSendLetter(initialOpen: boolean) {
         fileIds,
         draftId: input.draftId,
       });
+      if (userSeq !== readUserSeq()) return;
       await Promise.all([
         client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'sent') }),
-        client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'draft') }),
+        client.invalidateQueries({ queryKey: noteBoxKey(String(userSeq), 'draft') }),
       ]);
+      if (userSeq !== readUserSeq()) return;
       setSentLink(new URL(`${routes.letter}?code=${noteSeq}`, location.origin).href);
       setSentName(input.to.name);
       setConfirmOpen(false);

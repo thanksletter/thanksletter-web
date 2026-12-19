@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { Draft } from '@/entities/letter';
 import { discardDraft } from '@/features/save-draft';
 
 import { currentLayer } from './history-layer';
@@ -12,8 +13,8 @@ import { useComposerSteps } from './use-composer-steps';
 import { useDirectEntry } from './use-direct-entry';
 import { useHandoffCleanup } from './use-handoff-cleanup';
 
-export function useComposer() {
-  const [init] = useState(readInitialState);
+export function useComposer(serverDraft?: Draft | null) {
+  const [init] = useState(() => readInitialState(serverDraft));
   const { userName } = init;
   const steps = useComposerSteps(init);
   const { step, setStep, preview, enterBody, openPreview, closePreview } = steps;

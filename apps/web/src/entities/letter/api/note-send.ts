@@ -1,6 +1,7 @@
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { readUserSeq } from '@/shared/lib/session-user';
 
 const NOTES = '/api/notes';
 
@@ -28,10 +29,16 @@ export function dataUrlToBlob(url: string) {
   return new Blob([bytes], { type });
 }
 
-const photoIds = new Map<string, string>();
+const uploadedPhotoIds = new Map<number | undefined, Map<string, string>>();
 
-export function rememberPhotoIds(photos: { fileId: string; url: string }[]) {
-  photos.forEach((photo) => photoIds.set(photo.url, photo.fileId));
+function photoCache() {
+  const userSeq = readUserSeq();
+  let cache = uploadedPhotoIds.get(userSeq);
+  if (!cache) {
+    cache = new Map();
+    uploadedPhotoIds.set(userSeq, cache);
+  }
+  return cache;
 }
 
 async function issueUploads(blobs: Blob[]) {
@@ -55,14 +62,16 @@ async function issueUploads(blobs: Blob[]) {
   return uploads.map((upload) => upload.fileId);
 }
 
-export async function uploadNotePhotos(urls: string[]) {
-  const fresh = [...new Set(urls)].filter((url) => !photoIds.has(url));
+export async function uploadNotePhotos(urls: string[], restored?: Record<string, string>) {
+  const cached = photoCache();
+  const idOf = (url: string) => restored?.[url] ?? cached.get(url);
+  const fresh = [...new Set(urls)].filter((url) => !idOf(url));
   if (fresh.some((url) => !url.startsWith('data:'))) throw new Error(UPLOAD_ERROR);
   if (fresh.length > 0) {
     const fileIds = await issueUploads(fresh.map(dataUrlToBlob));
-    fresh.forEach((url, index) => photoIds.set(url, fileIds[index] ?? ''));
+    fresh.forEach((url, index) => cached.set(url, fileIds[index] ?? ''));
   }
-  return urls.map((url) => photoIds.get(url) ?? '');
+  return urls.map((url) => idOf(url) ?? '');
 }
 
 export async function sendNote(input: SendNoteInput) {

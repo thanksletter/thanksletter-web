@@ -1,3 +1,4 @@
+import { readUserSeq } from '@/shared/lib/session-user';
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
 import { type Draft, type Letter, type LetterPerson } from '../model/letter';
@@ -6,15 +7,27 @@ import { OUTBOX } from './demo-outbox';
 const DRAFT_KEY = 'thanksletter.demo.draft';
 const RECEIVED_KEY = 'thanksletter.demo.received';
 
-export const readDraft = () => readJSON<Draft | null>(DRAFT_KEY, () => null);
+function draftKey() {
+  const userSeq = readUserSeq();
+  return userSeq === undefined ? null : `${DRAFT_KEY}.${userSeq}`;
+}
 
-export const saveDraft = (draft: Draft) => writeJSON(DRAFT_KEY, draft);
+export function readDraft() {
+  const key = draftKey();
+  return key ? readJSON<Draft | null>(key, () => null) : null;
+}
+
+export function saveDraft(draft: Draft) {
+  const key = draftKey();
+  if (key) writeJSON(key, { ...draft, savedAt: Date.now() });
+}
 
 export const handOffDraft = (draft: Draft) => saveDraft({ ...draft, handoff: true });
 
 export function clearDraft() {
   try {
-    localStorage.removeItem(DRAFT_KEY);
+    const key = draftKey();
+    if (key) localStorage.removeItem(key);
   } catch {
     return;
   }

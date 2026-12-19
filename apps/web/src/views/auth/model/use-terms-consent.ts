@@ -14,7 +14,7 @@ export function useTermsConsent() {
 
   const enterWelcome = async () => {
     const profile = await fetchMe();
-    signIn(profile.nickname, false);
+    signIn(profile.nickname, false, profile.userSeq);
     void syncFriends().catch(() => undefined);
     router.replace(routes.welcome);
   };
