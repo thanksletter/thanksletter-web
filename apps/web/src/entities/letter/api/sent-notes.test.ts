@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { http } from '@/shared/api/api-client';
 
 import { DELETED_USER } from './note-paging';
-import { sentLetter, sentQuery } from './sent-notes';
+import { fetchSentLetter, sentLetter, sentQuery } from './sent-notes';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { get: vi.fn() } }));
 
@@ -50,5 +50,38 @@ describe('보낸 쪽지 조회', () => {
 
   it('받는 사람이 탈퇴했으면 탈퇴한 사용자로 표시한다.', () => {
     expect(sentLetter({ ...summary, recipientNickname: null }, 'me').to.name).toBe(DELETED_USER);
+  });
+
+  it('보낸 쪽지 상세를 조회해 본문, 서명, 사진을 편지로 변환한다.', async () => {
+    vi.mocked(http.get).mockReturnValueOnce({
+      json: () =>
+        Promise.resolve({
+          code: 200,
+          message: '',
+          data: {
+            noteSeq: 9,
+            recipientUserSeq: 4,
+            recipientNickname: 'recipient',
+            content: 'full body',
+            signature: 'sign',
+            photos: [{ fileId: 'f1', url: 'https://photo/1' }],
+            sentAt: '2026-12-10T11:00:00Z',
+            readAt: '2026-12-11T01:00:00Z',
+          },
+        }),
+    } as unknown as ReturnType<typeof http.get>);
+
+    const letter = await fetchSentLetter('9', 'me', new AbortController().signal);
+
+    const [path] = vi.mocked(http.get).mock.calls.at(-1) ?? [];
+    expect(path).toBe('/api/notes/sent/9');
+    expect(letter).toMatchObject({
+      code: '9',
+      body: 'full body',
+      sign: 'sign',
+      photos: ['https://photo/1'],
+      status: 'read',
+      to: { name: 'recipient', uid: '4' },
+    });
   });
 });

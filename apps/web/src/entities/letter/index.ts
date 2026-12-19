@@ -46,7 +46,7 @@ export {
   uploadNotePhotos,
 } from './api/note-send';
 export { fetchReceivedLetter, receivedLetter, receivedQuery } from './api/received-notes';
-export { sentLetter, sentQuery } from './api/sent-notes';
+export { fetchSentLetter, sentLetter, sentQuery } from './api/sent-notes';
 export { type TrashEntry, trashEntry, trashQuery } from './api/trash-notes';
 export { saveLetterImage } from './lib/letter-image';
 export { type Draft, type Letter, type LetterPerson } from './model/letter';
