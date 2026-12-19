@@ -40,7 +40,8 @@ export function memberItems(members: Members, userName: string) {
         invited ? '초대 취소' : '초대',
         invited ? () => members.cancelInvite(friend.id) : () => members.invite(friend.id),
       );
-      return invited ? { ...item, sub: '초대 수락을 기다리고 있어요' } : item;
+      const busy = members.busy(friend.id);
+      return invited ? { ...item, sub: '초대 수락을 기다리고 있어요', busy } : { ...item, busy };
     }),
   };
 }

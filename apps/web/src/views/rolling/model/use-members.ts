@@ -32,6 +32,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   const [confirm, setConfirm] = useState<MemberConfirm | null>(null);
   const [, setVersion] = useState(0);
   const working = useRef(new Set<string>());
+  const [busyKeys, setBusyKeys] = useState<string[]>([]);
   const group = state.access.group;
   const manage = group?.owner === 'mine';
   const pending = group ? sentInvites(group.id) : [];
@@ -62,10 +63,12 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     const key = `${groupId}:${id}`;
     if (working.current.has(key)) return;
     working.current.add(key);
+    setBusyKeys([...working.current]);
     try {
       await task();
     } finally {
       working.current.delete(key);
+      setBusyKeys([...working.current]);
     }
   }
 
@@ -120,6 +123,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     manage,
     invitable,
     pending,
+    busy: (id: string) => (group ? busyKeys.includes(`${group.id}:${id}`) : false),
     kick,
     invite: (id: string) => void invite(id),
     cancelInvite: (id: string) => {
