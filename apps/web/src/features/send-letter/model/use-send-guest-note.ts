@@ -26,18 +26,12 @@ export type GuestNoteResult = { link: string; password: string; expiresAt: strin
 
 export function useSendGuestNote() {
   const client = useQueryClient();
-  const [choiceOpen, setChoiceOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const [result, setResult] = useState<GuestNoteResult | null>(null);
 
-  const openChoice = () => setChoiceOpen(true);
-
-  const closeChoice = () => setChoiceOpen(false);
-
   const openPassword = () => {
-    setChoiceOpen(false);
     setSendError('');
     setPasswordOpen(true);
   };
@@ -83,13 +77,10 @@ export function useSendGuestNote() {
   };
 
   return {
-    choiceOpen,
     passwordOpen,
     sending,
     sendError,
     result,
-    openChoice,
-    closeChoice,
     openPassword,
     closePassword,
     send,

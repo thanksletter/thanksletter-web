@@ -1,0 +1,13 @@
+.composerActions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 12px 0 calc(48px + env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--white);
+}

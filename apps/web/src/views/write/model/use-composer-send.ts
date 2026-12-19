@@ -26,12 +26,11 @@ type SendDeps = {
 export function useComposerSend(deps: SendDeps) {
   const { ready, draft, chosen, autosave, sender, guest, setStep } = deps;
 
-  function finish() {
+  function confirmSend(to: Recipient) {
     if (!ready) return;
     autosave.cancelSave();
-    finishDraft(draft);
-    if (chosen) sender.openConfirm();
-    else guest.openChoice();
+    finishDraft({ ...draft, recipient: to });
+    sender.openConfirm();
   }
 
   function sendLetter() {
@@ -67,5 +66,5 @@ export function useComposerSend(deps: SendDeps) {
     });
   }
 
-  return { finish, sendLetter, sendGuestNote };
+  return { confirmSend, sendLetter, sendGuestNote };
 }

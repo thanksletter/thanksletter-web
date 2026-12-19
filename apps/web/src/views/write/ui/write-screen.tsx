@@ -1,7 +1,7 @@
 'use client';
 
 import type { Draft } from '@/entities/letter';
-import { GuestChoiceDialog, GuestPasswordDialog, SendConfirmDialog } from '@/features/send-letter';
+import { GuestPasswordDialog, SendConfirmDialog } from '@/features/send-letter';
 import { AppShell } from '@/widgets/app-shell';
 
 import { ComposerContext } from '../model/composer-context';
@@ -21,22 +21,15 @@ export function WriteScreen({ onRestart, serverDraft }: WriteScreenProps) {
   return (
     <ComposerContext value={composer}>
       <AppShell topbar={<WriteTopbar />}>
-        <ComposerLayout step={composer.step} preview={composer.preview}>
-          <LetterPreview />
-          <ComposerForm />
-          <SentScreen onRestart={onRestart} />
+        <ComposerLayout>
+          {composer.step === 'sent' ? <SentScreen onRestart={onRestart} /> : <ComposerForm />}
+          {composer.preview && <LetterPreview />}
         </ComposerLayout>
         <SendConfirmDialog
           recipient={composer.chosen}
           sender={composer.sender}
           onSend={composer.sendLetter}
           onChangeRecipient={composer.changeRecipient}
-        />
-        <GuestChoiceDialog
-          open={composer.guest.choiceOpen}
-          onClose={composer.guest.closeChoice}
-          onChooseFriend={composer.chooseFriendForNote}
-          onChooseLink={composer.guest.openPassword}
         />
         <GuestPasswordDialog guest={composer.guest} onSend={composer.sendGuestNote} />
         <LeaveDialog />

@@ -1,5 +1,5 @@
 import { useRouter } from 'next/navigation';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
 import { discardDraft } from '@/features/save-draft';
 import type { LetterSender } from '@/features/send-letter';
@@ -8,39 +8,33 @@ import { routes } from '@/shared/config/routes';
 import { currentLayer, type Layer } from './history-layer';
 import type { Autosave } from './use-autosave';
 import type { ComposerSteps } from './use-composer-steps';
-import type { RecipientPicker } from './use-recipient-picker';
 
 type BackDeps = {
   steps: ComposerSteps;
-  picker: RecipientPicker;
   autosave: Autosave;
   sender: LetterSender;
   draftId: string;
+  pickedInRecipientStep: boolean;
+  clearPickedRecipient: () => void;
   openLeave: () => void;
 };
 
 export function useComposerBack(deps: BackDeps) {
-  const { steps, picker, autosave, sender, draftId, openLeave } = deps;
-  const { step, setStep, preview, setPreview, bodyBaseRef, closePreview } = steps;
+  const {
+    steps,
+    autosave,
+    sender,
+    draftId,
+    pickedInRecipientStep,
+    clearPickedRecipient,
+    openLeave,
+  } = deps;
+  const { step, setStep, preview, setPreview, enterRecipient, closePreview } = steps;
   const router = useRouter();
-  const openPicker = useRef(false);
 
   function changeRecipient() {
     sender.setConfirmOpen(false);
-    if (currentLayer() === 'body') {
-      openPicker.current = true;
-      history.back();
-      return;
-    }
-    setStep('recipient');
-    picker.setOpen(true);
-  }
-
-  function stepBack() {
-    if (preview) setPreview(false);
-    else if (step === 'body') setStep('recipient');
-    else return false;
-    return true;
+    if (step === 'body') enterRecipient();
   }
 
   function leavePage() {
@@ -51,31 +45,30 @@ export function useComposerBack(deps: BackDeps) {
 
   function goBack() {
     if (preview) closePreview();
+    else if (step === 'recipient') history.back();
     else if (step === 'body') openLeave();
-    else if (currentLayer()) history.back();
-    else if (!stepBack()) leavePage();
+    else leavePage();
   }
 
   function restoreLayer(layer: Layer | undefined) {
+    if (step === 'sent') return;
     if (layer === 'preview') {
       if (step !== 'body') setStep('body');
       setPreview(true);
-    } else if (layer === 'body') {
-      setPreview(false);
-      if (step !== 'body') setStep('body');
+    } else if (layer === 'recipient') {
+      setStep('recipient');
     } else {
-      setPreview(false);
-      if (step === 'body' && !bodyBaseRef.current) setStep('recipient');
+      if (step === 'recipient' && pickedInRecipientStep) {
+        clearPickedRecipient();
+        autosave.markSaving();
+      }
+      setStep('body');
     }
   }
 
   const onPopState = useEffectEvent(() => {
     autosave.flushSave();
     restoreLayer(currentLayer());
-    if (openPicker.current) {
-      openPicker.current = false;
-      picker.setOpen(true);
-    }
   });
 
   useEffect(() => {
@@ -84,5 +77,5 @@ export function useComposerBack(deps: BackDeps) {
     return () => window.removeEventListener('popstate', listener);
   }, []);
 
-  return { changeRecipient, goBack };
+  return { changeRecipient, goBack, leavePage };
 }

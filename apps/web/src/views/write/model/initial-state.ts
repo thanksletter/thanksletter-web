@@ -1,7 +1,6 @@
 import { type Draft, newDraftId, readDraft } from '@/entities/letter';
 import { readUser } from '@/entities/user';
 
-import { currentLayer } from './history-layer';
 import type { Recipient, Step } from './types';
 
 export type InitialState = {
@@ -13,7 +12,6 @@ export type InitialState = {
   sign: string;
   photos: string[];
   photoFileIds?: Record<string, string>;
-  bodyBase: boolean;
   confirm: boolean;
 };
 
@@ -22,12 +20,11 @@ export function readInitialState(serverDraft?: Draft | null): InitialState {
   const base: InitialState = {
     userName: user.name,
     draftId: newDraftId(),
-    step: 'recipient',
+    step: 'body',
     chosen: null,
     body: '',
     sign: user.name,
     photos: [],
-    bodyBase: false,
     confirm: false,
   };
   const local = readDraft();
@@ -39,14 +36,12 @@ export function readInitialState(serverDraft?: Draft | null): InitialState {
   const body = draft.body ?? '';
   return {
     ...base,
-    step: chosen ? 'body' : 'recipient',
     draftId: draft.draftId ?? base.draftId,
     chosen,
     body,
     sign: draft.sign || user.name,
     photos: draft.photos ?? [],
     photoFileIds: draft.photoFileIds,
-    bodyBase: !currentLayer(),
     confirm: Boolean(chosen) && (confirming || Boolean(draft.done)) && body.trim() !== '',
   };
 }
