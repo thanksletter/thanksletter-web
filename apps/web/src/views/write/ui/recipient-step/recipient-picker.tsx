@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { fetchNoteRecipients } from '@/entities/friend';
+import { fetchNoteRecipients, noteRecipientsKey } from '@/entities/friend';
 import { readUserSeq } from '@/entities/user';
 
 import { useComposerContext } from '../../model/composer-context';
@@ -15,7 +15,7 @@ import { ContactSearch } from './contact-search';
 export function RecipientPicker() {
   const { picker, chosen, choose, step } = useComposerContext();
   const recipients = useQuery({
-    queryKey: ['note-recipient-friends', readUserSeq()],
+    queryKey: noteRecipientsKey(readUserSeq()),
     queryFn: fetchNoteRecipients,
     enabled: step === 'recipient',
     retry: false,

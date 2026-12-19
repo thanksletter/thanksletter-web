@@ -16,6 +16,11 @@ const FRIENDS = '/api/friends';
 const REQUESTS = `${FRIENDS}/requests`;
 const LIST_LIMIT = 50;
 
+export const noteRecipientsKey = (userSeq: number | undefined) => [
+  'note-recipient-friends',
+  userSeq,
+];
+
 const readJson = async <T>(request: ReturnType<typeof http.get>) =>
   readData(await request.json<Payload<T>>());
 

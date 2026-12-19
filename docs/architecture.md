@@ -64,6 +64,7 @@ apps/web/
       send-letter/        편지 보내기와 보내기 확인 창
       read-letter/        받은 편지 읽음 표시와 보낸 편지 열람 표시
       reply-letter/       받은 편지에 답장하기
+      reply-guest-note/   비회원 쪽지에 답장하기(답장 수락, 쓰기 화면으로 넘기기), 로그인 안내 창
       keep-letter/        받은 편지를 편지함에 보관
       save-letter-image/  받은 편지를 이미지로 저장
       trash-letter/       받은 편지 휴지통 이동과 되돌리기, 영구 삭제, 휴지통 비우기 창
