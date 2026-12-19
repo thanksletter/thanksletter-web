@@ -88,6 +88,27 @@ describe('useMembers', () => {
     expect(result.current.pending).toEqual([]);
   });
 
+  it('서버 멤버 목록을 받기 전에는 롤링 페이퍼의 멤버로 보여 준다', () => {
+    fetchMembers.mockReturnValue(new Promise(() => undefined));
+    const { result } = setup();
+
+    expect(result.current.roster).toEqual([
+      { id: 'mine', name: '친구mine', owner: true },
+      { id: '11', name: '친구11', owner: false },
+    ]);
+  });
+
+  it('멤버 관리 창을 열면 서버 멤버 목록을 다시 조회한다', async () => {
+    fetchMembers.mockResolvedValue([{ userSeq: 1, nickname: '나', owner: true }]);
+    const { result, deps } = setup();
+    await waitFor(() => expect(result.current.roster).toHaveLength(1));
+
+    act(() => result.current.openManage());
+
+    expect(deps.dialogs.openDialog).toHaveBeenCalledWith('members');
+    await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(2));
+  });
+
   it('내보내면 서버 멤버 목록을 다시 조회한다', async () => {
     fetchMembers.mockResolvedValue([
       { userSeq: 1, nickname: '나', owner: true },
