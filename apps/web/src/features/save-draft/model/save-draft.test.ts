@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clearDraft, clearNoteDraft, saveDraft, saveNoteDraft } from '@/entities/letter';
+import {
+  clearDraft,
+  clearNoteDraft,
+  markDraftSynced,
+  saveDraft,
+  saveNoteDraft,
+} from '@/entities/letter';
 
 import { autosaveDraft, discardDraft } from './save-draft';
 
@@ -8,6 +14,7 @@ vi.mock('@/entities/letter', () => ({
   clearDraft: vi.fn(),
   clearNoteDraft: vi.fn(),
   handOffDraft: vi.fn(),
+  markDraftSynced: vi.fn(),
   readDraft: vi.fn(),
   saveDraft: vi.fn(),
   saveNoteDraft: vi.fn(),
@@ -25,10 +32,19 @@ describe('autosaveDraft', () => {
     expect(saveNoteDraft).toHaveBeenCalledWith(draft);
   });
 
+  it('서버 저장이 끝나면 저장한 판을 서버 반영으로 표시한다', async () => {
+    vi.mocked(saveDraft).mockReturnValueOnce(7);
+
+    await autosaveDraft(draft);
+
+    expect(markDraftSynced).toHaveBeenCalledWith('draft-1', 7);
+  });
+
   it('서버 저장이 실패하면 실패로 알린다', async () => {
     vi.mocked(saveNoteDraft).mockRejectedValueOnce(new Error('실패'));
 
     await expect(autosaveDraft(draft)).resolves.toBe('failed');
+    expect(markDraftSynced).not.toHaveBeenCalled();
   });
 
   it('임시 저장 번호가 없으면 서버에 저장하지 않는다', async () => {
