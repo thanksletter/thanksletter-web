@@ -6,7 +6,6 @@ import {
   type LetterPerson,
   readDraft,
   readSent,
-  readTrash,
 } from '@/entities/letter';
 import { blockIdOf } from '@/features/block-user';
 
@@ -81,7 +80,6 @@ export function collectAll() {
     drafts: collectDrafts(),
     sent: collectSent(),
     requests: readFriends().requests,
-    trashCount: readTrash().length,
   };
 }
 

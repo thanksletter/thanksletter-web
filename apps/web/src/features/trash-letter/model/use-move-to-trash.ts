@@ -4,19 +4,17 @@ import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 
-import {
-  noteSeqOf,
-  receivedQuery,
-  removeReceivedNotes,
-  restoreTrashNotes,
-} from '@/entities/letter';
+import { noteBoxKey, noteSeqOf, removeReceivedNotes, restoreTrashNotes } from '@/entities/letter';
 import { readUserId } from '@/entities/user';
 
 export function useMoveToTrash(onChange: () => void) {
   const toast = useToast();
   const client = useQueryClient();
   const refreshReceived = () =>
-    client.invalidateQueries({ queryKey: receivedQuery(readUserId()).queryKey });
+    Promise.all([
+      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'received') }),
+      client.invalidateQueries({ queryKey: noteBoxKey(readUserId(), 'trash') }),
+    ]);
 
   const undo = async (code: string) => {
     try {

@@ -42,6 +42,7 @@ function useLists(data: ReturnType<typeof useLetterboxData>['data']) {
     },
     remaining: data.received.filter((letter) => letter.status === 'unread').length,
     trashCount: data.trashCount,
+    trashMore: data.trashMore,
   };
 }
 

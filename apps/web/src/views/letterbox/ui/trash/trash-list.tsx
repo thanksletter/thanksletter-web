@@ -1,7 +1,8 @@
 import { ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
 
-import { type TrashEntry } from '../../model/trash';
+import { type TrashEntry } from '@/entities/letter';
+
 import styles from './trash.module.scss';
 import { TrashItem } from './trash-item';
 
