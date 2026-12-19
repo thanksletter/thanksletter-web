@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { fetchReceivedLetter } from '@/entities/letter';
+import { fetchReceivedLetter, fetchSentLetter } from '@/entities/letter';
 import { readUser, readUserId } from '@/entities/user';
 
 import { findLetter, matches, normalize } from './letterbox';
@@ -64,11 +64,17 @@ export function useLetterbox() {
       menus.closeAll();
     },
   });
-  const code = navigation.selection?.kind === 'received' ? navigation.selection.code : '';
+  const selection = navigation.selection;
+  const detailSelection = selection && selection.kind !== 'draft' ? selection : null;
+  const detailKind = detailSelection?.kind ?? null;
+  const code = detailSelection?.code ?? '';
   const detail = useQuery({
-    queryKey: ['notes', readUserId(), 'detail', code, userName],
+    queryKey: ['notes', readUserId(), 'detail', detailKind, code, userName],
     enabled: Boolean(code),
-    queryFn: ({ signal }) => fetchReceivedLetter(code, userName, signal),
+    queryFn: ({ signal }) =>
+      detailKind === 'sent'
+        ? fetchSentLetter(code, userName, signal)
+        : fetchReceivedLetter(code, userName, signal),
     throwOnError: true,
   });
   const current = code
