@@ -1,7 +1,6 @@
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
 import { type Draft, type Letter, type LetterPerson } from '../model/letter';
-import { INBOX } from './demo-inbox';
 import { OUTBOX } from './demo-outbox';
 import { removedCodes } from './demo-trash';
 
@@ -28,8 +27,8 @@ export const readSent = () => readJSON<Letter[]>(SENT_KEY, () => []);
 export const addSent = (letter: Letter) => writeJSON(SENT_KEY, [letter, ...readSent()]);
 
 export function readLetter(code?: string | null): Letter | null {
-  if (!code) return INBOX[0] ?? null;
-  const all = [...readSent(), ...INBOX, ...OUTBOX];
+  if (!code) return null;
+  const all = [...readSent(), ...OUTBOX];
   return all.find((letter) => letter.code === code) ?? null;
 }
 
@@ -51,16 +50,12 @@ export const isMine = (person: LetterPerson | null | undefined, readMyId: () => 
   Boolean(person?.self) || person?.uid === readMyId();
 
 export function collectReceived(readMyId: () => string): Letter[] {
-  const codes = new Set(INBOX.map((letter) => letter.code));
   const kept = readReceived()
-    .filter((code) => !codes.has(code))
     .map(readLetter)
     .filter((letter): letter is Letter => letter !== null)
     .map((letter) => ({ ...letter, short: '오늘' }));
   const removed = removedCodes();
-  return [...kept, ...INBOX].filter(
-    (letter) => isMine(letter.to, readMyId) && !removed.has(letter.code),
-  );
+  return kept.filter((letter) => isMine(letter.to, readMyId) && !removed.has(letter.code));
 }
 
 export function preview(body: string) {

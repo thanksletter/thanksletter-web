@@ -1,9 +1,10 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { isRead } from '@/entities/letter';
-import { readUser } from '@/entities/user';
+import { fetchReceivedLetter } from '@/entities/letter';
+import { readUser, readUserId } from '@/entities/user';
 
 import { findLetter, matches, normalize } from './letterbox';
 import { buildReaderView, type ReaderAlert } from './reader-view';
@@ -12,7 +13,7 @@ import { useLetterboxData } from './use-letterbox-data';
 import { useLetterboxNavigation } from './use-letterbox-navigation';
 import { useMenus } from './use-menus';
 
-function useLists(data: ReturnType<typeof useLetterboxData>['data'], unread: Set<string>) {
+function useLists(data: ReturnType<typeof useLetterboxData>['data']) {
   const [search, setSearch] = useState('');
   const [sentSearch, setSentSearch] = useState('');
   const query = normalize(search);
@@ -26,8 +27,8 @@ function useLists(data: ReturnType<typeof useLetterboxData>['data'], unread: Set
       search,
       setSearch,
       total: data.received.length,
-      fresh: shown.filter((letter) => unread.has(letter.code)),
-      past: shown.filter((letter) => !unread.has(letter.code)),
+      fresh: shown.filter((letter) => letter.fresh),
+      past: shown.filter((letter) => !letter.fresh),
       noMatch: data.received.length > 0 && shown.length === 0,
       requests: data.requests,
     },
@@ -39,13 +40,13 @@ function useLists(data: ReturnType<typeof useLetterboxData>['data'], unread: Set
       sent,
       noMatch: sentTotal > 0 && drafts.length + sent.length === 0,
     },
-    remaining: data.received.filter((letter) => !isRead(letter.code)).length,
+    remaining: data.received.filter((letter) => letter.status === 'unread').length,
     trashCount: data.trashCount,
   };
 }
 
 export function useLetterbox() {
-  const { data, version, unread, refresh } = useLetterboxData();
+  const { data, pages, refresh } = useLetterboxData();
   const menus = useMenus();
   const userName = useMemo(() => readUser().name, []);
   const [alert, setAlert] = useState<ReaderAlert | null>(null);
@@ -62,10 +63,14 @@ export function useLetterbox() {
       menus.closeAll();
     },
   });
-  const current = useMemo(
-    () => (version >= 0 ? findLetter(navigation.selection) : null),
-    [navigation.selection, version],
-  );
+  const code = navigation.selection?.kind === 'received' ? navigation.selection.code : '';
+  const detail = useQuery({
+    queryKey: ['notes', readUserId(), 'detail', code, userName],
+    enabled: Boolean(code),
+    queryFn: ({ signal }) => fetchReceivedLetter(code, userName, signal),
+    throwOnError: true,
+  });
+  const current = code ? (detail.data ?? null) : findLetter(navigation.selection);
   const actions = useLetterActions({
     current,
     selection: navigation.selection,
@@ -76,21 +81,19 @@ export function useLetterbox() {
     setDialog,
     setAlert,
   });
-  const view =
-    version >= 0
-      ? buildReaderView({
-          current,
-          selection: navigation.selection,
-          alert,
-          reported: actions.reported,
-          userName,
-        })
-      : null;
+  const view = buildReaderView({
+    current,
+    selection: navigation.selection,
+    alert,
+    reported: actions.reported,
+    userName,
+  });
 
   return {
     navigation,
     menus,
-    lists: useLists(data, unread),
+    pages,
+    lists: useLists(data),
     currentCode: view?.code,
     view,
     reader: actions.reader,

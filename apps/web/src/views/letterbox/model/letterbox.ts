@@ -1,6 +1,5 @@
 import { type FriendRequest, readBlocked, readFriends } from '@/entities/friend';
 import {
-  collectReceived,
   DEMO_DRAFT,
   type Draft,
   type Letter,
@@ -10,7 +9,6 @@ import {
   readSent,
   readTrash,
 } from '@/entities/letter';
-import { readUserId } from '@/entities/user';
 import { blockIdOf } from '@/features/block-user';
 
 export const TABS = ['received', 'sent'] as const;
@@ -75,15 +73,13 @@ export const initialOf = (person: LetterPerson) => person.name.slice(0, 1);
 export function findLetter(selection: Selection | null): Letter | DraftItem | null {
   if (!selection) return null;
   const { kind, code } = selection;
-  if (kind === 'received')
-    return collectReceived(readUserId).find((item) => item.code === code) ?? null;
+  if (kind === 'received') return null;
   if (kind === 'sent') return collectSent().find((item) => item.code === code) ?? null;
   return collectDrafts().find((item) => item.code === code) ?? null;
 }
 
 export function collectAll() {
   return {
-    received: collectReceived(readUserId),
     drafts: collectDrafts(),
     sent: collectSent(),
     requests: readFriends().requests,

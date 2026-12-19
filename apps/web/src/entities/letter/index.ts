@@ -1,4 +1,3 @@
-export { isRead, markRead } from './api/demo-inbox';
 export {
   addSent,
   clearDraft,
@@ -35,6 +34,7 @@ export {
   type TrashItem,
   trashLetter,
 } from './api/demo-trash';
+export { fetchReceivedLetter, receivedLetter, receivedQuery } from './api/received-notes';
 export { saveLetterImage } from './lib/letter-image';
 export { type Draft, type Letter, type LetterPerson } from './model/letter';
 export { type LetterCardClasses, type LetterCardData, letterCardOf } from './model/letter-card';

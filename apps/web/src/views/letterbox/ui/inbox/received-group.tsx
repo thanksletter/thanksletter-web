@@ -1,4 +1,4 @@
-import { isRead, type Letter } from '@/entities/letter';
+import { type Letter } from '@/entities/letter';
 
 import styles from '../letterbox.module.scss';
 import { ReceivedItem } from './received-item';
@@ -16,7 +16,7 @@ export function ReceivedGroup({ letters, currentCode, onOpen }: ReceivedGroupPro
         <ReceivedItem
           key={letter.code}
           letter={letter}
-          unread={!isRead(letter.code)}
+          unread={letter.status === 'unread'}
           current={letter.code === currentCode}
           onOpen={() => onOpen(letter.code)}
         />
