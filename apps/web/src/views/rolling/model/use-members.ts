@@ -1,9 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useRef, useState } from 'react';
 
 import { readFriends } from '@/entities/friend';
-import { sentInvites } from '@/entities/rolling-paper';
+import { paperMembersQuery, sentInvites } from '@/entities/rolling-paper';
+import { readUserSeq } from '@/entities/user';
 import {
   cancelMemberInvite,
   inviteMember,
@@ -25,6 +26,8 @@ type MemberDeps = {
   notify: (text: string) => void;
 };
 
+export type RosterMember = { id: string; name: string; owner: boolean };
+
 type MemberConfirm = { kind: 'kick' | 'invited'; groupId: string; id: string; name: string };
 
 export function useMembers({ state, dialogs, menus, navigation, notify }: MemberDeps) {
@@ -35,18 +38,40 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   const [busyKeys, setBusyKeys] = useState<string[]>([]);
   const group = state.access.group;
   const manage = group?.owner === 'mine';
-  const pending = group ? sentInvites(group.id) : [];
+  const paperId = group?.id ?? '';
+  const { data: serverMembers } = useQuery({
+    ...paperMembersQuery(paperId),
+    enabled: paperId !== '',
+  });
+  const myUserSeq = readUserSeq();
+  const roster: RosterMember[] = serverMembers
+    ? serverMembers.map((member) => ({
+        id: member.userSeq === myUserSeq ? 'mine' : String(member.userSeq),
+        name: member.nickname,
+        owner: member.owner,
+      }))
+    : (group?.members ?? []).map((id) => ({
+        id,
+        name: personOf(id, state.userName).name,
+        owner: id === group?.owner,
+      }));
+  const memberIds = roster.map((member) => member.id);
+  const pending = group ? sentInvites(group.id).filter((id) => !memberIds.includes(id)) : [];
   const invitable =
     group && manage
       ? readFriends()
-          .friends.filter((friend) => !group.members.includes(friend.id))
+          .friends.filter((friend) => !memberIds.includes(friend.id))
           .sort(
             (left, right) =>
               Number(pending.includes(right.id)) - Number(pending.includes(left.id)) ||
               left.name.localeCompare(right.name, 'ko'),
           )
       : [];
-  const nameOf = (id: string) => personOf(id, state.userName).name;
+  const nameOf = (id: string) =>
+    roster.find((member) => member.id === id && id !== 'mine')?.name ??
+    personOf(id, state.userName).name;
+  const refreshMembers = () =>
+    queryClient.invalidateQueries({ queryKey: paperMembersQuery(paperId).queryKey });
   const rerender = () => setVersion((current) => current + 1);
 
   const run = async (call: () => Promise<string>) => {
@@ -81,7 +106,9 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     const target = confirm;
     setConfirm(null);
     if (!group || target?.kind !== 'kick' || target.groupId !== group.id) return;
-    if (await run(() => kickMember(group, target.id, target.name))) state.refresh();
+    if (!(await run(() => kickMember(group, target.id, target.name)))) return;
+    void refreshMembers();
+    state.refresh();
   }
 
   async function invite(id: string) {
@@ -114,6 +141,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   }
 
   function openManage() {
+    if (paperId !== '') void refreshMembers();
     menus.setMembersMenu(false);
     dialogs.openDialog('members');
   }
@@ -121,6 +149,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   return {
     group,
     manage,
+    roster,
     invitable,
     pending,
     busy: (id: string) => (group ? busyKeys.includes(`${group.id}:${id}`) : false),
