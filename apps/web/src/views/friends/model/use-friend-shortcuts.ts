@@ -26,6 +26,10 @@ export function useFriendShortcuts() {
     opening.current = true;
     try {
       const shareToken = await fetchFriendShareToken(friend.uid);
+      if (!shareToken) {
+        toast.show(`${friend.name} 님의 롤링 페이퍼를 확인할 수 없어요.`);
+        return;
+      }
       router.push(`${routes.rolling}?link=${encodeURIComponent(shareToken)}`);
     } catch (error) {
       toast.show(
