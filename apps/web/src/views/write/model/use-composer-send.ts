@@ -5,7 +5,13 @@ import type { LetterShare } from '@/features/share-letter';
 import type { Recipient, Step } from './types';
 import type { Autosave } from './use-autosave';
 
-type ComposerDraft = { recipient: Recipient | null; body: string; sign: string; photos: string[] };
+type ComposerDraft = {
+  recipient: Recipient | null;
+  body: string;
+  sign: string;
+  photos: string[];
+  draftId: string;
+};
 
 type SendDeps = {
   ready: boolean;
@@ -32,6 +38,7 @@ export function useComposerSend(deps: SendDeps) {
     const input = {
       sign: draft.sign,
       to: chosen,
+      draftId: draft.draftId,
       body: draft.body,
       photos: draft.photos,
     };

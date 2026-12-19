@@ -60,13 +60,14 @@ export function useComposer() {
     picker,
     autosave,
     sender,
+    draftId: init.draftId,
     openLeave: () => setLeaveOpen(true),
   });
 
   function resetComposer() {
     setLeaveOpen(false);
     autosave.cancelSave();
-    discardDraft();
+    discardDraft(init.draftId);
     setChosen(null);
     setBody('');
     photos.restore([]);

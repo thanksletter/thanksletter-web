@@ -1,11 +1,5 @@
 import { type FriendRequest, readBlocked, readFriends } from '@/entities/friend';
-import {
-  DEMO_DRAFT,
-  type Draft,
-  type Letter,
-  type LetterPerson,
-  readDraft,
-} from '@/entities/letter';
+import { type Draft, type Letter, type LetterPerson, type NoteDraft } from '@/entities/letter';
 import { blockIdOf } from '@/features/block-user';
 
 export const TABS = ['received', 'sent'] as const;
@@ -21,16 +15,11 @@ export type Selection = { kind: LetterKind; code: string };
 export const isTab = (value: unknown): value is Tab =>
   typeof value === 'string' && (TABS as readonly string[]).includes(value);
 
-export function collectDrafts(): DraftItem[] {
-  const draft = readDraft();
-  const own: DraftItem[] = draft?.recipient
-    ? [{ ...draft, recipient: draft.recipient, code: 'own-draft', removeOn: '12월 31일' }]
-    : [];
-  const demo = DEMO_DRAFT.recipient ?? { name: '' };
-  return [
-    ...own,
-    { ...DEMO_DRAFT, recipient: demo, removeOn: DEMO_DRAFT.removeOn ?? '', code: 'demo-draft' },
-  ];
+export const DRAFT_CODE = 'own-draft';
+
+export function draftItemOf(draft: NoteDraft | null | undefined): DraftItem[] {
+  if (!draft) return [];
+  return [{ ...draft, recipient: draft.recipient ?? { name: '' }, code: DRAFT_CODE }];
 }
 
 export function requestText(requests: FriendRequest[]) {
@@ -62,17 +51,20 @@ export const toneOf = (person: LetterPerson) => person.tone ?? 8;
 
 export const initialOf = (person: LetterPerson) => person.name.slice(0, 1);
 
-export function findLetter(selection: Selection | null, sent: Letter[]): Letter | DraftItem | null {
+export function findLetter(
+  selection: Selection | null,
+  sent: Letter[],
+  drafts: DraftItem[],
+): Letter | DraftItem | null {
   if (!selection) return null;
   const { kind, code } = selection;
   if (kind === 'received') return null;
   if (kind === 'sent') return sent.find((item) => item.code === code) ?? null;
-  return collectDrafts().find((item) => item.code === code) ?? null;
+  return drafts.find((item) => item.code === code) ?? null;
 }
 
 export function collectAll() {
   return {
-    drafts: collectDrafts(),
     requests: readFriends().requests,
   };
 }

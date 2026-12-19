@@ -17,11 +17,12 @@ type BackDeps = {
   picker: RecipientPicker;
   autosave: Autosave;
   sender: LetterSender;
+  draftId: string;
   openLeave: () => void;
 };
 
 export function useComposerBack(deps: BackDeps) {
-  const { steps, chosen, picker, autosave, sender, openLeave } = deps;
+  const { steps, chosen, picker, autosave, sender, draftId, openLeave } = deps;
   const { step, setStep, preview, setPreview, bodyBaseRef, closePreview } = steps;
   const router = useRouter();
   const openPicker = useRef(false);
@@ -47,7 +48,7 @@ export function useComposerBack(deps: BackDeps) {
 
   function leavePage() {
     autosave.cancelSave();
-    discardDraft();
+    discardDraft(draftId);
     router.replace(routes.home);
   }
 

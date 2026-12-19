@@ -21,7 +21,7 @@ export function useAutosave(draft: Draft) {
     if (!pending.current) return;
     clearTimeout(timer.current);
     pending.current = false;
-    setSave(autosaveDraft(draftRef.current));
+    void autosaveDraft(draftRef.current).then(setSave);
   }, []);
 
   const markSaving = useCallback(() => {

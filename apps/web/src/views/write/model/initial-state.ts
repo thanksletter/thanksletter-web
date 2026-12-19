@@ -1,4 +1,4 @@
-import { readDraft } from '@/entities/letter';
+import { newDraftId, readDraft } from '@/entities/letter';
 import { readUser } from '@/entities/user';
 
 import { currentLayer } from './history-layer';
@@ -6,6 +6,7 @@ import type { Recipient, Step } from './types';
 
 export type InitialState = {
   userName: string;
+  draftId: string;
   step: Step;
   chosen: Recipient | null;
   body: string;
@@ -19,6 +20,7 @@ export function readInitialState(): InitialState {
   const user = readUser();
   const base: InitialState = {
     userName: user.name,
+    draftId: newDraftId(),
     step: 'recipient',
     chosen: null,
     body: '',
@@ -34,6 +36,7 @@ export function readInitialState(): InitialState {
   return {
     ...base,
     step: 'body',
+    draftId: draft.draftId ?? base.draftId,
     chosen: draft.recipient,
     body,
     sign: draft.sign || user.name,
