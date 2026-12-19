@@ -29,6 +29,8 @@ export function LetterboxDialogs() {
         onReason={dialogs.setReason}
         onClose={dialogs.close}
         onConfirm={dialogs.confirmReport}
+        detail={{ value: dialogs.reportDetail, onChange: dialogs.setReportDetail }}
+        submitting={dialogs.reporting}
         dataName="report"
       />
     </>
