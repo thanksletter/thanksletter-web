@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 
-import { discardDraft } from '@/features/save-draft';
+import { discardDraft, reopenDraft } from '@/features/save-draft';
 import type { LetterSender } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
 
@@ -34,6 +34,7 @@ export function useComposerBack(deps: BackDeps) {
 
   function changeRecipient() {
     sender.setConfirmOpen(false);
+    reopenDraft();
     if (step === 'body') enterRecipient();
   }
 

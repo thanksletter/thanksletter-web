@@ -5,4 +5,5 @@ export {
   discardDraft,
   finishDraft,
   releaseHandoff,
+  reopenDraft,
 } from './model/save-draft';

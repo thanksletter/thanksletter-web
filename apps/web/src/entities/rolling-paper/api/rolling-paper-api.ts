@@ -111,7 +111,8 @@ export const fetchReceivedInvites = () =>
   );
 
 export async function answerInvite(invitationSeq: number, accept: boolean) {
-  await http.post(`${INVITATIONS}/${invitationSeq}/${accept ? 'accept' : 'decline'}`);
+  if (accept) await http.post(`${INVITATIONS}/${invitationSeq}/accept`);
+  else await http.post(`${INVITATIONS}/${invitationSeq}/decline`, { keepalive: true });
 }
 
 export async function removeMember(paperId: string, userSeq: string) {

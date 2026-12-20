@@ -33,6 +33,11 @@ export function autosaveDraft(draft: Draft) {
 
 export const finishDraft = (draft: Draft) => saveDraft({ ...draft, done: true });
 
+export function reopenDraft() {
+  const saved = readDraft();
+  if (saved?.done) saveDraft({ ...saved, done: undefined });
+}
+
 export function discardDraft(draftId?: string) {
   clearDraft();
   if (draftId) void clearNoteDraft(draftId).catch(() => undefined);

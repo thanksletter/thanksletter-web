@@ -2,13 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import { useMounted } from './use-friends';
+
 export type RequestsView = 'requests' | null;
 
 const isRequestsEntry = () =>
   (history.state as { friends?: string } | null)?.friends === 'requests';
 
 export function useRequestsView() {
-  const [view, setView] = useState<RequestsView>(null);
+  const mounted = useMounted();
+  const [changed, setView] = useState<RequestsView | undefined>(undefined);
+  const restored = mounted && isRequestsEntry() ? 'requests' : null;
+  const view = changed === undefined ? restored : changed;
 
   useEffect(() => {
     const onPop = () => setView(isRequestsEntry() ? 'requests' : null);

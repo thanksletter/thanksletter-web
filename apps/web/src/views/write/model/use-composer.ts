@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { Draft } from '@/entities/letter';
+import { reopenDraft } from '@/features/save-draft';
 
 import { readInitialState } from './initial-state';
 import type { Recipient } from './types';
@@ -38,6 +39,12 @@ export function useComposer(serverDraft?: Draft | null) {
     guest,
     setStep,
   });
+
+  function closeConfirm() {
+    if (sender.sending) return;
+    sender.closeConfirm();
+    reopenDraft();
+  }
 
   function finish() {
     if (chosen) confirmSend(chosen);
@@ -83,7 +90,7 @@ export function useComposer(serverDraft?: Draft | null) {
     picker,
     photos,
     sign,
-    sender,
+    sender: { ...sender, closeConfirm },
     guest,
     save: autosave.save,
     flushSave: autosave.flushSave,
