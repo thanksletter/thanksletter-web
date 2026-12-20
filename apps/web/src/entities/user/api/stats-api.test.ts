@@ -4,7 +4,7 @@ import { http } from '@/shared/api/api-client';
 
 import { fetchMyStats, myStatsQuery } from './stats-api';
 
-const session = vi.hoisted(() => ({ userSeq: 7 }));
+const session = vi.hoisted((): { userSeq?: number } => ({ userSeq: 7 }));
 
 vi.mock('@/shared/api/api-client', () => ({
   http: { get: vi.fn() },
@@ -45,6 +45,13 @@ describe('stats-api', () => {
     session.userSeq = 8;
 
     expect(myStatsQuery().queryKey).not.toEqual(before);
+    session.userSeq = 7;
+  });
+
+  it('로그인 정보가 없으면 계정 번호 자리를 비워 둔다.', () => {
+    session.userSeq = undefined;
+
+    expect(myStatsQuery().queryKey).toEqual(['users', 'me', 'stats', null]);
     session.userSeq = 7;
   });
 });
