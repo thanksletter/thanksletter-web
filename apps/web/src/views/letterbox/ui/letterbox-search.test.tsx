@@ -360,4 +360,75 @@ describe('편지함 검색', () => {
 
     expect(item(25)).not.toBeInTheDocument();
   });
+  it('검색으로 연 편지가 로딩 중일 때 다른 보낸 사람을 차단해도 그 편지는 계속 표시한다', async () => {
+    const first = note(81, 7, '가람');
+    const other = note(82, 9, '나무');
+    let resolveDetail: (value: unknown) => void = () => undefined;
+    searchResult = (keyword) => ok(keyword === '가람' ? [first] : [other]);
+    const original = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path, options) =>
+      path === '/api/notes/81'
+        ? {
+            json: () =>
+              new Promise((done) => {
+                resolveDetail = done;
+              }),
+          }
+        : original?.(path, options),
+    );
+    mocks.post.mockImplementation(() => ok(null));
+    renderLetterbox();
+    await type('받은 편지 검색', '가람');
+    await waitFor(() => expect(item(81)).toBeInTheDocument());
+    fireEvent.click(item(81) as Element);
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/api/notes/81', expect.anything()));
+    await type('받은 편지 검색', '나무');
+    await waitFor(() => expect(item(82)).toBeInTheDocument());
+
+    fireEvent.contextMenu(item(82) as Element);
+    fireEvent.click(screen.getByRole('menuitem', { name: '차단' }));
+    const dialog = document.querySelector('dialog[data-name="item-confirm"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: '차단' }));
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalled());
+    resolveDetail({ code: 200, message: '', data: first });
+
+    expect(await screen.findByText(first.content)).toBeInTheDocument();
+  });
+
+  it('휴지통으로 옮기기 전에 시작한 검색 응답이 늦게 와도 옮긴 편지를 표시하지 않는다', async () => {
+    let resolveSearch: (value: unknown) => void = () => undefined;
+    let moved = false;
+    const original = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path, options) => {
+      if (path === '/api/notes/16') return ok(jihoon);
+      if (path !== '/api/notes/received/search') return original?.(path, options);
+      if (moved) return ok([]);
+      return {
+        json: () =>
+          new Promise((done) => {
+            resolveSearch = done;
+          }),
+      };
+    });
+    mocks.post.mockImplementation(() => ok(null));
+    mocks.remove.mockImplementation(() => {
+      moved = true;
+      return ok(null);
+    });
+    renderLetterbox();
+    await waitFor(() => expect(item(16)).toBeInTheDocument());
+    fireEvent.click(item(16) as Element);
+    expect(await screen.findByText(jihoon.content)).toBeInTheDocument();
+    await type('받은 편지 검색', '지훈');
+    await waitFor(() => expect(searchesOf('/api/notes/received/search')).toHaveLength(1));
+
+    fireEvent.click(screen.getByRole('button', { name: '더보기' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '삭제' }));
+    await waitFor(() => expect(mocks.remove).toHaveBeenCalled());
+    resolveSearch({ code: 200, message: '', data: [jihoon] });
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalled());
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+
+    expect(item(16)).not.toBeInTheDocument();
+  });
 });
