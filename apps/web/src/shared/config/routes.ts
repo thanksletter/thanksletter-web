@@ -1,6 +1,8 @@
 export const routes = {
   home: '/',
   about: '/about',
+  inquiry: '/inquiry',
+  inquiryWrite: '/inquiry/write',
   login: '/login',
   loginTerms: '/login/terms',
   welcome: '/login/welcome',
