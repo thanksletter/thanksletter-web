@@ -46,11 +46,13 @@ export function usePhotos(initial: string[]) {
     shrinkImage(file)
       .then((url) => {
         if (!alive(id)) return;
-        if (listRef.current.some((photo) => photo.url === url)) {
-          commit(listRef.current.filter((photo) => photo.id !== id));
+        const same = listRef.current.find((photo) => photo.url === url);
+        if (same) {
+          const later = Math.max(same.id, id);
+          commit(listRef.current.filter((photo) => photo.id !== later));
           setError(DUPLICATE_ERROR);
           attach(waiting.current);
-          return;
+          if (later === id) return;
         }
         update(id, { url });
         const timer = setTimeout(() => {
