@@ -1,11 +1,12 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clearUser, saveUser } from '@/entities/user';
 
 import { MemberScope } from './member-scope';
+import { QueryProvider } from './query-provider';
 
 const USER_KEY = 'thanksletter.demo.user';
 const STATS_KEY = ['users', 'me', 'stats'];
@@ -13,6 +14,28 @@ const PAPERS_KEY = ['rolling-papers', 'list'];
 
 const fetchStats = vi.fn<() => Promise<string>>();
 let client: QueryClient;
+let finishSaving: () => void;
+
+function CurrentClient() {
+  const current = useQueryClient();
+  useEffect(() => {
+    client = current;
+  }, [current]);
+  return null;
+}
+
+function SaveNote() {
+  const current = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: () => new Promise<void>((resolve) => (finishSaving = resolve)),
+    onSuccess: () => current.setQueryData(PAPERS_KEY, ['회원1 포스트잇']),
+  });
+  return (
+    <button type="button" onClick={() => mutate()}>
+      저장
+    </button>
+  );
+}
 
 function Stats() {
   const { data } = useQuery({ queryKey: STATS_KEY, queryFn: fetchStats, staleTime: Infinity });
@@ -29,12 +52,14 @@ const typeMemo = (value: string) =>
 
 const renderApp = () =>
   render(
-    <QueryClientProvider client={client}>
+    <QueryProvider>
+      <CurrentClient />
       <MemberScope>
         <Stats />
         <Memo />
+        <SaveNote />
       </MemberScope>
-    </QueryClientProvider>,
+    </QueryProvider>,
   );
 
 const changeInOtherTab = (userSeq: number) =>
@@ -46,11 +71,11 @@ const changeInOtherTab = (userSeq: number) =>
 describe('MemberScope', () => {
   beforeEach(() => {
     localStorage.clear();
-    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     fetchStats.mockReset().mockResolvedValueOnce('회원1 통계').mockResolvedValue('다시 받은 통계');
   });
   afterEach(() => {
     cleanup();
+    client.clear();
     history.replaceState(null, '', '/');
   });
 
@@ -122,5 +147,22 @@ describe('MemberScope', () => {
     changeInOtherTab(2);
 
     await waitFor(() => expect(screen.getByRole('textbox', { name: '설명' })).toHaveValue(''));
+  });
+
+  it('저장하는 동안 회원이 바뀌면 이전 회원의 응답을 새 회원의 조회 결과에 반영하지 않는다', async () => {
+    saveUser('회원1', 1);
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(finishSaving).toBeDefined());
+
+    changeInOtherTab(2);
+    await screen.findByText('다시 받은 통계');
+    client.setQueryData(PAPERS_KEY, ['회원2 포스트잇']);
+    await act(async () => {
+      finishSaving();
+      await Promise.resolve();
+    });
+
+    expect(client.getQueryData(PAPERS_KEY)).toEqual(['회원2 포스트잇']);
   });
 });
