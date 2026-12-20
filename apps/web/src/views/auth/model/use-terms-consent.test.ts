@@ -167,4 +167,12 @@ describe('useTermsConsent', () => {
 
     expect(agree).not.toHaveBeenCalled();
   });
+
+  it('새로고침해도 약관 화면을 유지하도록 방문 기록을 표시한다.', () => {
+    history.replaceState(null, '');
+
+    renderHook(() => useTermsConsent());
+
+    expect(history.state).toEqual({ fromSite: true });
+  });
 });
