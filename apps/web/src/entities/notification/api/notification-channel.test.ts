@@ -41,9 +41,10 @@ function setup() {
   const sockets: FakeSocket[] = [];
   const onNotification = vi.fn();
   const onReconnect = vi.fn();
+  const onConnectFailed = vi.fn();
   const channel = new NotificationChannel(
     URL,
-    { onNotification, onReconnect },
+    { onNotification, onReconnect, onConnectFailed },
     () => {
       const socket = new FakeSocket();
       sockets.push(socket);
@@ -52,7 +53,7 @@ function setup() {
     () => 1,
   );
   channel.open();
-  return { channel, sockets, onNotification, onReconnect };
+  return { channel, sockets, onNotification, onReconnect, onConnectFailed };
 }
 
 describe('notificationChannelUrl', () => {
@@ -113,6 +114,26 @@ describe('NotificationChannel', () => {
     }
 
     expect(sockets).toHaveLength(21);
+  });
+
+  it('첫 연결에 실패한 뒤 연결되어도 놓친 알림을 조회하도록 알린다', () => {
+    const { sockets, onReconnect, onConnectFailed } = setup();
+
+    sockets[0].drop(1006);
+    vi.advanceTimersByTime(1_000);
+    sockets[1].open();
+
+    expect(onConnectFailed).toHaveBeenCalledOnce();
+    expect(onReconnect).toHaveBeenCalledOnce();
+  });
+
+  it('연결된 뒤 끊긴 것은 연결 실패로 알리지 않는다', () => {
+    const { sockets, onConnectFailed } = setup();
+    sockets[0].open();
+
+    sockets[0].drop(1006);
+
+    expect(onConnectFailed).not.toHaveBeenCalled();
   });
 
   it('로그인이 끝나 서버가 연결을 닫으면 다시 연결하지 않는다', () => {
