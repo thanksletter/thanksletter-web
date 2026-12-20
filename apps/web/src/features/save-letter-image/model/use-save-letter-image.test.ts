@@ -132,6 +132,22 @@ describe('받은 편지 이미지 저장', () => {
     expect(show).toHaveBeenCalledWith('편지를 이미지로 저장했어요.');
   });
 
+  it('처음과 다시 받을 때 서로 다른 사진이 성공하면 모두 저장하고 버린 사진 없이 해제한다', async () => {
+    const renewed = ['https://photo.test/new-1', 'https://photo.test/new-2'];
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 400, height: 300, close }));
+    get.mockReturnValue(detail(renewed));
+    request.mockImplementation((url) =>
+      url === PHOTOS[0] || url === renewed[1] ? opened() : refused(),
+    );
+    await save();
+
+    expect(request).not.toHaveBeenCalledWith(renewed[0], expect.anything());
+    expect(drawImage).toHaveBeenCalledTimes(2);
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(show).toHaveBeenCalledWith('편지를 이미지로 저장했어요.');
+  });
+
   it('사진을 불러오지 못하면 글만 저장하고 안내한다', async () => {
     request.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')));
     await save();
