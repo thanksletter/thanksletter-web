@@ -105,4 +105,35 @@ describe('moveGesture', () => {
 
     expect(note).toMatchObject({ x: 1000, y: 1000, height: 180 });
   });
+
+  it.each([
+    [180, 1000, -300, 1000],
+    [0, 13800, 0, 13800],
+  ])('글씨만 포스트잇은 %i도에서 크기를 바꿔도 위치를 유지한다', (tilt, y, deltaY, expected) => {
+    const note = { id: 'note', style: 'text', tilt, x: 1000, y, width: 220, height: 560 };
+    const gesture: PointerGesture = {
+      type: 'resize',
+      note: note as RollingNote,
+      node: null,
+      target: document.createElement('span'),
+      startX: 0,
+      startY: 0,
+      originX: 1000,
+      originY: y,
+      width: 220,
+      height: 560,
+      shownHeight: 60,
+      moved: true,
+    };
+
+    moveGesture(
+      gesture,
+      { clientX: 40, clientY: deltaY, shiftKey: false },
+      40,
+      deltaY,
+      new PaperCamera(),
+    );
+
+    expect(note.y).toBeCloseTo(expected);
+  });
 });
