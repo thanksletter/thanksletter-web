@@ -3,6 +3,7 @@ export type Friend = {
   name: string;
   uid: string;
   tone: number;
+  photo?: string;
   sub: string;
   status?: string;
 };
@@ -11,6 +12,7 @@ export type FriendRequest = {
   id: string;
   name: string;
   tone: number;
+  photo?: string;
   reason: string;
   date: string;
   uid: string;

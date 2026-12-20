@@ -7,6 +7,7 @@ import { useToast } from '@thanksletter/ui/toast';
 import {
   cachedPapers,
   deletePaper,
+  leavePaper,
   type ListedPaper,
   restorePaper,
   setPapers,
@@ -19,7 +20,8 @@ export function useDeleteRollingPaper(onChange: () => void) {
   const queryClient = useQueryClient();
 
   const remove = useMutation({
-    mutationFn: ({ paper }: RemovedPaper) => deletePaper(paper.paperId),
+    mutationFn: ({ paper }: RemovedPaper) =>
+      paper.owner ? deletePaper(paper.paperId) : leavePaper(paper.paperId),
     onSuccess: (_data, { paper }) =>
       setPapers(queryClient, (papers) => papers.filter((item) => item.key !== paper.key)),
   });
@@ -47,6 +49,10 @@ export function useDeleteRollingPaper(onChange: () => void) {
       return;
     }
     onChange();
+    if (!paper.owner) {
+      toast.show('롤링 페이퍼에서 나갔어요.');
+      return;
+    }
     toast.show('롤링 페이퍼를 삭제했어요.', '되돌리기', () =>
       restore.mutate(removed, {
         onSuccess: () => {
