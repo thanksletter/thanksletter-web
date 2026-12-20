@@ -25,7 +25,7 @@ export function readDraft() {
 
 export function saveDraft(draft: Draft) {
   const key = draftKey();
-  if (key) writeJSON(key, { ...draft, savedAt: Date.now() });
+  return key !== null && writeJSON(key, { ...draft, savedAt: Date.now() });
 }
 
 export const handOffDraft = (draft: Draft) => saveDraft({ ...draft, handoff: true });
