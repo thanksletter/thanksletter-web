@@ -10,7 +10,7 @@ vi.mock('@/shared/lib/clipboard', () => ({ copyLink: vi.fn(() => Promise.resolve
 describe('useShareLink', () => {
   it('링크가 닫혀 있으면 복사하지 않고 여는 방법을 안내한다', async () => {
     const notify = vi.fn();
-    const target = { paper: null, group: null, shareToken: 'token', closed: true };
+    const target = { paper: null, group: null, shareToken: 'token', owner: true, closed: true };
     const { result } = renderHook(() => useShareLink(target, notify));
 
     await act(() => Promise.resolve(result.current.copy()));
