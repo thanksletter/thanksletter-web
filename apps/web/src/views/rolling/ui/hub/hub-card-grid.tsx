@@ -75,6 +75,7 @@ export function HubCardGrid() {
                 key={key}
                 card={card}
                 dragging={dragging === key}
+                onPrepare={() => navigation.prepare(key)}
                 onOpen={() => navigation.loadPaper(key, 'push')}
                 onRemove={() => hub.deletePaper(card.entry)}
               />

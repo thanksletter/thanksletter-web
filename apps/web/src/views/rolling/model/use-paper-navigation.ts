@@ -1,3 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
+
+import { prefetchPaper } from '@/entities/rolling-paper';
+
 import type { UrlMode } from './paper-url';
 import type { Dialogs } from './use-dialogs';
 import type { NoteEditor } from './use-note-editor';
@@ -16,6 +20,7 @@ type NavigationDeps = {
 };
 
 export function usePaperNavigation({ state, editor, menus, dialogs, notify }: NavigationDeps) {
+  const queryClient = useQueryClient();
   const screens = usePaperScreens({ state, editor, menus, notify });
   const { route } = usePaperRoutes(screens);
   const { syncSearch, goBack } = usePaperHistory({ screens, route, menus, dialogs });
@@ -25,6 +30,7 @@ export function usePaperNavigation({ state, editor, menus, dialogs, notify }: Na
     view,
     gate,
     loadPaper: (key: string, mode?: UrlMode) => void loadPaper(key, mode),
+    prepare: (key: string) => void prefetchPaper(queryClient, key),
     showHub: (mode?: UrlMode) => void showHub(mode),
     joinPaper,
     retryPaper,

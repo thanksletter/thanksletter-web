@@ -4,14 +4,18 @@ import { useRef, useState } from 'react';
 
 import { toneOf } from '@/entities/friend';
 import {
+  cachedPaper,
   fetchSharePreview,
+  forgetPaper,
   joinSharedPaper,
   linkKey,
   linkTokenOf,
   loadPaper as loadStoredPaper,
   loadPapers,
   type PaperOwner,
+  refreshPaper,
   type SharePreviewResponse,
+  type StoredPaper,
 } from '@/entities/rolling-paper';
 import { isSignedIn } from '@/entities/user';
 
@@ -92,6 +96,12 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     editor.close();
     state.select(null);
     const request = ++requestRef.current;
+    const cached = cachedPaper(queryClient, key);
+    if (cached) {
+      showPaper(cached, mode);
+      await updateShownPaper(key, cached.key, request);
+      return;
+    }
     let failed = false;
     const checkFailure = (error: unknown) => {
       failed = isTemporary(error);
@@ -107,6 +117,24 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       else showGate('invalid');
       return;
     }
+    showPaper(loaded, mode);
+  }
+
+  async function updateShownPaper(key: string, shownKey: string, request: number) {
+    let failure: unknown = null;
+    const updated = await refreshPaper(queryClient, key).catch((error: unknown) => {
+      failure = error;
+      return null;
+    });
+    const unavailable = !updated && !(failure && isTemporary(failure));
+    if (unavailable) [key, shownKey].forEach((name) => forgetPaper(queryClient, name));
+    if (request !== requestRef.current) return;
+    if (updated) state.updatePaper(updated.key);
+    else if (unavailable) await loadPaper(key);
+    else notify(readErrorMessage(failure));
+  }
+
+  function showPaper(loaded: StoredPaper, mode: UrlMode) {
     const askVisit =
       loaded.kind === 'shared' && isSignedIn() && !readFlag(visitFlagKey(loaded.paperId));
     setGate(
