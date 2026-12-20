@@ -74,8 +74,8 @@ export function useLetterbox() {
     setDialog,
     setAlert,
   });
-  const reportedOpen =
-    alert !== null && current !== null && actions.reported.includes(current.code);
+  const reported = current !== null && actions.reported.includes(current.code);
+  const reportedOpen = reported && alert !== null;
   useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
   const itemMenu = useItemMenu({
     refresh,
@@ -91,7 +91,7 @@ export function useLetterbox() {
     },
   });
   const view = buildReaderView({
-    current,
+    current: reported && !reportedOpen ? null : current,
     selection: navigation.selection,
     alert,
     reported: actions.reported,
