@@ -7,8 +7,8 @@ export function MembersPicker() {
   const { menus, members, presence } = useRollingContext();
   const { bindMembers } = menus;
   return (
-    <div className={styles.paperMembersWrap} ref={bindMembers} hidden={!members.group}>
-      {members.group && presence && (
+    <div className={styles.paperMembersWrap} ref={bindMembers} hidden={!presence}>
+      {presence && (
         <>
           <MembersButton presence={presence} />
           <MembersMenu group={members.group} presence={presence} />

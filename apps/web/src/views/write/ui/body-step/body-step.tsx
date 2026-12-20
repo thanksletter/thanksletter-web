@@ -9,10 +9,9 @@ import { PhotoQuestion } from '../photo-step/photo-question';
 import { SignQuestion } from '../sign-step/sign-question';
 import styles from '../write-page.module.scss';
 import { BodyQuestion } from './body-question';
-import { SaveState } from './save-state';
 
 export function BodyStep() {
-  const { chosen, ready, save, finish, goRecipient } = useComposerContext();
+  const { chosen, ready, finish, goRecipient } = useComposerContext();
 
   return (
     <>
@@ -20,7 +19,6 @@ export function BodyStep() {
       <SignQuestion />
       <PhotoQuestion />
       <div className={styles.composerActions}>
-        <SaveState save={save} />
         <button
           className={cx(ui.btn, ui.block, ui.primary)}
           type="button"

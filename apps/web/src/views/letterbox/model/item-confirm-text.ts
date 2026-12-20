@@ -3,14 +3,6 @@ import type { ItemPending } from './use-item-menu';
 type ConfirmText = { title: string; body: string[]; action: string; danger: boolean };
 
 export function itemConfirmText(item: ItemPending): ConfirmText {
-  if (item.action === 'discard') {
-    return {
-      title: '임시 저장한 편지를 삭제할까요?',
-      body: ['삭제한 임시 저장 편지는 되돌릴 수 없어요.'],
-      action: '삭제',
-      danger: true,
-    };
-  }
   const { action, letter } = item;
   const name = letter.from.name;
   if (action === 'remove') {
@@ -21,11 +13,30 @@ export function itemConfirmText(item: ItemPending): ConfirmText {
       danger: true,
     };
   }
+  if (action === 'removeSent') {
+    return {
+      title: '편지를 휴지통으로 보낼까요?',
+      body: [
+        '휴지통에서 다시 되돌릴 수 있어요.',
+        `내 편지함에서만 삭제되고, ${letter.to.name} 님의 편지함에는 그대로 남아요.`,
+      ],
+      action: '보내기',
+      danger: true,
+    };
+  }
   if (action === 'read') {
     return {
       title: '읽음으로 표시할까요?',
       body: [`${name} 님이 보낸 편지를 읽은 편지로 표시해요.`],
       action: '읽음 처리',
+      danger: false,
+    };
+  }
+  if (action === 'unread') {
+    return {
+      title: '안 읽음으로 표시할까요?',
+      body: [`${name} 님이 보낸 편지를 읽지 않은 편지로 표시해요.`],
+      action: '안 읽음 처리',
       danger: false,
     };
   }

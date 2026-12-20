@@ -2,7 +2,12 @@
 
 import { useSyncExternalStore } from 'react';
 
-import { type FriendsState, onFriendsChange, readFriends } from '@/entities/friend';
+import {
+  type FriendsState,
+  hasSavedFriends,
+  onFriendsChange,
+  readFriends,
+} from '@/entities/friend';
 
 let cachedKey = '';
 let cachedState: FriendsState | null = null;
@@ -17,6 +22,7 @@ function subscribe(onChange: () => void) {
 }
 
 function snapshot() {
+  if (!hasSavedFriends()) return null;
   const next = readFriends();
   const key = JSON.stringify(next);
   if (key !== cachedKey) {

@@ -39,7 +39,9 @@
 }
 
 .paperGate[data-state='invalid'] .paperGateAvatar,
-.paperGate[data-state='invalid'] .paperGateLogin {
+.paperGate[data-state='invalid'] .paperGateLogin,
+.paperGate[data-state='failed'] .paperGateAvatar,
+.paperGate[data-state='failed'] .paperGateLogin {
   display: none;
 }
 

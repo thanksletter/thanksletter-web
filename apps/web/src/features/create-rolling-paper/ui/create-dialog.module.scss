@@ -3,7 +3,7 @@
   --sheet-pad-bottom: 28px;
 }
 
-.paperCreate .paperDock {
+.paperCreate .paperDock.paperDock {
   position: sticky;
   bottom: calc(-1 * var(--sheet-pad-bottom));
   z-index: 1;

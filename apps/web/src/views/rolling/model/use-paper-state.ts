@@ -4,12 +4,12 @@ import { useMemo, useReducer, useRef, useState } from 'react';
 import {
   cachedPaper,
   DEFAULT_BG,
+  type ListedPaper,
   MINE,
   paperListQuery,
   paperQuery,
   readSeen,
   type RollingNote,
-  type StoredPaper,
 } from '@/entities/rolling-paper';
 import { readUser } from '@/entities/user';
 import { markNotesSeen } from '@/features/read-rolling-paper';
@@ -20,13 +20,14 @@ import { useNoteSelection } from './use-note-selection';
 import { usePaperOverlays } from './use-paper-overlays';
 
 const NO_NOTES: RollingNote[] = [];
-const NO_PAPERS: StoredPaper[] = [];
+const NO_PAPERS: ListedPaper[] = [];
 
 export function usePaperState(ready: boolean) {
   const queryClient = useQueryClient();
   const [owner, setOwner] = useState(MINE);
   const { data: stored = null } = useQuery({ ...paperQuery(owner), enabled: false });
-  const { data: papers = NO_PAPERS } = useQuery({ ...paperListQuery(), enabled: false });
+  const list = useQuery({ ...paperListQuery(), enabled: false });
+  const papers = list.data ?? NO_PAPERS;
   const selection = useNoteSelection();
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const [title, setTitle] = useState<string | null>(null);
@@ -76,6 +77,8 @@ export function usePaperState(ready: boolean) {
     owner,
     stored,
     papers,
+    papersReady: list.data !== undefined,
+    papersFailed: list.isError,
     paper,
     notes,
     access,

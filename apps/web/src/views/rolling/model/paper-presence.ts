@@ -19,7 +19,7 @@ export type Presence = { members: PresenceMember[]; viewing: number };
 export const MAX_FACES = 4;
 
 type PresenceInput = {
-  group: RollingGroup;
+  group: RollingGroup | null;
   serverMembers: PaperMemberResponse[] | undefined;
   me: { userSeq: number | undefined; name: string; style: CursorStyle };
   cursors: RemoteCursors;
@@ -37,6 +37,9 @@ function baseMembers({ group, serverMembers, me }: PresenceInput): BaseMember[] 
       owner: member.owner,
       me: member.userSeq === me.userSeq,
     }));
+  }
+  if (!group) {
+    return [{ id: 'mine', userSeq: me.userSeq ?? null, name: me.name, owner: false, me: true }];
   }
   return group.members.map((id) => ({
     id,

@@ -5,7 +5,7 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 16px 24px 0;
+  padding: 4px 24px 0;
 }
 
 .loginStack {
@@ -13,7 +13,7 @@
   flex: none;
   width: 170px;
   height: 120px;
-  margin: 8px auto 28px;
+  margin: 4px auto 28px;
 }
 
 .loginCard {
@@ -148,21 +148,13 @@
 
 @media (height <= 760px) {
   .login {
-    padding-top: 8px;
+    padding-top: 0;
   }
 
+  /* 박스만 줄이면 안쪽 글자·하트가 겹쳐 찌그러져 보여서, 카드 전체를 같은 비율로 줄인다 */
   .loginStack {
-    width: 140px;
-    height: 96px;
-    margin: 4px auto 18px;
-  }
-
-  .loginCardFront {
-    padding: 14px;
-  }
-
-  .loginCardTo {
-    font-size: 12px;
+    zoom: 0.84;
+    margin: 4px auto 20px;
   }
 
   .loginTitle {

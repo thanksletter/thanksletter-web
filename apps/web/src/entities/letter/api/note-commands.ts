@@ -8,6 +8,10 @@ export async function removeReceivedNotes(noteSeqs: number[]) {
   await http.delete(`${NOTES}/received`, { json: { noteSeqs } });
 }
 
+export async function removeSentNotes(noteSeqs: number[]) {
+  await http.delete(`${NOTES}/sent`, { json: { noteSeqs } });
+}
+
 export async function restoreTrashNotes(noteSeqs: number[]) {
   await http.post(`${NOTES}/trash/restore`, { json: { noteSeqs } });
 }

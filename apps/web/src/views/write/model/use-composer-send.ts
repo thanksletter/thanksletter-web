@@ -1,8 +1,8 @@
-import { discardDraft, finishDraft } from '@/features/save-draft';
+import { clearDraft } from '@/entities/letter';
 import type { GuestNoteSender, LetterSender } from '@/features/send-letter';
 
 import type { Recipient, Step } from './types';
-import type { Autosave } from './use-autosave';
+import type { LocalDraft } from './use-local-draft';
 
 type ComposerDraft = {
   recipient: Recipient | null;
@@ -17,19 +17,23 @@ type SendDeps = {
   ready: boolean;
   draft: ComposerDraft;
   chosen: Recipient | null;
-  autosave: Autosave;
+  localDraft: LocalDraft;
   sender: LetterSender;
   guest: GuestNoteSender;
   setStep: (next: Step) => void;
 };
 
 export function useComposerSend(deps: SendDeps) {
-  const { ready, draft, chosen, autosave, sender, guest, setStep } = deps;
+  const { ready, draft, chosen, localDraft, sender, guest, setStep } = deps;
 
-  function confirmSend(to: Recipient) {
+  function finishSending() {
+    localDraft.stop();
+    clearDraft();
+    setStep('sent');
+  }
+
+  function confirmSend() {
     if (!ready) return;
-    autosave.cancelSave();
-    finishDraft({ ...draft, recipient: to });
     sender.openConfirm();
   }
 
@@ -43,11 +47,7 @@ export function useComposerSend(deps: SendDeps) {
       photos: draft.photos,
       photoFileIds: draft.photoFileIds,
     };
-    void sender.send(input, () => {
-      autosave.cancelSave();
-      discardDraft();
-      setStep('sent');
-    });
+    void sender.send(input, finishSending);
   }
 
   function sendGuestNote(password: string) {
@@ -59,11 +59,7 @@ export function useComposerSend(deps: SendDeps) {
       photos: draft.photos,
       photoFileIds: draft.photoFileIds,
     };
-    void guest.send(input, password, () => {
-      autosave.cancelSave();
-      discardDraft();
-      setStep('sent');
-    });
+    void guest.send(input, password, finishSending);
   }
 
   return { confirmSend, sendLetter, sendGuestNote };

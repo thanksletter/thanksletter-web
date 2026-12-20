@@ -17,6 +17,9 @@ export function ProfileAppLinks({ onSelect }: ProfileAppLinksProps) {
           편지함
         </ProfileLink>
         <ProfileWriteButton onSelect={onSelect} />
+        <ProfileLink href={routes.drafts} onSelect={onSelect}>
+          임시 저장
+        </ProfileLink>
       </div>
       <div className={ui.siteProfileGroup}>
         <ProfileLink href={routes.rolling} onSelect={onSelect}>

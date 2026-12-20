@@ -5,6 +5,7 @@ export const routes = {
   loginTerms: '/login/terms',
   welcome: '/login/welcome',
   write: '/write',
+  drafts: '/drafts',
   letterbox: '/letterbox',
   trash: '/letterbox/trash',
   friends: '/friends',
@@ -20,4 +21,8 @@ export const routes = {
   privacy: '/privacy',
 } as const;
 
+export const DRAFT_PARAM = 'draft';
+
 export const SIGN_UP_REFERRER = 'signup';
+
+export const GUEST_NOTE_REPLY_PARAM = 'reply';

@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { removeReceivedNotes, restoreTrashNotes } from '@/entities/letter';
+import { removeReceivedNotes, removeSentNotes, restoreTrashNotes } from '@/entities/letter';
 
 import { useMoveToTrash } from './use-move-to-trash';
 
@@ -16,18 +16,19 @@ vi.mock('@/entities/letter', () => ({
   noteSeqOf: Number,
   noteKeys: {
     box: (userId: string, box: string) => ['notes', userId, box],
-    draft: (userId: string) => ['notes', userId, 'draft'],
+    drafts: (userId: string) => ['notes', userId, 'drafts'],
   },
   removeReceivedNotes: vi.fn(),
+  removeSentNotes: vi.fn(),
   restoreTrashNotes: vi.fn(),
 }));
 
-function setup() {
+function setup(box?: 'received' | 'sent') {
   const onChange = vi.fn();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
   );
-  const { result } = renderHook(() => useMoveToTrash(onChange), { wrapper });
+  const { result } = renderHook(() => useMoveToTrash(onChange, box), { wrapper });
   return { move: result.current, onChange };
 }
 
@@ -46,6 +47,13 @@ describe('useMoveToTrash', () => {
     expect(onChange).toHaveBeenCalled();
     expect(onMoved).toHaveBeenCalled();
     expect(toast.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('보낸 쪽지는 보낸 쪽지 삭제로 요청한다', async () => {
+    const { move } = setup('sent');
+    await move('12');
+    expect(removeSentNotes).toHaveBeenCalledWith([12]);
+    expect(removeReceivedNotes).not.toHaveBeenCalled();
   });
 
   it('삭제가 실패하면 오류만 알리고 화면을 바꾸지 않는다', async () => {

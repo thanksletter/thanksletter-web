@@ -7,10 +7,11 @@ import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
 import { MembersMenuRow } from './members-menu-row';
 
-type MembersMenuProps = { group: RollingGroup; presence: Presence };
+type MembersMenuProps = { group: RollingGroup | null; presence: Presence };
 
 export function MembersMenu({ group, presence }: MembersMenuProps) {
-  const { menus, share, members, paperCursors } = useRollingContext();
+  const { menus, share, members, paperCursors, state } = useRollingContext();
+  const canCopy = group !== null || state.access.mine;
   return (
     <div
       className={cx(styles.paperSwitchMenu, styles.paperMembersMenu)}
@@ -18,8 +19,7 @@ export function MembersMenu({ group, presence }: MembersMenuProps) {
       hidden={!menus.membersMenu}
     >
       <p className={styles.paperMembersHead}>
-        멤버 {presence.members.length}명
-        {paperCursors.live ? ` · ${presence.viewing}명 보는 중` : ''}
+        {group ? `멤버 ${presence.members.length}명` : `${presence.viewing}명 보는 중`}
       </p>
       <div className={cx(styles.paperSwitchList, styles.paperMembersList)}>
         {presence.members.map((member) => (
@@ -30,21 +30,24 @@ export function MembersMenu({ group, presence }: MembersMenuProps) {
         className={styles.paperSwitchCreate}
         type="button"
         role="menuitem"
+        hidden={!canCopy}
         onClick={() => {
           menus.setMembersMenu(false);
           share.copy();
         }}
       >
-        초대 링크 복사
+        {group ? '초대 링크 복사' : '링크 복사'}
       </button>
-      <button
-        className={cx(styles.paperSwitchCreate, styles.paperMembersManage)}
-        type="button"
-        role="menuitem"
-        onClick={members.openManage}
-      >
-        {group.owner === 'mine' ? '멤버 초대와 관리' : '그룹 나가기'}
-      </button>
+      {group && (
+        <button
+          className={cx(styles.paperSwitchCreate, styles.paperMembersManage)}
+          type="button"
+          role="menuitem"
+          onClick={members.openManage}
+        >
+          {group.owner === 'mine' ? '멤버 초대와 관리' : '그룹 나가기'}
+        </button>
+      )}
     </div>
   );
 }

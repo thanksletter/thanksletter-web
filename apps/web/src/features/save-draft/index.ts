@@ -1,8 +1,1 @@
-export {
-  autosaveDraft,
-  continueDraft,
-  deleteDraft,
-  discardDraft,
-  finishDraft,
-  releaseHandoff,
-} from './model/save-draft';
+export { useSaveDraft } from './model/use-save-draft';

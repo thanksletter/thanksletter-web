@@ -5,6 +5,7 @@ import { Layer, Sheet } from '@thanksletter/ui/layer';
 
 import { isReportDetailValid, REPORT_DETAIL_LIMIT, reportDetailLength } from '../model/report-note';
 import { REPORT_REASONS } from '../model/report-reasons';
+import styles from './report-detail.module.scss';
 import { ReportReason } from './report-reason';
 
 type ReportDialogProps = {
@@ -66,9 +67,12 @@ export function ReportDialog({
           ))}
         </fieldset>
         {etcDetail && (
-          <div>
-            <label htmlFor={`${titleId}-detail`}>신고 내용</label>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor={`${titleId}-detail`}>
+              신고 내용
+            </label>
             <textarea
+              className={styles.textarea}
               id={`${titleId}-detail`}
               value={etcDetail.value}
               onChange={(event) => etcDetail.onChange(event.target.value)}
@@ -77,7 +81,7 @@ export function ReportDialog({
               required
               rows={3}
             />
-            <p id={`${titleId}-detail-length`}>
+            <p className={styles.count} id={`${titleId}-detail-length`}>
               {reportDetailLength(etcDetail.value)} / {REPORT_DETAIL_LIMIT}자
             </p>
           </div>

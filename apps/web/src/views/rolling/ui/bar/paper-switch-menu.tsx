@@ -1,3 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { paperListQuery } from '@/entities/rolling-paper';
+
 import { paperList } from '../../model/paper-access';
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
@@ -8,7 +12,10 @@ import { SwitchSettingsButton } from './switch-settings-button';
 export function PaperSwitchMenu() {
   const { ready, menus, state, navigation, createForm, settings } = useRollingContext();
   const { bindPaperMenu } = menus;
-  const papers = ready && menus.paperMenu ? paperList(state.papers) : [];
+  const opened = ready && menus.paperMenu;
+  const { data, isError } = useQuery({ ...paperListQuery(), enabled: opened });
+  const papers = opened && data ? paperList(data) : [];
+  const status = isError ? '목록을 불러오지 못했어요' : '목록을 불러오는 중이에요';
   return (
     <div
       className={styles.paperSwitchMenu}
@@ -24,7 +31,12 @@ export function PaperSwitchMenu() {
       >
         모든 롤링 페이퍼
       </button>
-      <div className={styles.paperSwitchList}>
+      <div className={styles.paperSwitchList} hidden={data?.length === 0}>
+        {!data && (
+          <p className={styles.paperSwitchStatus} role="status">
+            {status}
+          </p>
+        )}
         {papers.map((paper) => (
           <PaperSwitchItem
             key={paper.key}

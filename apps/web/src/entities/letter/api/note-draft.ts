@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { type Payload } from '@thanksletter/api';
+import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
 import { readUserSeq } from '@/shared/lib/session-user';
@@ -10,27 +10,52 @@ import { DELETED_USER, noteDate } from './note-paging';
 import { recipientSeqOf, uploadNotePhotos } from './note-send';
 
 const DRAFT = '/api/notes/draft';
+const DRAFTS = '/api/notes/drafts';
 const DAY = 24 * 60 * 60 * 1000;
 const KEEP_DAYS = 90;
 
-type DraftResponse = {
+type DraftSummaryResponse = {
   draftId: string;
   recipientUserSeq: number | null;
   recipientNickname: string | null;
+  preview: string;
+  savedAt: string;
+};
+
+type DraftResponse = Omit<DraftSummaryResponse, 'preview'> & {
   content: string;
   signature: string | null;
   photos: { fileId: string; url: string }[];
-  savedAt: string;
 };
 
 export type NoteDraft = Draft & { draftId: string; removeOn: string };
 
+export type DraftEntry = {
+  draftId: string;
+  recipientName: string | null;
+  preview: string;
+  removeOn: string;
+};
+
 export const newDraftId = () => crypto.randomUUID();
 
-export function noteDraft(response: DraftResponse): NoteDraft | null {
+const removeOnOf = (savedAt: string) =>
+  noteDate(new Date(Date.parse(savedAt) + KEEP_DAYS * DAY).toISOString());
+
+const recipientNameOf = (seq: number | null, nickname: string | null) =>
+  seq === null ? null : (nickname ?? DELETED_USER);
+
+export function draftEntry(response: DraftSummaryResponse): DraftEntry {
+  return {
+    draftId: response.draftId,
+    recipientName: recipientNameOf(response.recipientUserSeq, response.recipientNickname),
+    preview: response.preview,
+    removeOn: removeOnOf(response.savedAt),
+  };
+}
+
+export function noteDraft(response: DraftResponse): NoteDraft {
   const { recipientUserSeq, recipientNickname, content, signature, photos } = response;
-  if (recipientUserSeq === null && !content && !signature && photos.length === 0) return null;
-  const expiresAt = new Date(Date.parse(response.savedAt) + KEEP_DAYS * DAY);
   return {
     draftId: response.draftId,
     recipient:
@@ -42,26 +67,31 @@ export function noteDraft(response: DraftResponse): NoteDraft | null {
     photos: photos.map((photo) => photo.url),
     photoFileIds: Object.fromEntries(photos.map(({ url, fileId }) => [url, fileId])),
     savedAt: Date.parse(response.savedAt),
-    removeOn: noteDate(expiresAt.toISOString()),
+    removeOn: removeOnOf(response.savedAt),
   };
 }
 
-async function fetchDraft({ signal }: { signal: AbortSignal }) {
-  const payload = await http.get(DRAFT, { signal }).json<Payload<DraftResponse>>();
-  return payload.data ? noteDraft(payload.data) : null;
-}
-
-export const draftQuery = (userId: string) =>
-  queryOptions({ queryKey: noteKeys.draft(userId), staleTime: 0, queryFn: fetchDraft });
-
-export const draftRestoreQuery = (userId: string, entryId: string) =>
+export const draftListQuery = (userId: string) =>
   queryOptions({
-    queryKey: noteKeys.draftRestore(userId, entryId),
-    queryFn: fetchDraft,
+    queryKey: noteKeys.drafts(userId),
+    staleTime: 0,
+    queryFn: async ({ signal }) =>
+      readData(await http.get(DRAFTS, { signal }).json<Payload<DraftSummaryResponse[]>>()).map(
+        draftEntry,
+      ),
+  });
+
+export const draftDetailQuery = (userId: string, draftId: string) =>
+  queryOptions({
+    queryKey: noteKeys.draftDetail(userId, draftId),
     staleTime: 0,
     gcTime: 0,
     retry: false,
     networkMode: 'always',
+    queryFn: async ({ signal }) =>
+      noteDraft(
+        readData(await http.get(`${DRAFTS}/${draftId}`, { signal }).json<Payload<DraftResponse>>()),
+      ),
   });
 
 type DraftInput = Pick<Draft, 'recipient' | 'body' | 'sign' | 'photos' | 'photoFileIds'> & {
@@ -84,7 +114,5 @@ export async function saveNoteDraft(draft: DraftInput) {
 }
 
 export async function clearNoteDraft(draftId: string) {
-  await http.put(DRAFT, {
-    json: { draftId, recipientUserSeq: null, content: '', signature: null, fileIds: [] },
-  });
+  await http.delete(`${DRAFTS}/${draftId}`);
 }

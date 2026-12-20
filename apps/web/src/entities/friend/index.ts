@@ -1,7 +1,13 @@
 export { blockUser, syncBlocked, unblockUser } from './api/block-api';
 export { block, type BlockedPerson, readBlocked, unblock } from './api/demo-blocked';
 export { findPersonByUid, type Person, readPeople, remainingToday } from './api/demo-contacts';
-export { findPerson, onFriendsChange, readFriends, saveFriends } from './api/demo-friends';
+export {
+  findPerson,
+  hasSavedFriends,
+  onFriendsChange,
+  readFriends,
+  saveFriends,
+} from './api/demo-friends';
 export { readMemo, saveMemo } from './api/demo-memos';
 export { checkRequestById, findMemberById, friendStatus, sendRequest } from './api/demo-requests';
 export {
@@ -14,6 +20,8 @@ export {
 } from './api/friend-api';
 export { friendKeys, inviterQuery, noteRecipientsQuery } from './api/friend-queries';
 export { syncFriends } from './api/friend-sync';
+export { newFriendsMessage } from './api/known-friends';
+export { findUserByUid, normalizeUid, UID_PATTERN, type UidMatch } from './api/uid-search';
 export { inviteLink } from './lib/invite-link';
 export { type Friend, type FriendRequest, type FriendsState, type Member } from './model/friend';
 export { type FriendAddTarget, type FriendAddView, friendAddView } from './model/friend-add';
