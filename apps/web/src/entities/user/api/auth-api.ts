@@ -1,6 +1,7 @@
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { markServerFields } from '@/shared/lib/server-fields';
 
 import type { TermsCode } from '../model/terms';
 import type { NotificationSettingType, UserProfile } from '../model/user-profile';
@@ -13,7 +14,9 @@ export async function requestLoginUrl() {
 }
 
 export async function fetchMe() {
-  return readData(await http.get('/api/users/me').json<Payload<UserProfile>>());
+  const profile = readData(await http.get('/api/users/me').json<Payload<UserProfile>>());
+  markServerFields(profile.statusMessage !== undefined);
+  return profile;
 }
 
 export async function logoutSession() {

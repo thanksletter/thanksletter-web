@@ -1,6 +1,7 @@
-import { readMemberValue, writeMemberValue } from './member-store';
+import { readJSON, writeJSON } from './store';
 
-export const hasServerFields = () => readMemberValue<boolean>('server-fields', () => false);
+const SERVER_FIELDS_KEY = 'thanksletter.server-fields';
 
-export const markServerFields = (supported: boolean) =>
-  writeMemberValue('server-fields', supported);
+export const hasServerFields = () => readJSON<boolean>(SERVER_FIELDS_KEY, () => false);
+
+export const markServerFields = (supported: boolean) => writeJSON(SERVER_FIELDS_KEY, supported);

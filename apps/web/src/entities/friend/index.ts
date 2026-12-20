@@ -11,10 +11,14 @@ export {
 } from './api/demo-friends';
 export {
   isMemoSavedHere,
+  type MemoSnapshot,
   readBrowserMemo,
   readMemo,
+  restoreMemo,
   saveMemo,
   saveServerMemo,
+  showMemo,
+  snapshotMemo,
 } from './api/demo-memos';
 export { checkRequestById, findMemberById, friendStatus, sendRequest } from './api/demo-requests';
 export {

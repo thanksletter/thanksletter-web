@@ -17,11 +17,14 @@ export const normalizeUserId = (value: string) => value.trim();
 
 export const readBrowserStatus = () => readMemberValue<string>('status', () => '');
 
-export const readServerStatus = () => readMemberValue<string>('server-status', () => '');
+export const STATUS_LOCK = 'status';
 
-export const readStatus = () => (hasServerFields() && readServerStatus()) || readBrowserStatus();
+export const readServerStatus = () => readMemberValue<string | null>('server-status', () => null);
 
-export function saveServerStatus(text: string) {
+export const readStatus = () =>
+  (hasServerFields() ? readServerStatus() : null) ?? readBrowserStatus();
+
+export function saveServerStatus(text: string | null) {
   writeMemberValue('server-status', text);
 }
 
