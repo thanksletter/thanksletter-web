@@ -16,15 +16,6 @@ export type PostItResponse = {
   rotation: number;
 };
 
-export type PaperSummaryResponse = {
-  rollingPaperSeq: number;
-  rollingPaperId: string;
-  paperType: ServerPaperType;
-  title: string;
-  backgroundColor: string;
-  backgroundPattern: string;
-};
-
 export type PaperDetailResponse = {
   rollingPaperId: string;
   paperType: ServerPaperType;
@@ -36,6 +27,11 @@ export type PaperDetailResponse = {
   owner: boolean;
   ownerNickname?: string;
   postIts: PostItResponse[];
+};
+
+export type PaperSummaryResponse = Omit<PaperDetailResponse, 'shareToken' | 'postIts'> & {
+  rollingPaperSeq: number;
+  postIts: Pick<PostItResponse, 'postItId' | 'authorName' | 'colorCode'>[];
 };
 
 export type PaperMemberResponse = { userSeq: number; nickname: string; owner: boolean };

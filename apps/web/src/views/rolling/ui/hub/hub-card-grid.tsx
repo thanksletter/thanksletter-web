@@ -5,13 +5,13 @@ import { readHubTab, writeHubTab } from '../../model/hub-tab';
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
 import { HubCard } from './hub-card';
+import { HubSkeleton } from './hub-skeleton';
 
 const EMPTY_TEXT: Record<HubTabKey, string> = {
   made: '내가 만든 롤링 페이퍼가 없어요.',
   joined: '참여한 롤링 페이퍼가 없어요.',
 };
 
-const LOADING_TEXT = '롤링 페이퍼를 불러오는 중이에요.';
 const FAILED_TEXT = '롤링 페이퍼를 불러오지 못했어요.';
 
 export function HubCardGrid() {
@@ -22,7 +22,7 @@ export function HubCardGrid() {
   const cards = hubOpen ? hubCards(state.papers, state.userName) : [];
   const tabs = hubTabs(cards);
   const current = tabs.find((tab) => tab.key === selected) ?? tabs[0];
-  const pendingText = state.papersFailed ? FAILED_TEXT : LOADING_TEXT;
+  const loading = hubOpen && !state.papersReady && !state.papersFailed;
 
   useEffect(() => {
     if (hubOpen && picked) writeHubTab(picked);
@@ -43,7 +43,9 @@ export function HubCardGrid() {
             onClick={() => setPicked(tab.key)}
           >
             {tab.title}
-            <span className={styles.paperHubTabCount}>{tab.cards.length}</span>
+            <span className={styles.paperHubTabCount} hidden={!state.papersReady}>
+              {tab.cards.length}
+            </span>
             <span className={styles.paperHubTabFresh} hidden={tab.fresh === 0}>
               {tab.fresh}
             </span>
@@ -51,9 +53,10 @@ export function HubCardGrid() {
         ))}
       </div>
       <div role="tabpanel" id="hub-panel" aria-labelledby={`hub-tab-${current.key}`}>
-        <p className={styles.paperHubEmpty} hidden={!ready || current.cards.length > 0}>
-          {state.papersReady ? EMPTY_TEXT[current.key] : pendingText}
+        <p className={styles.paperHubEmpty} hidden={!ready || loading || current.cards.length > 0}>
+          {state.papersReady ? EMPTY_TEXT[current.key] : FAILED_TEXT}
         </p>
+        {loading && <HubSkeleton />}
         <div className={styles.paperHubGrid}>
           {current.cards.map((card) => (
             <HubCard
