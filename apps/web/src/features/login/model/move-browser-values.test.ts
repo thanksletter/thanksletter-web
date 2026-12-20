@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readFriends, readMemo, saveFriends, saveMemo } from '@/entities/friend';
+import { readFriends, readMemo, saveFriends, saveMemo, saveServerMemo } from '@/entities/friend';
 import {
   markServerFields,
   readStatus,
@@ -266,5 +266,38 @@ describe('브라우저에 남은 값 이전', () => {
 
     expect(http.delete).toHaveBeenCalledWith('/api/friends/11/memo');
     expect(readMemo('11')).toBe('');
+  });
+
+  it('서버 지원을 확인하기 전에 서버에 저장한 메모는 다음 접속에서 지우지 않는다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    saveMemo('11', '남은 메모');
+    beginServerFieldsCheck();
+    saveServerMemo('11', '서버에 저장한 메모');
+    vi.setSystemTime(Date.now() + 120_000);
+    markServerFields(true);
+    saveFriendWith('서버에 저장한 메모');
+    vi.mocked(http.delete)
+      .mockReset()
+      .mockResolvedValue(undefined as never);
+
+    await moveMemos(1);
+    vi.useRealTimers();
+
+    expect(http.delete).not.toHaveBeenCalled();
+    expect(readMemo('11')).toBe('서버에 저장한 메모');
+  });
+
+  it('이전 서버를 확인한 뒤 이전 처리 전에 페이지를 닫아도 이후 서버 메모를 덮어쓰지 않는다', async () => {
+    markServerFields(false);
+    beginServerFieldsCheck();
+    saveMemo('11', '이전 서버 메모');
+    markServerFields(false);
+    markServerFields(true);
+    saveFriendWith('다른 기기 메모');
+
+    await moveMemos(1);
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readMemo('11')).toBe('다른 기기 메모');
   });
 });
