@@ -1,5 +1,3 @@
-import { routes } from '@/shared/config/routes';
-
 export type NotificationType =
   | 'FRIEND_REQUEST_RECEIVED'
   | 'FRIEND_ADDED'
@@ -24,19 +22,9 @@ const LABELS: Record<NotificationType, string> = {
   ROLLING_PAPER_INVITED: '롤링 페이퍼',
 };
 
-const HREFS: Record<NotificationType, string> = {
-  FRIEND_REQUEST_RECEIVED: routes.friends,
-  FRIEND_ADDED: routes.friends,
-  NOTE_RECEIVED: routes.letterbox,
-  POST_IT_RECEIVED: routes.rolling,
-  ROLLING_PAPER_INVITED: routes.rolling,
-};
-
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const notificationLabel = (type: NotificationType) => LABELS[type] ?? '알림';
-
-export const notificationHref = (type: NotificationType) => HREFS[type] ?? routes.home;
 
 export function notificationDate(value: string) {
   const date = new Date(value);

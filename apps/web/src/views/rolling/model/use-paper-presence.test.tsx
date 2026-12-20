@@ -28,6 +28,7 @@ const cursorOf = (userSeq: number): RemoteCursor => ({
   x: null,
   y: null,
   seenAt: 0,
+  movedAt: 0,
 });
 
 function setup(cursors: Map<number, RemoteCursor>) {

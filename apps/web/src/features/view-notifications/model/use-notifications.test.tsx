@@ -7,11 +7,15 @@ import type { Notification } from '@/entities/notification';
 
 import { useNotifications } from './use-notifications';
 
-type Handlers = { onNotification: (notification: Notification) => void };
+type Handlers = {
+  onNotification: (notification: Notification) => void;
+  onConnectFailed: () => void;
+};
 
 const mocks = vi.hoisted(() => ({
   handlers: [] as Handlers[],
   friendAddedMessage: vi.fn(),
+  readUnreadCount: vi.fn(() => 0),
   toast: { show: vi.fn(), hide: vi.fn() },
 }));
 
@@ -25,8 +29,8 @@ vi.mock('@/entities/notification', async (importOriginal) => ({
     close() {}
   },
   unreadCountQuery: (userId: string) => ({
-    queryKey: ['notifications', userId, 'unread'],
-    queryFn: () => 0,
+    queryKey: ['notifications', userId, 'unread-count'],
+    queryFn: mocks.readUnreadCount,
   }),
 }));
 vi.mock('@/entities/user', () => ({ readUserSeq: () => 3 }));
@@ -69,5 +73,14 @@ describe('useNotifications', () => {
 
     await waitFor(() => expect(mocks.friendAddedMessage).toHaveBeenCalled());
     expect(mocks.toast.show).not.toHaveBeenCalled();
+  });
+
+  it('실시간 연결에 실패하면 안 읽은 개수를 다시 조회해 로그인을 확인한다', async () => {
+    renderNotifications();
+    await waitFor(() => expect(mocks.readUnreadCount).toHaveBeenCalledTimes(1));
+
+    act(() => mocks.handlers.at(-1)?.onConnectFailed());
+
+    await waitFor(() => expect(mocks.readUnreadCount).toHaveBeenCalledTimes(2));
   });
 });

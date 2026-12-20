@@ -1,7 +1,6 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { isUnauthorized } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -67,9 +66,7 @@ export function useSessionSync() {
         if (!takeLoginPending()) return;
         router.replace(takeReturnTo() ?? routes.home);
       })
-      .catch((error: unknown) => {
-        if (active && isUnauthorized(error)) clearUser();
-      });
+      .catch(() => undefined);
     return () => {
       active = false;
       stopListening();
