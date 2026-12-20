@@ -20,7 +20,8 @@ export function peekReturnTo() {
   if (!saved?.url || Date.now() - saved.savedAt > RETURN_TTL) return null;
   try {
     const url = new URL(saved.url, location.href);
-    return url.origin === location.origin ? url.pathname + url.search + url.hash : null;
+    const isSameSite = url.origin === location.origin && !url.pathname.startsWith('//');
+    return isSameSite ? url.pathname + url.search + url.hash : null;
   } catch {
     return null;
   }
