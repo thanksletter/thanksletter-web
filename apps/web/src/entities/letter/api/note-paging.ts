@@ -3,7 +3,7 @@ import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
 
-import { type NoteBox, noteKeys } from './note-keys';
+import { type NoteBox, noteKeys, type SearchBox } from './note-keys';
 
 const LIMIT = 20;
 
@@ -13,16 +13,38 @@ export const noteDateTime = (value: string) => new Date(value).toLocaleString('k
 
 export const DELETED_USER = '탈퇴한 사용자';
 
+const pageParamsOf = (pageParam: number | undefined) =>
+  pageParam === undefined ? { limit: LIMIT } : { limit: LIMIT, index: pageParam };
+
+const nextPageParam = (page: { noteSeq: number }[]) =>
+  page.length === LIMIT ? page.at(-1)?.noteSeq : undefined;
+
+export const noteSearchPages = <T extends { noteSeq: number }>(
+  userId: string,
+  box: SearchBox,
+  keyword: string,
+) =>
+  infiniteQueryOptions({
+    queryKey: noteKeys.search(userId, box, keyword),
+    initialPageParam: undefined as number | undefined,
+    queryFn: async ({ pageParam, signal }) => {
+      const searchParams = { keyword, ...pageParamsOf(pageParam) };
+      return readData(
+        await http.get(`/api/notes/${box}/search`, { searchParams, signal }).json<Payload<T[]>>(),
+      );
+    },
+    getNextPageParam: nextPageParam,
+  });
+
 export const notePages = <T extends { noteSeq: number }>(userId: string, box: NoteBox) =>
   infiniteQueryOptions({
     queryKey: noteKeys.box(userId, box),
     initialPageParam: undefined as number | undefined,
     queryFn: async ({ pageParam, signal }) => {
-      const searchParams =
-        pageParam === undefined ? { limit: LIMIT } : { limit: LIMIT, index: pageParam };
+      const searchParams = pageParamsOf(pageParam);
       return readData(
         await http.get(`/api/notes/${box}`, { searchParams, signal }).json<Payload<T[]>>(),
       );
     },
-    getNextPageParam: (page) => (page.length === LIMIT ? page.at(-1)?.noteSeq : undefined),
+    getNextPageParam: nextPageParam,
   });

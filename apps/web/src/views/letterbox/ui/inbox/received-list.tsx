@@ -11,10 +11,12 @@ import { ReceivedEmpty } from './received-empty';
 import { ReceivedGroup } from './received-group';
 import { RequestBanner } from './request-banner';
 import { SearchEmpty } from './search-empty';
+import { SearchStatus } from './search-status';
 
 export function ReceivedList() {
-  const { lists, navigation, currentCode, pages } = useLetterboxContext();
+  const { lists, navigation, currentCode } = useLetterboxContext();
   const { received } = lists;
+  const { pages } = received;
   const end = useLoadMore(pages, navigation.tab === 'received');
   const { isFetchNextPageError, fetchNextPage } = pages;
   const open = (code: string) => navigation.open({ kind: 'received', code });
@@ -22,6 +24,7 @@ export function ReceivedList() {
     <div className={cx(styles.inboxScroll, styles.inboxReceived)}>
       <InboxSearch
         label="받은 편지 검색"
+        placeholder={received.placeholder}
         value={received.search}
         hidden={received.total === 0}
         onChange={received.setSearch}
@@ -35,7 +38,8 @@ export function ReceivedList() {
         지난 편지
       </InboxLabel>
       <ReceivedGroup letters={received.past} currentCode={currentCode} onOpen={open} />
-      <SearchEmpty visible={received.noMatch} query={received.search} />
+      <SearchStatus status={received.status} />
+      <SearchEmpty visible={received.noMatch} text={received.emptyText} />
       <div ref={end} />
       {isFetchNextPageError && (
         <button type="button" onClick={() => void fetchNextPage()}>

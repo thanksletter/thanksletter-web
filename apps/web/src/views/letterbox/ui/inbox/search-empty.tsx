@@ -1,12 +1,11 @@
-import { emptyText } from '../../model/letterbox';
 import styles from '../letterbox.module.scss';
 
-type SearchEmptyProps = { visible: boolean; query: string };
+type SearchEmptyProps = { visible: boolean; text: string };
 
-export function SearchEmpty({ visible, query }: SearchEmptyProps) {
+export function SearchEmpty({ visible, text }: SearchEmptyProps) {
   return (
     <p className={styles.inboxSearchEmpty} role="status" hidden={!visible}>
-      {visible ? emptyText(query) : ''}
+      {visible ? text : ''}
     </p>
   );
 }

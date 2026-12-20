@@ -5,7 +5,7 @@ import { http } from '@/shared/api/api-client';
 
 import type { Letter } from '../model/letter';
 import { noteKeys } from './note-keys';
-import { DELETED_USER, noteDate, notePages } from './note-paging';
+import { DELETED_USER, noteDate, notePages, noteSearchPages } from './note-paging';
 
 type ReceivedNote = {
   noteSeq: number;
@@ -33,6 +33,9 @@ const baseLetter = (note: ReceivedNote) => ({
 });
 
 export const receivedQuery = (userId: string) => notePages<Summary>(userId, 'received');
+
+export const receivedSearchQuery = (userId: string, keyword: string) =>
+  noteSearchPages<Summary>(userId, 'received', keyword);
 
 export const unreadCountQuery = (userId: string) =>
   queryOptions({

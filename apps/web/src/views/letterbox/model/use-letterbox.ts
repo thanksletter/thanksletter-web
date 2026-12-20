@@ -4,38 +4,70 @@ import { useMemo, useState } from 'react';
 
 import { readUser } from '@/entities/user';
 
-import { matches, normalize } from './letterbox';
+import { emptyText, localEmptyText, matches, normalize } from './letterbox';
 import { buildReaderView, type ReaderAlert } from './reader-view';
 import { useItemMenu } from './use-item-menu';
 import { type DialogName, useLetterActions } from './use-letter-actions';
 import { useDiscardMissing, useLetterDetail } from './use-letter-detail';
+import { useLetterSearch } from './use-letter-search';
 import { useLetterboxData } from './use-letterbox-data';
 import { useLetterboxNavigation } from './use-letterbox-navigation';
 import { useMenus } from './use-menus';
 
-function useLists(data: ReturnType<typeof useLetterboxData>['data']) {
+type LetterboxData = ReturnType<typeof useLetterboxData>;
+
+type SearchStatus = { loading: boolean; failed: boolean; retry: () => void };
+
+const SERVER_PLACEHOLDER = '이름이나 내용으로 찾기';
+const LOCAL_PLACEHOLDER = '이름이나 편지 앞부분으로 찾기';
+
+function useLists({ data, pages, sentPages }: LetterboxData) {
   const [search, setSearch] = useState('');
   const [sentSearch, setSentSearch] = useState('');
-  const query = normalize(search);
-  const sentQuery = normalize(sentSearch);
-  const shown = data.received.filter((letter) => matches(letter.from, letter.body, query));
-  const sent = data.sent.filter((letter) => matches(letter.to, letter.body, sentQuery));
+  const found = useLetterSearch(search, sentSearch);
+  const local = found.unsupported;
+  const query = local ? normalize(search) : '';
+  const sentQuery = local ? normalize(sentSearch) : '';
+  const shown = found.received.active
+    ? found.received.letters
+    : data.received.filter((letter) => matches(letter.from, letter.body, query));
+  const sent = found.sent.active
+    ? found.sent.letters
+    : data.sent.filter((letter) => matches(letter.to, letter.body, sentQuery));
+  const textOf = local ? localEmptyText : emptyText;
+  const statusOf = (state: SearchStatus) => ({
+    loading: state.loading,
+    failed: state.failed,
+    retry: state.retry,
+  });
   return {
     received: {
       search,
       setSearch,
+      placeholder: local ? LOCAL_PLACEHOLDER : SERVER_PLACEHOLDER,
       total: data.received.length,
-      fresh: shown.filter((letter) => letter.fresh),
-      past: shown.filter((letter) => !letter.fresh),
-      noMatch: data.received.length > 0 && shown.length === 0,
+      fresh: found.received.loading ? [] : shown.filter((letter) => letter.fresh),
+      past: found.received.loading ? [] : shown.filter((letter) => !letter.fresh),
+      noMatch: found.received.active
+        ? found.received.done && shown.length === 0
+        : data.received.length > 0 && shown.length === 0,
+      emptyText: textOf(search),
+      status: statusOf(found.received),
+      pages: found.received.active ? found.received.pages : pages,
       requests: data.requests,
     },
     sent: {
       search: sentSearch,
       setSearch: setSentSearch,
+      placeholder: local ? LOCAL_PLACEHOLDER : SERVER_PLACEHOLDER,
       total: data.sent.length,
-      sent,
-      noMatch: data.sent.length > 0 && sent.length === 0,
+      sent: found.sent.loading ? [] : sent,
+      noMatch: found.sent.active
+        ? found.sent.done && sent.length === 0
+        : data.sent.length > 0 && sent.length === 0,
+      emptyText: textOf(sentSearch),
+      status: statusOf(found.sent),
+      pages: found.sent.active ? found.sent.pages : sentPages,
     },
     remaining: data.unreadCount,
     trashCount: data.trashCount,
@@ -44,7 +76,8 @@ function useLists(data: ReturnType<typeof useLetterboxData>['data']) {
 }
 
 export function useLetterbox() {
-  const { data, pages, sentPages, refresh } = useLetterboxData();
+  const letterbox = useLetterboxData();
+  const { data, pages, sentPages, refresh } = letterbox;
   const menus = useMenus();
   const userName = useMemo(() => readUser().name, []);
   const [alert, setAlert] = useState<ReaderAlert | null>(null);
@@ -103,7 +136,7 @@ export function useLetterbox() {
     menus,
     pages,
     sentPages,
-    lists: useLists(data),
+    lists: useLists(letterbox),
     currentCode: view?.code,
     view,
     detail: { failed: detail.failed, retry: detail.retry },
