@@ -17,7 +17,11 @@ export function useShareLink(target: ShareTarget, notify: (text: string) => void
       return;
     }
     if (target.closed) {
-      notify('공유 링크가 닫혀 있어요. 롤링 페이퍼 설정에서 링크를 열어 주세요.');
+      notify(
+        target.owner
+          ? '공유 링크가 닫혀 있어요. 롤링 페이퍼 설정에서 링크를 열어 주세요.'
+          : '공유 링크가 닫혀 있어요. 롤링 페이퍼를 만든 사람에게 링크를 열어 달라고 해 주세요.',
+      );
       return;
     }
     const link = new URL(shareQuery(target.shareToken), location.href).href;

@@ -1,9 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
 import { useEffectEvent, useLayoutEffect, useState } from 'react';
 
-import { shareLinkQuery } from '@/entities/rolling-paper';
 import { useShareLinkSettings } from '@/features/manage-share-link';
-import { useShareLink } from '@/features/share-rolling-paper';
 
 import { COACH_KEY, WELCOME_KEY } from './constants';
 import { writeFlag } from './paper-texts';
@@ -23,6 +20,7 @@ import { usePaperKeys } from './use-paper-keys';
 import { usePaperMenus } from './use-paper-menus';
 import { usePaperNavigation } from './use-paper-navigation';
 import { usePaperPresence } from './use-paper-presence';
+import { usePaperShare } from './use-paper-share';
 import { usePaperState } from './use-paper-state';
 import { useSettingsForm } from './use-settings-form';
 import { useViewportGestures } from './use-viewport-gestures';
@@ -44,14 +42,7 @@ export function useRolling() {
   const members = useMembers({ state, dialogs, menus, navigation, notify });
   const memberFriends = useMemberFriends(notify);
   const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
-  const { data: linkOpen, isLoading: linkChecking } = useQuery({
-    ...shareLinkQuery(shareLink.shareToken ?? ''),
-    enabled: shareLink.shareToken !== null,
-  });
-  const share = useShareLink(
-    { ...state.access, closed: linkOpen === false, checking: linkChecking },
-    notify,
-  );
+  const share = usePaperShare({ access: state.access, pending: shareLink.pending, notify });
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions });

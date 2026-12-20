@@ -4,6 +4,7 @@ export type ShareTarget = {
   paper: RollingGroup | null;
   group: RollingGroup | null;
   shareToken: string | null;
+  owner?: boolean;
   closed?: boolean;
   checking?: boolean;
 };
