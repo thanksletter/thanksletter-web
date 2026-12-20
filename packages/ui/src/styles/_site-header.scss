@@ -91,7 +91,12 @@
   color: var(--blue);
 }
 
+.siteNotify {
+  position: relative;
+}
+
 .siteNavBell {
+  position: relative;
   display: grid;
   place-items: center;
   width: 36px;
@@ -110,13 +115,84 @@
   outline-offset: 2px;
 }
 
-.siteNavBell[aria-pressed='true'] {
-  color: var(--ink-4);
-}
-
 .siteNavBellIcon {
   width: 20px;
   height: 20px;
+}
+
+.siteNotifyBadge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--red);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--white);
+  text-align: center;
+}
+
+.siteNotifyMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -44px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-height: min(420px, 70dvh);
+  padding: 8px;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 32px color-mix(in sRGB, var(--ink) 14%, transparent);
+}
+
+.siteNotifyTitle {
+  padding: 6px 8px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.siteNotifyItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: var(--radius-xs);
+  text-align: left;
+}
+
+.siteNotifyItem:hover,
+.siteNotifyItem:focus-visible {
+  background: var(--background-subtle);
+}
+
+.siteNotifyText {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.siteNotifySub {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.siteNotifyEmpty {
+  padding: 24px 8px;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: center;
 }
 
 .siteNavLink[hidden] {

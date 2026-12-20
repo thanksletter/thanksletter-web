@@ -12,7 +12,12 @@ export {
   issueFriendInvitation,
   sendFriendRequest,
 } from './api/friend-api';
-export { friendKeys, inviterQuery, noteRecipientsQuery } from './api/friend-queries';
+export {
+  friendKeys,
+  inviterQuery,
+  noteRecipientsQuery,
+  receivedRequestsQuery,
+} from './api/friend-queries';
 export { syncFriends } from './api/friend-sync';
 export {
   findUserByUid,

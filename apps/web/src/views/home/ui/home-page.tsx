@@ -15,7 +15,7 @@ export function HomePage() {
   return (
     <>
       <SkipLink />
-      <SiteHeader showNotifyMute />
+      <SiteHeader showNotifications />
       <main id="main" className={styles.landing}>
         <HomeHero />
         <HomeMoments />
