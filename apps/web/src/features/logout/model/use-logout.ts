@@ -2,16 +2,16 @@
 
 import { useRouter } from 'next/navigation';
 
-import { clearReturnTo, clearUser } from '@/entities/user';
+import { clearReturnTo, clearUser, logoutSession } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
 
-import { useEndSession } from './use-end-session';
+import { useLogoutFailure } from './use-logout-failure';
 
 export function useLogout() {
-  const endSession = useEndSession();
+  const handleFailure = useLogoutFailure();
   const router = useRouter();
   const leave = async (forget: boolean) => {
-    if (!(await endSession())) return;
+    if (!(await logoutSession().then(() => true, handleFailure))) return;
     clearUser();
     if (forget) clearReturnTo();
     router.push(routes.home);
