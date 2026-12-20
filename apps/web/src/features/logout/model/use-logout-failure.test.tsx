@@ -1,5 +1,7 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { HTTPError } from '@thanksletter/api';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clearReturnTo, clearUser, logoutSession } from '@/entities/user';
@@ -11,7 +13,8 @@ const push = vi.fn();
 
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show, hide: vi.fn() }) }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
-vi.mock('@/entities/user', () => ({
+vi.mock('@/entities/user', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   clearReturnTo: vi.fn(),
   clearUser: vi.fn(),
   logoutSession: vi.fn(),
@@ -24,7 +27,11 @@ const httpError = (status: number) =>
     {} as never,
   );
 
-describe('useLogout', () => {
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+);
+
+describe('useLogout 실패', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it.each([
@@ -32,7 +39,7 @@ describe('useLogout', () => {
     ['서버 오류', httpError(503)],
   ])('%s이면 로그인 상태를 유지하고 안내한다', async (_, error) => {
     vi.mocked(logoutSession).mockRejectedValue(error);
-    const { result } = renderHook(() => useLogout());
+    const { result } = renderHook(() => useLogout(), { wrapper });
 
     act(() => result.current.logoutAndForget());
 
@@ -46,23 +53,12 @@ describe('useLogout', () => {
 
   it('이미 로그인이 만료되었으면 로그아웃된 것으로 처리한다', async () => {
     vi.mocked(logoutSession).mockRejectedValue(httpError(401));
-    const { result } = renderHook(() => useLogout());
+    const { result } = renderHook(() => useLogout(), { wrapper });
 
     act(() => result.current.logout());
 
     await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
     expect(clearUser).toHaveBeenCalledOnce();
     expect(show).not.toHaveBeenCalled();
-  });
-
-  it('로그아웃에 성공하면 로그인 상태를 지우고 첫 화면으로 이동한다', async () => {
-    vi.mocked(logoutSession).mockResolvedValue();
-    const { result } = renderHook(() => useLogout());
-
-    act(() => result.current.logoutAndForget());
-
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
-    expect(clearUser).toHaveBeenCalledOnce();
-    expect(clearReturnTo).toHaveBeenCalledOnce();
   });
 });

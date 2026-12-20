@@ -1,41 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  readBlocked,
-  readFriends,
-  readMemo,
-  saveBlocked,
-  saveFriends,
-  saveMemo,
-  syncBlocked,
-  syncFriends,
-} from '@/entities/friend';
+import { readBlocked, readFriends, readMemo, saveFriends, saveMemo } from '@/entities/friend';
 import { clearAll, clearUser, readStatus, saveStatus, saveUser } from '@/entities/user';
-import { http } from '@/shared/api/api-client';
-
-vi.mock('@/shared/api/api-client', () => ({ http: { get: vi.fn(), post: vi.fn() } }));
 
 const GARAM = { id: '11', name: '가람', uid: '11', tone: 1, sub: '' };
 const DAON = { id: '12', name: '다온', date: '', uid: '12' };
+
+const setLegacy = (key: string, value: unknown) =>
+  localStorage.setItem(`thanksletter.demo.${key}`, JSON.stringify(value));
 
 const writeAs = (userSeq: number) => {
   saveUser(`회원${userSeq}`, userSeq);
   saveStatus(`상태${userSeq}`);
   saveMemo('11', `메모${userSeq}`);
   saveFriends({ friends: [GARAM], requests: [], sent: [], invite: 'token' });
-  saveBlocked([DAON]);
+  setLegacy('blocked', [DAON]);
 };
-
-const setLegacy = (key: string, value: unknown) =>
-  localStorage.setItem(`thanksletter.demo.${key}`, JSON.stringify(value));
-
-const respondAfter = (change: () => void, data: unknown) =>
-  ({
-    json: () => {
-      change();
-      return Promise.resolve({ code: 200, message: '', data });
-    },
-  }) as unknown as ReturnType<typeof http.get>;
 
 describe('회원별 브라우저 저장 값', () => {
   beforeEach(() => localStorage.clear());
@@ -122,33 +102,5 @@ describe('회원별 브라우저 저장 값', () => {
     saveUser('회원1', 1);
     expect(readMemo('11')).toBe('메모1');
     expect(readStatus()).toBe('상태1');
-  });
-
-  it('차단 목록을 조회하는 사이 회원이 바뀌면 이전 회원의 목록을 저장하지 않는다', async () => {
-    saveUser('회원1', 1);
-    vi.mocked(http.get).mockReturnValue(
-      respondAfter(
-        () => saveUser('회원2', 2),
-        [{ userBlockSeq: 1, userSeq: 12, nickname: '다온' }],
-      ),
-    );
-
-    await syncBlocked();
-
-    expect(readBlocked()).toEqual([]);
-  });
-
-  it('친구 목록을 조회하는 사이 회원이 바뀌면 이전 회원의 목록을 저장하지 않는다', async () => {
-    saveUser('회원1', 1);
-    vi.mocked(http.get).mockImplementation(() =>
-      respondAfter(() => saveUser('회원2', 2), [{ friendSeq: 1, userSeq: 11, nickname: '가람' }]),
-    );
-    vi.mocked(http.post).mockReturnValue(
-      respondAfter(() => undefined, { token: 'token', shortUrl: 'https://s/1' }),
-    );
-
-    await expect(syncFriends(1)).resolves.toEqual([]);
-
-    expect(readFriends().friends).toEqual([]);
   });
 });

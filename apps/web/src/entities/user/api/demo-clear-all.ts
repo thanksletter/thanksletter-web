@@ -1,6 +1,6 @@
 'use client';
 
-import { claimLegacyValues, clearCachedValues, clearMemberValues } from '@/shared/lib/member-store';
+import { claimLegacyValues, clearMemberValues } from '@/shared/lib/member-store';
 
 import { clearReturnTo } from './demo-return-to';
 import { CHANGE_EVENT, DEMO_PREFIX } from './session-storage';
@@ -8,7 +8,6 @@ import { CHANGE_EVENT, DEMO_PREFIX } from './session-storage';
 export function clearAll() {
   clearReturnTo();
   claimLegacyValues();
-  clearCachedValues();
   clearMemberValues();
   try {
     Object.keys(localStorage)
