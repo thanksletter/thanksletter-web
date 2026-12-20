@@ -65,7 +65,7 @@ export function useInvite() {
     accept,
     retry: () => void inviterResult.refetch(),
     write,
-    loginHref: `${routes.login}?next=${encodeURIComponent(`${routes.friendsInvite}?code=${code}`)}`,
+    loginHref: `${routes.login}?next=${encodeURIComponent(`${routes.friendsInvite}?${params.toString()}`)}`,
     login: () => returnAfterLogin(location.href),
     copy,
   };
