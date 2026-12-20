@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { type HubCardData, hubTabs } from './hub-cards';
+import type { ListedPaper } from '@/entities/rolling-paper';
+
+import { type HubCardData, hubCards, hubTabs } from './hub-cards';
 
 const card = (key: string, made: boolean, fresh = 0) =>
   ({ entry: { key }, made, fresh }) as HubCardData;
@@ -26,5 +28,25 @@ describe('hubTabs', () => {
       ['made', 0],
       ['joined', 0],
     ]);
+  });
+});
+
+describe('hubCards', () => {
+  it('나와 이름이 같은 다른 작성자의 새 포스트잇을 개수에 포함한다', () => {
+    const paper = {
+      key: 'mine',
+      paperId: 'paper00001',
+      kind: 'mine',
+      name: '내 롤링 페이퍼',
+      desc: '',
+      background: { paint: 'sky', pattern: 'dots' },
+      owner: true,
+      notes: [
+        { id: 'a', author: '가람', mine: true, color: 'blue' },
+        { id: 'b', author: '가람', mine: false, color: 'pink' },
+      ],
+    } as ListedPaper;
+
+    expect(hubCards([paper])[0]).toMatchObject({ fresh: 1, dots: [{ id: 'a' }, { id: 'b' }] });
   });
 });

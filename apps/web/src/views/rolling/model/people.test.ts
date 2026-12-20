@@ -33,4 +33,17 @@ describe('포스트잇 작성자', () => {
   it('익명 작성자에게는 친구 요청을 표시하지 않는다', () => {
     expect(profileView(noteOf({ author: '익명', authorUserSeq: null })).action).toBeNull();
   });
+
+  it('본인 포스트잇에는 친구 요청을 표시하지 않는다', () => {
+    const view = profileView(noteOf({ mine: true }));
+
+    expect(view.title).toBe('가람 (나)');
+    expect(view.action).toBeNull();
+  });
+
+  it('친구 요청을 보낸 작성자는 요청함으로 표시한다', () => {
+    saveFriends({ ...readFriends(), sent: [{ uid: '7', name: '가람', date: '오늘' }] });
+
+    expect(profileView(noteOf({})).action).toMatchObject({ label: '요청함', disabled: true });
+  });
 });
