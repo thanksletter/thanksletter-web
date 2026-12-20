@@ -1,5 +1,5 @@
 import { readErrorMessage } from '@thanksletter/api';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { type Friend, readFriends } from '@/entities/friend';
 import { DEFAULT_BG, type PaperBg, sendInvite } from '@/entities/rolling-paper';
@@ -20,6 +20,7 @@ const PASSWORD_PATTERN = /^(\d{4})?$/;
 
 export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps) {
   const createGroupPaper = useCreateRollingPaper();
+  const submitting = useRef(false);
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [password, setPasswordState] = useState('');
@@ -47,6 +48,8 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
   }
 
   async function submit() {
+    if (submitting.current) return;
+    submitting.current = true;
     const created = await createGroupPaper
       .mutateAsync({
         name: name.trim(),
@@ -58,6 +61,9 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
       .catch((error: unknown) => {
         notify(readErrorMessage(error));
         return null;
+      })
+      .finally(() => {
+        submitting.current = false;
       });
     if (!created) return;
     picked.forEach((id) => sendInvite(created.groupId, id));
@@ -81,6 +87,7 @@ export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps
     background,
     setBackground,
     canCreate,
+    creating: createGroupPaper.isPending,
     open,
     submit: () => void submit(),
   };

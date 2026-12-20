@@ -63,7 +63,7 @@ export function CreateDialog({
         <ConfirmDock
           className={styles.paperDock}
           confirmLabel="만들기"
-          disabled={!form.canCreate}
+          disabled={!form.canCreate || form.creating}
           onCancel={onClose}
           onConfirm={form.submit}
         />

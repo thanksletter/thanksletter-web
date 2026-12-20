@@ -1,6 +1,7 @@
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { pageParams, readAllPages } from '@/shared/api/read-all-pages';
 
 import {
   contentBody,
@@ -33,7 +34,14 @@ const readJson = async <T>(request: ReturnType<typeof http.get>) =>
   readData(await request.json<Payload<T>>());
 
 export const fetchPaperList = () =>
-  readJson<PaperSummaryResponse[]>(http.get(PAPERS, { searchParams: { limit: LIST_LIMIT } }));
+  readAllPages(
+    (index) =>
+      readJson<PaperSummaryResponse[]>(
+        http.get(PAPERS, { searchParams: pageParams(LIST_LIMIT, index) }),
+      ),
+    (paper) => paper.rollingPaperSeq,
+    LIST_LIMIT,
+  );
 
 export const fetchPaper = (paperId: string) =>
   readJson<PaperDetailResponse>(http.get(`${PAPERS}/${paperId}`));
