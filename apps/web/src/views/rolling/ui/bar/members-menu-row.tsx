@@ -1,26 +1,24 @@
 import type { PresenceMember } from '../../model/paper-presence';
 import styles from '../rolling.module.scss';
-import { PresenceFace } from './presence-face';
+import { MemberAvatar } from './member-avatar';
+import { MemberFriendButton } from './member-friend-button';
 
 type MembersMenuRowProps = { member: PresenceMember; live: boolean };
 
 export function MembersMenuRow({ member, live }: MembersMenuRowProps) {
+  const name = member.me ? `${member.name} (나)` : member.name;
+  const label = [
+    name,
+    member.owner ? '만든 사람' : '',
+    live ? (member.viewing ? '보는 중' : '미접속') : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
   return (
-    <span className={styles.paperMembersRow} role="menuitem">
-      <PresenceFace member={member} large />
-      <span className={styles.paperMembersName}>
-        {member.me ? `${member.name} (나)` : member.name}
-      </span>
-      <span className={styles.paperMembersTag} hidden={!member.owner}>
-        만든 사람
-      </span>
-      <span
-        className={styles.paperMembersState}
-        data-viewing={member.viewing || undefined}
-        hidden={!live}
-      >
-        {member.viewing ? '보는 중' : '자리 비움'}
-      </span>
-    </span>
+    <div className={styles.paperMembersRow} role="group" aria-label={label}>
+      <MemberAvatar member={member} live={live} />
+      <span className={styles.paperMembersName}>{name}</span>
+      <MemberFriendButton member={member} />
+    </div>
   );
 }

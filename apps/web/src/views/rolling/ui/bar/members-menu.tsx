@@ -17,10 +17,7 @@ export function MembersMenu({ group, presence }: MembersMenuProps) {
       role="menu"
       hidden={!menus.membersMenu}
     >
-      <p className={styles.paperMembersHead}>
-        멤버 {presence.members.length}명
-        {paperCursors.live ? ` · ${presence.viewing}명 보는 중` : ''}
-      </p>
+      <p className={styles.paperMembersHead}>멤버 {presence.members.length}명</p>
       <div className={cx(styles.paperSwitchList, styles.paperMembersList)}>
         {presence.members.map((member) => (
           <MembersMenuRow key={member.id} member={member} live={paperCursors.live} />
