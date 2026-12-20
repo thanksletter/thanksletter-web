@@ -20,12 +20,16 @@ async function renewPhotoUrls(letter: Letter) {
   }
 }
 
+const isLoaded = (photo: ImageBitmap | null): photo is ImageBitmap => photo !== null;
+
 async function loadPhotos(letter: Letter) {
   const urls = letter.photos ?? [];
   const photos = await loadLetterPhotos(urls);
-  if (photos.length === urls.length) return photos;
-  const renewed = await loadLetterPhotos(await renewPhotoUrls(letter));
-  return renewed.length > photos.length ? renewed : photos;
+  if (photos.every(isLoaded)) return photos;
+  const renewed = await renewPhotoUrls(letter);
+  if (renewed.length !== urls.length) return photos.filter(isLoaded);
+  const retried = await loadLetterPhotos(renewed.map((url, index) => (photos[index] ? null : url)));
+  return photos.map((photo, index) => photo ?? retried[index] ?? null).filter(isLoaded);
 }
 
 function savedText(total: number, loaded: number) {

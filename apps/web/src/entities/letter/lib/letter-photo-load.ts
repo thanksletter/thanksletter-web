@@ -13,7 +13,6 @@ async function loadPhoto(url: string) {
   }
 }
 
-export async function loadLetterPhotos(urls: string[]) {
-  const loaded = await Promise.all(urls.map(loadPhoto));
-  return loaded.filter((photo) => photo !== null);
+export function loadLetterPhotos(urls: (string | null)[]) {
+  return Promise.all(urls.map((url) => (url ? loadPhoto(url) : Promise.resolve(null))));
 }
