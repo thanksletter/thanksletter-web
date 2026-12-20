@@ -1,6 +1,5 @@
-import { Avatar } from '@thanksletter/ui';
-
 import styles from '../account.module.scss';
+import { ProfileAvatar } from './profile-avatar';
 import { ProfileMeta } from './profile-meta';
 import { ProfileNameLine } from './profile-name-line';
 import { ProfileStatus } from './profile-status';
@@ -24,9 +23,7 @@ export function AccountProfile({
   return (
     <section className={styles.accountProfile}>
       {uid && <ProfileUid uid={uid} />}
-      <Avatar tone={4} className={styles.accountAvatar}>
-        {name.slice(0, 1)}
-      </Avatar>
+      <ProfileAvatar name={name} />
       <div className={styles.accountProfileBody}>
         <ProfileNameLine name={name} onEdit={onEditName} />
         <ProfileStatus status={status} onEdit={onEditStatus} />

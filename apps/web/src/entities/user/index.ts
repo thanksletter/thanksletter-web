@@ -28,6 +28,12 @@ export {
 export { clearSuspension, readSuspension, saveAppeal, suspend } from './api/demo-suspension';
 export { clearUser, isSignedIn, readUid, readUser, readUserSeq, saveUser } from './api/demo-user';
 export { hasLoginPending, markLoginPending, takeLoginPending } from './api/login-pending';
+export {
+  deleteProfileImage,
+  myProfileQuery,
+  updateProfileImage,
+  uploadProfileImage,
+} from './api/profile-image-api';
 export { fetchMyStats, myStatsQuery } from './api/stats-api';
 export { demoSuspension, type Suspension } from './model/suspension';
 export { REQUIRED_TERMS_CODES, type TermsCode } from './model/terms';
