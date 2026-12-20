@@ -49,6 +49,20 @@ describe('usePhotos', () => {
     expect(photos.error).toBe(DUPLICATE_ERROR);
   });
 
+  it('이미 첨부한 사진과 새 사진을 함께 선택하면 남은 자리에 새 사진을 모두 첨부한다', async () => {
+    const photos = await attach(['data:same'], ['same', 'second', 'third']);
+
+    expect(photos.urls).toEqual(['data:same', 'data:second', 'data:third']);
+    expect(photos.error).toBe(DUPLICATE_ERROR);
+  });
+
+  it('새 사진이 남은 자리보다 많으면 세 장까지만 첨부한다', async () => {
+    const photos = await attach([], ['first', 'second', 'third', 'fourth']);
+
+    expect(photos.urls).toEqual(['data:first', 'data:second', 'data:third']);
+    expect(photos.error).toContain('최대 3장');
+  });
+
   it('이전에 저장한 초안의 중복 사진은 한 장만 복원한다', async () => {
     const photos = await attach(['data:same', 'data:same']);
 

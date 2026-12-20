@@ -21,10 +21,13 @@ vi.mock('@/widgets/app-shell', () => ({
       {children}
     </>
   ),
-  Topbar: ({ onBack }: { onBack: () => void }) => (
-    <button type="button" onClick={onBack}>
-      뒤로
-    </button>
+  Topbar: ({ onBack, action }: { onBack: () => void; action: ReactNode }) => (
+    <>
+      <button type="button" onClick={onBack}>
+        뒤로
+      </button>
+      {action}
+    </>
   ),
 }));
 
@@ -97,6 +100,13 @@ describe('완료를 누르지 않은 서명', () => {
         json: expect.objectContaining({ signature: '새 서명', draftId: 'draft-1' }) as unknown,
       }),
     );
+  });
+
+  it('미리 보기에 새 서명을 표시한다', () => {
+    editSign(draft.recipient);
+    press('미리 보기');
+
+    expect(screen.getByLabelText('받는 사람에게 보일 화면')).toHaveTextContent('새 서명 드림');
   });
 
   it('링크 만들기에 실패한 뒤 다시 시도하면 같은 draftId를 전송한다', async () => {
