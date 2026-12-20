@@ -10,13 +10,18 @@ import {
   paperBody,
   type PaperDetailResponse,
   type PaperFields,
+  type PaperInviteResponse,
+  type PaperMemberResponse,
   type PaperSummaryResponse,
   type ShareLinkResponse,
+  type SharePreviewResponse,
 } from '../model/server-paper';
 
 const PAPERS = '/api/rolling-papers';
 const POST_ITS = `${PAPERS}/post-its`;
+const INVITATIONS = `${PAPERS}/invitations`;
 const LIST_LIMIT = 50;
+const PERSONAL_TITLE = '내 롤링 페이퍼';
 
 export type NewGroupPaper = PaperFields & { password: string };
 
@@ -33,13 +38,46 @@ export const fetchPaperList = () =>
 export const fetchPaper = (paperId: string) =>
   readJson<PaperDetailResponse>(http.get(`${PAPERS}/${paperId}`));
 
+export const fetchPaperMembers = (paperId: string) =>
+  readJson<PaperMemberResponse[]>(http.get(`${PAPERS}/${paperId}/members`));
+
 export const fetchSharedPaper = (shareToken: string) =>
   readJson<PaperDetailResponse>(http.get(`${PAPERS}/shared/${shareToken}`));
+
+export const fetchSharePreview = (shareToken: string) =>
+  readJson<SharePreviewResponse>(http.get(`${PAPERS}/shared/${shareToken}/preview`));
+
+export async function fetchFriendShareToken(friendUserSeq: string) {
+  const paper = await readJson<{ shareToken: string }>(
+    http.get(`${PAPERS}/friends/${friendUserSeq}`),
+  );
+  return paper.shareToken;
+}
+
+export async function joinSharedPaper(shareToken: string, password: string | null) {
+  const joined = await readJson<{ rollingPaperId: string }>(
+    http.post(`${PAPERS}/shared/${shareToken}/join`, { json: { password } }),
+  );
+  return joined.rollingPaperId;
+}
 
 export async function createGroupPaper({ password, ...fields }: NewGroupPaper) {
   const created = await readJson<{ rollingPaperId: string }>(
     http.post(PAPERS, {
       json: { paperType: 'GROUP', ...paperBody(fields), password: password || null },
+    }),
+  );
+  return created.rollingPaperId;
+}
+
+export async function createPersonalPaper(background: PaperFields['background']) {
+  const created = await readJson<{ rollingPaperId: string }>(
+    http.post(PAPERS, {
+      json: {
+        paperType: 'PERSONAL',
+        ...paperBody({ title: PERSONAL_TITLE, desc: '', background }),
+        password: null,
+      },
     }),
   );
   return created.rollingPaperId;
@@ -55,6 +93,34 @@ export async function deletePaper(paperId: string) {
 
 export async function restorePaper(paperId: string) {
   await http.post(`${PAPERS}/${paperId}/restore`);
+}
+
+export async function inviteMember(paperId: string, userSeq: string) {
+  await http.post(`${PAPERS}/${paperId}/invitations`, {
+    json: { inviteeUserSeq: Number(userSeq) },
+  });
+}
+
+export async function cancelInvitation(paperId: string, userSeq: string) {
+  await http.delete(`${PAPERS}/${paperId}/invitations/${userSeq}`);
+}
+
+export const fetchReceivedInvites = () =>
+  readJson<PaperInviteResponse[]>(
+    http.get(`${INVITATIONS}/received`, { searchParams: { limit: LIST_LIMIT } }),
+  );
+
+export async function answerInvite(invitationSeq: number, accept: boolean) {
+  if (accept) await http.post(`${INVITATIONS}/${invitationSeq}/accept`);
+  else await http.post(`${INVITATIONS}/${invitationSeq}/decline`, { keepalive: true });
+}
+
+export async function removeMember(paperId: string, userSeq: string) {
+  await http.delete(`${PAPERS}/${paperId}/members/${userSeq}`);
+}
+
+export async function leavePaper(paperId: string) {
+  await http.post(`${PAPERS}/${paperId}/leave`);
 }
 
 export const issueShareLink = (paperId: string) =>

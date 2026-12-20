@@ -1,49 +1,66 @@
-import { discardDraft, finishDraft } from '@/features/save-draft';
-import type { LetterSender } from '@/features/send-letter';
-import type { LetterShare } from '@/features/share-letter';
+import { clearDraft } from '@/entities/letter';
+import type { GuestNoteSender, LetterSender } from '@/features/send-letter';
 
 import type { Recipient, Step } from './types';
-import type { Autosave } from './use-autosave';
+import type { LocalDraft } from './use-local-draft';
 
-type ComposerDraft = { recipient: Recipient | null; body: string; sign: string; photos: string[] };
+type ComposerDraft = {
+  recipient: Recipient | null;
+  body: string;
+  sign: string;
+  photos: string[];
+  photoFileIds?: Record<string, string>;
+  draftId: string;
+};
 
 type SendDeps = {
   ready: boolean;
   draft: ComposerDraft;
-  userName: string;
   chosen: Recipient | null;
-  autosave: Autosave;
+  localDraft: LocalDraft;
   sender: LetterSender;
-  share: LetterShare;
+  guest: GuestNoteSender;
   setStep: (next: Step) => void;
 };
 
 export function useComposerSend(deps: SendDeps) {
-  const { ready, draft, userName, chosen, autosave, sender, share, setStep } = deps;
+  const { ready, draft, chosen, localDraft, sender, guest, setStep } = deps;
 
-  function finish() {
+  function finishSending() {
+    localDraft.stop();
+    clearDraft();
+    setStep('sent');
+  }
+
+  function confirmSend() {
     if (!ready) return;
-    autosave.cancelSave();
-    finishDraft(draft);
     sender.openConfirm();
   }
 
   function sendLetter() {
     if (sender.sending || !ready || !chosen) return;
     const input = {
-      userName,
       sign: draft.sign,
       to: chosen,
+      draftId: draft.draftId,
       body: draft.body,
       photos: draft.photos,
+      photoFileIds: draft.photoFileIds,
     };
-    sender.send(input, () => {
-      share.reset();
-      autosave.cancelSave();
-      discardDraft();
-      setStep('sent');
-    });
+    void sender.send(input, finishSending);
   }
 
-  return { finish, sendLetter };
+  function sendGuestNote(password: string) {
+    if (guest.sending || !ready || chosen) return;
+    const input = {
+      sign: draft.sign,
+      draftId: draft.draftId,
+      body: draft.body,
+      photos: draft.photos,
+      photoFileIds: draft.photoFileIds,
+    };
+    void guest.send(input, password, finishSending);
+  }
+
+  return { confirmSend, sendLetter, sendGuestNote };
 }

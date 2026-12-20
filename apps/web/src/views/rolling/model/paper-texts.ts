@@ -1,12 +1,47 @@
 import type { PaperOwner } from '@/entities/rolling-paper';
 
-export type GateKind = 'login' | 'invite' | 'join' | 'invalid';
+import type { UrlMode } from './paper-url';
 
-export type GateState = { kind: GateKind; owner: PaperOwner | null };
+export type GateKind = 'login' | 'invite' | 'join' | 'invalid' | 'failed';
+
+export type JoinTarget = {
+  visitPaperId?: string;
+  shareToken: string;
+  title: string;
+  memberCount: number;
+  passwordRequired: boolean;
+};
+
+export type RetryTarget = { key: string; mode: UrlMode };
+
+export type GateState = {
+  kind: GateKind;
+  owner: PaperOwner | null;
+  join?: JoinTarget;
+  retry?: RetryTarget;
+};
 
 export type GateText = { lead: string; tail: string | null; body: string };
 
-export function gateText({ kind, owner }: GateState): GateText {
+export const visitFlagKey = (paperId: string) => `thanksletter.paper.visited.${paperId}`;
+
+export function gateText({ kind, owner, join }: GateState): GateText {
+  if (kind === 'join' && join?.visitPaperId) {
+    return {
+      lead: `${join.title}에`,
+      tail: '참여할까요?',
+      body: '참여하면 함께 보고 있는 사람들과 실시간으로 포스트잇을 붙일 수 있어요.',
+    };
+  }
+  if (kind === 'join' && join) {
+    return {
+      lead: `${join.title}에`,
+      tail: '초대받았어요',
+      body: join.passwordRequired
+        ? `멤버 ${join.memberCount}명이 함께 쓰고 있어요. 비밀번호를 입력하면 참여할 수 있어요.`
+        : `멤버 ${join.memberCount}명이 함께 쓰고 있어요. 참여하면 함께 포스트잇을 붙일 수 있어요.`,
+    };
+  }
   if ((kind === 'join' || kind === 'invite') && owner) {
     return {
       lead: `${owner.name}에`,
@@ -22,6 +57,13 @@ export function gateText({ kind, owner }: GateState): GateText {
       lead: '확인할 수 없는 롤링 페이퍼예요',
       tail: null,
       body: '링크가 변경됐거나 더 이상 확인할 수 없는 롤링 페이퍼예요.',
+    };
+  }
+  if (kind === 'failed') {
+    return {
+      lead: '롤링 페이퍼를 불러오지 못했어요',
+      tail: null,
+      body: '연결 상태를 확인한 뒤 다시 시도해 주세요.',
     };
   }
   let lead = owner ? `${owner.name} 님의 롤링 페이퍼에` : '내 롤링 페이퍼를';

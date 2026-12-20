@@ -16,17 +16,19 @@ export type Letter = {
   short?: string;
   sign?: string;
   photos?: string[];
+  fresh?: boolean;
   status?: SentStatus;
   readAt?: string;
   sentAt?: number;
 };
 
 export type Draft = {
+  draftId?: string;
   recipient: LetterPerson | null;
   body?: string;
   sign?: string;
   photos?: string[];
-  removeOn?: string;
+  photoFileIds?: Record<string, string>;
+  savedAt?: number;
   handoff?: boolean;
-  done?: boolean;
 };

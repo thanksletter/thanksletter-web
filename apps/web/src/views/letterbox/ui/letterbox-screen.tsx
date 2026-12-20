@@ -4,12 +4,12 @@ import { routes } from '@/shared/config/routes';
 import { AppShell, Topbar } from '@/widgets/app-shell';
 
 import styles from './letterbox.module.scss';
-import { SignedInLetterbox } from './signed-in-letterbox';
+import { LetterboxBoundary } from './letterbox-boundary';
 
 type LetterboxScreenProps = { signedIn: boolean };
 
 export function LetterboxScreen({ signedIn }: LetterboxScreenProps) {
-  if (signedIn) return <SignedInLetterbox />;
+  if (signedIn) return <LetterboxBoundary />;
   return (
     <AppShell
       mainClassName={styles.letterboxMain}

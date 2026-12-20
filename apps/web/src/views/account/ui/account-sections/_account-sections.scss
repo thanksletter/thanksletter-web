@@ -93,3 +93,16 @@
   font-size: 12px;
   color: var(--ink-4);
 }
+
+.accountSection .accountFindForm {
+  margin: 0 0 12px;
+}
+
+.accountFindLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

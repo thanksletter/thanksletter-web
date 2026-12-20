@@ -6,12 +6,17 @@ import { routes } from '@/shared/config/routes';
 
 import styles from './invite-page.module.scss';
 
-type InviteAskActionsProps = { signedIn: boolean; onAccept: () => void; onLogin: () => void };
+type InviteAskActionsProps = {
+  signedIn: boolean;
+  pending: boolean;
+  onAccept: () => void;
+  onLogin: () => void;
+};
 
-export function InviteAskActions({ signedIn, onAccept, onLogin }: InviteAskActionsProps) {
+export function InviteAskActions({ signedIn, pending, onAccept, onLogin }: InviteAskActionsProps) {
   return (
     <div className={cx(styles.inviteActions, styles.inviteAsk)}>
-      <Button variant="primary" block hidden={!signedIn} onClick={onAccept}>
+      <Button variant="primary" block hidden={!signedIn} disabled={pending} onClick={onAccept}>
         친구 맺기
       </Button>
       <Link

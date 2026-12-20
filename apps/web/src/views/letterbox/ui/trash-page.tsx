@@ -1,5 +1,7 @@
 'use client';
 
+import { AsyncBoundary } from '@thanksletter/ui/async-boundary';
+
 import { routes } from '@/shared/config/routes';
 import { AppShell, Topbar } from '@/widgets/app-shell';
 
@@ -14,7 +16,11 @@ export function TrashPage() {
       mainClassName={styles.trashMain}
       topbar={<Topbar title="휴지통" back={routes.letterbox} />}
     >
-      {signedIn && <TrashContent />}
+      {signedIn && (
+        <AsyncBoundary>
+          <TrashContent />
+        </AsyncBoundary>
+      )}
     </AppShell>
   );
 }

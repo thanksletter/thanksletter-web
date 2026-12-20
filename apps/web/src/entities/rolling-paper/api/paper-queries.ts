@@ -1,32 +1,54 @@
 import { type QueryClient, queryOptions } from '@tanstack/react-query';
 
 import type { RollingNote } from '../model/paper';
-import { linkTokenOf, MINE, type StoredPaper, toStoredPaper } from '../model/stored-paper';
-import { fetchPaper, fetchPaperList, fetchSharedPaper } from './rolling-paper-api';
+import {
+  linkTokenOf,
+  type ListedPaper,
+  MINE,
+  type StoredPaper,
+  toListedPaper,
+  toStoredPaper,
+} from '../model/stored-paper';
+import {
+  fetchPaper,
+  fetchPaperList,
+  fetchPaperMembers,
+  fetchReceivedInvites,
+  fetchSharedPaper,
+} from './rolling-paper-api';
+
+export const noteMutationKey = ['rolling-paper-note'] as const;
 
 export const paperKeys = {
   all: ['rolling-papers'] as const,
   list: () => [...paperKeys.all, 'list'] as const,
   detail: (key: string) => [...paperKeys.all, 'detail', key] as const,
+  invites: () => [...paperKeys.all, 'invites'] as const,
+  members: (paperId: string) => [...paperKeys.all, 'members', paperId] as const,
 };
 
-async function fetchPapers(only?: 'PERSONAL') {
-  const summaries = await fetchPaperList();
-  const picked = only ? summaries.filter((summary) => summary.paperType === only) : summaries;
-  const details = await Promise.all(picked.map((summary) => fetchPaper(summary.rollingPaperId)));
-  return details.map((detail) => toStoredPaper(detail));
-}
+const fetchPapers = async () => (await fetchPaperList()).map(toListedPaper);
 
 async function fetchStoredPaper(key: string) {
   const linkToken = linkTokenOf(key);
   if (linkToken) return toStoredPaper(await fetchSharedPaper(linkToken), linkToken);
   if (key !== MINE) return toStoredPaper(await fetchPaper(key));
-  const papers = await fetchPapers('PERSONAL');
-  return papers.find((paper) => paper.key === MINE) ?? null;
+  const mine = (await fetchPapers()).find((paper) => paper.key === MINE);
+  return mine ? toStoredPaper(await fetchPaper(mine.paperId)) : null;
 }
 
 export const paperListQuery = () =>
-  queryOptions({ queryKey: paperKeys.list(), queryFn: () => fetchPapers() });
+  queryOptions({ queryKey: paperKeys.list(), queryFn: fetchPapers });
+
+export const paperMembersQuery = (paperId: string) =>
+  queryOptions({
+    queryKey: paperKeys.members(paperId),
+    queryFn: () => fetchPaperMembers(paperId),
+    retry: false,
+  });
+
+export const inviteListQuery = () =>
+  queryOptions({ queryKey: paperKeys.invites(), queryFn: fetchReceivedInvites });
 
 export const paperQuery = (key: string) =>
   queryOptions({ queryKey: paperKeys.detail(key), queryFn: () => fetchStoredPaper(key) });
@@ -63,7 +85,7 @@ export function setPaperNotes(
 
 export function setPapers(
   queryClient: QueryClient,
-  change: (papers: StoredPaper[]) => StoredPaper[],
+  change: (papers: ListedPaper[]) => ListedPaper[],
 ) {
   queryClient.setQueryData(paperListQuery().queryKey, (papers) => papers && change(papers));
 }

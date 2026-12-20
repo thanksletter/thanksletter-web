@@ -1,9 +1,6 @@
-export { isRead, markRead } from './api/demo-inbox';
 export {
-  addSent,
   clearDraft,
   collectReceived,
-  createCode,
   handOffDraft,
   isMine,
   isSentLetter,
@@ -11,30 +8,53 @@ export {
   preview,
   readDraft,
   readLetter,
-  readSent,
   saveDraft,
 } from './api/demo-letters';
+export { isClosed, markOpened, OUTBOX, STATUS, type StatusBadge } from './api/demo-outbox';
+export { type AcceptedGuestNote, acceptGuestNote } from './api/guest-note-accept';
+export { type OpenedGuestNote, openGuestNote } from './api/guest-note-open';
 export {
-  closeLink,
-  DEMO_DRAFT,
-  isClosed,
-  markOpened,
-  OUTBOX,
-  readAtOf,
-  reopenLink,
-  STATUS,
-  type StatusBadge,
-  statusOf,
-} from './api/demo-outbox';
+  GUEST_PASSWORD_RULE,
+  guestPasswordError,
+  sendGuestNote,
+  type SendGuestNoteInput,
+  type SentGuestNote,
+} from './api/guest-note-send';
 export {
-  daysLeft,
-  emptyTrash,
-  purgeLetter,
-  readTrash,
-  restoreLetter,
-  type TrashItem,
-  trashLetter,
-} from './api/demo-trash';
+  deleteTrashNotes,
+  emptyTrashNotes,
+  type NoteReportReason,
+  noteSeqOf,
+  removeReceivedNotes,
+  reportReceivedNote,
+  restoreTrashNotes,
+} from './api/note-commands';
+export {
+  clearNoteDraft,
+  draftDetailQuery,
+  type DraftEntry,
+  draftListQuery,
+  newDraftId,
+  type NoteDraft,
+  saveNoteDraft,
+} from './api/note-draft';
+export { noteKeys } from './api/note-keys';
+export { DELETED_USER } from './api/note-paging';
+export {
+  RECIPIENT_ERROR,
+  recipientSeqOf,
+  sendNote,
+  UPLOAD_ERROR,
+  uploadNotePhotos,
+} from './api/note-send';
+export {
+  fetchReceivedLetter,
+  receivedLetter,
+  receivedQuery,
+  receivedSeqsFrom,
+} from './api/received-notes';
+export { fetchSentLetter, sentLetter, sentQuery } from './api/sent-notes';
+export { type TrashEntry, trashEntry, trashQuery } from './api/trash-notes';
 export { saveLetterImage } from './lib/letter-image';
 export { type Draft, type Letter, type LetterPerson } from './model/letter';
 export { type LetterCardClasses, type LetterCardData, letterCardOf } from './model/letter-card';

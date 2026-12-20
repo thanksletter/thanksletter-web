@@ -1,34 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import type { LetterPerson } from '@/entities/letter';
-import { addSent, createCode, type Letter } from '@/entities/letter';
-import { readUserId } from '@/entities/user';
-import { routes } from '@/shared/config/routes';
+import {
+  noteKeys,
+  RECIPIENT_ERROR,
+  recipientSeqOf,
+  sendNote,
+  uploadNotePhotos,
+} from '@/entities/letter';
+import { readUserId, readUserSeq } from '@/entities/user';
 
-const SEND_DELAY = 900;
-const LETTER_DATE = '2026년 12월 24일';
+import { errorTextOf } from './error-text';
 
 type LetterInput = {
-  userName: string;
   sign: string;
   to: LetterPerson;
   body: string;
   photos: string[];
+  photoFileIds?: Record<string, string>;
+  draftId: string;
 };
 
 export function useSendLetter(initialOpen: boolean) {
+  const client = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(initialOpen);
   const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState(false);
-  const [sentLink, setSentLink] = useState('');
+  const [sendError, setSendError] = useState('');
   const [sentName, setSentName] = useState('');
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   const openConfirm = () => {
     setSending(false);
-    setSendError(false);
+    setSendError('');
     setConfirmOpen(true);
   };
 
@@ -36,29 +39,36 @@ export function useSendLetter(initialOpen: boolean) {
     if (!sending) setConfirmOpen(false);
   };
 
-  const send = (input: LetterInput, onSent: () => void) => {
-    const letter: Letter = {
-      code: createCode(),
-      from: { name: input.userName, uid: readUserId(), self: true, tone: 4 },
-      sign: input.sign,
-      to: { ...input.to },
-      body: input.body,
-      photos: input.photos,
-      date: LETTER_DATE,
-    };
-    setSendError(false);
+  const send = async (input: LetterInput, onSent: () => void) => {
+    setSendError('');
     setSending(true);
-    timer.current = setTimeout(() => {
-      setSending(false);
-      if (!addSent({ ...letter, sentAt: Date.now() })) {
-        setSendError(true);
-        return;
-      }
-      setSentLink(new URL(`${routes.letter}?code=${letter.code}`, location.origin).href);
-      setSentName(letter.to.name);
+    const userSeq = readUserSeq();
+    try {
+      const recipientUserSeq = recipientSeqOf(input.to.uid);
+      if (!recipientUserSeq) throw new Error(RECIPIENT_ERROR);
+      const fileIds = await uploadNotePhotos(input.photos, input.photoFileIds);
+      if (userSeq !== readUserSeq()) return;
+      await sendNote({
+        recipientUserSeq,
+        content: input.body,
+        signature: input.sign,
+        fileIds,
+        draftId: input.draftId,
+      });
+      if (userSeq !== readUserSeq()) return;
+      await Promise.all([
+        client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'sent') }),
+        client.invalidateQueries({ queryKey: noteKeys.drafts(String(userSeq)) }),
+      ]);
+      if (userSeq !== readUserSeq()) return;
+      setSentName(input.to.name);
       setConfirmOpen(false);
       onSent();
-    }, SEND_DELAY);
+    } catch (error) {
+      setSendError(errorTextOf(error));
+    } finally {
+      setSending(false);
+    }
   };
 
   return {
@@ -66,7 +76,6 @@ export function useSendLetter(initialOpen: boolean) {
     setConfirmOpen,
     sending,
     sendError,
-    sentLink,
     sentName,
     openConfirm,
     closeConfirm,

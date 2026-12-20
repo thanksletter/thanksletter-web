@@ -4,14 +4,14 @@ import { MembersButton } from './members-button';
 import { MembersMenu } from './members-menu';
 
 export function MembersPicker() {
-  const { menus, members } = useRollingContext();
+  const { menus, members, presence } = useRollingContext();
   const { bindMembers } = menus;
   return (
-    <div className={styles.paperMembersWrap} ref={bindMembers} hidden={!members.group}>
-      {members.group && (
+    <div className={styles.paperMembersWrap} ref={bindMembers} hidden={!presence}>
+      {presence && (
         <>
-          <MembersButton group={members.group} />
-          <MembersMenu group={members.group} />
+          <MembersButton presence={presence} />
+          <MembersMenu group={members.group} presence={presence} />
         </>
       )}
     </div>

@@ -16,6 +16,14 @@ export function readFriends(): FriendsState {
   }
 }
 
+export function hasSavedFriends() {
+  try {
+    return localStorage.getItem(FRIENDS_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function findPerson(id: string): Friend | FriendRequest | null {
   const state = readFriends();
   const pools: (Friend | FriendRequest)[][] = [
@@ -36,10 +44,3 @@ export const onFriendsChange = (handler: () => void) => {
   document.addEventListener(CHANGE, handler);
   return () => document.removeEventListener(CHANGE, handler);
 };
-
-export function renewInvite() {
-  const state = readFriends();
-  state.invite = Math.random().toString(36).slice(2, 8);
-  saveFriends(state);
-  return state.invite;
-}

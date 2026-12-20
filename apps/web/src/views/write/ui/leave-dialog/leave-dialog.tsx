@@ -5,13 +5,15 @@ import { Layer, Sheet } from '@thanksletter/ui/layer';
 import { useEffect, useRef } from 'react';
 
 import { useComposerContext } from '../../model/composer-context';
+import { WRITE_TEXT } from '../../model/write-text';
 
 export function LeaveDialog() {
-  const { leaveOpen, closeLeave, resetComposer } = useComposerContext();
-  const stayRef = useRef<HTMLButtonElement>(null);
+  const { leaveOpen, leaveSaving, leaveError, closeLeave, leavePage, saveAndLeave } =
+    useComposerContext();
+  const saveRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (leaveOpen) stayRef.current?.focus();
+    if (leaveOpen) saveRef.current?.focus();
   }, [leaveOpen]);
 
   return (
@@ -23,17 +25,24 @@ export function LeaveDialog() {
     >
       <Sheet>
         <h2 className={ui.sheetTitle} id="leave-title">
-          편지 쓰기를 그만둘까요?
+          {WRITE_TEXT.leaveTitle}
         </h2>
         <p className={ui.sheetBody} id="leave-body">
-          지금 나가면 작성한 내용은 저장되지 않아요.
+          {WRITE_TEXT.leaveBody}
         </p>
+        {leaveError && (
+          <p className={ui.fieldError} role="alert">
+            {leaveError}
+          </p>
+        )}
         <ConfirmDock
-          cancelLabel="나가기"
-          confirmLabel="계속 쓰기"
-          confirmRef={stayRef}
-          onCancel={resetComposer}
-          onConfirm={closeLeave}
+          cancelLabel={WRITE_TEXT.leaveDiscard}
+          confirmLabel={WRITE_TEXT.leaveSave}
+          confirmRef={saveRef}
+          disabled={leaveSaving}
+          cancelDisabled={leaveSaving}
+          onCancel={leavePage}
+          onConfirm={saveAndLeave}
         />
       </Sheet>
     </Layer>

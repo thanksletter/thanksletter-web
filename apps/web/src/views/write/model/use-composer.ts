@@ -1,85 +1,80 @@
 import { useState } from 'react';
 
-import { discardDraft } from '@/features/save-draft';
+import type { NoteDraft } from '@/entities/letter';
+import { useSaveDraft } from '@/features/save-draft';
 
-import { currentLayer } from './history-layer';
 import { readInitialState } from './initial-state';
 import type { Recipient } from './types';
 import { useComposerBack } from './use-composer-back';
 import { useComposerParts } from './use-composer-parts';
 import { useComposerSend } from './use-composer-send';
 import { useComposerSteps } from './use-composer-steps';
-import { useDirectEntry } from './use-direct-entry';
-import { useHandoffCleanup } from './use-handoff-cleanup';
 
-export function useComposer() {
-  const [init] = useState(readInitialState);
+export function useComposer(serverDraft?: NoteDraft | null) {
+  const [init] = useState(() => readInitialState(serverDraft));
   const { userName } = init;
   const steps = useComposerSteps(init);
-  const { step, setStep, preview, enterBody, openPreview, closePreview } = steps;
+  const { step, setStep, preview, enterRecipient, openPreview, closePreview } = steps;
   const [chosen, setChosen] = useState<Recipient | null>(init.chosen);
+  const [pickedInRecipientStep, setPickedInRecipientStep] = useState(false);
   const [body, setBody] = useState(init.body);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const { picker, photos, sign, sender, share, draft, autosave } = useComposerParts(
+  const { picker, photos, sign, sender, guest, draft, changed, localDraft } = useComposerParts(
     init,
     chosen,
     body,
   );
+  const draftSaver = useSaveDraft();
 
-  useHandoffCleanup();
+  const ready = body.trim() !== '' && !photos.busy;
 
-  const ready = Boolean(chosen) && body.trim() !== '' && !photos.busy;
-
-  function choose(contact: Recipient, save = true) {
-    setChosen(contact);
-    if (save) autosave.markSaving();
-    picker.setQuery('');
-    picker.setOpen(false);
-  }
-
-  const direct = useDirectEntry({ picker, choose, enterBody });
-  const { finish, sendLetter } = useComposerSend({
+  const { confirmSend, sendLetter, sendGuestNote } = useComposerSend({
     ready,
     draft,
-    userName,
     chosen,
-    autosave,
+    localDraft,
     sender,
-    share,
+    guest,
     setStep,
   });
 
-  function next() {
-    if (step === 'body') finish();
-    else if (picker.mode === 'direct') direct.applyDirect(true);
-    else if (chosen) enterBody();
+  function finish() {
+    if (chosen) confirmSend();
   }
 
-  const { changeRecipient, goBack } = useComposerBack({
+  function chooseFriend(contact: Recipient) {
+    setChosen(contact);
+    setPickedInRecipientStep(true);
+    picker.setQuery('');
+    confirmSend();
+  }
+
+  function chooseLink() {
+    setChosen(null);
+    guest.openPassword();
+  }
+
+  const { changeRecipient, goBack, leavePage } = useComposerBack({
     steps,
-    chosen,
-    picker,
-    autosave,
+    localDraft,
     sender,
+    changed,
+    pickedInRecipientStep,
+    clearPickedRecipient: () => {
+      setChosen(null);
+      setPickedInRecipientStep(false);
+    },
     openLeave: () => setLeaveOpen(true),
   });
 
-  function resetComposer() {
+  const closeLeave = () => {
+    if (draftSaver.saving) return;
+    draftSaver.resetError();
     setLeaveOpen(false);
-    autosave.cancelSave();
-    discardDraft();
-    setChosen(null);
-    setBody('');
-    photos.restore([]);
-    sign.setSign(userName);
-    autosave.resetSave();
-    setStep('recipient');
-    if (currentLayer()) history.back();
-  }
+  };
 
-  const changeBody = (value: string) => {
-    setBody(value);
-    autosave.markSaving();
+  const saveAndLeave = async () => {
+    if (await draftSaver.save(draft)) leavePage();
   };
 
   return {
@@ -93,18 +88,20 @@ export function useComposer() {
     photos,
     sign,
     sender,
-    share,
-    save: autosave.save,
-    flushSave: autosave.flushSave,
+    guest,
     leaveOpen,
-    closeLeave: () => setLeaveOpen(false),
-    resetComposer,
-    choose,
-    ...direct,
-    changeBody,
-    next,
+    leaveSaving: draftSaver.saving,
+    leaveError: draftSaver.error,
+    closeLeave,
+    leavePage,
+    saveAndLeave: () => void saveAndLeave(),
+    chooseFriend,
+    chooseLink,
+    changeBody: setBody,
     finish,
+    goRecipient: enterRecipient,
     sendLetter,
+    sendGuestNote,
     changeRecipient,
     openPreview,
     closePreview,

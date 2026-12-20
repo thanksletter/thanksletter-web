@@ -62,12 +62,11 @@ apps/web/
       start-writing/      편지 쓰기 시작 (비로그인이면 로그인 후 돌아오기), 받는 사람을 정해 편지 쓰기로 넘기기
       save-draft/         편지 임시 저장, 작성 완료 표시, 임시 저장 삭제, 이어 쓰기
       send-letter/        편지 보내기와 보내기 확인 창
-      share-letter/       보낸 편지 링크 복사
       read-letter/        받은 편지 읽음 표시와 보낸 편지 열람 표시
       reply-letter/       받은 편지에 답장하기
+      reply-guest-note/   비회원 쪽지에 답장하기(답장 수락, 쓰기 화면으로 넘기기), 로그인 안내 창
       keep-letter/        받은 편지를 편지함에 보관
       save-letter-image/  받은 편지를 이미지로 저장
-      stop-sharing/       보낸 편지 링크 공개 중지와 다시 공개, 공개 중지 확인 창
       trash-letter/       받은 편지 휴지통 이동과 되돌리기, 영구 삭제, 휴지통 비우기 창
       restore-letter/     휴지통 편지 복원
       block-user/         편지 보낸 사람과 포스트잇 작성자 차단, 차단 확인 창

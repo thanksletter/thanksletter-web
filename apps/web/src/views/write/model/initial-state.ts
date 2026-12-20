@@ -1,44 +1,43 @@
-import { readDraft } from '@/entities/letter';
+import { type Draft, newDraftId, type NoteDraft, readDraft } from '@/entities/letter';
 import { readUser } from '@/entities/user';
 
-import { currentLayer } from './history-layer';
+import { contentOf, type LetterContent } from './letter-change';
 import type { Recipient, Step } from './types';
 
 export type InitialState = {
   userName: string;
+  draftId: string;
   step: Step;
   chosen: Recipient | null;
   body: string;
   sign: string;
   photos: string[];
-  bodyBase: boolean;
-  confirm: boolean;
+  photoFileIds?: Record<string, string>;
+  base: LetterContent;
 };
 
-export function readInitialState(): InitialState {
+function pickDraft(serverDraft: NoteDraft | null | undefined): Draft | null {
+  const local = readDraft();
+  if (!serverDraft) return local;
+  return local?.draftId === serverDraft.draftId ? local : serverDraft;
+}
+
+export function readInitialState(serverDraft?: NoteDraft | null): InitialState {
   const user = readUser();
-  const base: InitialState = {
-    userName: user.name,
-    step: 'recipient',
-    chosen: null,
-    body: '',
-    sign: user.name,
-    photos: [],
-    bodyBase: false,
-    confirm: false,
-  };
-  const draft = readDraft();
-  const confirming = new URLSearchParams(location.search).get('step') === 'confirm';
-  if (!draft?.recipient?.name || !(draft.handoff || confirming)) return base;
-  const body = draft.body ?? '';
+  const draft = pickDraft(serverDraft);
+  const chosen = draft?.recipient?.name ? draft.recipient : null;
+  const base = serverDraft
+    ? contentOf(serverDraft, user.name)
+    : contentOf({ recipient: draft?.handoff ? chosen : null }, user.name);
   return {
-    ...base,
+    userName: user.name,
+    draftId: draft?.draftId ?? newDraftId(),
     step: 'body',
-    chosen: draft.recipient,
-    body,
-    sign: draft.sign || user.name,
-    photos: draft.photos ?? [],
-    bodyBase: !currentLayer(),
-    confirm: confirming && body.trim() !== '',
+    chosen,
+    body: draft?.body ?? '',
+    sign: draft?.sign || user.name,
+    photos: draft?.photos ?? [],
+    photoFileIds: draft?.photoFileIds,
+    base,
   };
 }

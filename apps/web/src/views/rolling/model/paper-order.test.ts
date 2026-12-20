@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { MINE, type StoredPaper } from '@/entities/rolling-paper';
+import { type ListedPaper, MINE } from '@/entities/rolling-paper';
 
-import { movePaper, sortPapers } from './paper-order';
+import { mergeOrder, movePaper, sortPapers } from './paper-order';
 
-const paper = (key: string) => ({ key }) as StoredPaper;
-const keys = (papers: StoredPaper[]) => papers.map((item) => item.key);
+const paper = (key: string) => ({ key }) as ListedPaper;
+const keys = (papers: ListedPaper[]) => papers.map((item) => item.key);
 
 describe('sortPapers', () => {
   it('내 롤링 페이퍼는 항상 맨 앞에 둔다', () => {
@@ -32,5 +32,17 @@ describe('movePaper', () => {
   it('내 롤링 페이퍼는 옮기지 않고 그 자리로도 옮기지 않는다', () => {
     expect(movePaper(list, MINE, 'b')).toBe(list);
     expect(movePaper(list, 'b', MINE)).toBe(list);
+  });
+});
+
+describe('mergeOrder', () => {
+  it('한 탭에서 순서를 바꿔도 다른 탭의 순서는 유지한다', () => {
+    expect(mergeOrder([MINE, 'a', 'x', 'b', 'y'], [MINE, 'b', 'a'])).toEqual([
+      MINE,
+      'b',
+      'x',
+      'a',
+      'y',
+    ]);
   });
 });

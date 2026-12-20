@@ -10,12 +10,18 @@ export const setReturnTo = (url: string) =>
 export const clearReturnTo = () => write(sessionStorage, RETURN_KEY, null);
 
 export function takeReturnTo() {
-  const saved = readJson<{ url: string; savedAt: number }>(sessionStorage, RETURN_KEY);
+  const url = peekReturnTo();
   clearReturnTo();
+  return url;
+}
+
+export function peekReturnTo() {
+  const saved = readJson<{ url: string; savedAt: number }>(sessionStorage, RETURN_KEY);
   if (!saved?.url || Date.now() - saved.savedAt > RETURN_TTL) return null;
   try {
     const url = new URL(saved.url, location.href);
-    return url.origin === location.origin ? url.pathname + url.search + url.hash : null;
+    const isSameSite = url.origin === location.origin && !url.pathname.startsWith('//');
+    return isSameSite ? url.pathname + url.search + url.hash : null;
   } catch {
     return null;
   }

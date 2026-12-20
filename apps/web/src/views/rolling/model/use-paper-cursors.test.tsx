@@ -1,0 +1,357 @@
+import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type * as rollingPaper from '@/entities/rolling-paper';
+import { loadPaper, noteMutationKey } from '@/entities/rolling-paper';
+
+import { usePaperCursors } from './use-paper-cursors';
+
+vi.mock('@/entities/rolling-paper', async (importOriginal) => ({
+  ...(await importOriginal<typeof rollingPaper>()),
+  loadPaper: vi.fn(() => Promise.resolve(null)),
+}));
+const user = { signedIn: true };
+
+vi.mock('@/entities/user', () => ({
+  isSignedIn: () => user.signedIn,
+  readUser: () => ({ name: '민준' }),
+  readUserSeq: () => 1,
+}));
+
+class FakeSocket extends EventTarget {
+  static readonly OPEN = 1;
+  static instances: FakeSocket[] = [];
+  readyState = 0;
+  sent: unknown[] = [];
+
+  constructor(readonly url: string) {
+    super();
+    FakeSocket.instances.push(this);
+  }
+
+  send(data: string) {
+    this.sent.push(JSON.parse(data));
+  }
+
+  close() {
+    this.readyState = 3;
+  }
+
+  open() {
+    this.readyState = FakeSocket.OPEN;
+    this.dispatchEvent(new Event('open'));
+  }
+
+  receive(message: unknown) {
+    this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(message) }));
+  }
+}
+
+function pointer(type: string, pointerType: string, clientX = 120, pointerId = 1) {
+  const event = new Event(type);
+  Object.assign(event, { pointerType, pointerId, clientX, clientY: 80 });
+  return event;
+}
+
+const HELLO = { type: 'hello', ask: true, x: null, y: null, name: '민준', shape: 'arrow', tone: 2 };
+const at = (x: number) => ({ type: 'cursor', x, y: 160, name: '민준', shape: 'arrow', tone: 2 });
+
+const camera = { offset: 0 };
+
+function setup(group = true, active = true) {
+  const viewport = document.createElement('div');
+  const syncNotes = vi.fn();
+  const deps = {
+    cameraApi: {
+      camera: { toPaper: (x: number, y: number) => ({ x: x * 2 - camera.offset, y: y * 2 }) },
+      getViewport: () => viewport,
+    },
+    state: {
+      access: { group: group ? { id: 'rp1' } : null },
+      stored: { key: 'rp1', paperId: 'rp1' },
+      syncNotes,
+    },
+    active,
+  };
+  const queryClient = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  const rendered = renderHook(
+    () => ({
+      paperCursors: usePaperCursors(deps as unknown as Parameters<typeof usePaperCursors>[0]),
+      noteMutation: useMutation({
+        mutationKey: noteMutationKey,
+        mutationFn: () => Promise.resolve(),
+      }),
+    }),
+    { wrapper },
+  );
+  return { ...rendered, viewport, syncNotes };
+}
+
+describe('usePaperCursors', () => {
+  beforeEach(() => {
+    FakeSocket.instances = [];
+    camera.offset = 0;
+    user.signedIn = true;
+    localStorage.clear();
+    vi.stubGlobal('WebSocket', FakeSocket);
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('함께 쓰기 롤링 페이퍼를 열면 커서 공유에 연결한다', () => {
+    setup();
+
+    expect(FakeSocket.instances).toHaveLength(1);
+    expect(FakeSocket.instances[0].url).toBe(
+      `ws://${window.location.host}/api/rolling-papers/rp1/cursors`,
+    );
+  });
+
+  it('나에게 받기 롤링 페이퍼를 열어도 커서 공유에 연결한다', () => {
+    setup(false);
+
+    expect(FakeSocket.instances).toHaveLength(1);
+    expect(FakeSocket.instances[0].url).toBe(
+      `ws://${window.location.host}/api/rolling-papers/rp1/cursors`,
+    );
+  });
+
+  it('로그인하지 않았으면 연결하지 않는다', () => {
+    user.signedIn = false;
+    setup(false);
+
+    expect(FakeSocket.instances).toHaveLength(0);
+  });
+
+  it('목록이나 안내 화면에서는 연결하지 않는다', () => {
+    setup(true, false);
+
+    expect(FakeSocket.instances).toHaveLength(0);
+  });
+
+  it('마우스를 움직이면 도화지 좌표로 보낸다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointermove', 'mouse'));
+
+    expect(socket.sent).toEqual([HELLO, at(240)]);
+  });
+
+  it('손가락을 대지 않은 터치 이동은 보내지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointermove', 'touch'));
+
+    expect(socket.sent).toEqual([HELLO]);
+  });
+
+  it('한 손가락을 대고 움직이면 터치 위치를 보낸다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    vi.advanceTimersByTime(100);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 130));
+    vi.advanceTimersByTime(16);
+
+    expect(socket.sent).toEqual([HELLO, at(200), at(260)]);
+  });
+
+  it('손가락을 떼면 2초 동안 커서를 남긴 뒤 숨긴다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    window.dispatchEvent(pointer('pointerup', 'touch', 100));
+    viewport.dispatchEvent(pointer('pointerleave', 'touch', 100));
+    vi.advanceTimersByTime(1_999);
+    expect(socket.sent).toEqual([HELLO, at(200)]);
+
+    vi.advanceTimersByTime(1);
+    expect(socket.sent).toEqual([HELLO, at(200), { type: 'leave' }]);
+  });
+
+  it('2초 안에 다시 누르면 커서를 숨기지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    window.dispatchEvent(pointer('pointerup', 'touch', 100));
+    vi.advanceTimersByTime(1_000);
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100, 2));
+    vi.advanceTimersByTime(3_000);
+
+    expect(socket.sent).not.toContainEqual({ type: 'leave' });
+  });
+
+  it('두 손가락으로 확대하는 동안에는 보내지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100, 1));
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 300, 2));
+    vi.advanceTimersByTime(100);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 140, 1));
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 340, 2));
+    vi.advanceTimersByTime(200);
+
+    expect(socket.sent).toEqual([HELLO]);
+  });
+
+  it('확대를 시작하기 전에 기다리던 위치는 보내지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100, 1));
+    vi.advanceTimersByTime(20);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 110, 1));
+    vi.advanceTimersByTime(20);
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 300, 2));
+    vi.advanceTimersByTime(200);
+
+    expect(socket.sent).toEqual([HELLO, at(200)]);
+  });
+
+  it('화면을 끌어 이동하면 이동을 반영한 도화지 좌표를 보낸다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    vi.advanceTimersByTime(100);
+    viewport.dispatchEvent(pointer('pointermove', 'touch', 150));
+    camera.offset = 100;
+    vi.advanceTimersByTime(16);
+
+    expect(socket.sent).toEqual([HELLO, at(200)]);
+  });
+
+  it('터치를 뗀 뒤 마우스를 움직이면 커서를 숨기지 않는다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointerdown', 'touch', 100));
+    window.dispatchEvent(pointer('pointerup', 'touch', 100));
+    vi.advanceTimersByTime(1_000);
+    viewport.dispatchEvent(pointer('pointermove', 'mouse', 120));
+    vi.advanceTimersByTime(3_000);
+
+    expect(socket.sent).not.toContainEqual({ type: 'leave' });
+  });
+
+  it('다른 멤버의 커서 위치를 받으면 표시할 커서에 추가한다', () => {
+    const { result } = setup();
+
+    act(() =>
+      FakeSocket.instances[0].receive({
+        userSeq: 7,
+        payload: { type: 'cursor', x: 1, y: 2, name: '서연' },
+      }),
+    );
+
+    expect(result.current.paperCursors.cursors.get(7)?.name).toBe('서연');
+  });
+
+  it('포스트잇 변경 알림을 받으면 잠시 뒤 페이퍼를 다시 조회한다', async () => {
+    const { syncNotes } = setup();
+
+    act(() => FakeSocket.instances[0].receive({ userSeq: 7, payload: { type: 'notes' } }));
+    await act(() => vi.advanceTimersByTimeAsync(300));
+
+    expect(loadPaper).toHaveBeenCalledWith(expect.anything(), 'rp1');
+    expect(syncNotes).toHaveBeenCalledWith('rp1');
+  });
+
+  it('내 포스트잇 변경이 성공하면 변경 알림을 보낸다', async () => {
+    const { result } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    await act(() => result.current.noteMutation.mutateAsync());
+
+    expect(socket.sent).toContainEqual({ type: 'notes' });
+  });
+
+  it('새로 접속한 멤버의 요청에만 내 접속을 알리고 응답에는 다시 응답하지 않는다', () => {
+    setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    act(() => socket.receive({ userSeq: 7, payload: { type: 'hello', ask: true, name: '서연' } }));
+    act(() => socket.receive({ userSeq: 8, payload: { type: 'hello', ask: false, name: '하늘' } }));
+    act(() => socket.receive({ userSeq: 9, payload: { type: 'hello', name: '준호' } }));
+
+    expect(socket.sent.filter((payload) => (payload as { type: string }).type === 'hello')).toEqual(
+      [
+        { type: 'hello', ask: true, x: null, y: null, name: '민준', shape: 'arrow', tone: 2 },
+        { type: 'hello', ask: false, x: null, y: null, name: '민준', shape: 'arrow', tone: 2 },
+      ],
+    );
+  });
+
+  it('커서 모양과 색을 바꾸면 저장하고 다른 멤버에게 알린다', () => {
+    const { result } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    act(() => result.current.paperCursors.setStyle({ shape: 'star', tone: 7 }));
+
+    expect(result.current.paperCursors.style).toEqual({ shape: 'star', tone: 7 });
+    expect(JSON.parse(localStorage.getItem('thanksletter.cursor-style') ?? 'null')).toEqual({
+      shape: 'star',
+      tone: 7,
+    });
+    expect(socket.sent).toContainEqual({
+      type: 'hello',
+      ask: false,
+      x: null,
+      y: null,
+      name: '민준',
+      shape: 'star',
+      tone: 7,
+    });
+  });
+
+  it('일정 시간마다 접속을 다시 알린다', async () => {
+    setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+
+    expect(
+      socket.sent.filter((payload) => (payload as { type: string }).type === 'hello'),
+    ).toHaveLength(2);
+  });
+
+  it('화면을 닫으면 떠났다고 알리고 연결을 종료한다', () => {
+    const { viewport, unmount } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+    viewport.dispatchEvent(pointer('pointermove', 'mouse'));
+
+    unmount();
+
+    expect(socket.sent).toContainEqual({ type: 'bye' });
+    expect(socket.readyState).toBe(3);
+  });
+});

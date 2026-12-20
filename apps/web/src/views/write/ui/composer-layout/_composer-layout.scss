@@ -1,9 +1,6 @@
 .composer {
   display: grid;
   flex: 1;
-  grid-template-columns: 380px minmax(0, 560px);
-  justify-content: center;
-  column-gap: 64px;
+  grid-template-columns: 1fr;
   min-height: 0;
-  padding-inline: 24px;
 }

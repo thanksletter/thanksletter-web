@@ -1,0 +1,120 @@
+.cursorPickerWrap {
+  position: relative;
+}
+
+.cursorPickerBtn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--cursor-bg);
+  box-shadow: inset 0 0 0 1px var(--cursor-ink);
+}
+
+.cursorPickerBtn .cursorShape {
+  width: 18px;
+  height: 18px;
+}
+
+.cursorPickerBtn:focus-visible,
+.cursorPickerShape:focus-visible,
+.cursorPickerTone:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.cursorPicker {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  width: 228px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 32px color-mix(in sRGB, var(--ink) 14%, transparent);
+}
+
+.cursorPicker[hidden] {
+  display: none;
+}
+
+.cursorPickerLabel {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.cursorPickerLabel + .cursorPickerShapes,
+.cursorPickerLabel + .cursorPickerTones {
+  margin-bottom: 14px;
+}
+
+.cursorPickerShapes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.cursorPickerShape {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--line);
+}
+
+.cursorPickerShape .cursorShape {
+  width: 20px;
+  height: 20px;
+}
+
+.cursorPickerShape[aria-pressed='true'] {
+  background: var(--cursor-bg);
+  box-shadow: inset 0 0 0 1.5px var(--cursor-ink);
+}
+
+.cursorPickerTones {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.cursorPickerTone {
+  justify-self: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cursor-ink);
+}
+
+.cursorPickerTone[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--white),
+    0 0 0 3.5px var(--cursor-ink);
+}
+
+.cursorPickerPreview {
+  position: relative;
+  height: 48px;
+  border-radius: 8px;
+  background: radial-gradient(var(--line-strong) 1px, transparent 1px) 0 0 / 14px 14px var(--line);
+}
+
+.cursorPickerPreview .remoteCursor {
+  transform: translate(60px, 8px);
+  transition: none;
+}
+
+@for $tone from 1 through 8 {
+  .cursorPickerBtn[data-tone='#{$tone}'],
+  .cursorPickerShape[data-tone='#{$tone}'],
+  .cursorPickerTone[data-tone='#{$tone}'] {
+    --cursor-bg: var(--tone-#{$tone}-bg);
+    --cursor-ink: var(--tone-#{$tone}-ink);
+  }
+}

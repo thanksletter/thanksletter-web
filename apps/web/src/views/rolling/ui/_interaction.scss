@@ -4,6 +4,10 @@
     transform: translateY(-2px);
   }
 
+  .paperMembersAdd:hover:not(:disabled) {
+    background: var(--brand-sky-light);
+  }
+
   .paperSwitchAll:hover,
   .paperHubMoreBtn:hover,
   .paperSwitchBtn:hover,

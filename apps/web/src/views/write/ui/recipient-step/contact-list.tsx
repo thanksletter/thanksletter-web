@@ -1,15 +1,15 @@
 import { ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
 
-import type { Person } from '@/entities/friend';
+import type { Friend } from '@/entities/friend';
 
 import styles from '../write-page.module.scss';
 import { ContactRow } from './contact-row';
 
 type ContactListProps = {
-  people: Person[];
+  people: Friend[];
   chosenUid?: string;
-  onSelect: (person: Person) => void;
+  onSelect: (person: Friend) => void;
 };
 
 export function ContactList({ people, chosenUid, onSelect }: ContactListProps) {

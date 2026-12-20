@@ -1,6 +1,7 @@
 export { AddFriendIcon } from './add-friend-icon';
 export { BackIcon } from './back-icon';
 export { BanIcon } from './ban-icon';
+export { BellIcon } from './bell-icon';
 export { CheckIcon } from './check-icon';
 export { ChevronDownIcon } from './chevron-down-icon';
 export { ChevronIcon } from './chevron-icon';
@@ -9,6 +10,7 @@ export { ClearIcon } from './clear-icon';
 export { CloseIcon } from './close-icon';
 export { CloseSmallIcon } from './close-small-icon';
 export { CopyIcon } from './copy-icon';
+export { CrownIcon } from './crown-icon';
 export { ExpandIcon } from './expand-icon';
 export { GearIcon } from './gear-icon';
 export { HeartIcon } from './heart-icon';

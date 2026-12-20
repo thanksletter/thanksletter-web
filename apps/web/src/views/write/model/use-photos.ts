@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { shrinkImage } from './shrink-image';
+import { shrinkImage } from '@/shared/lib/shrink-image';
+
 import type { Photo } from './types';
 
 export const MAX_PHOTOS = 3;
@@ -9,7 +10,7 @@ const UPLOAD_DELAY = 900;
 
 const SIZE_ERROR = '10MB 이하의 사진 파일만 첨부할 수 있어요.';
 
-export function usePhotos(initial: string[], onChange: () => void) {
+export function usePhotos(initial: string[]) {
   const [photos, setPhotos] = useState<Photo[]>(() =>
     initial.map((url, index) => ({ id: index + 1, url, status: 'done' })),
   );
@@ -18,11 +19,6 @@ export function usePhotos(initial: string[], onChange: () => void) {
   const nextId = useRef(initial.length + 1);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const destroyed = useRef(false);
-  const changeRef = useRef(onChange);
-
-  useLayoutEffect(() => {
-    changeRef.current = onChange;
-  });
 
   useEffect(() => {
     const pending = timers.current;
@@ -53,7 +49,6 @@ export function usePhotos(initial: string[], onChange: () => void) {
           timers.current.delete(timer);
           if (!alive(id)) return;
           update(id, { status: 'done' });
-          changeRef.current();
         }, UPLOAD_DELAY);
         timers.current.add(timer);
       })
@@ -61,7 +56,6 @@ export function usePhotos(initial: string[], onChange: () => void) {
         if (!alive(id)) return;
         update(id, { status: 'failed' });
         setError('사진을 읽지 못했어요. 다른 사진을 선택해 주세요.');
-        changeRef.current();
       });
   }
 
@@ -77,13 +71,11 @@ export function usePhotos(initial: string[], onChange: () => void) {
     });
     commit([...listRef.current, ...added.map((item) => item.photo)]);
     added.filter((item) => item.valid).forEach((item) => upload(item.photo.id, item.file));
-    changeRef.current();
   }
 
   function remove(id: number) {
     commit(listRef.current.filter((photo) => photo.id !== id));
     setError('');
-    changeRef.current();
   }
 
   const restore = (urls: string[]) =>

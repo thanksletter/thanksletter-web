@@ -13,6 +13,10 @@ export function readBlocked() {
   return readJSON<BlockedPerson[]>(BLOCKED_KEY, () => DEFAULT_BLOCKED, Array.isArray);
 }
 
+export function saveBlocked(people: BlockedPerson[]) {
+  writeJSON(BLOCKED_KEY, people);
+}
+
 export function block(person: BlockedPerson) {
   const next = [person, ...readBlocked().filter((item) => item.id !== person.id)];
   writeJSON(BLOCKED_KEY, next);

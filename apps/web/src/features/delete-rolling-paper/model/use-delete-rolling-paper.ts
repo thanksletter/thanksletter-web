@@ -7,12 +7,12 @@ import { useToast } from '@thanksletter/ui/toast';
 import {
   cachedPapers,
   deletePaper,
+  type ListedPaper,
   restorePaper,
   setPapers,
-  type StoredPaper,
 } from '@/entities/rolling-paper';
 
-type RemovedPaper = { paper: StoredPaper; index: number };
+type RemovedPaper = { paper: ListedPaper; index: number };
 
 export function useDeleteRollingPaper(onChange: () => void) {
   const toast = useToast();

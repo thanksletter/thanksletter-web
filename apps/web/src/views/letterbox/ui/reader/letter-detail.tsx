@@ -18,7 +18,16 @@ export function LetterDetail({ view }: LetterDetailProps) {
       <LetterFrom view={view} />
       <LetterAlert kind="error" alert={view.alert} />
       <LetterAlert kind="info" alert={view.alert} />
-      <ReaderCard code={view.code} card={view.card} />
+      {'preview' in view ? (
+        <section className={styles.sentPreview} aria-labelledby="sent-preview">
+          <h2 className={styles.sentPreviewTitle} id="sent-preview">
+            보낸 편지 미리 보기
+          </h2>
+          <p className={styles.sentPreviewBody}>{view.preview}</p>
+        </section>
+      ) : (
+        <ReaderCard code={view.code} card={view.card} />
+      )}
       <LetterNote note={view.note} />
       <div className={styles.inboxLetterAction}>
         {view.actions.map((action) => (

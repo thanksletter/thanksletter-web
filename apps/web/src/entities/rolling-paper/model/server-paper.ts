@@ -16,15 +16,6 @@ export type PostItResponse = {
   rotation: number;
 };
 
-export type PaperSummaryResponse = {
-  rollingPaperSeq: number;
-  rollingPaperId: string;
-  paperType: ServerPaperType;
-  title: string;
-  backgroundColor: string;
-  backgroundPattern: string;
-};
-
 export type PaperDetailResponse = {
   rollingPaperId: string;
   paperType: ServerPaperType;
@@ -33,10 +24,38 @@ export type PaperDetailResponse = {
   backgroundColor: string;
   backgroundPattern: string;
   shareToken: string | null;
+  owner: boolean;
+  ownerNickname?: string;
   postIts: PostItResponse[];
 };
 
+export type PaperSummaryResponse = Omit<PaperDetailResponse, 'shareToken' | 'postIts'> & {
+  rollingPaperSeq: number;
+  postIts: Pick<PostItResponse, 'postItId' | 'authorName' | 'colorCode'>[];
+};
+
+export type PaperMemberResponse = { userSeq: number; nickname: string; owner: boolean };
+
 export type ShareLinkResponse = { shareToken: string; shortUrl: string };
+
+export type SharePreviewResponse = {
+  rollingPaperId: string;
+  title: string;
+  ownerUserSeq: number;
+  ownerNickname: string;
+  memberCount: number;
+  member: boolean;
+  passwordRequired: boolean;
+};
+
+export type PaperInviteResponse = {
+  invitationSeq: number;
+  rollingPaperId: string;
+  title: string;
+  inviterUserSeq: number;
+  inviterNickname: string;
+  memberCount: number;
+};
 
 export type NoteContent = Pick<
   RollingNote,

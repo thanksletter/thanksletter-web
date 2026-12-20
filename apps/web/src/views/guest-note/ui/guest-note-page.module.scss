@@ -1,0 +1,99 @@
+.main {
+  align-items: center;
+  justify-content: center;
+  background: var(--background-subtle);
+}
+
+.guest {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  padding: 24px 20px;
+}
+
+.lock {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.lockField {
+  margin: 24px 0 20px;
+  text-align: left;
+}
+
+.card {
+  min-height: 240px;
+  padding: 26px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--gift-from) 0%, var(--gift-paper) 160px);
+  box-shadow: var(--shadow-card);
+  color: var(--gift-ink);
+}
+
+.card .cardDate {
+  color: var(--gift-ink-soft);
+}
+
+.card .cardFrom {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cardBody {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--gift-ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.card .cardSign {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.photos[data-count='1'] {
+  grid-template-columns: 1fr;
+}
+
+.photos[data-count='2'] {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.photos .photo {
+  width: 100%;
+  height: auto;
+  margin-top: 0;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.photos[data-count='1'] .photo {
+  aspect-ratio: 4 / 3;
+}
+
+.expires {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.reply {
+  margin-top: 20px;
+}

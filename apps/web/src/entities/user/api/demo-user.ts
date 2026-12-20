@@ -1,20 +1,33 @@
 'use client';
 
-import { type DemoUser } from '../model/demo-user';
-import { readJson, SUSPENSION_KEY, USER_KEY, write } from './session-storage';
+import {
+  readSavedUser,
+  readUid,
+  readUserSeq,
+  type SessionUser,
+  USER_KEY,
+} from '@/shared/lib/session-user';
+
+import { SUSPENSION_KEY, write } from './session-storage';
+
+export { readUid, readUserSeq };
 
 const DEFAULT_NAME = '채원';
 
-function readSaved(): DemoUser | null {
-  const saved = readJson<DemoUser>(localStorage, USER_KEY);
-  return saved?.name ? saved : null;
-}
+export const isSignedIn = () => readSavedUser() !== null;
 
-export const isSignedIn = () => readSaved() !== null;
+export const readUser = (): SessionUser => readSavedUser() ?? { name: DEFAULT_NAME };
 
-export const readUser = (): DemoUser => readSaved() ?? { name: DEFAULT_NAME };
-
-export const saveUser = (name: string) => write(localStorage, USER_KEY, JSON.stringify({ name }));
+export const saveUser = (
+  name: string,
+  userSeq: number | null = readUserSeq() ?? null,
+  uid: string | null = readUid() ?? null,
+) =>
+  write(
+    localStorage,
+    USER_KEY,
+    JSON.stringify({ name, userSeq: userSeq ?? undefined, uid: uid ?? undefined }),
+  );
 
 export function clearUser() {
   write(localStorage, USER_KEY, null);

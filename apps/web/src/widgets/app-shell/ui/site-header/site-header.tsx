@@ -8,6 +8,7 @@ import { useSuspensionGuard } from '../../model/use-suspension-guard';
 import { AboutLink } from './about-link';
 import { HeaderLogo } from './header-logo';
 import { LoginLink } from './login-link';
+import { NotificationMenu } from './notification-menu';
 import { ProfileMenu } from './profile-menu/profile-menu';
 
 type SiteHeaderProps = {
@@ -27,6 +28,7 @@ export function SiteHeader({ hideLogin }: SiteHeaderProps) {
         </div>
         <nav className={ui.siteNav} aria-label="주요 메뉴">
           {session && !session.signedIn && !hideLogin && <LoginLink />}
+          {session?.signedIn && !session.suspended && <NotificationMenu />}
           {session?.signedIn && <ProfileMenu name={session.name} suspended={session.suspended} />}
         </nav>
       </div>

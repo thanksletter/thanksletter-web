@@ -7,7 +7,9 @@ import { routes } from '@/shared/config/routes';
 import { gateText } from '../../model/paper-texts';
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
+import { GateJoinForm } from './gate-join-form';
 import { GateLoginLink } from './gate-login-link';
+import { GateRetryButton } from './gate-retry-button';
 import { GateTitle } from './gate-title';
 
 export function PaperGate() {
@@ -29,9 +31,17 @@ export function PaperGate() {
         <GateTitle lead={text?.lead ?? ''} tail={text?.tail ?? null} />
         <p className={styles.paperGateBody}>{text?.body}</p>
         <GateLoginLink hidden={joining} />
-        <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
-          Thanks Letter 둘러보기
-        </Link>
+        <GateJoinForm />
+        {gate?.kind === 'failed' && <GateRetryButton />}
+        {gate?.kind === 'invalid' ? (
+          <Link className={buttonClass({ variant: 'kakao', block: true })} href={routes.login}>
+            카카오로 로그인하기
+          </Link>
+        ) : (
+          <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
+            Thanks Letter 둘러보기
+          </Link>
+        )}
       </div>
     </section>
   );

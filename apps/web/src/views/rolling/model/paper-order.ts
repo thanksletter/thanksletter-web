@@ -1,8 +1,8 @@
-import { MINE, type StoredPaper } from '@/entities/rolling-paper';
+import { type ListedPaper, MINE } from '@/entities/rolling-paper';
 
-export function sortPapers(papers: StoredPaper[], order: string[]) {
+export function sortPapers(papers: ListedPaper[], order: string[]) {
   const rank = new Map(order.map((key, index) => [key, index]));
-  const position = (paper: StoredPaper, index: number) =>
+  const position = (paper: ListedPaper, index: number) =>
     paper.key === MINE ? -1 : (rank.get(paper.key) ?? order.length + index);
   return papers
     .map((paper, index) => ({ paper, at: position(paper, index) }))
@@ -18,4 +18,10 @@ export function movePaper(keys: string[], from: string, to: string) {
   const after = keys.indexOf(from) < keys.indexOf(to);
   next.splice(after ? target + 1 : target, 0, from);
   return next;
+}
+
+export function mergeOrder(all: string[], moved: string[]) {
+  const targets = new Set(moved);
+  const rest = [...moved];
+  return all.map((key) => (targets.has(key) ? (rest.shift() ?? key) : key));
 }

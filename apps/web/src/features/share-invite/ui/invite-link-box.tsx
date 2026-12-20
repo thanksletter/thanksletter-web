@@ -14,9 +14,6 @@ export function InviteLinkBox({ invite, code, labelClassName }: InviteLinkBoxPro
     <div className={styles.box}>
       <div className={styles.top}>
         <p className={cx(labelClassName, styles.label)}>내 초대 링크</p>
-        <button className={cx(ui.link, styles.renew)} type="button" onClick={invite.renew}>
-          새 링크 만들기
-        </button>
       </div>
       <button
         className={styles.link}

@@ -15,6 +15,7 @@ export { Icon } from './icon';
 export * from './icons';
 export { LineField } from './line-field';
 export { PersonAvatar } from './person-avatar';
+export { Skeleton, SkeletonGroup } from './skeleton';
 export { StateView } from './state-view';
 export { Switch } from './switch';
 export { ui } from './ui';

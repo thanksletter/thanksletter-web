@@ -6,7 +6,7 @@ import {
   sendRequest,
 } from '@/entities/friend';
 
-const sentMessage = (name: string) => `${name} 님에게 친구 요청을 보냈어요.`;
+export const sentMessage = (name: string) => `${name} 님에게 친구 요청을 보냈어요.`;
 
 export function requestFriend(person: FriendAddTarget) {
   if (!person.uid || friendStatus(person.uid) !== 'member') return '';

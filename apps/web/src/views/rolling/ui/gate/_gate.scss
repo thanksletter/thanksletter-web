@@ -39,12 +39,26 @@
 }
 
 .paperGate[data-state='invalid'] .paperGateAvatar,
-.paperGate[data-state='invalid'] .paperGateLogin {
+.paperGate[data-state='invalid'] .paperGateLogin,
+.paperGate[data-state='failed'] .paperGateAvatar,
+.paperGate[data-state='failed'] .paperGateLogin {
   display: none;
 }
 
 .paperGate[data-state='invalid'] .paperGateLock {
   display: grid;
+}
+
+.paperGateJoin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.paperGateJoin[hidden] {
+  display: none;
 }
 
 .paperGateTitle {

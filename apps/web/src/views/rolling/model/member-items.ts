@@ -22,16 +22,18 @@ function memberItem(
 }
 
 export function memberItems(members: Members, userName: string) {
-  const { group, manage } = members;
+  const { manage } = members;
   return {
-    members: (group?.members ?? []).map((id) =>
-      memberItem(
-        personOf(id, userName),
-        id === group?.owner,
+    members: members.roster.map((member) => {
+      const known = personOf(member.id, userName);
+      const person = member.id === 'mine' ? known : { ...known, name: member.name };
+      return memberItem(
+        person,
+        member.owner,
         '내보내기',
-        manage && id !== 'mine' ? () => members.kick(id) : null,
-      ),
-    ),
+        manage && member.id !== 'mine' ? () => members.kick(member.id) : null,
+      );
+    }),
     invitable: members.invitable.map((friend) => {
       const invited = members.pending.includes(friend.id);
       const item = memberItem(
@@ -40,7 +42,8 @@ export function memberItems(members: Members, userName: string) {
         invited ? '초대 취소' : '초대',
         invited ? () => members.cancelInvite(friend.id) : () => members.invite(friend.id),
       );
-      return invited ? { ...item, sub: '초대 수락을 기다리고 있어요' } : item;
+      const busy = members.busy(friend.id);
+      return invited ? { ...item, sub: '초대 수락을 기다리고 있어요', busy } : { ...item, busy };
     }),
   };
 }

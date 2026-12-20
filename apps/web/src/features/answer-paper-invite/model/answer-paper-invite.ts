@@ -1,6 +1,6 @@
-import { answerInvite, type PaperInvite, type RollingGroup } from '@/entities/rolling-paper';
+import { answerInvite, type PaperInviteResponse } from '@/entities/rolling-paper';
 
-export function answerPaperInvite(invite: PaperInvite, group: RollingGroup, accept: boolean) {
-  answerInvite(invite.id, accept);
-  return accept ? `${group.name}에 참여했어요.` : `${group.name} 참여 요청을 거절했어요.`;
+export async function answerPaperInvite(invite: PaperInviteResponse, accept: boolean) {
+  await answerInvite(invite.invitationSeq, accept);
+  return accept ? `${invite.title}에 참여했어요.` : `${invite.title} 참여 요청을 거절했어요.`;
 }

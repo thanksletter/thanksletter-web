@@ -1,1 +1,1 @@
-export type AccountDialogName = 'status' | 'name' | 'id' | 'logout';
+export type AccountDialogName = 'status' | 'name' | 'logout';

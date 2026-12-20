@@ -1,8 +1,13 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
+import { useToast } from '@thanksletter/ui/toast';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { receivedQuery } from '@/entities/letter';
+import { readUserId } from '@/entities/user';
 import { markLetterRead } from '@/features/read-letter';
 import { routes } from '@/shared/config/routes';
 import { keepSiteMark } from '@/shared/lib/site-history';
@@ -21,6 +26,13 @@ type NavigationOptions = {
 };
 
 export function useLetterboxNavigation({ refresh, onOpen, onRestore }: NavigationOptions) {
+  const client = useQueryClient();
+  const toast = useToast();
+  const read = useMutation({
+    mutationFn: markLetterRead,
+    onSuccess: () => client.invalidateQueries({ queryKey: receivedQuery(readUserId()).queryKey }),
+    onError: (error) => toast.show(readErrorMessage(error)),
+  });
   const goBack = useGoBack();
   const initialTab = useSearchParams().get('tab');
   const [box, setBox] = useState<HTMLDivElement | null>(null);
@@ -37,7 +49,7 @@ export function useLetterboxNavigation({ refresh, onOpen, onRestore }: Navigatio
   const open = (next: Selection) => {
     setSelection(next);
     onOpen();
-    if (next.kind === 'received') markLetterRead(next.code);
+    if (next.kind === 'received') read.mutate(next.code);
     refresh();
     const mobile = isMobile();
     setMobileView(mobile);

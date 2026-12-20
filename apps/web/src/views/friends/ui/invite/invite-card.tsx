@@ -28,6 +28,7 @@ export function InviteCard({ invite, title, body }: InviteCardProps) {
       <p className={styles.inviteBody}>{body}</p>
       <InviteAskActions
         signedIn={invite.signedIn}
+        pending={invite.pending}
         onAccept={invite.accept}
         onLogin={invite.login}
       />

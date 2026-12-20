@@ -2,16 +2,14 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
 import { type Friend, readFriends } from '@/entities/friend';
-import { DEFAULT_BG, MINE, type PaperBg, sendInvite } from '@/entities/rolling-paper';
-import { type PaperKind, useCreateRollingPaper } from '@/features/create-rolling-paper';
+import { DEFAULT_BG, type PaperBg, sendInvite } from '@/entities/rolling-paper';
+import { useCreateRollingPaper } from '@/features/create-rolling-paper';
 
 import type { Dialogs } from './use-dialogs';
 import type { PaperMenus } from './use-paper-menus';
 import type { PaperNavigation } from './use-paper-navigation';
-import type { PaperState } from './use-paper-state';
 
 type CreateDeps = {
-  state: PaperState;
   dialogs: Dialogs;
   menus: PaperMenus;
   navigation: PaperNavigation;
@@ -20,21 +18,14 @@ type CreateDeps = {
 
 const PASSWORD_PATTERN = /^(\d{4})?$/;
 
-export function useCreateForm({ state, dialogs, menus, navigation, notify }: CreateDeps) {
+export function useCreateForm({ dialogs, menus, navigation, notify }: CreateDeps) {
   const createGroupPaper = useCreateRollingPaper();
-  const [kind, setKindState] = useState<PaperKind>('solo');
-  const [exists, setExists] = useState(true);
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [password, setPasswordState] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [background, setBackground] = useState<PaperBg>(DEFAULT_BG);
-
-  function setKind(next: PaperKind) {
-    setKindState(next);
-    setExists(next === 'solo' && state.papers.some((paper) => paper.key === MINE));
-  }
 
   function open() {
     menus.setPaperMenu(false);
@@ -44,7 +35,6 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
     setPicked([]);
     setBackground({ ...DEFAULT_BG });
     setFriends(readFriends().friends);
-    setKind('solo');
     dialogs.openDialog('group');
   }
 
@@ -57,13 +47,13 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
   }
 
   async function submit() {
-    if (kind === 'solo') return;
     const created = await createGroupPaper
       .mutateAsync({
         name: name.trim(),
         background,
         password,
         desc,
+        invitees: picked,
       })
       .catch((error: unknown) => {
         notify(readErrorMessage(error));
@@ -73,19 +63,12 @@ export function useCreateForm({ state, dialogs, menus, navigation, notify }: Cre
     picked.forEach((id) => sendInvite(created.groupId, id));
     dialogs.closeDialog('group');
     navigation.loadPaper(created.groupId, 'push');
-    notify(
-      picked.length > 0
-        ? `${name.trim()} 롤링 페이퍼를 만들었어요. 친구 ${picked.length}명에게 초대를 보냈어요.`
-        : created.message,
-    );
+    notify(created.message);
   }
 
-  const canCreate = kind === 'group' && Boolean(name.trim()) && PASSWORD_PATTERN.test(password);
+  const canCreate = Boolean(name.trim()) && PASSWORD_PATTERN.test(password);
 
   return {
-    kind,
-    setKind,
-    exists,
     name,
     setName,
     desc,

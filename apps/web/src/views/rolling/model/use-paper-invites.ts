@@ -1,17 +1,13 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
+import { useToast } from '@thanksletter/ui/toast';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { findGroup, type PaperInvite, readInvites } from '@/entities/rolling-paper';
+import { toneOf } from '@/entities/friend';
+import { inviteListQuery, loadPapers, type PaperInviteResponse } from '@/entities/rolling-paper';
+import { isSignedIn } from '@/entities/user';
 import { answerPaperInvite } from '@/features/answer-paper-invite';
 
-import { personOf } from './people';
 import type { Dialogs } from './use-dialogs';
 import type { PaperState } from './use-paper-state';
 
@@ -32,9 +28,13 @@ export type InviteRow = {
 };
 
 export function usePaperInvites({ ready, state, dialogs, notify, onCreate }: InviteDeps) {
+  const queryClient = useQueryClient();
+  const toast = useToast();
   const [menu, setMenuState] = useState(false);
-  const [version, reload] = useReducer((value: number) => value + 1, 0);
-  const invites = useMemo(() => (ready && version >= 0 ? readInvites() : []), [ready, version]);
+  const [hidden, setHidden] = useState<ReadonlySet<number>>(() => new Set());
+  const list = useQuery({ ...inviteListQuery(), enabled: ready && isSignedIn() });
+  const invites = (list.data ?? []).filter((invite) => !hidden.has(invite.invitationSeq));
+  const reload = () => void list.refetch();
   const moreRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const bindMore = useCallback((node: HTMLDivElement | null) => {
@@ -64,31 +64,58 @@ export function usePaperInvites({ ready, state, dialogs, notify, onCreate }: Inv
     };
   }, []);
 
-  function answer(invite: PaperInvite, accept: boolean) {
-    const group = findGroup(invite.groupId);
-    if (!group) return;
-    notify(answerPaperInvite(invite, group, accept));
-    reload();
-    if (accept) state.refresh();
+  function setHiddenInvite(invite: PaperInviteResponse, hide: boolean) {
+    setHidden((current) => {
+      const next = new Set(current);
+      if (hide) next.add(invite.invitationSeq);
+      else next.delete(invite.invitationSeq);
+      return next;
+    });
   }
 
-  const rows: InviteRow[] = invites.flatMap((invite) => {
-    const group = findGroup(invite.groupId);
-    if (!group) return [];
-    const from = personOf(invite.from, state.userName);
-    const firstId = group.members.find((id) => id !== invite.from) ?? invite.from;
-    const first = personOf(firstId, state.userName).name;
-    const others = group.members.length - 1;
-    return [
-      {
-        id: invite.id,
-        title: group.name,
-        from: { name: from.name, tone: from.tone },
-        meta: others > 0 ? `${first} 외 ${others}명 참여` : `${first} 참여`,
-        answer: (accept: boolean) => answer(invite, accept),
-      },
-    ];
-  });
+  async function refreshInvites(invite: PaperInviteResponse) {
+    await queryClient.invalidateQueries({ queryKey: inviteListQuery().queryKey });
+    setHiddenInvite(invite, false);
+  }
+
+  async function accept(invite: PaperInviteResponse) {
+    setHiddenInvite(invite, true);
+    try {
+      notify(await answerPaperInvite(invite, true));
+      await loadPapers(queryClient).catch(() => null);
+      state.refresh();
+    } catch (error) {
+      notify(readErrorMessage(error));
+    }
+    await refreshInvites(invite);
+  }
+
+  async function commitDecline(invite: PaperInviteResponse) {
+    try {
+      await answerPaperInvite(invite, false);
+    } catch (error) {
+      notify(readErrorMessage(error));
+    }
+    await refreshInvites(invite);
+  }
+
+  function decline(invite: PaperInviteResponse) {
+    setHiddenInvite(invite, true);
+    toast.show(
+      `${invite.title} 참여 요청을 거절했어요.`,
+      '되돌리기',
+      () => setHiddenInvite(invite, false),
+      () => void commitDecline(invite),
+    );
+  }
+
+  const rows: InviteRow[] = invites.map((invite) => ({
+    id: String(invite.invitationSeq),
+    title: invite.title,
+    from: { name: invite.inviterNickname, tone: toneOf(invite.inviterUserSeq) },
+    meta: `${invite.memberCount}명 참여`,
+    answer: (yes: boolean) => (yes ? void accept(invite) : decline(invite)),
+  }));
 
   return {
     menu,

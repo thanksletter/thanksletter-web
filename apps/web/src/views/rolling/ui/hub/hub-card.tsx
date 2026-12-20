@@ -31,7 +31,6 @@ export function HubCard({ card, dragging, onOpen, onRemove }: HubCardProps) {
       <span className={styles.paperCardDesc} hidden={!card.desc}>
         {card.desc}
       </span>
-      <span className={styles.paperCardMeta}>{card.meta}</span>
       <span className={styles.paperCardBadge} hidden={card.fresh === 0}>
         새 {card.fresh}
       </span>

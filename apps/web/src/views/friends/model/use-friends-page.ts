@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { hasSavedFriends, newFriendsMessage, syncFriends } from '@/entities/friend';
+import { readUserSeq } from '@/entities/user';
 import { useAnswerRequest } from '@/features/answer-friend-request';
 import { useMemoEditor } from '@/features/edit-friend-memo';
 import { useUnfriend } from '@/features/unfriend';
@@ -16,6 +18,21 @@ import { useRequestsView } from './use-requests-view';
 export function useFriendsPage() {
   const data = useFriends();
   const [notice, setNotice] = useState('');
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    void syncFriends(readUserSeq())
+      .then((joined) => {
+        if (!hasSavedFriends()) setFailed(true);
+        const message = newFriendsMessage(joined);
+        if (message) setNotice(message);
+      })
+      .catch(() => setFailed(true));
+  }, []);
+  useEffect(load, [load]);
+  const retry = () => {
+    setFailed(false);
+    load();
+  };
   const [unfriendOpen, setUnfriendOpen] = useState(false);
   const requestsView = useRequestsView();
   const actions = useAnswerRequest({
@@ -62,5 +79,5 @@ export function useFriendsPage() {
     if (decision === 'block') actions.blockRequest(detail.request);
   };
 
-  return { data, notice, requestsView, api, memo, detail, decide, add, unfriend };
+  return { data, failed, retry, notice, requestsView, api, memo, detail, decide, add, unfriend };
 }

@@ -12,6 +12,7 @@ import { Notice } from './common/notice';
 import { FriendAddDialog } from './friend-add-dialog/friend-add-dialog';
 import styles from './friends-page.module.scss';
 import { FriendsPanel } from './friends-panel/friends-panel';
+import { FriendsPending } from './friends-panel/friends-pending';
 import { RequestsAllPanel } from './requests/requests-all-panel';
 
 export function FriendsPage() {
@@ -25,7 +26,11 @@ export function FriendsPage() {
             <h1 className={styles.peopleTitle}>친구</h1>
           </div>
           <Notice text={page.notice} className={styles.peopleNotice} />
-          {data && <FriendsPanel data={data} onAdd={page.add.show} onShowAll={requestsView.open} />}
+          {data ? (
+            <FriendsPanel data={data} onAdd={page.add.show} onShowAll={requestsView.open} />
+          ) : (
+            <FriendsPending failed={page.failed} onRetry={page.retry} />
+          )}
           <RequestsAllPanel requests={data?.requests ?? []} onBack={requestsView.close} />
         </div>
       </FriendsContext>

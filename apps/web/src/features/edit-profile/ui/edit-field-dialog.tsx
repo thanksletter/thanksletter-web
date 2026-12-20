@@ -20,7 +20,7 @@ type EditFieldDialogProps = {
   field: FieldProps;
   selectSignal?: number;
   canSave: (value: string) => boolean;
-  onSave: (value: string) => boolean;
+  onSave: (value: string) => boolean | Promise<boolean>;
   onClose: () => void;
 };
 
@@ -39,14 +39,21 @@ export function EditFieldDialog({
   onClose,
 }: EditFieldDialogProps) {
   const [value, setValue] = useState(initial);
+  const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open && !field.disabled) inputRef.current?.select();
   }, [open, field.disabled, selectSignal]);
 
-  const submit = () => {
-    if (canSave(value) && onSave(value)) onClose();
+  const submit = async () => {
+    if (saving || !canSave(value)) return;
+    setSaving(true);
+    try {
+      if (await onSave(value)) onClose();
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -67,14 +74,14 @@ export function EditFieldDialog({
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) submit();
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) void submit();
           }}
         />
         <ConfirmDock
           confirmLabel="저장"
           onCancel={onClose}
-          onConfirm={submit}
-          disabled={!canSave(value)}
+          onConfirm={() => void submit()}
+          disabled={saving || !canSave(value)}
         />
       </Sheet>
     </Layer>

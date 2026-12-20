@@ -1,16 +1,20 @@
 .paperSwitchItem {
   display: flex;
+  flex: none;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
-  height: 40px;
-  padding: 0 10px;
+  min-height: 40px;
+  padding: 8px 10px;
   border-radius: var(--radius-xs);
   font-size: 15px;
   font-weight: 600;
   color: var(--ink-2);
+  text-align: left;
 }
 
 .paperSwitchCheck {
+  flex: none;
   width: 18px;
   height: 18px;
   color: var(--blue);
@@ -23,4 +27,11 @@
 
 .paperSwitchItem[aria-checked='true'] .paperSwitchCheck {
   visibility: visible;
+}
+
+.paperSwitchStatus {
+  margin: 0;
+  padding: 10px;
+  font-size: 14px;
+  color: var(--ink-3);
 }

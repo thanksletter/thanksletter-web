@@ -10,6 +10,11 @@
     display: none;
   }
 
+  .accountUid {
+    top: auto;
+    bottom: 16px;
+  }
+
   .leave {
     min-height: 100%;
     padding: 24px 20px calc(48px + env(safe-area-inset-bottom));

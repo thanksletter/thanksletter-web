@@ -8,10 +8,20 @@
     display: none;
   }
 
+  .paperHubTabs {
+    display: flex;
+    margin-top: 18px;
+  }
+
+  .paperHubTab {
+    flex: 1;
+    min-width: 0;
+  }
+
   .paperHubGrid {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 14px;
   }
 
   .paperCardPreview {
@@ -163,5 +173,17 @@
     bottom: max(12px, var(--toolbar-clearance, 0px));
     width: 90px;
     height: 60px;
+  }
+
+  .paperMap[data-editing] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@container (width <= 340px) {
+  .paperZoom {
+    left: 12px;
+    transform: none;
   }
 }

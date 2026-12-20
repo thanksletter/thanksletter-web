@@ -1,16 +1,11 @@
 .accountProfile {
+  position: relative;
   display: flex;
   gap: 16px;
   align-items: center;
   padding: 20px;
   border-radius: var(--radius-xs);
   background: var(--white);
-}
-
-.accountAvatar {
-  width: 64px;
-  height: 64px;
-  font-size: 24px;
 }
 
 .accountProfileBody {
@@ -33,4 +28,20 @@
   font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.accountUid {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  transition: background 0.15s;
+}
+
+.accountUid:hover {
+  background: var(--background-subtle);
 }

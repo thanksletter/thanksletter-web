@@ -4,6 +4,7 @@ import { useMemo, useReducer, useRef, useState } from 'react';
 import {
   cachedPaper,
   DEFAULT_BG,
+  type ListedPaper,
   MINE,
   paperListQuery,
   paperQuery,
@@ -11,25 +12,25 @@ import {
   readSeen,
   type RollingNote,
   savePaperOrder,
-  type StoredPaper,
 } from '@/entities/rolling-paper';
 import { readUser } from '@/entities/user';
 import { markNotesSeen } from '@/features/read-rolling-paper';
 
 import { freshNoteIds } from './fresh-notes';
 import { EMPTY_ACCESS, paperAccess, paperTitle, visibleNotes } from './paper-access';
-import { sortPapers } from './paper-order';
+import { mergeOrder, sortPapers } from './paper-order';
 import { useNoteSelection } from './use-note-selection';
 import { usePaperOverlays } from './use-paper-overlays';
 
 const NO_NOTES: RollingNote[] = [];
-const NO_PAPERS: StoredPaper[] = [];
+const NO_PAPERS: ListedPaper[] = [];
 
 export function usePaperState(ready: boolean) {
   const queryClient = useQueryClient();
   const [owner, setOwner] = useState(MINE);
   const { data: stored = null } = useQuery({ ...paperQuery(owner), enabled: false });
-  const { data: loaded = NO_PAPERS } = useQuery({ ...paperListQuery(), enabled: false });
+  const list = useQuery({ ...paperListQuery(), enabled: false });
+  const loaded = list.data ?? NO_PAPERS;
   const [order, setOrder] = useState<string[] | null>(null);
   const papers = useMemo(
     () => (ready ? sortPapers(loaded, order ?? readPaperOrder()) : loaded),
@@ -64,8 +65,12 @@ export function usePaperState(ready: boolean) {
   }
 
   function reorderPapers(keys: string[]) {
-    setOrder(keys);
-    savePaperOrder(keys);
+    const next = mergeOrder(
+      papers.map((item) => item.key),
+      keys,
+    );
+    setOrder(next);
+    savePaperOrder(next);
   }
 
   function openPaper(key: string) {
@@ -89,6 +94,8 @@ export function usePaperState(ready: boolean) {
     owner,
     stored,
     papers,
+    papersReady: list.data !== undefined,
+    papersFailed: list.isError,
     paper,
     notes,
     access,

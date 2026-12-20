@@ -6,7 +6,12 @@ import { isSuspended } from '../api/demo-suspension';
 import { isSignedIn, readUser } from '../api/demo-user';
 import { CHANGE_EVENT } from '../api/session-storage';
 
-export type DemoSession = { signedIn: boolean; name: string; suspended: boolean } | null;
+export type DemoSession = {
+  signedIn: boolean;
+  name: string;
+  suspended: boolean;
+  userSeq?: number;
+} | null;
 
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -24,7 +29,13 @@ let cachedSession: DemoSession = null;
 
 function snapshot(): DemoSession {
   const signedIn = isSignedIn();
-  const next = { signedIn, name: signedIn ? readUser().name : '', suspended: isSuspended() };
+  const user = signedIn ? readUser() : null;
+  const next = {
+    signedIn,
+    name: user?.name ?? '',
+    userSeq: user?.userSeq,
+    suspended: isSuspended(),
+  };
   const key = JSON.stringify(next);
   if (key !== cachedKey) {
     cachedKey = key;
