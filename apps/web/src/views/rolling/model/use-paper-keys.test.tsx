@@ -23,7 +23,7 @@ function mount() {
   renderHook(() => usePaperKeys(deps));
 }
 
-function mountEditor(session: object | null, stored: object | null = { paperId: 'paper00001' }) {
+function mountEditor(session: object | null, locked = false) {
   const viewport = document.createElement('div');
   document.body.append(viewport);
   const open = vi.fn();
@@ -36,10 +36,11 @@ function mountEditor(session: object | null, stored: object | null = { paperId: 
       },
       getViewport: () => viewport,
     },
-    state: { notes: [], selected: null, access: {}, stored, setCoach: vi.fn() },
+    state: { notes: [], selected: null, access: {}, setCoach: vi.fn() },
     editor: { session, open, close },
     menus: {},
     actions: {},
+    locked,
   } as unknown as Parameters<typeof usePaperKeys>[0];
   renderHook(() => usePaperKeys(deps));
   return { viewport, open, close };
@@ -98,8 +99,8 @@ describe('usePaperKeys', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it('열 수 있는 롤링 페이퍼가 없으면 Enter 키로 작성창을 열지 않는다', () => {
-    const { open, viewport } = mountEditor(null, null);
+  it('로그인이나 참여 안내가 표시된 동안에는 Enter 키로 작성창을 열지 않는다', () => {
+    const { open, viewport } = mountEditor(null, true);
 
     fireEvent.keyDown(viewport, { key: 'Enter' });
 
