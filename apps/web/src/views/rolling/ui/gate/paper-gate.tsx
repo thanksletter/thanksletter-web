@@ -2,6 +2,7 @@ import { buttonClass, LockIcon, PersonAvatar, ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
 import Link from 'next/link';
 
+import { isSignedIn } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
 
 import { gateText } from '../../model/paper-texts';
@@ -16,6 +17,7 @@ export function PaperGate() {
   const { navigation } = useRollingContext();
   const { gate } = navigation;
   const text = gate ? gateText(gate) : null;
+  const signedIn = gate !== null && isSignedIn();
   const joining = gate?.kind === 'join';
   return (
     <section className={styles.paperGate} data-state={gate?.kind ?? 'login'} hidden={!gate}>
@@ -33,11 +35,17 @@ export function PaperGate() {
         <GateLoginLink hidden={joining} />
         <GateJoinForm />
         {gate?.kind === 'failed' && <GateRetryButton />}
-        {gate?.kind === 'invalid' ? (
+        {gate?.kind === 'invalid' && !signedIn && (
           <Link className={buttonClass({ variant: 'kakao', block: true })} href={routes.login}>
             카카오로 로그인하기
           </Link>
-        ) : (
+        )}
+        {gate?.kind === 'invalid' && signedIn && (
+          <Link className={buttonClass({ block: true })} href={routes.rolling}>
+            내 롤링 페이퍼 목록 보기
+          </Link>
+        )}
+        {gate?.kind !== 'invalid' && (
           <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
             Thanks Letter 둘러보기
           </Link>

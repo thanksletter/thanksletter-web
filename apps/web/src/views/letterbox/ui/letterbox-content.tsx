@@ -11,7 +11,7 @@ type LetterboxContentProps = { state: LetterboxState };
 
 export function LetterboxContent({ state }: LetterboxContentProps) {
   const { setBox, tab, detail } = state.navigation;
-  const hasView = state.view !== null;
+  const hasView = state.view !== null || state.detail.failed;
   return (
     <LetterboxContext value={state}>
       <div

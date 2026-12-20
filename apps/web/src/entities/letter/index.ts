@@ -52,7 +52,6 @@ export {
   fetchReceivedLetter,
   receivedLetter,
   receivedQuery,
-  receivedSeqsFrom,
   unreadCountQuery,
 } from './api/received-notes';
 export { fetchSentLetter, sentLetter, sentQuery } from './api/sent-notes';

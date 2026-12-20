@@ -2,10 +2,10 @@
 
 import { AsyncBoundary } from '@thanksletter/ui/async-boundary';
 
+import { useSignInGuard } from '@/features/login';
 import { routes } from '@/shared/config/routes';
 import { AppShell, Topbar } from '@/widgets/app-shell';
 
-import { useSignInGuard } from '../model/use-sign-in-guard';
 import styles from './trash/trash.module.scss';
 import { TrashContent } from './trash/trash-content';
 

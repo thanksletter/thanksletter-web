@@ -7,6 +7,7 @@ import { usePlaceNote } from '@/features/edit-note';
 import { TAP_DISTANCE } from './constants';
 import { moveGesture } from './gesture-move';
 import { startGesture } from './gesture-start';
+import { placeNode } from './note-placement';
 import type { PaperCamera } from './paper-camera';
 import type { NoteActions } from './use-note-actions';
 import type { PaperState } from './use-paper-state';
@@ -34,6 +35,14 @@ export function usePointerGestures({ camera, state, actions, notify }: PointerDe
     );
   }
 
+  function cancelMove() {
+    const current = gesture.current;
+    if (!current || current.type === 'pinch' || current.type === 'pan' || !current.moved) return;
+    const original = state.notes.find((item) => item.id === current.note?.id);
+    if (original) placeNode(current.node, original);
+    current.node?.toggleAttribute('data-dragging', false);
+  }
+
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     const target = event.target as Element;
     if (target.closest(IGNORED)) return;
@@ -42,6 +51,7 @@ export function usePointerGestures({ camera, state, actions, notify }: PointerDe
     if (pointers.current.size === 2) {
       const [first, second] = [...pointers.current.values()];
       if (!first || !second) return;
+      cancelMove();
       gesture.current = {
         type: 'pinch',
         distance: Math.hypot(first.x - second.x, first.y - second.y),

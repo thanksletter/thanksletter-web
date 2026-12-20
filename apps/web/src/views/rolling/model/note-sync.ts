@@ -5,6 +5,8 @@ import { noteMutationKey } from '@/entities/rolling-paper';
 export const NOTES_CHANGED = { type: 'notes' } as const;
 
 export const NOTE_RELOAD_DELAY = 300;
+export const RELOAD_RETRIES = 2;
+export const RELOAD_RETRY_DELAY = 1_000;
 
 export function isNotesChanged(payload: unknown) {
   return (
