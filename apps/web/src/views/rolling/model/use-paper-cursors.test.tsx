@@ -336,6 +336,20 @@ describe('usePaperCursors', () => {
     expect(syncNotes).toHaveBeenCalledWith('rp1');
   });
 
+  it('다시 조회하는 동안 화면을 떠나면 도착한 포스트잇을 확인한 것으로 저장하지 않는다', async () => {
+    let finish = (_paper: never) => {};
+    vi.mocked(refreshPaper).mockReturnValueOnce(new Promise((done) => (finish = done)));
+    const { syncNotes, unmount } = setup();
+    act(() => FakeSocket.instances[0].receive({ userSeq: 7, payload: { type: 'notes' } }));
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(refreshPaper).toHaveBeenCalled();
+
+    unmount();
+    await act(() => Promise.resolve(finish({ key: 'rp1' } as never)));
+
+    expect(syncNotes).not.toHaveBeenCalled();
+  });
+
   it('처음 연결되면 연결하는 동안 변경된 포스트잇을 다시 조회한다', async () => {
     setup();
 
