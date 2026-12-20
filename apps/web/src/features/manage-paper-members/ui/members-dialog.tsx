@@ -25,7 +25,7 @@ export function MembersDialog(props: MembersDialogProps) {
     <Layer open={open} onClose={onClose} aria-labelledby="members-title">
       <Sheet panel className={styles.paperMembersSheet}>
         <h2 className={ui.sheetTitle} id="members-title">
-          {group ? `${group.name} 멤버 ${group.members.length}명` : ''}
+          {group ? `${group.name} 멤버 ${members.length}명` : ''}
         </h2>
         <div className={styles.paperMembersScroll}>
           <MemberList members={members} classes={classes} />

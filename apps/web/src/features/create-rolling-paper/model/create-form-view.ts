@@ -16,6 +16,7 @@ export type CreateFormView = {
   background: PaperBg;
   setBackground: (background: PaperBg) => void;
   canCreate: boolean;
+  creating: boolean;
   submit: () => void;
 };
 
