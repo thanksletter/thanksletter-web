@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { HTTPError } from '@thanksletter/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -100,6 +100,12 @@ function renderLetterbox(state: object | null = null, search = '') {
 
 const item = (code: number) => document.querySelector(`button[data-code="${code}"]`);
 const reader = () => within(screen.getByRole('region', { name: '편지 내용' }));
+const visit = (state: object) => {
+  act(() => {
+    history.replaceState(state, '');
+    window.dispatchEvent(new PopStateEvent('popstate', { state }));
+  });
+};
 const callsOf = (path: string) => mocks.get.mock.calls.filter(([called]) => called === path).length;
 
 describe('편지함', () => {
@@ -222,6 +228,71 @@ describe('편지함', () => {
     expect(history.state).toEqual({ tab: 'received' });
     expect(mocks.remove).not.toHaveBeenCalled();
     expect(mocks.toast.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('신고한 편지를 방문 기록에서 다시 열면 기록을 비우고 안내한다', async () => {
+    renderLetterbox();
+    await waitFor(() => expect(item(15)).toBeInTheDocument());
+    fireEvent.click(item(15) as Element);
+    await screen.findByText(minseo.content);
+    const opened = history.state as object;
+    mocks.post.mockImplementation((path) => {
+      if (path === '/api/notes/15/reports') {
+        inbox = [jihoon];
+        details['/api/notes/15'] = () => fail(404);
+      }
+      return ok(null);
+    });
+    fireEvent.click(screen.getByRole('button', { name: '더보기' }));
+    fireEvent.click(reader().getByRole('menuitem', { name: '신고' }));
+    const dialog = within(document.querySelector('dialog[data-name="report"]') as HTMLElement);
+    fireEvent.click(dialog.getByLabelText('스팸이에요'));
+    fireEvent.click(dialog.getByRole('button', { name: '신고' }));
+    await reader().findByText('신고가 접수됐어요. 운영팀이 확인할게요.');
+
+    visit({ tab: 'received' });
+    visit(opened);
+
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalledWith('열 수 없는 편지예요.'));
+    await waitFor(() => expect(screen.queryByText(minseo.content)).not.toBeInTheDocument());
+  });
+
+  it('차단하기 전에 조회한 보낸 편지를 방문 기록에서 다시 열지 않는다', async () => {
+    details['/api/notes/sent/25'] = () =>
+      ok({ ...sentNote, content: '보낸 편지 전체', signature: '지민', photos: [] });
+    renderLetterbox(null, '?tab=sent');
+    await screen.findByText(sentNote.preview);
+    fireEvent.click(item(25) as Element);
+    await waitFor(() => expect(callsOf('/api/notes/sent/25')).toBe(1));
+    await reader().findByText(/보낸 편지 전체/);
+    const opened = history.state as object;
+    visit({ tab: 'received' });
+    mocks.post.mockImplementation((path) => {
+      if (path === '/api/users/blocks') {
+        inbox = [jihoon];
+        outbox = [];
+        details['/api/notes/sent/25'] = () => fail(404);
+      }
+      return ok(null);
+    });
+    fireEvent.contextMenu(item(15) as Element);
+    fireEvent.click(
+      within(screen.getByRole('menu', { name: '민서 님의 편지' })).getByRole('menuitem', {
+        name: '차단',
+      }),
+    );
+    const dialog = within(
+      document.querySelector('dialog[data-name="item-confirm"]') as HTMLElement,
+    );
+    fireEvent.click(dialog.getByRole('button', { name: '차단' }));
+    await waitFor(() => expect(item(15)).not.toBeInTheDocument());
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalledTimes(1));
+
+    visit(opened);
+
+    expect(screen.queryByText(/보낸 편지 전체/)).not.toBeInTheDocument();
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalledWith('열 수 없는 편지예요.'));
+    expect(callsOf('/api/notes/sent/25')).toBe(2);
   });
 
   it('보낸 편지가 없으면 안내와 편지 쓰기 버튼을 제공한다', async () => {
