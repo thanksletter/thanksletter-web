@@ -80,8 +80,7 @@ export function useProfileImage() {
     );
 
   return {
-    // 카카오가 http 주소를 주는 경우가 있어 https 로 연다.
-    url: profile?.profileImageUrl?.replace(/^http:/, 'https:') ?? null,
+    url: profile?.profileImageUrl ?? null,
     uploaded: (profile?.profileImageFileId ?? null) !== null,
     busy,
     change,

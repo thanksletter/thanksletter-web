@@ -1,6 +1,6 @@
 'use client';
 
-import { Avatar, PencilIcon, ui } from '@thanksletter/ui';
+import { Avatar, AvatarPhoto, PencilIcon, ui } from '@thanksletter/ui';
 import { useCallback, useRef, useState } from 'react';
 
 import { useProfileImage } from '@/features/edit-profile';
@@ -14,7 +14,6 @@ type ProfileAvatarProps = { name: string };
 export function ProfileAvatar({ name }: ProfileAvatarProps) {
   const image = useProfileImage();
   const [open, setOpen] = useState(false);
-  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -39,14 +38,7 @@ export function ProfileAvatar({ name }: ProfileAvatarProps) {
       >
         <Avatar tone={4} className={styles.accountAvatar}>
           {name.slice(0, 1)}
-          {image.url && image.url !== brokenUrl && (
-            <img
-              className={styles.accountAvatarImage}
-              src={image.url}
-              alt=""
-              onError={() => setBrokenUrl(image.url)}
-            />
-          )}
+          <AvatarPhoto url={image.url} />
         </Avatar>
         <span className={styles.accountAvatarBadge}>
           <PencilIcon className={styles.accountAvatarBadgeIcon} />
