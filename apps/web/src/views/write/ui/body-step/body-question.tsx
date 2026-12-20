@@ -1,7 +1,9 @@
 'use client';
 
+import { clampText, textLength } from '@/shared/lib/text-limit';
+
 import { useComposerContext } from '../../model/composer-context';
-import { bodyMaxLength, clampBody, textLength } from '../../model/text-limit';
+import { BODY_LIMIT } from '../../model/text-limit';
 import styles from '../write-page.module.scss';
 import { BodyCount } from './body-count';
 
@@ -17,13 +19,16 @@ export function BodyQuestion() {
         <textarea
           className={styles.bodyControl}
           id="letter-body"
-          maxLength={bodyMaxLength(body)}
           placeholder="그날 어떤 일이 고마웠는지 적어 보세요"
           value={body}
           onChange={(event) => {
             const { value, selectionEnd } = event.target;
             const composing = (event.nativeEvent as InputEvent).isComposing;
-            changeBody(composing ? value : clampBody(value, selectionEnd));
+            changeBody(composing ? value : clampText(value, BODY_LIMIT, selectionEnd));
+          }}
+          onCompositionEnd={(event) => {
+            const { value, selectionEnd } = event.currentTarget;
+            changeBody(clampText(value, BODY_LIMIT, selectionEnd));
           }}
         />
         <BodyCount length={textLength(body)} />

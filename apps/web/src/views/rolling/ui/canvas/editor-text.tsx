@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { clampText } from '@/shared/lib/text-limit';
+
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
 
@@ -17,13 +19,20 @@ export function EditorText({ limit }: EditorTextProps) {
     <textarea
       className={styles.paperEditorText}
       ref={bindText}
-      maxLength={limit}
       readOnly={saving}
       placeholder="한마디 남겨 주세요"
       aria-label="남길 말"
       data-ref="editor-text"
       value={editor.text}
-      onChange={(event) => editor.setText(event.target.value)}
+      onChange={(event) => {
+        const { value, selectionEnd } = event.target;
+        const composing = (event.nativeEvent as InputEvent).isComposing;
+        editor.setText(composing ? value : clampText(value, limit, selectionEnd));
+      }}
+      onCompositionEnd={(event) => {
+        const { value, selectionEnd } = event.currentTarget;
+        editor.setText(clampText(value, limit, selectionEnd));
+      }}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
         if (!(event.altKey || event.metaKey || event.ctrlKey)) return;
