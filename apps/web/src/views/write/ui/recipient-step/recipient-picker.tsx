@@ -8,6 +8,7 @@ import { readUserSeq } from '@/entities/user';
 
 import { useComposerContext } from '../../model/composer-context';
 import { WRITE_TEXT } from '../../model/write-text';
+import { LoadFailure } from '../load-failure';
 import styles from '../write-page.module.scss';
 import { ContactEmpty } from './contact-empty';
 import { ContactList } from './contact-list';
@@ -41,12 +42,7 @@ export function RecipientPicker() {
       <AsyncBoundary
         pendingFallback={<ContactSkeleton />}
         errorFallback={({ reset }) => (
-          <div>
-            <p role="alert">{WRITE_TEXT.recipientsFailed}</p>
-            <button type="button" onClick={reset}>
-              {WRITE_TEXT.retry}
-            </button>
-          </div>
+          <LoadFailure compact message={WRITE_TEXT.recipientsFailed} onRetry={reset} />
         )}
       >
         <RecipientList />
