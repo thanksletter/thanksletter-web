@@ -106,6 +106,7 @@
 - 브라우저는 항상 같은 출처의 `/api/*`로 요청합니다.
   - web: `next.config.ts`의 `rewrites`가 `THANKSLETTER_API_URL`로 전달
   - admin: Vite 개발 서버의 `server.proxy`가 `THANKSLETTER_ADMIN_API_URL`로 전달
+- 웹소켓 주소는 Next 서버를 거치지 않고 CloudFront가 API 서버로 바로 전달합니다. 동작 원리는 [websocket.md](websocket.md)에 있습니다.
 - 서버 컴포넌트와 Route Handler는 `apps/web/src/shared/api/api-server.ts`(`server-only`)로 API 서버를 직접 호출합니다.
 - 클라이언트 컴포넌트가 서버 렌더링될 때는 `src/shared/api/api-client.ts`도 `THANKSLETTER_API_URL`로 직접 호출합니다. 브라우저에서는 같은 출처를 씁니다.
 - **이유**: 세션 쿠키가 first-party로 유지되고 CORS 설정이 필요 없습니다.
