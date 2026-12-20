@@ -1,7 +1,7 @@
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clearDraft, handOffDraft, readDraft, saveDraft } from '@/entities/letter';
+import { clearDraft, type Draft, handOffDraft, readDraft, saveDraft } from '@/entities/letter';
 
 import { useLocalDraft } from './use-local-draft';
 
@@ -15,10 +15,17 @@ vi.mock('@/entities/letter', () => ({
 
 const draft = { draftId: 'draft-1', recipient: null, body: '본문' };
 
+let stored: Draft | null = null;
+
 describe('useLocalDraft', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.clearAllMocks();
+    stored = null;
+    vi.mocked(readDraft).mockImplementation(() => stored);
+    vi.mocked(saveDraft).mockImplementation((next) => {
+      stored = next;
+    });
   });
   afterEach(() => {
     cleanup();
@@ -59,43 +66,52 @@ describe('useLocalDraft', () => {
     expect(saveDraft).toHaveBeenCalledWith(draft);
   });
 
+  function editAndRevert(reverted: Draft, fromServer: boolean) {
+    const edited: Draft = { ...draft, body: '수정한 본문' };
+    const { rerender } = renderHook(
+      ({ current, changed }) => useLocalDraft(current, changed, fromServer),
+      { initialProps: { current: edited, changed: true } },
+    );
+    vi.advanceTimersByTime(1000);
+    return () => {
+      rerender({ current: reverted, changed: false });
+      vi.advanceTimersByTime(1000);
+    };
+  }
+
   it('본문을 모두 삭제하면 이 기기에 저장한 이전 본문을 빈 내용으로 변경한다.', () => {
     const empty = { ...draft, body: '' };
-    vi.mocked(readDraft).mockReturnValueOnce(draft);
-    const { rerender } = renderHook(
-      ({ current, changed }) => useLocalDraft(current, changed, false),
-      { initialProps: { current: draft, changed: true } },
-    );
-    rerender({ current: empty, changed: false });
 
-    vi.advanceTimersByTime(1000);
+    editAndRevert(empty, false)();
 
     expect(handOffDraft).toHaveBeenCalledWith(empty);
   });
 
   it('불러온 임시 저장과 내용이 같아지면 이 기기에 저장한 내용을 삭제한다.', () => {
-    vi.mocked(readDraft).mockReturnValueOnce({ ...draft, body: '수정한 본문' });
-    const { rerender } = renderHook(({ changed }) => useLocalDraft(draft, changed, true), {
-      initialProps: { changed: true },
-    });
-    rerender({ changed: false });
-
-    vi.advanceTimersByTime(1000);
+    editAndRevert(draft, true)();
 
     expect(clearDraft).toHaveBeenCalledTimes(1);
   });
 
-  it('이 기기에 저장한 다른 편지는 삭제하지 않는다.', () => {
-    vi.mocked(readDraft).mockReturnValueOnce({ ...draft, draftId: 'draft-2' });
-    const { rerender } = renderHook(({ changed }) => useLocalDraft(draft, changed, true), {
-      initialProps: { changed: true },
-    });
-    rerender({ changed: false });
+  it('수정 후 원래 내용으로 되돌려도 다른 탭에서 저장한 내용은 삭제하지 않는다.', () => {
+    const revert = editAndRevert(draft, true);
+    stored = { ...draft, body: '다른 탭의 본문' };
 
-    vi.advanceTimersByTime(1000);
+    revert();
+    window.dispatchEvent(new Event('pagehide'));
 
     expect(clearDraft).not.toHaveBeenCalled();
-    expect(handOffDraft).not.toHaveBeenCalled();
+    expect(stored.body).toBe('다른 탭의 본문');
+  });
+
+  it('원래 내용으로 되돌린 뒤 다른 탭에서 저장한 내용은 삭제하지 않는다.', () => {
+    editAndRevert(draft, true)();
+    vi.mocked(clearDraft).mockClear();
+    stored = { ...draft, body: '다른 탭의 본문' };
+
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(clearDraft).not.toHaveBeenCalled();
   });
 
   it('이 화면에서 수정하지 않았으면 다른 탭에서 저장한 내용을 삭제하지 않는다.', () => {
