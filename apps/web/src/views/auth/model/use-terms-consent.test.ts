@@ -50,7 +50,7 @@ function mockPending(agreePending: boolean, cancelPending: boolean) {
 describe('useTermsConsent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(syncFriends).mockResolvedValue(undefined);
+    vi.mocked(syncFriends).mockResolvedValue([]);
     vi.stubGlobal('location', { ...window.location, replace: locationReplace });
     vi.mocked(peekReturnTo).mockReturnValue(null);
     mockPending(false, false);
