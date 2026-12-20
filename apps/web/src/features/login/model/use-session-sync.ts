@@ -19,6 +19,7 @@ import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
 
 import { loginErrorMessage } from './login-error';
+import { canceledReturn } from './return-after-login';
 import { signIn } from './sign-in';
 
 const LOGIN_ERROR_PARAM = 'loginError';
@@ -46,6 +47,10 @@ export function useSessionSync() {
     const stopListening = onSessionExpired(clearUser);
     if (!isSignedIn() && !hasLoginPending()) return stopListening;
     let active = true;
+    let signedOut = false;
+    const stopWatchingExpiry = onSessionExpired(() => {
+      signedOut = true;
+    });
     client
       .fetchQuery(myProfileQuery())
       .then((profile) => {
@@ -68,12 +73,13 @@ export function useSessionSync() {
         router.replace(takeReturnTo() ?? routes.home);
       })
       .catch((error: unknown) => {
-        if (!active || !isUnauthorized(error) || !takeLoginPending()) return;
-        if (location.pathname === routes.home) router.replace(takeReturnTo() ?? routes.home);
+        if (!active || !signedOut || !isUnauthorized(error) || !takeLoginPending()) return;
+        if (location.pathname === routes.home) router.replace(canceledReturn(takeReturnTo()));
       });
     return () => {
       active = false;
       stopListening();
+      stopWatchingExpiry();
     };
   }, [router, toast, client]);
 }
