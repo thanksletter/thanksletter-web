@@ -24,7 +24,7 @@ export function usePaperNavigation({ state, editor, menus, dialogs, notify }: Na
   const screens = usePaperScreens({ state, editor, menus, notify });
   const { route } = usePaperRoutes(screens);
   const { syncSearch, goBack } = usePaperHistory({ screens, route, menus, dialogs });
-  const { view, gate, loadPaper, showHub, joinPaper, retryPaper } = screens;
+  const { view, gate, loadPaper, showHub, joinPaper, closePaper, retryPaper } = screens;
 
   return {
     view,
@@ -33,6 +33,7 @@ export function usePaperNavigation({ state, editor, menus, dialogs, notify }: Na
     prepare: (key: string) => void prefetchPaper(queryClient, key),
     showHub: (mode?: UrlMode) => void showHub(mode),
     joinPaper,
+    closePaper,
     retryPaper,
     goBack,
     syncSearch,

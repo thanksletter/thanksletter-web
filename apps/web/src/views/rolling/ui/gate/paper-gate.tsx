@@ -8,6 +8,7 @@ import { routes } from '@/shared/config/routes';
 import { gateText } from '../../model/paper-texts';
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
+import { GateDraft } from './gate-draft';
 import { GateJoinForm } from './gate-join-form';
 import { GateLoginLink } from './gate-login-link';
 import { GateRetryButton } from './gate-retry-button';
@@ -18,6 +19,7 @@ export function PaperGate() {
   const { gate } = navigation;
   const text = gate ? gateText(gate) : null;
   const signedIn = gate !== null && isSignedIn();
+  const closed = gate?.kind === 'invalid' || gate?.kind === 'removed';
   const joining = gate?.kind === 'join';
   return (
     <section className={styles.paperGate} data-state={gate?.kind ?? 'login'} hidden={!gate}>
@@ -32,20 +34,21 @@ export function PaperGate() {
         </span>
         <GateTitle lead={text?.lead ?? ''} tail={text?.tail ?? null} />
         <p className={styles.paperGateBody}>{text?.body}</p>
+        {gate?.draft && <GateDraft text={gate.draft} />}
         <GateLoginLink hidden={joining} />
         <GateJoinForm />
         {gate?.kind === 'failed' && <GateRetryButton />}
-        {gate?.kind === 'invalid' && !signedIn && (
+        {closed && !signedIn && (
           <Link className={buttonClass({ variant: 'kakao', block: true })} href={routes.login}>
             카카오로 로그인하기
           </Link>
         )}
-        {gate?.kind === 'invalid' && signedIn && (
+        {closed && signedIn && (
           <Link className={buttonClass({ block: true })} href={routes.rolling}>
             내 롤링 페이퍼 목록 보기
           </Link>
         )}
-        {gate?.kind !== 'invalid' && (
+        {!closed && (
           <Link className={buttonClass({ variant: 'ghost', block: true })} href={routes.home}>
             Thanks Letter 둘러보기
           </Link>

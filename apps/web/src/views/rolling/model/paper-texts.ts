@@ -2,7 +2,7 @@ import type { PaperOwner } from '@/entities/rolling-paper';
 
 import type { UrlMode } from './paper-url';
 
-export type GateKind = 'login' | 'invite' | 'join' | 'invalid' | 'failed';
+export type GateKind = 'login' | 'invite' | 'join' | 'invalid' | 'failed' | 'removed';
 
 export type JoinTarget = {
   visitPaperId?: string;
@@ -19,6 +19,7 @@ export type GateState = {
   owner: PaperOwner | null;
   join?: JoinTarget;
   error?: string;
+  draft?: string;
   retry?: RetryTarget;
 };
 
@@ -58,6 +59,13 @@ export function gateText({ kind, owner, join }: GateState): GateText {
       lead: '확인할 수 없는 롤링 페이퍼예요',
       tail: null,
       body: '링크가 변경됐거나 더 이상 확인할 수 없는 롤링 페이퍼예요.',
+    };
+  }
+  if (kind === 'removed') {
+    return {
+      lead: '더 이상 볼 수 없는 롤링 페이퍼예요',
+      tail: null,
+      body: '롤링 페이퍼가 삭제됐거나 볼 수 있는 권한이 없어졌어요.',
     };
   }
   if (kind === 'failed') {
