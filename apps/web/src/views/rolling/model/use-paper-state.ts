@@ -33,6 +33,7 @@ export function usePaperState(ready: boolean) {
   const [title, setTitle] = useState<string | null>(null);
   const overlays = usePaperOverlays();
   const [fitToken, setFitToken] = useState(0);
+  const [refitToken, setRefitToken] = useState(0);
   const [revision, refresh] = useReducer((value: number) => value + 1, 0);
   const loadId = useRef(0);
   const ownerRef = useRef(MINE);
@@ -73,6 +74,19 @@ export function usePaperState(ready: boolean) {
     refresh();
   }
 
+  function updatePaper(key: string) {
+    if (ownerRef.current !== key) return;
+    const updated = cachedPaper(queryClient, key);
+    const { owner: owned, mine } = paperAccess(updated);
+    const visible = visibleNotes(updated?.notes ?? NO_NOTES, owned);
+    const added = freshNoteIds(visible, mine, new Set(readSeen()), readUser().name);
+    if (added.size > 0) setFresh((current) => new Set([...current, ...added]));
+    if (mine) markNotesSeen(visible.map((note) => note.id));
+    setTitle(paperTitle(updated));
+    syncOverlays(visible);
+    setRefitToken((token) => token + 1);
+  }
+
   return {
     owner,
     stored,
@@ -90,11 +104,13 @@ export function usePaperState(ready: boolean) {
     setTitle,
     ...overlays,
     fitToken,
+    refitToken,
     requestFit: () => setFitToken((token) => token + 1),
     loadId,
     refresh,
     syncNotes,
     openPaper,
+    updatePaper,
   };
 }
 

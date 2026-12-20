@@ -62,6 +62,7 @@ export function HubCardGrid() {
             <HubCard
               key={card.entry.key}
               card={card}
+              onPrepare={() => navigation.prepare(card.entry.key)}
               onOpen={() => navigation.loadPaper(card.entry.key, 'push')}
               onRemove={() => hub.deletePaper(card.entry)}
             />
