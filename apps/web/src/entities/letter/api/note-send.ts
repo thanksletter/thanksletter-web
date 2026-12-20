@@ -75,9 +75,17 @@ export async function uploadNotePhotos(urls: string[], restored?: Record<string,
   return urls.map((url) => idOf(url) ?? '');
 }
 
+export function forgetUploadedPhotos(fileIds: string[]) {
+  const cached = photoCache();
+  cached.forEach((fileId, url) => {
+    if (fileIds.includes(fileId)) cached.delete(url);
+  });
+}
+
 export async function sendNote(input: SendNoteInput) {
   const data = readData(
     await http.post(NOTES, { json: input }).json<Payload<{ noteSeq: number }>>(),
   );
+  forgetUploadedPhotos(input.fileIds);
   return data.noteSeq;
 }
