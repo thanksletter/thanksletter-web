@@ -27,10 +27,10 @@ export function TermsConsent({ onAgree, onClose }: TermsConsentProps) {
         type="button"
         onClick={onAgree}
       >
-        동의하기
+        동의하고 시작하기
       </button>
       <button className={styles.consentClose} type="button" onClick={onClose}>
-        닫기
+        동의하지 않고 나가기
       </button>
     </div>
   );
