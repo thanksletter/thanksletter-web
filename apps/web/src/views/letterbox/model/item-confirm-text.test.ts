@@ -20,6 +20,13 @@ describe('받은 편지 메뉴 확인 문구', () => {
     });
   });
 
+  it('보낸 편지는 받은 사람의 편지함에 남는다고 안내한다.', () => {
+    const sent = { ...letter, to: { name: '지훈', uid: '4' } };
+    const text = itemConfirmText({ action: 'removeSent', letter: sent });
+    expect(text.title).toBe('편지를 휴지통으로 보낼까요?');
+    expect(text.body.join(' ')).toContain('지훈 님의 편지함에는 그대로 남아요');
+  });
+
   it('읽음 처리는 위험 동작이 아니다.', () => {
     expect(itemConfirmText({ action: 'read', letter }).danger).toBe(false);
   });

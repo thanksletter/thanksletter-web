@@ -34,12 +34,13 @@ function setup() {
 describe('useRestoreLetter', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('복원하면 서버에 요청하고 휴지통과 받은 편지함 목록을 갱신한다', async () => {
+  it('복원하면 서버에 요청하고 휴지통과 편지함 목록을 갱신한다', async () => {
     await setup()('5');
 
     expect(restoreTrashNotes).toHaveBeenCalledWith([5]);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['notes', 'user', 'trash'] });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['notes', 'user', 'received'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['notes', 'user', 'sent'] });
   });
 
   it('복원이 실패하면 오류를 알리고 목록을 갱신하지 않는다', async () => {
