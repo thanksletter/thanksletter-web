@@ -1,5 +1,6 @@
 import {
   createPostIt,
+  movePostIt,
   type RollingNote,
   type StoredPaper,
   updatePostIt,
@@ -23,7 +24,17 @@ export async function saveNote({ paper, editing, fields }: SaveInput) {
   if (editing) {
     const note = { ...editing, ...fields };
     await updatePostIt(note.id, note);
-    return { note, message: '포스트잇을 수정했어요.' };
+    const message = '포스트잇을 수정했어요.';
+    if (note.x === editing.x && note.y === editing.y) return { note, message };
+    try {
+      await movePostIt(note.id, note);
+    } catch {
+      return {
+        note: { ...note, x: editing.x, y: editing.y },
+        message: '내용은 수정했지만 위치를 저장하지 못했어요. 다시 옮겨 주세요.',
+      };
+    }
+    return { note, message };
   }
   const tilt = Math.round(Math.random() * 6 - 3);
   const target = paper.linkToken ? { shareToken: paper.linkToken } : { paperId: paper.paperId };

@@ -92,8 +92,20 @@ function isChangingNotes(queryClient: QueryClient, key: string) {
   });
 }
 
+function settleNoteChanges(queryClient: QueryClient, key: string) {
+  if (!isChangingNotes(queryClient, key)) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const stop = queryClient.getMutationCache().subscribe(() => {
+      if (isChangingNotes(queryClient, key)) return;
+      stop();
+      resolve();
+    });
+  });
+}
+
 export async function refreshPaper(queryClient: QueryClient, key: string) {
   for (let attempt = 0; attempt < REFRESH_ATTEMPTS; attempt += 1) {
+    await settleNoteChanges(queryClient, key);
     const before = cachedPaper(queryClient, key);
     const wasChanging = isChangingNotes(queryClient, key);
     const paper = await fetchStoredPaper(queryClient, key);
