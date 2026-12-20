@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 
-import { clearDraftRequest, handOffDraft, readDraft, readDraftRequest } from '@/entities/letter';
+import {
+  clearDraft,
+  clearDraftRequest,
+  handOffDraft,
+  readDraft,
+  readDraftRequest,
+} from '@/entities/letter';
 
 export function useDraftChoice() {
   const [request, setRequest] = useState(readDraftRequest);
@@ -16,7 +22,10 @@ export function useDraftChoice() {
       setWriting(latest);
       return;
     }
-    if (request) handOffDraft(request);
+    if (request && !handOffDraft(request)) {
+      clearDraft();
+      handOffDraft(request);
+    }
     setRequest(null);
   };
 
