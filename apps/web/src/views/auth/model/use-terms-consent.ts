@@ -3,24 +3,32 @@
 import { useRouter } from 'next/navigation';
 
 import { syncFriends } from '@/entities/friend';
-import { fetchMe, markLoginPending } from '@/entities/user';
+import { clearReturnTo, fetchMe, markLoginPending, peekReturnTo } from '@/entities/user';
 import { useAgreeTerms } from '@/features/agree-terms';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
 import { signIn } from '@/features/login';
 import { routes } from '@/shared/config/routes';
 
+import { guestNoteReplyReturn } from './guest-note-reply-return';
+
 export function useTermsConsent() {
   const router = useRouter();
 
-  const enterWelcome = async () => {
+  const enterService = async () => {
     const profile = await fetchMe();
     signIn(profile.nickname, false, profile.userSeq);
     void syncFriends().catch(() => undefined);
-    router.replace(routes.welcome);
+    const replyReturn = guestNoteReplyReturn(peekReturnTo());
+    if (replyReturn === null) {
+      router.replace(routes.welcome);
+      return;
+    }
+    clearReturnTo();
+    router.replace(replyReturn);
   };
 
   const agreement = useAgreeTerms(() =>
-    enterWelcome().catch(() => {
+    enterService().catch(() => {
       markLoginPending();
       location.replace(routes.home);
     }),

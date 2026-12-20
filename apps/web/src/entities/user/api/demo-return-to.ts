@@ -10,8 +10,13 @@ export const setReturnTo = (url: string) =>
 export const clearReturnTo = () => write(sessionStorage, RETURN_KEY, null);
 
 export function takeReturnTo() {
-  const saved = readJson<{ url: string; savedAt: number }>(sessionStorage, RETURN_KEY);
+  const url = peekReturnTo();
   clearReturnTo();
+  return url;
+}
+
+export function peekReturnTo() {
+  const saved = readJson<{ url: string; savedAt: number }>(sessionStorage, RETURN_KEY);
   if (!saved?.url || Date.now() - saved.savedAt > RETURN_TTL) return null;
   try {
     const url = new URL(saved.url, location.href);

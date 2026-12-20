@@ -3,7 +3,7 @@
 import { CopyFallback } from '@thanksletter/ui';
 import { Layer, Sheet } from '@thanksletter/ui/layer';
 
-import { FriendIdForm, IdConfirmDialog, IdResultDialog } from '@/features/send-friend-request';
+import { UidSearchDialogs, UidSearchForm } from '@/features/send-friend-request';
 import { InviteLinkBox } from '@/features/share-invite';
 
 import type { FriendAdd } from '../../model/use-friend-add';
@@ -14,7 +14,7 @@ import { FriendAddHead } from './friend-add-head';
 type FriendAddDialogProps = { add: FriendAdd };
 
 export function FriendAddDialog({ add }: FriendAddDialogProps) {
-  const { invite, idRequest } = add;
+  const { invite, uidSearch } = add;
   const { bindFallback, fallbackShown, url } = invite;
   return (
     <>
@@ -26,7 +26,7 @@ export function FriendAddDialog({ add }: FriendAddDialogProps) {
             code={add.code ?? ''}
             labelClassName={styles.friendAddLabel}
           />
-          <FriendIdForm idRequest={idRequest} labelClassName={styles.friendAddLabel} />
+          <UidSearchForm search={uidSearch} labelClassName={styles.friendAddLabel} />
           <Notice text={invite.notice} className={styles.friendAddNotice} />
           <CopyFallback
             ref={bindFallback}
@@ -36,17 +36,7 @@ export function FriendAddDialog({ add }: FriendAddDialogProps) {
           />
         </Sheet>
       </Layer>
-      <IdResultDialog
-        open={idRequest.resultOpen}
-        result={idRequest.result}
-        onClose={idRequest.closeResult}
-      />
-      <IdConfirmDialog
-        open={idRequest.confirmOpen}
-        name={idRequest.person?.name ?? ''}
-        onClose={idRequest.closeConfirm}
-        onConfirm={idRequest.confirm}
-      />
+      <UidSearchDialogs search={uidSearch} />
     </>
   );
 }
