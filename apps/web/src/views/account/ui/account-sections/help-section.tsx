@@ -5,6 +5,7 @@ import { AccountSection } from './account-section';
 
 const HELP_LINKS = [
   { label: '서비스 소개', href: routes.about },
+  { label: '문의하기', href: routes.inquiry },
   { label: '이용약관', href: routes.terms },
   { label: '개인정보 처리방침', href: routes.privacy },
 ];

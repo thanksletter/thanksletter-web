@@ -28,6 +28,15 @@ describe('friendAddedMessage', () => {
     expect(mocks.syncFriends).toHaveBeenCalledWith(3);
   });
 
+  it('친구 요청 알림을 받으면 친구 요청 목록을 동기화한다', async () => {
+    mocks.syncFriends.mockResolvedValue([]);
+
+    await expect(
+      friendAddedMessage(notificationOf('FRIEND_REQUEST_RECEIVED'), 3),
+    ).resolves.toBeNull();
+    expect(mocks.syncFriends).toHaveBeenCalledWith(3);
+  });
+
   it('친구 알림이 아니거나 로그인 정보가 없으면 문구를 돌려주지 않는다', async () => {
     await expect(friendAddedMessage(notificationOf('NOTE_RECEIVED'), 3)).resolves.toBeNull();
     await expect(friendAddedMessage(notificationOf('FRIEND_ADDED'), undefined)).resolves.toBeNull();

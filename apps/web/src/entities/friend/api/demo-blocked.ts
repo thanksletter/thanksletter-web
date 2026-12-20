@@ -12,6 +12,14 @@ export function saveBlocked(people: BlockedPerson[]) {
   writeJSON(BLOCKED_KEY, people);
 }
 
+export function clearBlocked() {
+  try {
+    localStorage.removeItem(BLOCKED_KEY);
+  } catch {
+    return;
+  }
+}
+
 export function block(person: BlockedPerson) {
   const next = [person, ...readBlocked().filter((item) => item.id !== person.id)];
   writeJSON(BLOCKED_KEY, next);

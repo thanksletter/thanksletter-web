@@ -1,15 +1,14 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { fetchReceivedLetter, fetchSentLetter, noteKeys } from '@/entities/letter';
-import { readUser, readUserId } from '@/entities/user';
+import { readUser } from '@/entities/user';
 
 import { matches, normalize } from './letterbox';
 import { buildReaderView, type ReaderAlert } from './reader-view';
 import { useItemMenu } from './use-item-menu';
 import { type DialogName, useLetterActions } from './use-letter-actions';
+import { useDiscardMissing, useLetterDetail } from './use-letter-detail';
 import { useLetterboxData } from './use-letterbox-data';
 import { useLetterboxNavigation } from './use-letterbox-navigation';
 import { useMenus } from './use-menus';
@@ -63,18 +62,8 @@ export function useLetterbox() {
     },
   });
   const selection = navigation.selection;
-  const detailKind = selection?.kind ?? null;
-  const code = selection?.code ?? '';
-  const detail = useQuery({
-    queryKey: noteKeys.detail(readUserId(), detailKind, code, userName),
-    enabled: Boolean(code),
-    queryFn: ({ signal }) =>
-      detailKind === 'sent'
-        ? fetchSentLetter(code, userName, signal)
-        : fetchReceivedLetter(code, userName, signal),
-    throwOnError: true,
-  });
-  const current = code ? (detail.data ?? null) : null;
+  const detail = useLetterDetail({ selection, userName, closeDetail: navigation.closeDetail });
+  const { current } = detail;
   const actions = useLetterActions({
     current,
     selection: navigation.selection,
@@ -85,6 +74,9 @@ export function useLetterbox() {
     setDialog,
     setAlert,
   });
+  const reported = current !== null && actions.reported.includes(current.code);
+  const reportedOpen = reported && alert !== null;
+  useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
   const itemMenu = useItemMenu({
     refresh,
     closeDetailOf: (kind, codes) => {
@@ -92,9 +84,14 @@ export function useLetterbox() {
         navigation.closeDetail();
       }
     },
+    closeDetailFrom: (senderSeq) => {
+      if (selection?.kind !== 'received') return;
+      const opened = current ?? data.received.find((letter) => letter.code === selection.code);
+      if (opened?.from.uid === senderSeq) navigation.closeDetail();
+    },
   });
   const view = buildReaderView({
-    current,
+    current: reported && !reportedOpen ? null : current,
     selection: navigation.selection,
     alert,
     reported: actions.reported,
@@ -109,6 +106,7 @@ export function useLetterbox() {
     lists: useLists(data),
     currentCode: view?.code,
     view,
+    detail: { failed: detail.failed, retry: detail.retry },
     reader: actions.reader,
     dialogs: actions.dialogs,
     itemMenu,

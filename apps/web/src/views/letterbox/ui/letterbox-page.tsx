@@ -2,7 +2,8 @@
 
 import { Suspense } from 'react';
 
-import { useSignInGuard } from '../model/use-sign-in-guard';
+import { useSignInGuard } from '@/features/login';
+
 import { LetterboxScreen } from './letterbox-screen';
 
 export function LetterboxPage() {

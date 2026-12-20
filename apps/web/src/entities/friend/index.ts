@@ -1,7 +1,8 @@
 export { blockUser, syncBlocked, unblockUser } from './api/block-api';
-export { block, type BlockedPerson, readBlocked, unblock } from './api/demo-blocked';
+export { block, type BlockedPerson, clearBlocked, readBlocked, unblock } from './api/demo-blocked';
 export { findPersonByUid, type Person, readPeople, remainingToday } from './api/demo-contacts';
 export {
+  clearFriends,
   findPerson,
   hasSavedFriends,
   onFriendsChange,

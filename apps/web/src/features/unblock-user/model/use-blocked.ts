@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useEffect, useState } from 'react';
@@ -11,9 +12,12 @@ import {
   unblock,
   unblockUser,
 } from '@/entities/friend';
+import { noteKeys } from '@/entities/letter';
+import { readUserId } from '@/entities/user';
 
 export function useBlocked() {
   const toast = useToast();
+  const client = useQueryClient();
   const [items, setItems] = useState<BlockedPerson[]>(readBlocked);
 
   useEffect(() => {
@@ -23,6 +27,7 @@ export function useBlocked() {
   const send = async (call: () => Promise<void>) => {
     try {
       await call();
+      void client.invalidateQueries({ queryKey: noteKeys.user(readUserId()) });
       return true;
     } catch (error) {
       toast.show(readErrorMessage(error));
