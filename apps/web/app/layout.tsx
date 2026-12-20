@@ -6,7 +6,7 @@ import { ToastProvider } from '@thanksletter/ui/toast';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { EntryGuard, NavigationMarker, QueryProvider, SessionSync } from '@/app';
+import { EntryGuard, MemberScope, NavigationMarker, QueryProvider, SessionSync } from '@/app';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_SHARE_IMAGE, SITE_URL } from '@/shared/config/site';
 
 export const metadata: Metadata = {
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <QueryProvider>
           <ToastProvider>
-            {children}
+            <MemberScope>{children}</MemberScope>
             <SessionSync />
           </ToastProvider>
           <EntryGuard />

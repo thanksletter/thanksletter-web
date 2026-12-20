@@ -7,11 +7,14 @@ import { clearBlocked, clearFriends } from '@/entities/friend';
 import { clearReturnTo, clearUser, logoutSession } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
 
+import { useLogoutFailure } from './use-logout-failure';
+
 export function useLogout() {
+  const handleFailure = useLogoutFailure();
   const router = useRouter();
   const queryClient = useQueryClient();
   const leave = async (forget: boolean) => {
-    await logoutSession().catch(() => null);
+    if (!(await logoutSession().then(() => true, handleFailure))) return;
     clearUser();
     clearFriends();
     clearBlocked();

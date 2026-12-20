@@ -48,7 +48,7 @@ export function NotificationMenu() {
               className={ui.siteNotifyReadAll}
               type="button"
               disabled={unreadCount === 0}
-              onClick={markAllRead}
+              onClick={() => void markAllRead()}
             >
               모두 읽음
             </button>

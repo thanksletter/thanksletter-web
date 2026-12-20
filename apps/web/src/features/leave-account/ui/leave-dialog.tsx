@@ -16,7 +16,8 @@ export function LeaveDialog({ name, open, onConfirm, onClose }: LeaveDialogProps
           <span>{name}</span>님, 잠깐만요!
         </h2>
         <p className={ui.sheetBody}>
-          탈퇴하면 편지가 모두 삭제되고 <b className={styles.strong}>되돌릴 수 없어요.</b>
+          탈퇴하면 계정을 <b className={styles.strong}>되돌릴 수 없어요.</b> 보낸 편지와 롤링
+          페이퍼는 남아 있어요.
         </p>
         <AgreeCheck checked={agreed} onChange={setAgreed} />
         <ConfirmDock

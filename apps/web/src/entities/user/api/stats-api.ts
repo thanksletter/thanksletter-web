@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
+import { readUserSeq } from '@/shared/lib/session-user';
 
 import type { UserStats } from '../model/user-stats';
 
@@ -10,4 +11,7 @@ export async function fetchMyStats() {
 }
 
 export const myStatsQuery = () =>
-  queryOptions({ queryKey: ['users', 'me', 'stats'] as const, queryFn: fetchMyStats });
+  queryOptions({
+    queryKey: ['users', 'me', 'stats', readUserSeq() ?? null] as const,
+    queryFn: fetchMyStats,
+  });

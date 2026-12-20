@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { readErrorMessage, readErrorStatus } from '@thanksletter/api';
+import { readErrorMessage } from '@thanksletter/api';
 import { useRef, useState } from 'react';
 
 import { toneOf } from '@/entities/friend';
@@ -19,6 +19,7 @@ import {
 } from '@/entities/rolling-paper';
 import { isSignedIn } from '@/entities/user';
 
+import { isTemporary } from './paper-error';
 import { type GateKind, type GateState, readFlag, visitFlagKey, writeFlag } from './paper-texts';
 import { normalizeSearch, ROUTE_PARAMS, type UrlMode, writeHistory } from './paper-url';
 import type { NoteEditor } from './use-note-editor';
@@ -26,13 +27,6 @@ import type { PaperMenus } from './use-paper-menus';
 import type { PaperState } from './use-paper-state';
 
 export type PaperView = 'hub' | 'paper';
-
-const TEMPORARY_STATUSES = [408, 429];
-
-function isTemporary(error: unknown) {
-  const status = readErrorStatus(error);
-  return status === null || status >= 500 || TEMPORARY_STATUSES.includes(status);
-}
 
 type ScreenDeps = {
   state: PaperState;
@@ -47,6 +41,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
   const [gate, setGate] = useState<GateState | null>(null);
   const routedSearchRef = useRef<string | null>(null);
   const requestRef = useRef(0);
+  const loadingRef = useRef<number | null>(null);
 
   function writeUrl(change: (url: URL) => void, mode: UrlMode) {
     writeHistory(change, mode);
@@ -102,6 +97,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       await updateShownPaper(key, cached.key, request);
       return;
     }
+    loadingRef.current = request;
     let failed = false;
     const checkFailure = (error: unknown) => {
       failed = isTemporary(error);
@@ -117,6 +113,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       else showGate('invalid');
       return;
     }
+    loadingRef.current = null;
     showPaper(loaded, mode);
   }
 
@@ -203,12 +200,32 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     }
   }
 
+  function closePaper(keys: string[]) {
+    const draft = editor.session ? editor.text.trim() : '';
+    keys.forEach((key) => forgetPaper(queryClient, key));
+    if (!state.isShown(keys[0]) || loadingRef.current === requestRef.current) return;
+    showGate('removed');
+    setGate({ kind: 'removed', owner: null, draft });
+    menus.closeAll();
+    state.setTitle(null);
+  }
+
   async function retryPaper() {
     const target = gate?.retry;
     if (target) await loadPaper(target.key, target.mode);
   }
 
-  return { view, gate, routedSearchRef, showGate, loadPaper, showHub, joinPaper, retryPaper };
+  return {
+    view,
+    gate,
+    routedSearchRef,
+    showGate,
+    loadPaper,
+    showHub,
+    joinPaper,
+    closePaper,
+    retryPaper,
+  };
 }
 
 export type PaperScreens = ReturnType<typeof usePaperScreens>;

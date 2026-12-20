@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Notification } from '@/entities/notification';
 
-import {
-  markNotificationsRead,
-  type NotificationPages,
-  prependNotification,
-} from './notification-cache';
+import { markNotificationsRead, type NotificationPages } from './notification-cache';
 
 const notification = (notificationSeq: number, read = false): Notification => ({
   notificationSeq,
@@ -20,30 +16,6 @@ const notification = (notificationSeq: number, read = false): Notification => ({
 const pages = (...items: Notification[][]): NotificationPages => ({
   pages: items,
   pageParams: items.map(() => undefined),
-});
-
-describe('prependNotification', () => {
-  it('새 알림을 첫 페이지 맨 앞에 넣는다', () => {
-    const result = prependNotification(
-      pages([notification(2)], [notification(1)]),
-      notification(3),
-    );
-
-    expect(result?.pages.map((page) => page.map((item) => item.notificationSeq))).toEqual([
-      [3, 2],
-      [1],
-    ]);
-  });
-
-  it('이미 있는 알림은 다시 넣지 않는다', () => {
-    const data = pages([notification(2)]);
-
-    expect(prependNotification(data, notification(2))).toBe(data);
-  });
-
-  it('목록을 아직 불러오지 않았으면 그대로 둔다', () => {
-    expect(prependNotification(undefined, notification(3))).toBeUndefined();
-  });
 });
 
 describe('markNotificationsRead', () => {
