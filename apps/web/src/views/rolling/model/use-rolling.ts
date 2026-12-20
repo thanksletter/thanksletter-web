@@ -1,6 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useState } from 'react';
 
-import { useShareLink } from '@/features/share-rolling-paper';
+import { useShareLinkSettings } from '@/features/manage-share-link';
 
 import { COACH_KEY, WELCOME_KEY } from './constants';
 import { writeFlag } from './paper-texts';
@@ -20,6 +20,7 @@ import { usePaperKeys } from './use-paper-keys';
 import { usePaperMenus } from './use-paper-menus';
 import { usePaperNavigation } from './use-paper-navigation';
 import { usePaperPresence } from './use-paper-presence';
+import { usePaperShare } from './use-paper-share';
 import { usePaperState } from './use-paper-state';
 import { useSettingsForm } from './use-settings-form';
 import { useViewportGestures } from './use-viewport-gestures';
@@ -36,11 +37,12 @@ export function useRolling() {
   const actions = useNoteActions({ state, dialogs, navigation, notify });
   const gestures = useViewportGestures({ cameraApi, state, editor, actions, notify });
   const createForm = useCreateForm({ dialogs, menus, navigation, notify });
-  const settings = useSettingsForm({ state, dialogs, menus, notify });
+  const shareLink = useShareLinkSettings(ready ? state.stored : null);
+  const settings = useSettingsForm({ state, dialogs, menus, shareLink, notify });
   const members = useMembers({ state, dialogs, menus, navigation, notify });
   const memberFriends = useMemberFriends(notify);
   const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
-  const share = useShareLink(state.access, notify);
+  const share = usePaperShare({ access: state.access, pending: shareLink.pending, notify });
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions });
@@ -77,6 +79,7 @@ export function useRolling() {
     gestures,
     createForm,
     settings,
+    shareLink,
     members,
     memberFriends,
     invites,

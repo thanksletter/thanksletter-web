@@ -1,7 +1,15 @@
 import { useCallback, useState } from 'react';
 
 export type DialogName =
-  'note' | 'profile' | 'report' | 'block' | 'group' | 'background' | 'members' | 'invites';
+  | 'note'
+  | 'profile'
+  | 'report'
+  | 'block'
+  | 'group'
+  | 'background'
+  | 'reissue'
+  | 'members'
+  | 'invites';
 
 export function useDialogs() {
   const [dialog, setDialog] = useState<DialogName | null>(null);

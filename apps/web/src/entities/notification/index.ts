@@ -6,6 +6,7 @@ export {
   unreadCountQuery,
 } from './api/notification-api';
 export {
+  isConnectionReadyMessage,
   NotificationChannel,
   notificationChannelUrl,
   parseNotificationMessage,

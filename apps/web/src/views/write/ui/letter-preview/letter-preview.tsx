@@ -21,7 +21,7 @@ export function LetterPreview() {
             </span>
           </p>
           <PreviewSender name={userName} />
-          <PreviewLetter to={chosen?.name} body={body} sign={sign.sign} photos={photos.urls} />
+          <PreviewLetter to={chosen?.name} body={body} sign={sign.current} photos={photos.urls} />
         </div>
       </div>
       <p className={styles.composerLetterMeta}>받는 사람에게 이렇게 보여요</p>

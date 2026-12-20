@@ -12,7 +12,7 @@ export function AccountPage() {
   const session = useDemoSession();
   return (
     <AppShell mainClassName={styles.accountMain} topbar={<Topbar title="내 정보" />}>
-      {ready && <AccountContent key={session?.userSeq} />}
+      {ready && <AccountContent key={session?.userSeq ?? 'signed-out'} />}
     </AppShell>
   );
 }

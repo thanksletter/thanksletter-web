@@ -17,11 +17,7 @@ import {
 import { readUserSeq } from '@/entities/user';
 
 import { friendAddedMessage } from './friend-added';
-import {
-  markNotificationsRead,
-  type NotificationPages,
-  prependNotification,
-} from './notification-cache';
+import { markNotificationsRead, type NotificationPages } from './notification-cache';
 
 export function useNotifications(open: boolean) {
   const queryClient = useQueryClient();
@@ -32,53 +28,65 @@ export function useNotifications(open: boolean) {
   const unread = useQuery(unreadCountQuery(userId));
   const list = useInfiniteQuery({ ...notificationPages(userId), enabled: open });
 
+  const refresh = useCallback(() => {
+    const queryKey = notificationKeys.user(userId);
+    void queryClient
+      .cancelQueries({ queryKey })
+      .then(() => queryClient.invalidateQueries({ queryKey }));
+  }, [queryClient, userId]);
+
   useEffect(() => {
     const channel = new NotificationChannel(notificationChannelUrl(window.location.origin), {
       onNotification: (notification) => {
-        queryClient.setQueryData<NotificationPages>(notificationKeys.list(userId), (data) =>
-          prependNotification(data, notification),
-        );
-        void queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(userId) });
+        refresh();
         void friendAddedMessage(notification, readUserSeq())
           .then((message) => message && toast.show(message))
           .catch(() => undefined);
       },
-      onReconnect: () => {
-        void queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) });
-      },
+      onReconnect: refresh,
+      onReady: refresh,
       onConnectFailed: () => {
         void queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(userId) });
       },
     });
     channel.open();
-    return () => channel.close();
-  }, [queryClient, toast, userId]);
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      refresh();
+      channel.resume();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      channel.close();
+    };
+  }, [queryClient, refresh, toast, userId]);
 
   useEffect(() => {
-    if (open) void queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) });
-  }, [open, queryClient, userId]);
+    if (open) refresh();
+  }, [open, refresh]);
 
   const markRead = useCallback(
-    (notification: Notification) => {
+    async (notification: Notification) => {
       if (notification.read) return;
+      await queryClient.cancelQueries({ queryKey: notificationKeys.user(userId) });
       queryClient.setQueryData<NotificationPages>(listKey, (data) =>
         markNotificationsRead(data, notification.notificationSeq),
       );
       queryClient.setQueryData<number>(countKey, (count) => Math.max(0, (count ?? 1) - 1));
-      void readNotification(notification.notificationSeq).catch(() =>
-        queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) }),
-      );
+      await readNotification(notification.notificationSeq).catch(() => undefined);
+      refresh();
     },
-    [countKey, listKey, queryClient, userId],
+    [countKey, listKey, queryClient, refresh, userId],
   );
 
-  const markAllRead = useCallback(() => {
+  const markAllRead = useCallback(async () => {
+    await queryClient.cancelQueries({ queryKey: notificationKeys.user(userId) });
     queryClient.setQueryData<NotificationPages>(listKey, (data) => markNotificationsRead(data));
     queryClient.setQueryData<number>(countKey, 0);
-    void readAllNotifications().catch(() =>
-      queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) }),
-    );
-  }, [countKey, listKey, queryClient, userId]);
+    await readAllNotifications().catch(() => undefined);
+    refresh();
+  }, [countKey, listKey, queryClient, refresh, userId]);
 
   return {
     unreadCount: unread.data ?? 0,

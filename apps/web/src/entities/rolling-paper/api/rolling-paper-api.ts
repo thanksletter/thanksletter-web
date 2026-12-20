@@ -1,4 +1,4 @@
-import { type Payload, readData } from '@thanksletter/api';
+import { type Payload, readData, readErrorStatus } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
 
@@ -21,6 +21,7 @@ const PAPERS = '/api/rolling-papers';
 const POST_ITS = `${PAPERS}/post-its`;
 const INVITATIONS = `${PAPERS}/invitations`;
 const LIST_LIMIT = 50;
+const NOT_FOUND = 404;
 const PERSONAL_TITLE = '내 롤링 페이퍼';
 
 export type NewGroupPaper = PaperFields & { password: string };
@@ -125,6 +126,27 @@ export async function leavePaper(paperId: string) {
 
 export const issueShareLink = (paperId: string) =>
   readJson<ShareLinkResponse>(http.post(`${PAPERS}/${paperId}/share-link`));
+
+export async function reissueShareToken(paperId: string) {
+  const link = await readJson<ShareLinkResponse>(http.post(`${PAPERS}/${paperId}/share-token`));
+  return link.shareToken;
+}
+
+export async function updateLinkStatus(paperId: string, open: boolean) {
+  await http.put(`${PAPERS}/${paperId}/link-status`, {
+    json: { linkStatus: open ? 'OPEN' : 'CLOSED' },
+  });
+}
+
+export async function fetchLinkOpen(shareToken: string) {
+  try {
+    await http.get(`${PAPERS}/share/${shareToken}/preview`);
+    return true;
+  } catch (error) {
+    if (readErrorStatus(error) === NOT_FOUND) return false;
+    throw error;
+  }
+}
 
 const postItBody = (note: NewPostIt) => ({
   anonymous: false,

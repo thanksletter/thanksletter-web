@@ -1,5 +1,5 @@
-import { handOffDraft, type LetterPerson } from '@/entities/letter';
+import { type LetterPerson, requestDraft } from '@/entities/letter';
 
-export const writeTo = (recipient: LetterPerson) => handOffDraft({ recipient, body: '' });
+export const writeTo = (recipient: LetterPerson) => requestDraft({ recipient, body: '' });
 
-export const startNewLetter = () => handOffDraft({ recipient: null, body: '' });
+export const startNewLetter = () => requestDraft({ recipient: null, body: '' });

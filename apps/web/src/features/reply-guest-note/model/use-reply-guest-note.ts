@@ -8,8 +8,8 @@ import {
   type AcceptedGuestNote,
   acceptGuestNote,
   DELETED_USER,
-  handOffDraft,
   noteKeys,
+  requestDraft,
 } from '@/entities/letter';
 import { readUserId, readUserSeq } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
@@ -33,7 +33,7 @@ export function useReplyGuestNote(token: string) {
   };
 
   const writeToSender = ({ senderUserSeq, senderNickname }: AcceptedGuestNote) => {
-    handOffDraft({
+    requestDraft({
       recipient: {
         name: senderNickname ?? DELETED_USER,
         uid: String(senderUserSeq),
