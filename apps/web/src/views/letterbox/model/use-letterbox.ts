@@ -123,7 +123,7 @@ export function useLetterbox() {
       if (selection?.kind !== 'received') return;
       const known = [...data.received, ...lists.received.found];
       const opened = current ?? known.find((letter) => letter.code === selection.code);
-      if (opened?.from.uid === senderSeq) navigation.closeDetail();
+      if (!opened || opened.from.uid === senderSeq) navigation.closeDetail();
     },
   });
   const view = buildReaderView({

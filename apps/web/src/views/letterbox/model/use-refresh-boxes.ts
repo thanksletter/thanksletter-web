@@ -9,10 +9,12 @@ type Box = Parameters<typeof noteKeys.box>[1];
 
 export function useRefreshBoxes() {
   const client = useQueryClient();
-  return (...boxes: Box[]) =>
-    Promise.all(
-      boxes.map((box) => client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), box) })),
-    );
+  const refreshBox = async (box: Box) => {
+    const queryKey = noteKeys.box(readUserId(), box);
+    await client.cancelQueries({ queryKey: [...queryKey, 'search'] });
+    await client.invalidateQueries({ queryKey });
+  };
+  return (...boxes: Box[]) => Promise.all(boxes.map(refreshBox));
 }
 
 export function useExpireDetails() {
