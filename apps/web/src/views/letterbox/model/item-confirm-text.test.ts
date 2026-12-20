@@ -29,4 +29,13 @@ describe('받은 편지 메뉴 확인 문구', () => {
     expect(text.title).toBe('민서 님을 차단할까요?');
     expect(text.body.join(' ')).toContain('모든 편지는 전부 휴지통으로 이동합니다');
   });
+
+  it('임시 저장 삭제는 되돌릴 수 없다고 안내한다.', () => {
+    const draft = { code: 'own-draft', recipient: { name: '민서' }, removeOn: '2027. 3. 20.' };
+    expect(itemConfirmText({ action: 'discard', draft })).toMatchObject({
+      title: '임시 저장한 편지를 삭제할까요?',
+      action: '삭제',
+      danger: true,
+    });
+  });
 });

@@ -93,8 +93,8 @@ export function useLetterbox() {
   });
   const itemMenu = useItemMenu({
     refresh,
-    closeDetailOf: (codes) => {
-      if (selection?.kind === 'received' && codes.includes(selection.code)) {
+    closeDetailOf: (kind, codes) => {
+      if (selection?.kind === kind && codes.includes(selection.code)) {
         navigation.closeDetail();
       }
     },

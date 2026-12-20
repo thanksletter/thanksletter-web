@@ -38,6 +38,11 @@ export function discardDraft(draftId?: string) {
   if (draftId) void clearNoteDraft(draftId).catch(() => undefined);
 }
 
+export async function deleteDraft(draftId?: string) {
+  clearDraft();
+  if (draftId) await clearNoteDraft(draftId);
+}
+
 export const continueDraft = (draft: Draft) => handOffDraft(draft);
 
 export function releaseHandoff() {

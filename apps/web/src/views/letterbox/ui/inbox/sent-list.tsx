@@ -12,7 +12,7 @@ import { SearchEmpty } from './search-empty';
 import { SentGroup } from './sent-group';
 
 export function SentList() {
-  const { lists, navigation, currentCode, sentPages } = useLetterboxContext();
+  const { lists, navigation, currentCode, sentPages, itemMenu } = useLetterboxContext();
   const { sent } = lists;
   const end = useLoadMore(sentPages, navigation.tab === 'sent');
   return (
@@ -27,12 +27,14 @@ export function SentList() {
       <DraftGroup
         drafts={sent.drafts}
         currentCode={currentCode}
+        anchor={itemMenu}
         onOpen={(code) => navigation.open({ kind: 'draft', code })}
       />
       <InboxLabel hidden={sent.sent.length === 0}>보낸 기록</InboxLabel>
       <SentGroup
         letters={sent.sent}
         currentCode={currentCode}
+        anchor={itemMenu}
         onOpen={(code) => navigation.open({ kind: 'sent', code })}
       />
       <SearchEmpty visible={sent.noMatch} query={sent.search} />

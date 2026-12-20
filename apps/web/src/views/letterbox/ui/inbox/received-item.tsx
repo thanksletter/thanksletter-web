@@ -3,6 +3,7 @@
 import { readMemo } from '@/entities/friend';
 import { type Letter, preview } from '@/entities/letter';
 
+import { itemKey } from '../../model/letterbox';
 import { useLetterboxContext } from '../../model/letterbox-context';
 import { useLongPress } from '../../model/use-long-press';
 import styles from '../letterbox.module.scss';
@@ -18,9 +19,10 @@ type ReceivedItemProps = {
 
 export function ReceivedItem({ letter, unread, current, onOpen }: ReceivedItemProps) {
   const { itemMenu } = useLetterboxContext();
-  const menuOpen = itemMenu.openCode === letter.code;
+  const key = itemKey('received', letter.code);
+  const menuOpen = itemMenu.openCode === key;
   const memo = letter.from.uid ? readMemo(letter.from.uid) : '';
-  const press = useLongPress(() => itemMenu.open(letter.code), onOpen);
+  const press = useLongPress(() => itemMenu.open(key), onOpen);
   return (
     <div className={styles.inboxItemWrap} ref={menuOpen ? itemMenu.wrapRef : undefined}>
       <button
