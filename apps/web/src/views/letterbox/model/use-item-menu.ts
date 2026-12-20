@@ -6,22 +6,15 @@ import { useToast } from '@thanksletter/ui/toast';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { block, blockUser } from '@/entities/friend';
-import {
-  fetchSentLetter,
-  type Letter,
-  noteKeys,
-  receivedSeqsFrom,
-  removeReceivedNotes,
-} from '@/entities/letter';
-import { readUser, readUserId } from '@/entities/user';
+import { type Letter, noteKeys, receivedSeqsFrom, removeReceivedNotes } from '@/entities/letter';
+import { readUserId } from '@/entities/user';
 import { markLetterRead, markLetterUnread } from '@/features/read-letter';
-import { useSaveLetterImage } from '@/features/save-letter-image';
 import { useMoveToTrash } from '@/features/trash-letter';
 import { today } from '@/shared/lib/date';
 
 import type { LetterKind } from './letterbox';
 
-export type ItemAction = 'remove' | 'read' | 'unread' | 'block';
+export type ItemAction = 'remove' | 'removeSent' | 'read' | 'unread' | 'block';
 
 export type ItemPending = { action: ItemAction; letter: Letter };
 
@@ -34,7 +27,7 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
   const toast = useToast();
   const client = useQueryClient();
   const moveToTrash = useMoveToTrash(refresh);
-  const saveImage = useSaveLetterImage();
+  const moveSentToTrash = useMoveToTrash(refresh, 'sent');
   const [openCode, setOpenCode] = useState<string | null>(null);
   const [pending, setPending] = useState<ItemPending | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,16 +68,6 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     setPending({ action, letter });
   };
 
-  const saveSent = async (letter: Letter) => {
-    setOpenCode(null);
-    try {
-      const signal = new AbortController().signal;
-      await saveImage(await fetchSentLetter(letter.code, readUser().name, signal));
-    } catch (error) {
-      toast.show(readErrorMessage(error));
-    }
-  };
-
   const blockSender = async (letter: Letter, senderSeq: string) => {
     await blockUser(senderSeq);
     block({ id: senderSeq, name: letter.from.name, uid: senderSeq, date: today() });
@@ -100,6 +83,10 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     const { action, letter } = item;
     if (action === 'remove') {
       await moveToTrash(letter.code, () => closeDetailOf('received', [letter.code]));
+      return;
+    }
+    if (action === 'removeSent') {
+      await moveSentToTrash(letter.code, () => closeDetailOf('sent', [letter.code]));
       return;
     }
     if (action === 'read') {
@@ -138,7 +125,6 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     wrapRef,
     open: (code: string) => setOpenCode(code),
     choose,
-    saveSent: (letter: Letter) => void saveSent(letter),
     pending,
     busy,
     close: () => {
