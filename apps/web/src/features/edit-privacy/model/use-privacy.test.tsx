@@ -46,12 +46,14 @@ describe('usePrivacy', () => {
     expect(client.getQueryData(['users', 'me', 'profile'])).toMatchObject({
       friendListPublic: false,
     });
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+    expect(result.current.isEnabled('friendList')).toBe(true);
     await act(() => {
       finish();
       return new Promise((resolve) => setTimeout(resolve));
     });
 
-    expect(result.current.isEnabled('friendList')).toBe(true);
+    await waitFor(() => expect(result.current.isEnabled('friendList')).toBe(true));
   });
 
   it('저장하는 동안 화면에 다시 들어와도 같은 설정을 중복 저장하지 않는다', async () => {
@@ -73,6 +75,20 @@ describe('usePrivacy', () => {
     });
 
     expect(updateFriendListVisibility).toHaveBeenCalledTimes(1);
-    expect(second.result.current.isEnabled('friendList')).toBe(false);
+    await waitFor(() => expect(second.result.current.isEnabled('friendList')).toBe(false));
+  });
+
+  it('다른 계정으로 바꾸면 이전 계정의 저장이 끝나지 않아도 설정을 저장한다', async () => {
+    vi.mocked(updateFriendListVisibility).mockReturnValue(new Promise(() => undefined));
+    const first = setup();
+    await waitFor(() => expect(first.result.current.ready).toBe(true));
+    act(() => void first.result.current.toggle('friendList', true));
+    await waitFor(() => expect(updateFriendListVisibility).toHaveBeenCalledTimes(1));
+
+    const second = setup();
+    await waitFor(() => expect(second.result.current.ready).toBe(true));
+    act(() => void second.result.current.toggle('friendList', true));
+
+    await waitFor(() => expect(updateFriendListVisibility).toHaveBeenCalledTimes(2));
   });
 });
