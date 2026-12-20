@@ -5,8 +5,8 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 
 import {
-  noteKeys,
   noteSeqOf,
+  refreshNoteBoxes,
   removeReceivedNotes,
   removeSentNotes,
   restoreTrashNotes,
@@ -20,11 +20,7 @@ const REMOVE_NOTES = { received: removeReceivedNotes, sent: removeSentNotes };
 export function useMoveToTrash(onChange: () => void, box: MovableBox = 'received') {
   const toast = useToast();
   const client = useQueryClient();
-  const refreshBoxes = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), box) }),
-      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'trash') }),
-    ]);
+  const refreshBoxes = () => refreshNoteBoxes(client, readUserId(), [box, 'trash']);
 
   const undo = async (code: string) => {
     try {

@@ -1,8 +1,10 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { readUser } from '@/entities/user';
+import { cachedSenderOf } from '@/entities/letter';
+import { readUser, readUserId } from '@/entities/user';
 
 import { emptyText, localEmptyText, matches, normalize } from './letterbox';
 import { buildReaderView, type ReaderAlert } from './reader-view';
@@ -54,7 +56,6 @@ function useLists({ data, pages, sentPages }: LetterboxData) {
       emptyText: textOf(search),
       status: statusOf(found.received),
       pages: found.received.active ? found.received.pages : pages,
-      found: found.received.letters,
       requests: data.requests,
     },
     sent: {
@@ -78,7 +79,7 @@ function useLists({ data, pages, sentPages }: LetterboxData) {
 
 export function useLetterbox() {
   const letterbox = useLetterboxData();
-  const { data, pages, sentPages, refresh } = letterbox;
+  const { pages, sentPages, refresh } = letterbox;
   const menus = useMenus();
   const userName = useMemo(() => readUser().name, []);
   const [alert, setAlert] = useState<ReaderAlert | null>(null);
@@ -112,6 +113,7 @@ export function useLetterbox() {
   const reportedOpen = reported && alert !== null;
   useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
   const lists = useLists(letterbox);
+  const client = useQueryClient();
   const itemMenu = useItemMenu({
     refresh,
     closeDetailOf: (kind, codes) => {
@@ -121,9 +123,8 @@ export function useLetterbox() {
     },
     closeDetailFrom: (senderSeq) => {
       if (selection?.kind !== 'received') return;
-      const known = [...data.received, ...lists.received.found];
-      const opened = current ?? known.find((letter) => letter.code === selection.code);
-      if (!opened || opened.from.uid === senderSeq) navigation.closeDetail();
+      const sender = current?.from.uid ?? cachedSenderOf(client, readUserId(), selection.code);
+      if (sender === undefined || sender === senderSeq) navigation.closeDetail();
     },
   });
   const view = buildReaderView({

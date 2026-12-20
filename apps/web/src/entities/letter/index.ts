@@ -23,6 +23,7 @@ export {
   type SendGuestNoteInput,
   type SentGuestNote,
 } from './api/guest-note-send';
+export { cachedSenderOf, refreshNoteBoxes } from './api/note-cache';
 export {
   deleteTrashNotes,
   emptyTrashNotes,
