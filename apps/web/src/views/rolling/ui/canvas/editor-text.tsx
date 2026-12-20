@@ -18,6 +18,7 @@ export function EditorText({ limit }: EditorTextProps) {
       className={styles.paperEditorText}
       ref={bindText}
       maxLength={limit}
+      readOnly={saving}
       placeholder="한마디 남겨 주세요"
       aria-label="남길 말"
       data-ref="editor-text"
