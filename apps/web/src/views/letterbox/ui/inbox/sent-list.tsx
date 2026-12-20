@@ -8,6 +8,7 @@ import styles from '../letterbox.module.scss';
 import { InboxLabel } from './inbox-label';
 import { InboxSearch } from './inbox-search';
 import { SearchEmpty } from './search-empty';
+import { SentEmpty } from './sent-empty';
 import { SentGroup } from './sent-group';
 
 export function SentList() {
@@ -36,6 +37,7 @@ export function SentList() {
           다시 시도
         </button>
       )}
+      <SentEmpty hidden={sent.total > 0 || sentPages.isFetching} />
     </div>
   );
 }
