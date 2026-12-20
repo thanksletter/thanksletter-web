@@ -26,6 +26,12 @@
   resize: none;
 }
 
+@container (width <= 600px) {
+  .textarea {
+    font-size: 16px;
+  }
+}
+
 .textarea::placeholder {
   color: var(--ink-4);
 }
