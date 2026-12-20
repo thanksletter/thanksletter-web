@@ -9,6 +9,7 @@ describe('notificationLabel', () => {
     expect(notificationLabel('FRIEND_REQUEST_RECEIVED')).toBe('친구 요청');
     expect(notificationLabel('FRIEND_ADDED')).toBe('친구');
     expect(notificationLabel('NOTE_RECEIVED')).toBe('쪽지');
+    expect(notificationLabel('POST_IT_RECEIVED')).toBe('포스트잇');
     expect(notificationLabel('ROLLING_PAPER_INVITED')).toBe('롤링 페이퍼');
   });
 });
@@ -18,6 +19,7 @@ describe('notificationHref', () => {
     expect(notificationHref('FRIEND_REQUEST_RECEIVED')).toBe(routes.friends);
     expect(notificationHref('FRIEND_ADDED')).toBe(routes.friends);
     expect(notificationHref('NOTE_RECEIVED')).toBe(routes.letterbox);
+    expect(notificationHref('POST_IT_RECEIVED')).toBe(routes.rolling);
     expect(notificationHref('ROLLING_PAPER_INVITED')).toBe(routes.rolling);
   });
 });

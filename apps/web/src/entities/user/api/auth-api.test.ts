@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '@/shared/api/api-client';
 
 import { REQUIRED_TERMS_CODES } from '../model/terms';
-import { agreeTerms, cancelSignUp, updateNickname } from './auth-api';
+import { agreeTerms, cancelSignUp, updateNickname, updateNotification } from './auth-api';
 
 vi.mock('@/shared/api/api-client', () => ({
   http: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
@@ -28,6 +28,14 @@ describe('auth-api', () => {
 
     expect(http.put).toHaveBeenCalledWith('/api/users/settings/nickname', {
       json: { nickname: '가람' },
+    });
+  });
+
+  it('알림 설정은 알림 종류와 수신 여부를 보낸다.', async () => {
+    await updateNotification('NOTE_RECEIVED', false);
+
+    expect(http.put).toHaveBeenCalledWith('/api/users/settings/notification', {
+      json: { type: 'NOTE_RECEIVED', enabled: false },
     });
   });
 
