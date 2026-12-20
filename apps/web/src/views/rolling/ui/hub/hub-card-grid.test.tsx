@@ -1,15 +1,19 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ListedPaper } from '@/entities/rolling-paper';
+
 import { RollingContext } from '../../model/rolling-context';
 import type { Rolling } from '../../model/use-rolling';
 import { HubCardGrid } from './hub-card-grid';
 
-function show(papersReady: boolean, papersFailed = false) {
+const prepare = vi.fn();
+
+function show(papersReady: boolean, papersFailed = false, papers: ListedPaper[] = []) {
   const rolling = {
     ready: true,
-    state: { papers: [], papersReady, papersFailed, userName: '가람' },
-    navigation: { view: 'hub', loadPaper: vi.fn() },
+    state: { papers, papersReady, papersFailed, userName: '가람' },
+    navigation: { view: 'hub', loadPaper: vi.fn(), prepare },
     hub: { deletePaper: vi.fn() },
   } as unknown as Rolling;
   return render(
@@ -49,5 +53,24 @@ describe('HubCardGrid', () => {
     show(true);
 
     expect(selectedTab()).toContain('참여한');
+  });
+
+  it('카드에 포인터를 올리면 롤링 페이퍼를 미리 조회한다', () => {
+    show(true, false, [
+      {
+        key: 'group00001',
+        paperId: 'group00001',
+        kind: 'group',
+        name: '개발팀',
+        desc: '',
+        background: { paint: 'mint', pattern: 'grid' },
+        owner: true,
+        notes: [],
+      },
+    ]);
+
+    fireEvent.pointerEnter(screen.getByRole('button', { name: /개발팀/ }));
+
+    expect(prepare).toHaveBeenCalledWith('group00001');
   });
 });

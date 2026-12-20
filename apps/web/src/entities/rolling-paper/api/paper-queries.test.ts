@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MINE } from '../model/stored-paper';
 import {
   cachedPaper,
+  forgetPaper,
   loadPaper,
   loadPapers,
   noteMutationKey,
@@ -146,5 +147,31 @@ describe('롤링 페이퍼 조회', () => {
     await prefetchPaper(queryClient, 'mine000001');
 
     expect(fetchPaper).toHaveBeenCalledOnce();
+  });
+
+  it('수정이 계속되면 세 번까지만 조회하고 화면의 내용을 유지한다', async () => {
+    const queryClient = new QueryClient();
+    await loadPaper(queryClient, MINE);
+    vi.mocked(fetchPaper)
+      .mockClear()
+      .mockImplementation(() => {
+        const count = vi.mocked(fetchPaper).mock.calls.length;
+        setPaper(queryClient, MINE, { name: `수정 ${count}` });
+        return Promise.resolve({ ...summary('mine000001', true), shareToken: null });
+      });
+
+    const paper = await refreshPaper(queryClient, MINE);
+
+    expect(fetchPaper).toHaveBeenCalledTimes(3);
+    expect(paper?.name).toBe('수정 3');
+  });
+
+  it('열 수 없는 롤링 페이퍼를 불러온 내용에서 제외한다', async () => {
+    const queryClient = new QueryClient();
+    await loadPaper(queryClient, MINE);
+
+    forgetPaper(queryClient, MINE);
+
+    expect(cachedPaper(queryClient, MINE)).toBeNull();
   });
 });
