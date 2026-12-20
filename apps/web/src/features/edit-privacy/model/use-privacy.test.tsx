@@ -91,4 +91,35 @@ describe('usePrivacy', () => {
 
     await waitFor(() => expect(updateFriendListVisibility).toHaveBeenCalledTimes(2));
   });
+
+  it('저장하는 동안 프로필을 다시 조회한 뒤 저장에 실패하면 이전 값을 표시한다', async () => {
+    mocks.friendListPublic = true;
+    let fail: (error: Error) => void = () => undefined;
+    vi.mocked(updateFriendListVisibility).mockReturnValue(
+      new Promise((_, reject) => (fail = reject)),
+    );
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children);
+    const { result } = renderHook(
+      () => {
+        const privacy = usePrivacy();
+        return { privacy, shown: privacy.isEnabled('friendList') };
+      },
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.privacy.ready).toBe(true));
+    act(() => void result.current.privacy.toggle('friendList', false));
+    await waitFor(() => expect(result.current.shown).toBe(false));
+    await act(() => client.refetchQueries({ queryKey: ['users', 'me', 'profile'] }));
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+    expect(result.current.shown).toBe(false);
+
+    await act(() => {
+      fail(new Error('실패'));
+      return new Promise((resolve) => setTimeout(resolve));
+    });
+
+    await waitFor(() => expect(result.current.shown).toBe(true));
+  });
 });
