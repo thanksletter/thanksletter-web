@@ -25,6 +25,7 @@ describe('useLocalDraft', () => {
     vi.mocked(readDraft).mockImplementation(() => stored);
     vi.mocked(saveDraft).mockImplementation((next) => {
       stored = next;
+      return true;
     });
   });
   afterEach(() => {
@@ -121,5 +122,31 @@ describe('useLocalDraft', () => {
 
     expect(clearDraft).not.toHaveBeenCalled();
     expect(handOffDraft).not.toHaveBeenCalled();
+  });
+
+  it('이어 쓰던 본문을 첫 저장 전에 모두 삭제하고 떠나면 빈 내용으로 변경한다.', () => {
+    stored = draft;
+    const empty = { ...draft, body: '' };
+    const { rerender } = renderHook(
+      ({ current, changed }) => useLocalDraft(current, changed, false),
+      { initialProps: { current: draft, changed: true } },
+    );
+
+    rerender({ current: empty, changed: false });
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(saveDraft).not.toHaveBeenCalled();
+    expect(handOffDraft).toHaveBeenCalledWith(empty);
+  });
+
+  it('저장에 실패한 뒤 원래 내용으로 되돌려도 남아 있던 다른 초안은 삭제하지 않는다.', () => {
+    stored = { ...draft, draftId: 'draft-2', body: '다른 편지' };
+    vi.mocked(saveDraft).mockReturnValue(false);
+
+    editAndRevert(draft, true)();
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(clearDraft).not.toHaveBeenCalled();
+    expect(stored.draftId).toBe('draft-2');
   });
 });
