@@ -1,4 +1,4 @@
-import { type Draft, newDraftId, readDraft } from '@/entities/letter';
+import { type Draft, newDraftId, type NoteDraft, readDraft } from '@/entities/letter';
 import { readUser } from '@/entities/user';
 
 import type { Recipient, Step } from './types';
@@ -15,7 +15,14 @@ export type InitialState = {
   confirm: boolean;
 };
 
-export function readInitialState(serverDraft?: Draft | null): InitialState {
+function pickDraft(serverDraft: NoteDraft | null | undefined): Draft | null {
+  const local = readDraft();
+  if (!serverDraft) return local;
+  const newer = local?.draftId === serverDraft.draftId && !local.synced;
+  return newer ? local : serverDraft;
+}
+
+export function readInitialState(serverDraft?: NoteDraft | null): InitialState {
   const user = readUser();
   const base: InitialState = {
     userName: user.name,
@@ -27,9 +34,7 @@ export function readInitialState(serverDraft?: Draft | null): InitialState {
     photos: [],
     confirm: false,
   };
-  const local = readDraft();
-  const draft =
-    local && (local.handoff || !local.synced || serverDraft === undefined) ? local : serverDraft;
+  const draft = pickDraft(serverDraft);
   const confirming = new URLSearchParams(location.search).get('step') === 'confirm';
   if (!draft) return base;
   const chosen = draft.recipient?.name ? draft.recipient : null;

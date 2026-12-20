@@ -1,13 +1,11 @@
 import { type FriendRequest, readFriends } from '@/entities/friend';
-import { type Draft, type Letter, type LetterPerson, type NoteDraft } from '@/entities/letter';
+import { type LetterPerson } from '@/entities/letter';
 
 export const TABS = ['received', 'sent'] as const;
 
 export type Tab = (typeof TABS)[number];
 
-export type LetterKind = 'received' | 'sent' | 'draft';
-
-export type DraftItem = Draft & { code: string; recipient: LetterPerson; removeOn: string };
+export type LetterKind = 'received' | 'sent';
 
 export type Selection = { kind: LetterKind; code: string };
 
@@ -15,13 +13,6 @@ export const itemKey = (kind: LetterKind, code: string) => `${kind}:${code}`;
 
 export const isTab = (value: unknown): value is Tab =>
   typeof value === 'string' && (TABS as readonly string[]).includes(value);
-
-export const DRAFT_CODE = 'own-draft';
-
-export function draftItemOf(draft: NoteDraft | null | undefined): DraftItem[] {
-  if (!draft) return [];
-  return [{ ...draft, recipient: draft.recipient ?? { name: '' }, code: DRAFT_CODE }];
-}
 
 export function requestText(requests: FriendRequest[]) {
   const [first] = requests;
@@ -47,18 +38,6 @@ export const toneOf = (person: LetterPerson) => person.tone ?? 8;
 
 export const initialOf = (person: LetterPerson) => person.name.slice(0, 1);
 
-export function findLetter(
-  selection: Selection | null,
-  sent: Letter[],
-  drafts: DraftItem[],
-): Letter | DraftItem | null {
-  if (!selection) return null;
-  const { kind, code } = selection;
-  if (kind === 'received') return null;
-  if (kind === 'sent') return sent.find((item) => item.code === code) ?? null;
-  return drafts.find((item) => item.code === code) ?? null;
-}
-
 export function collectAll() {
   return {
     requests: readFriends().requests,
@@ -79,6 +58,6 @@ export const readEntry = (): HistoryEntry => history.state as HistoryEntry;
 export function selectionOf(entry: HistoryEntry): Selection | null {
   const kind = entry?.kind;
   const code = entry?.code;
-  const valid = kind === 'received' || kind === 'sent' || kind === 'draft';
+  const valid = kind === 'received' || kind === 'sent';
   return valid && typeof code === 'string' ? { kind, code } : null;
 }

@@ -60,7 +60,7 @@ export function useSendGuestNote() {
       });
       if (userSeq !== readUserSeq()) return;
       await clearNoteDraft(input.draftId).catch(() => undefined);
-      await client.invalidateQueries({ queryKey: noteKeys.draft(String(userSeq)) });
+      await client.invalidateQueries({ queryKey: noteKeys.drafts(String(userSeq)) });
       if (userSeq !== readUserSeq()) return;
       setResult({
         link: `${location.origin}${routes.guestNote}?token=${sent.linkToken}`,

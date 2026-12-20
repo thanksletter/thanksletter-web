@@ -1,6 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 
+import { noteKeys } from '@/entities/letter';
+import { readUserSeq } from '@/entities/user';
 import { discardDraft } from '@/features/save-draft';
 import type { LetterSender } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
@@ -31,6 +34,7 @@ export function useComposerBack(deps: BackDeps) {
   } = deps;
   const { step, setStep, preview, setPreview, enterRecipient, closePreview } = steps;
   const router = useRouter();
+  const client = useQueryClient();
 
   function changeRecipient() {
     sender.setConfirmOpen(false);
@@ -40,6 +44,7 @@ export function useComposerBack(deps: BackDeps) {
   function leavePage() {
     autosave.cancelSave();
     discardDraft(draftId);
+    void client.invalidateQueries({ queryKey: noteKeys.drafts(String(readUserSeq())) });
     router.replace(routes.home);
   }
 

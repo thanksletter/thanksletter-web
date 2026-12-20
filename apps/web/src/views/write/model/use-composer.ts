@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { Draft } from '@/entities/letter';
+import type { NoteDraft } from '@/entities/letter';
 
 import { readInitialState } from './initial-state';
 import type { Recipient } from './types';
@@ -10,7 +10,7 @@ import { useComposerSend } from './use-composer-send';
 import { useComposerSteps } from './use-composer-steps';
 import { useHandoffCleanup } from './use-handoff-cleanup';
 
-export function useComposer(serverDraft?: Draft | null) {
+export function useComposer(serverDraft?: NoteDraft | null) {
   const [init] = useState(() => readInitialState(serverDraft));
   const { userName } = init;
   const steps = useComposerSteps(init);
