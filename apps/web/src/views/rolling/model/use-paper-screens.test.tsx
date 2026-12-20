@@ -4,10 +4,13 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  cachedPaper,
   fetchSharePreview,
+  forgetPaper,
   joinSharedPaper,
   loadPaper,
   loadPapers,
+  refreshPaper,
 } from '@/entities/rolling-paper';
 
 import { usePaperScreens } from './use-paper-screens';
@@ -18,7 +21,10 @@ vi.mock('@thanksletter/api', () => ({
 }));
 vi.mock('@/entities/friend', () => ({ toneOf: (userSeq: number) => userSeq % 6 }));
 vi.mock('@/entities/rolling-paper', () => ({
+  cachedPaper: vi.fn(() => null),
   fetchSharePreview: vi.fn(),
+  forgetPaper: vi.fn(),
+  refreshPaper: vi.fn(),
   joinSharedPaper: vi.fn(),
   linkKey: (token: string) => `link:${token}`,
   linkTokenOf: (key: string) => (key.startsWith('link:') ? key.slice(5) : null),
@@ -47,7 +53,7 @@ const STORED = { key: 'paper00001', linkToken: null };
 
 function setup() {
   const deps = {
-    state: { select: vi.fn(), openPaper: vi.fn(), setTitle: vi.fn() },
+    state: { select: vi.fn(), openPaper: vi.fn(), updatePaper: vi.fn(), setTitle: vi.fn() },
     editor: { close: vi.fn() },
     menus: { closeAll: vi.fn(), setPaperMenu: vi.fn() },
     notify: vi.fn(),
@@ -192,6 +198,79 @@ describe('usePaperScreens 공유 링크 참여', () => {
     await act(() => result.current.joinPaper('1234'));
 
     expect(joinSharedPaper).not.toHaveBeenCalled();
+  });
+});
+
+describe('usePaperScreens 이미 불러온 롤링 페이퍼', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(cachedPaper)
+      .mockReturnValueOnce(STORED as never)
+      .mockReturnValue(null);
+  });
+
+  it('최신 내용을 기다리지 않고 먼저 표시한 뒤 갱신한다', async () => {
+    let finish = (_paper: never) => {};
+    vi.mocked(refreshPaper).mockReturnValue(new Promise((done) => (finish = done)));
+    const { result, deps } = setup();
+
+    act(() => void result.current.loadPaper('paper00001'));
+
+    expect(deps.state.openPaper).toHaveBeenCalledWith('paper00001');
+    expect(deps.state.updatePaper).not.toHaveBeenCalled();
+    await act(() => Promise.resolve(finish(STORED as never)));
+    expect(deps.state.updatePaper).toHaveBeenCalledWith('paper00001');
+    expect(loadPaper).not.toHaveBeenCalled();
+  });
+
+  it('볼 수 없게 된 롤링 페이퍼면 저장한 내용을 지우고 확인할 수 없는 화면을 보여 준다', async () => {
+    vi.mocked(refreshPaper).mockRejectedValue(new Error('403'));
+    vi.mocked(loadPaper).mockRejectedValue(new Error('403'));
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('paper00001'));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+    expect(result.current.gate?.kind).toBe('invalid');
+  });
+
+  it('일시적인 오류로 갱신하지 못하면 표시한 내용을 유지하고 알린다', async () => {
+    vi.mocked(refreshPaper).mockRejectedValue(new Error('500'));
+    const { result, deps } = setup();
+
+    await act(() => result.current.loadPaper('paper00001'));
+
+    expect(result.current.gate).toBeNull();
+    expect(forgetPaper).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith('500');
+  });
+
+  it('갱신하는 동안 다른 화면으로 이동하면 이전 롤링 페이퍼를 반영하지 않는다', async () => {
+    let finish = (_paper: never) => {};
+    vi.mocked(refreshPaper).mockReturnValue(new Promise((done) => (finish = done)));
+    vi.mocked(loadPapers).mockResolvedValue([]);
+    const { result, deps } = setup();
+    act(() => void result.current.loadPaper('paper00001'));
+    await act(() => result.current.showHub());
+
+    await act(() => Promise.resolve(finish(STORED as never)));
+
+    expect(deps.state.updatePaper).not.toHaveBeenCalled();
+    expect(result.current.view).toBe('hub');
+  });
+
+  it('다른 화면으로 이동한 뒤에 볼 수 없게 된 것을 알아도 저장한 내용을 지운다', async () => {
+    let fail = (_error: Error) => {};
+    vi.mocked(refreshPaper).mockReturnValue(new Promise((_, reject) => (fail = reject)));
+    vi.mocked(loadPapers).mockResolvedValue([]);
+    const { result } = setup();
+    act(() => void result.current.loadPaper('paper00001'));
+    await act(() => result.current.showHub());
+
+    await act(() => Promise.resolve(fail(new Error('403'))));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+    expect(result.current.view).toBe('hub');
   });
 });
 
