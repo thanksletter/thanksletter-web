@@ -104,6 +104,17 @@ describe('NotificationChannel', () => {
     expect(onReconnect).toHaveBeenCalledTimes(1);
   });
 
+  it('연결 실패가 계속되어도 최대 30초 간격으로 다시 연결한다', () => {
+    const { sockets } = setup();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      sockets[attempt].drop(1006);
+      vi.advanceTimersByTime(30_000);
+    }
+
+    expect(sockets).toHaveLength(21);
+  });
+
   it('로그인이 끝나 서버가 연결을 닫으면 다시 연결하지 않는다', () => {
     const { sockets } = setup();
     sockets[0].open();
