@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { useDemoSession } from '@/entities/user';
-import { returnAfterLogin } from '@/features/login';
 import { routes } from '@/shared/config/routes';
+
+import { returnAfterLogin } from './return-after-login';
 
 export function useSignInGuard() {
   const session = useDemoSession();
