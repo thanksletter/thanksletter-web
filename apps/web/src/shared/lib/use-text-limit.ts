@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 
 import { textLength } from './text-limit';
 
+const LINE_BREAKS: Record<string, string> = { insertLineBreak: '\n', insertParagraph: '\n' };
+
 type TextField = HTMLTextAreaElement | HTMLInputElement;
 
 export function limitInsert(field: TextField, event: InputEvent, limit: number) {
   if (event.isComposing || !event.inputType.startsWith('insert')) return;
-  const data = event.data ?? event.dataTransfer?.getData('text/plain') ?? '';
+  const data =
+    event.data ?? event.dataTransfer?.getData('text/plain') ?? LINE_BREAKS[event.inputType] ?? '';
   if (!data) return;
   const { value } = field;
   const start = field.selectionStart ?? value.length;
