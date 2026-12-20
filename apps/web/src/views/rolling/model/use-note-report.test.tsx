@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -42,6 +42,8 @@ function setup() {
     confirm,
     dialogs,
     notify,
+    client,
+    lettersKey: letters,
     letters: () => client.getQueryData(letters),
     ids: () => client.getQueryData(queryKey)?.notes.map((n) => n.id),
   };
@@ -73,6 +75,22 @@ describe('useNoteReport 작성자 차단', () => {
     await confirm();
     await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('차단했어요'));
     expect(letters()).toBeUndefined();
+  });
+
+  it('편지함을 이미 열었으면 차단한 후 편지를 다시 조회한다', async () => {
+    vi.mocked(blockNoteAuthor).mockResolvedValueOnce('차단했어요');
+    const { confirm, client, lettersKey } = setup();
+    const observer = new QueryObserver(client, {
+      queryKey: lettersKey,
+      queryFn: () => Promise.resolve([]),
+      staleTime: Infinity,
+    });
+    const stop = observer.subscribe(() => undefined);
+
+    await confirm();
+
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toEqual([]));
+    stop();
   });
 
   it('차단에 실패하면 포스트잇과 확인 창을 유지한다', async () => {
