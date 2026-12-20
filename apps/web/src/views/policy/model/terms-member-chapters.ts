@@ -1,4 +1,4 @@
-import { ol, text, ul } from './policy-blocks';
+import { ol, text } from './policy-blocks';
 import type { PolicyChapterData } from './policy-document';
 
 export const termsMemberChapters: PolicyChapterData[] = [
@@ -145,9 +145,6 @@ export const termsMemberChapters: PolicyChapterData[] = [
   },
   {
     title: '부칙',
-    blocks: [
-      text('이 약관은 2026년 12월 21일부터 시행합니다.'),
-      ul('운영자: 정준우', '문의: jungjunwoojun@gmail.com'),
-    ],
+    blocks: [text('이 약관은 2026년 12월 21일부터 시행합니다.')],
   },
 ];
