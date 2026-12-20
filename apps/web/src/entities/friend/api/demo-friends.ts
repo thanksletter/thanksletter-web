@@ -16,6 +16,8 @@ export function readFriends(): FriendsState {
   }
 }
 
+export const hasSavedFriends = () => localStorage.getItem(FRIENDS_KEY) !== null;
+
 export function findPerson(id: string): Friend | FriendRequest | null {
   const state = readFriends();
   const pools: (Friend | FriendRequest)[][] = [

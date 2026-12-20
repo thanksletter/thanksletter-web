@@ -10,6 +10,7 @@ import {
 export const MINE = 'mine';
 
 const LINK_PREFIX = 'link:';
+const NAMELESS_TITLE = '탈퇴한 사용자의 롤링 페이퍼';
 
 export type PaperKind = 'mine' | 'group' | 'shared';
 
@@ -48,7 +49,7 @@ const keyOf = (detail: PaperInfoResponse, linkToken: string | null) => {
 
 function nameOf({ paperType, owner, ownerNickname, title }: PaperInfoResponse) {
   if (paperType === 'GROUP' || owner) return title;
-  return ownerNickname ? `${ownerNickname} 님의 롤링 페이퍼` : title;
+  return ownerNickname ? `${ownerNickname} 님의 롤링 페이퍼` : NAMELESS_TITLE;
 }
 
 const infoOf = (detail: PaperInfoResponse, key: string): PaperInfo => ({
