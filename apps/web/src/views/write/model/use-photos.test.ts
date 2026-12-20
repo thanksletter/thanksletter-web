@@ -70,6 +70,16 @@ describe('usePhotos', () => {
     expect(photos.error).toContain('최대 3장');
   });
 
+  it('나중에 선택한 중복 사진의 변환이 먼저 끝나도 선택한 순서를 유지한다', async () => {
+    vi.mocked(shrinkImage).mockImplementationOnce(
+      (file) => new Promise((resolve) => setTimeout(() => resolve(`data:${file.name}`), 100)),
+    );
+
+    const photos = await attach([], ['same', 'second', 'same', 'third']);
+
+    expect(photos.urls).toEqual(['data:same', 'data:second', 'data:third']);
+  });
+
   it('이전에 저장한 초안의 중복 사진은 한 장만 복원한다', async () => {
     const photos = await attach(['data:same', 'data:same']);
 
