@@ -167,7 +167,9 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     const helloTimer = setInterval(() => sender.hello(), HELLO_INTERVAL);
     const stopNoteWatch = queryClient.getMutationCache().subscribe((event) => {
       if (event.type !== 'updated' || !isNoteMutation(event.mutation)) return;
-      if (event.action.type === 'success') channel.send(NOTES_CHANGED);
+      if (event.action.type === 'success' || event.action.type === 'error') {
+        channel.send(NOTES_CHANGED);
+      }
       if (!reloadWaiting || isSavingNote()) return;
       reloadWaiting = false;
       queueReload();
