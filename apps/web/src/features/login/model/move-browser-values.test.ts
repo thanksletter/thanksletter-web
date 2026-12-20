@@ -193,4 +193,31 @@ describe('브라우저에 남은 값 이전', () => {
 
     expect(http.put).not.toHaveBeenCalled();
   });
+
+  it('서버 지원을 확인하기 전에 저장한 메모는 서버 메모보다 우선해 옮긴다', async () => {
+    markServerFields(false);
+    saveMemo('11', '새 메모');
+    markServerFields(true);
+    saveFriendWith('서버 메모');
+
+    await moveMemos(1);
+
+    expect(http.put).toHaveBeenCalledWith('/api/friends/11/memo', { json: { memo: '새 메모' } });
+    expect(readMemo('11')).toBe('새 메모');
+  });
+
+  it('서버 지원을 확인하기 전에 저장한 메모를 옮기지 못하면 남겨 다음에 다시 옮긴다', async () => {
+    markServerFields(false);
+    saveMemo('11', '새 메모');
+    markServerFields(true);
+    saveFriendWith('서버 메모');
+    vi.mocked(http.put).mockRejectedValueOnce(new Error('실패'));
+
+    await moveMemos(1);
+    saveFriendWith('서버 메모');
+    await moveMemos(1);
+
+    expect(http.put).toHaveBeenCalledTimes(2);
+    expect(readMemo('11')).toBe('새 메모');
+  });
 });
