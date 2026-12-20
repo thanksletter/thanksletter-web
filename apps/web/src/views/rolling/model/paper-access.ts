@@ -1,10 +1,8 @@
-import { readBlocked } from '@/entities/friend';
 import {
   groupOf,
   type ListedPaper,
   MINE,
   type RollingGroup,
-  type RollingNote,
   type StoredPaper,
   THIS_YEAR,
 } from '@/entities/rolling-paper';
@@ -47,13 +45,6 @@ export const paperList = (papers: ListedPaper[]): PaperEntry[] =>
     name: paper.kind === 'mine' ? '내 롤링 페이퍼' : paper.name,
     group: paper.kind === 'mine' ? undefined : groupOf(paper),
   }));
-
-export const blockedNames = () => new Set(readBlocked().map((person) => person.name));
-
-export function visibleNotes(paper: RollingNote[], isOwner: boolean) {
-  const blocked = blockedNames();
-  return paper.filter((note) => !(isOwner && blocked.has(note.author)));
-}
 
 export function paperTitle(stored: StoredPaper | null) {
   if (!stored) return '';

@@ -8,7 +8,7 @@ import { RemoteCursors } from './remote-cursors';
 
 export function PaperSheet() {
   const { cameraApi, state, editor } = useRollingContext();
-  const { access, userName } = state;
+  const { access } = state;
   const { bindSheet } = cameraApi;
   return (
     <div
@@ -22,8 +22,8 @@ export function PaperSheet() {
           <PaperNote
             key={note.id}
             note={note}
-            mine={note.author === userName}
-            removable={note.author === userName || access.owner}
+            mine={note.mine}
+            removable={note.mine || access.owner}
             movable={access.mine}
             selected={note.id === state.selected}
             fresh={state.fresh.has(note.id)}

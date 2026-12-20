@@ -5,6 +5,8 @@ export type ServerPaperType = 'PERSONAL' | 'GROUP';
 export type PostItResponse = {
   postItId: string;
   authorName: string;
+  authorUserSeq: number | null;
+  mine: boolean;
   content: string;
   colorCode: string;
   displayStyle: string;
@@ -31,7 +33,7 @@ export type PaperDetailResponse = {
 
 export type PaperSummaryResponse = Omit<PaperDetailResponse, 'shareToken' | 'postIts'> & {
   rollingPaperSeq: number;
-  postIts: Pick<PostItResponse, 'postItId' | 'authorName' | 'colorCode'>[];
+  postIts: Pick<PostItResponse, 'postItId' | 'authorName' | 'mine' | 'colorCode'>[];
 };
 
 export type PaperMemberResponse = { userSeq: number; nickname: string; owner: boolean };
@@ -74,6 +76,8 @@ export const toBackground = (color: string, pattern: string): PaperBg => ({
 export const toNote = (postIt: PostItResponse): RollingNote => ({
   id: postIt.postItId,
   author: postIt.authorName,
+  authorUserSeq: postIt.authorUserSeq,
+  mine: postIt.mine,
   x: postIt.positionX,
   y: postIt.positionY,
   color: postIt.colorCode.toLowerCase(),

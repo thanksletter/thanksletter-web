@@ -10,8 +10,8 @@ import { NoteDetailLinks } from './note-detail-links';
 export function NoteDialog() {
   const { dialogs, actions, state, editor } = useRollingContext();
   const note = actions.detail;
-  const own = note?.author === state.userName;
-  const friend = note && !own ? authorFriend(note.author, state.owner) : null;
+  const own = Boolean(note?.mine);
+  const friend = authorFriend(note, state.owner);
   const close = () => dialogs.closeDialog('note');
   return (
     <Layer open={dialogs.dialog === 'note'} onClose={close} aria-labelledby="note-title">
@@ -41,7 +41,7 @@ export function NoteDialog() {
           </DockRow>
           <NoteDetailLinks
             hidden={own}
-            canBlock={state.access.owner}
+            canBlock={state.access.owner && typeof note?.authorUserSeq === 'number'}
             onReport={() => {
               close();
               actions.openReport();

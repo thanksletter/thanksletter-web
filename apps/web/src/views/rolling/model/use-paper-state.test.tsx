@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { block } from '@/entities/friend';
 import {
   DEFAULT_BG,
   MINE,
@@ -10,11 +11,20 @@ import {
   type RollingNote,
   type StoredPaper,
 } from '@/entities/rolling-paper';
+import { saveUser } from '@/entities/user';
 
 import { usePaperState } from './use-paper-state';
 
 const noteOf = (id: string, author: string) =>
-  ({ id, author, text: '고마워', x: 0, y: 0 }) as unknown as RollingNote;
+  ({
+    id,
+    author,
+    authorUserSeq: 7,
+    mine: false,
+    text: '고마워',
+    x: 0,
+    y: 0,
+  }) as unknown as RollingNote;
 
 const paperOf = (key: string, name: string, notes: RollingNote[]): StoredPaper => ({
   key,
@@ -88,5 +98,21 @@ describe('usePaperState', () => {
 
     expect(result.current.title).toBe('개발팀');
     expect(result.current.refitToken).toBe(refitToken);
+  });
+
+  it('차단한 사람과 이름이 같은 다른 작성자의 포스트잇을 표시한다', () => {
+    block({ id: '3', name: '가람', uid: '3', date: '오늘' });
+
+    const { result } = setup(paperOf(MINE, '내 롤링 페이퍼', [noteOf('note000001', '가람')]));
+
+    expect(result.current.notes.map((note) => note.id)).toEqual(['note000001']);
+  });
+
+  it('나와 이름이 같은 다른 작성자의 포스트잇을 새 포스트잇으로 표시한다', () => {
+    saveUser('가람', 1);
+
+    const { result } = setup(paperOf(MINE, '내 롤링 페이퍼', [noteOf('note000001', '가람')]));
+
+    expect(result.current.fresh.has('note000001')).toBe(true);
   });
 });

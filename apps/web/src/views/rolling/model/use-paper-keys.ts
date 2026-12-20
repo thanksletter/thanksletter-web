@@ -40,7 +40,7 @@ export function usePaperKeys({ cameraApi, state, editor, menus, actions }: KeyDe
   function deleteSelected(event: KeyboardEvent, typing: boolean) {
     if (typing || editor.session) return;
     const note = state.notes.find((item) => item.id === state.selected);
-    if (!note || !(note.author === state.userName || state.access.owner)) return;
+    if (!note || !(note.mine || state.access.owner)) return;
     event.preventDefault();
     actions.remove(note);
     state.select(null);

@@ -23,7 +23,17 @@ const camera = {
   apply: vi.fn(),
 } as unknown as PaperCamera;
 
-const NOTE = { id: 'note', author: '가람', x: 10, y: 20, color: 'blue', tilt: 2, text: '처음' };
+const NOTE = {
+  id: 'note',
+  author: '가람',
+  authorUserSeq: 1,
+  mine: true,
+  x: 10,
+  y: 20,
+  color: 'blue',
+  tilt: 2,
+  text: '처음',
+};
 
 function mount(paperId = 'paper', notes: RollingNote[] = []) {
   const state = {
