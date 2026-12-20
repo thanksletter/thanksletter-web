@@ -176,6 +176,19 @@ describe('쓰던 편지가 남아 있을 때의 새 편지 작성', () => {
     expect(await screen.findByLabelText('도윤에게 어떤 점이 고마웠나요?')).toHaveValue('');
   });
 
+  it('새로 쓰기를 저장할 공간이 부족하면 쓰던 편지를 먼저 삭제한다', async () => {
+    saveDraft(writing);
+    reply();
+    openWritePage();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+
+    choose('새로 쓰기');
+
+    expect(await screen.findByLabelText('도윤에게 어떤 점이 고마웠나요?')).toHaveValue('');
+  });
+
   it('사진만 첨부한 초안도 이어 쓸지 묻는다', () => {
     saveDraft({ ...writing, body: '', photos: ['data:photo'] });
 
