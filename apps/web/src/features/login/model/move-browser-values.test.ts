@@ -11,6 +11,7 @@ import {
 } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 import { withSaveLock } from '@/shared/lib/save-lock';
+import { beginServerFieldsCheck } from '@/shared/lib/server-fields';
 
 import { moveMemos, moveStatus } from './move-browser-values';
 
@@ -196,6 +197,7 @@ describe('브라우저에 남은 값 이전', () => {
 
   it('서버 지원을 확인하기 전에 저장한 메모는 서버 메모보다 우선해 옮긴다', async () => {
     markServerFields(false);
+    beginServerFieldsCheck();
     saveMemo('11', '새 메모');
     markServerFields(true);
     saveFriendWith('서버 메모');
@@ -208,6 +210,7 @@ describe('브라우저에 남은 값 이전', () => {
 
   it('서버 지원을 확인하기 전에 저장한 메모를 옮기지 못하면 남겨 다음에 다시 옮긴다', async () => {
     markServerFields(false);
+    beginServerFieldsCheck();
     saveMemo('11', '새 메모');
     markServerFields(true);
     saveFriendWith('서버 메모');
@@ -219,5 +222,49 @@ describe('브라우저에 남은 값 이전', () => {
 
     expect(http.put).toHaveBeenCalledTimes(2);
     expect(readMemo('11')).toBe('새 메모');
+  });
+
+  it('이전 서버를 확인한 뒤 저장한 메모는 이후 서버 메모를 덮어쓰지 않는다', async () => {
+    markServerFields(false);
+    saveMemo('11', '이전 서버 메모');
+    markServerFields(true);
+    saveFriendWith('다른 기기 메모');
+
+    await moveMemos(1);
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readMemo('11')).toBe('다른 기기 메모');
+  });
+
+  it('확인 결과가 이전 서버이면 확인 전에 저장한 메모도 이후 서버 메모를 덮어쓰지 않는다', async () => {
+    markServerFields(false);
+    beginServerFieldsCheck();
+    saveMemo('11', '이전 서버 메모');
+    markServerFields(false);
+    await moveMemos(1);
+    markServerFields(true);
+    saveFriendWith('다른 기기 메모');
+
+    await moveMemos(1);
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readMemo('11')).toBe('다른 기기 메모');
+  });
+
+  it('서버 지원을 확인하기 전에 지운 메모는 서버에서도 삭제한다', async () => {
+    saveMemo('11', '브라우저 메모');
+    markServerFields(false);
+    beginServerFieldsCheck();
+    saveMemo('11', '');
+    markServerFields(true);
+    saveFriendWith('서버 메모');
+    vi.mocked(http.delete)
+      .mockReset()
+      .mockResolvedValue(undefined as never);
+
+    await moveMemos(1);
+
+    expect(http.delete).toHaveBeenCalledWith('/api/friends/11/memo');
+    expect(readMemo('11')).toBe('');
   });
 });
