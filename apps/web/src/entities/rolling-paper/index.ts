@@ -21,6 +21,7 @@ export {
   loadPaper,
   loadPapers,
   noteMutationKey,
+  paperCountQuery,
   paperListQuery,
   paperMembersQuery,
   paperQuery,
