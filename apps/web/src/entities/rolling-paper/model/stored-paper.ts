@@ -29,7 +29,7 @@ export const linkTokenOf = (key: string) =>
 const keyOf = (detail: PaperDetailResponse, linkToken: string | null) => {
   if (detail.paperType === 'PERSONAL' && detail.owner) return MINE;
   if (detail.paperType === 'GROUP') return detail.rollingPaperId;
-  return linkKey(linkToken ?? detail.rollingPaperId);
+  return linkToken ? linkKey(linkToken) : detail.rollingPaperId;
 };
 
 const nameOf = (detail: PaperDetailResponse) =>
