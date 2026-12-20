@@ -52,3 +52,11 @@ describe('guestPasswordError', () => {
     },
   );
 });
+
+describe('비밀번호 글자 수', () => {
+  it('이모지를 한 글자로 계산한다.', () => {
+    expect(guestPasswordError('😀'.repeat(20))).toBe('');
+    expect(guestPasswordError('😀'.repeat(3))).toBe(GUEST_PASSWORD_RULE);
+    expect(guestPasswordError('😀'.repeat(21))).toBe(GUEST_PASSWORD_RULE);
+  });
+});
