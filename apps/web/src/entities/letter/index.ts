@@ -5,7 +5,6 @@ export {
   isMine,
   isSentLetter,
   keepReceived,
-  markDraftSynced,
   preview,
   readDraft,
   readLetter,

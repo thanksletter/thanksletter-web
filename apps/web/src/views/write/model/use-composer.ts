@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { NoteDraft } from '@/entities/letter';
+import { useSaveDraft } from '@/features/save-draft';
 
 import { readInitialState } from './initial-state';
 import type { Recipient } from './types';
@@ -8,7 +9,6 @@ import { useComposerBack } from './use-composer-back';
 import { useComposerParts } from './use-composer-parts';
 import { useComposerSend } from './use-composer-send';
 import { useComposerSteps } from './use-composer-steps';
-import { useHandoffCleanup } from './use-handoff-cleanup';
 
 export function useComposer(serverDraft?: NoteDraft | null) {
   const [init] = useState(() => readInitialState(serverDraft));
@@ -19,13 +19,12 @@ export function useComposer(serverDraft?: NoteDraft | null) {
   const [pickedInRecipientStep, setPickedInRecipientStep] = useState(false);
   const [body, setBody] = useState(init.body);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const { picker, photos, sign, sender, guest, draft, autosave } = useComposerParts(
+  const { picker, photos, sign, sender, guest, draft, changed, localDraft } = useComposerParts(
     init,
     chosen,
     body,
   );
-
-  useHandoffCleanup();
+  const draftSaver = useSaveDraft();
 
   const ready = body.trim() !== '' && !photos.busy;
 
@@ -33,21 +32,21 @@ export function useComposer(serverDraft?: NoteDraft | null) {
     ready,
     draft,
     chosen,
-    autosave,
+    localDraft,
     sender,
     guest,
     setStep,
   });
 
   function finish() {
-    if (chosen) confirmSend(chosen);
+    if (chosen) confirmSend();
   }
 
   function chooseFriend(contact: Recipient) {
     setChosen(contact);
     setPickedInRecipientStep(true);
     picker.setQuery('');
-    confirmSend(contact);
+    confirmSend();
   }
 
   function chooseLink() {
@@ -57,9 +56,9 @@ export function useComposer(serverDraft?: NoteDraft | null) {
 
   const { changeRecipient, goBack, leavePage } = useComposerBack({
     steps,
-    autosave,
+    localDraft,
     sender,
-    draftId: init.draftId,
+    changed,
     pickedInRecipientStep,
     clearPickedRecipient: () => {
       setChosen(null);
@@ -68,9 +67,14 @@ export function useComposer(serverDraft?: NoteDraft | null) {
     openLeave: () => setLeaveOpen(true),
   });
 
-  const changeBody = (value: string) => {
-    setBody(value);
-    autosave.markSaving();
+  const closeLeave = () => {
+    if (draftSaver.saving) return;
+    draftSaver.resetError();
+    setLeaveOpen(false);
+  };
+
+  const saveAndLeave = async () => {
+    if (await draftSaver.save(draft)) leavePage();
   };
 
   return {
@@ -85,14 +89,15 @@ export function useComposer(serverDraft?: NoteDraft | null) {
     sign,
     sender,
     guest,
-    save: autosave.save,
-    flushSave: autosave.flushSave,
     leaveOpen,
-    closeLeave: () => setLeaveOpen(false),
+    leaveSaving: draftSaver.saving,
+    leaveError: draftSaver.error,
+    closeLeave,
     leavePage,
+    saveAndLeave: () => void saveAndLeave(),
     chooseFriend,
     chooseLink,
-    changeBody,
+    changeBody: setBody,
     finish,
     goRecipient: enterRecipient,
     sendLetter,

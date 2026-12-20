@@ -1,22 +1,19 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 
-import { noteKeys } from '@/entities/letter';
-import { readUserSeq } from '@/entities/user';
-import { discardDraft } from '@/features/save-draft';
+import { clearDraft } from '@/entities/letter';
 import type { LetterSender } from '@/features/send-letter';
 import { routes } from '@/shared/config/routes';
 
 import { currentLayer, type Layer } from './history-layer';
-import type { Autosave } from './use-autosave';
 import type { ComposerSteps } from './use-composer-steps';
+import type { LocalDraft } from './use-local-draft';
 
 type BackDeps = {
   steps: ComposerSteps;
-  autosave: Autosave;
+  localDraft: LocalDraft;
   sender: LetterSender;
-  draftId: string;
+  changed: boolean;
   pickedInRecipientStep: boolean;
   clearPickedRecipient: () => void;
   openLeave: () => void;
@@ -25,16 +22,15 @@ type BackDeps = {
 export function useComposerBack(deps: BackDeps) {
   const {
     steps,
-    autosave,
+    localDraft,
     sender,
-    draftId,
+    changed,
     pickedInRecipientStep,
     clearPickedRecipient,
     openLeave,
   } = deps;
   const { step, setStep, preview, setPreview, enterRecipient, closePreview } = steps;
   const router = useRouter();
-  const client = useQueryClient();
 
   function changeRecipient() {
     sender.setConfirmOpen(false);
@@ -42,16 +38,15 @@ export function useComposerBack(deps: BackDeps) {
   }
 
   function leavePage() {
-    autosave.cancelSave();
-    discardDraft(draftId);
-    void client.invalidateQueries({ queryKey: noteKeys.drafts(String(readUserSeq())) });
+    localDraft.stop();
+    clearDraft();
     router.replace(routes.home);
   }
 
   function goBack() {
     if (preview) closePreview();
     else if (step === 'recipient') history.back();
-    else if (step === 'body') openLeave();
+    else if (step === 'body' && changed) openLeave();
     else leavePage();
   }
 
@@ -65,14 +60,12 @@ export function useComposerBack(deps: BackDeps) {
     } else {
       if (step === 'recipient' && pickedInRecipientStep) {
         clearPickedRecipient();
-        autosave.markSaving();
       }
       setStep('body');
     }
   }
 
   const onPopState = useEffectEvent(() => {
-    autosave.flushSave();
     restoreLayer(currentLayer());
   });
 

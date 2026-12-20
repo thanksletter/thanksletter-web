@@ -11,7 +11,7 @@ import { useComposerContext } from '../../model/composer-context';
 import styles from '../write-page.module.scss';
 
 export function WriteTopbar() {
-  const { step, goBack, flushSave, openPreview } = useComposerContext();
+  const { step, goBack, openPreview } = useComposerContext();
 
   return (
     <Topbar
@@ -19,7 +19,7 @@ export function WriteTopbar() {
       onBack={goBack}
       action={
         <>
-          <Link className={ui.appTopbarAction} href={routes.home} hidden onClick={flushSave}>
+          <Link className={ui.appTopbarAction} href={routes.home} hidden>
             나가기
           </Link>
           <button
