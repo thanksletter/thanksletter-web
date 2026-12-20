@@ -48,8 +48,8 @@ export function usePhotos(initial: string[]) {
         if (!alive(id)) return;
         if (listRef.current.some((photo) => photo.url === url)) {
           commit(listRef.current.filter((photo) => photo.id !== id));
-          attach(waiting.current);
           setError(DUPLICATE_ERROR);
+          attach(waiting.current);
           return;
         }
         update(id, { url });
