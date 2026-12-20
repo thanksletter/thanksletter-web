@@ -104,6 +104,22 @@ describe('새 알림을 받은 뒤 목록 갱신', () => {
     await waitFor(() => expect(stale(paperListQuery().queryKey)).toBe(true));
   });
 
+  it('목록을 불러오는 중에 편지를 받으면 그 조회가 끝난 뒤 다시 불러오게 한다', async () => {
+    const { client, receive, stale } = setup();
+    const box = noteKeys.box(readUserId(), 'received');
+    let finish: (pages: unknown) => void = () => undefined;
+    const loading = client.prefetchQuery({
+      queryKey: box,
+      queryFn: () => new Promise((resolve) => (finish = resolve)),
+    });
+
+    receive('NOTE_RECEIVED');
+    finish([]);
+    await loading;
+
+    await waitFor(() => expect(stale(box)).toBe(true));
+  });
+
   it('롤링 페이퍼 화면이 목록을 표시하고 있으면 목록을 다시 조회한다', async () => {
     const { client, receive } = setup();
     client.setQueryData(paperListQuery().queryKey, []);

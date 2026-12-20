@@ -38,6 +38,15 @@ const httpError = (status: number) =>
     {} as never,
   );
 
+function renderInviteWithClient(search: string) {
+  mocks.params = new URLSearchParams(search);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  return { client, ...renderHook(() => useInvite(), { wrapper }) };
+}
+
 function renderInvite(search: string) {
   mocks.params = new URLSearchParams(search);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -95,6 +104,16 @@ describe('친구 초대 페이지', () => {
     act(() => result.current.retry());
 
     await waitFor(() => expect(result.current.view?.state).toBe('ask'));
+  });
+
+  it('조회에 성공한 뒤 다시 조회해 404를 받으면 사용할 수 없는 링크로 보여 준다', async () => {
+    const { result, client } = renderInviteWithClient(`code=${CODE}`);
+    await waitFor(() => expect(result.current.view?.state).toBe('ask'));
+    mocks.fetchFriendInviter.mockRejectedValue(httpError(404));
+
+    await act(() => client.refetchQueries({ queryKey: ['friend-inviter', CODE] }));
+
+    await waitFor(() => expect(result.current.view?.state).toBe('invalid'));
   });
 
   it('친구 맺기를 누르면 서버에 수락을 요청하고 결과를 보여 준다', async () => {
