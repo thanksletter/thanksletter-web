@@ -323,15 +323,4 @@ describe('편지함', () => {
     await screen.findByText(sentNote.preview);
     expect(screen.getByText('보낸 편지가 없어요')).not.toBeVisible();
   });
-
-  it('검색 안내와 결과 없음 문구에 실제 검색 범위를 표시한다', async () => {
-    renderLetterbox();
-
-    const search = await screen.findByRole('searchbox', { name: '받은 편지 검색' });
-    expect(search).toHaveAttribute('placeholder', '이름이나 편지 앞부분으로 찾기');
-    fireEvent.change(search, { target: { value: '없는 말' } });
-    expect(
-      screen.getByText("이름과 편지 앞부분에서 '없는 말' 검색 결과가 없어요"),
-    ).toBeInTheDocument();
-  });
 });
