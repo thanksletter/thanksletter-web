@@ -54,6 +54,7 @@ function useLists({ data, pages, sentPages }: LetterboxData) {
       emptyText: textOf(search),
       status: statusOf(found.received),
       pages: found.received.active ? found.received.pages : pages,
+      found: found.received.letters,
       requests: data.requests,
     },
     sent: {
@@ -110,6 +111,7 @@ export function useLetterbox() {
   const reported = current !== null && actions.reported.includes(current.code);
   const reportedOpen = reported && alert !== null;
   useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
+  const lists = useLists(letterbox);
   const itemMenu = useItemMenu({
     refresh,
     closeDetailOf: (kind, codes) => {
@@ -119,7 +121,8 @@ export function useLetterbox() {
     },
     closeDetailFrom: (senderSeq) => {
       if (selection?.kind !== 'received') return;
-      const opened = current ?? data.received.find((letter) => letter.code === selection.code);
+      const known = [...data.received, ...lists.received.found];
+      const opened = current ?? known.find((letter) => letter.code === selection.code);
       if (opened?.from.uid === senderSeq) navigation.closeDetail();
     },
   });
@@ -136,7 +139,7 @@ export function useLetterbox() {
     menus,
     pages,
     sentPages,
-    lists: useLists(letterbox),
+    lists,
     currentCode: view?.code,
     view,
     detail: { failed: detail.failed, retry: detail.retry },

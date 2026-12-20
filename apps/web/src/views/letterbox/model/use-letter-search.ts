@@ -50,7 +50,7 @@ export function useLetterSearch(receivedInput: string, sentInput: string) {
   const stateOf = (input: string, keyword: string, pages: typeof received | typeof sent) => {
     const active = !unsupported && keywordOf(input) !== '';
     const waiting = keywordOf(input) !== keyword;
-    const failed = pages.isError && !pages.data;
+    const failed = pages.isError && !pages.isFetchNextPageError;
     return {
       active,
       loading: active && !failed && (waiting || pages.isPending),
