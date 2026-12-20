@@ -24,6 +24,8 @@ vi.mock('@/entities/rolling-paper', () => ({
   loadPaper: vi.fn(),
   loadPapers: vi.fn(),
 }));
+const user = { signedIn: false };
+vi.mock('@/entities/user', () => ({ isSignedIn: () => user.signedIn }));
 vi.mock('./paper-url', () => ({
   ROUTE_PARAMS: ['of', 'link'],
   normalizeSearch: (search: string) => search,
@@ -162,5 +164,72 @@ describe('usePaperScreens 공유 링크 참여', () => {
     await act(() => result.current.joinPaper('1234'));
 
     expect(joinSharedPaper).not.toHaveBeenCalled();
+  });
+});
+
+const SHARED = {
+  key: 'link:token',
+  paperId: 'paper00002',
+  linkToken: 'token',
+  kind: 'shared',
+  name: '가람의 롤링 페이퍼',
+};
+
+describe('usePaperScreens 다른 사람의 롤링 페이퍼 참여', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    user.signedIn = true;
+    vi.mocked(loadPapers).mockResolvedValue([]);
+    vi.mocked(loadPaper).mockResolvedValue(SHARED as never);
+  });
+
+  it('로그인한 사용자가 처음 들어오면 참여할지 묻는다', async () => {
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    expect(result.current.gate).toEqual({
+      kind: 'join',
+      owner: null,
+      join: {
+        visitPaperId: 'paper00002',
+        shareToken: 'token',
+        title: '가람의 롤링 페이퍼',
+        memberCount: 0,
+        passwordRequired: false,
+      },
+    });
+  });
+
+  it('참여하면 참여 화면을 닫고 다시 묻지 않는다', async () => {
+    const { result, deps } = setup();
+    await act(() => result.current.loadPaper('link:token'));
+
+    await act(() => result.current.joinPaper(''));
+
+    expect(result.current.gate).toBeNull();
+    expect(joinSharedPaper).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith('가람의 롤링 페이퍼에 참여했어요.');
+    await act(() => result.current.loadPaper('link:token'));
+    expect(result.current.gate).toBeNull();
+  });
+
+  it('로그인하지 않았으면 참여할지 묻지 않는다', async () => {
+    user.signedIn = false;
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    expect(result.current.gate).toBeNull();
+  });
+
+  it('내 롤링 페이퍼를 열면 참여할지 묻지 않는다', async () => {
+    vi.mocked(loadPaper).mockResolvedValue({ ...SHARED, key: 'mine', kind: 'mine' } as never);
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('mine'));
+
+    expect(result.current.gate).toBeNull();
   });
 });

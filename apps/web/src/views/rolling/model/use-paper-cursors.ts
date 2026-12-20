@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { loadPaper } from '@/entities/rolling-paper';
-import { readUser, readUserSeq } from '@/entities/user';
+import { isSignedIn, readUser, readUserSeq } from '@/entities/user';
 
 import { CursorChannel, cursorChannelUrl } from './cursor-channel';
 import { CursorSender } from './cursor-sender';
@@ -39,7 +39,7 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
   const styleRef = useRef(style);
   const senderRef = useRef<CursorSender | null>(null);
   const paperKey = state.stored?.key ?? null;
-  const paperId = active && state.access.group ? (state.stored?.paperId ?? null) : null;
+  const paperId = active && isSignedIn() ? (state.stored?.paperId ?? null) : null;
   const { camera, getViewport } = cameraApi;
 
   const reload = useEffectEvent(async () => {

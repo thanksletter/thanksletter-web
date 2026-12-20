@@ -3,6 +3,7 @@ import type { PaperOwner } from '@/entities/rolling-paper';
 export type GateKind = 'login' | 'invite' | 'join' | 'invalid';
 
 export type JoinTarget = {
+  visitPaperId?: string;
   shareToken: string;
   title: string;
   memberCount: number;
@@ -13,7 +14,16 @@ export type GateState = { kind: GateKind; owner: PaperOwner | null; join?: JoinT
 
 export type GateText = { lead: string; tail: string | null; body: string };
 
+export const visitFlagKey = (paperId: string) => `thanksletter.paper.visited.${paperId}`;
+
 export function gateText({ kind, owner, join }: GateState): GateText {
+  if (kind === 'join' && join?.visitPaperId) {
+    return {
+      lead: `${join.title}에`,
+      tail: '참여할까요?',
+      body: '참여하면 함께 보고 있는 사람들과 실시간으로 포스트잇을 붙일 수 있어요.',
+    };
+  }
   if (kind === 'join' && join) {
     return {
       lead: `${join.title}에`,
