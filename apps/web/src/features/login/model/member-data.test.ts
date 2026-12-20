@@ -114,4 +114,17 @@ describe('회원별 브라우저 저장 값', () => {
     saveUser('회원1', 1);
     expect(readStatus()).toBe('이전 상태');
   });
+
+  it('탈퇴 응답을 기다리는 동안 다른 회원으로 바뀌면 그 회원의 값을 지우지 않는다', () => {
+    writeAs(2);
+    writeAs(1);
+
+    saveUser('회원2', 2);
+    clearAll(1);
+
+    saveUser('회원2', 2);
+    expect(readMemo('11')).toBe('메모2');
+    saveUser('회원1', 1);
+    expect(readMemo('11')).toBe('');
+  });
 });
