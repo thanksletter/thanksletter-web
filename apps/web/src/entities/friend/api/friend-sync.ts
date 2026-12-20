@@ -22,6 +22,7 @@ export async function syncFriends(userSeq?: number): Promise<Friend[]> {
       ...friends.map((friend) => friendChange(String(friend.userSeq))),
       ...received.map((request) => requestChange(String(request.friendRequestSeq))),
     ]),
+    startedAt,
   );
   const hidden = readHidden;
   const state = readFriends();

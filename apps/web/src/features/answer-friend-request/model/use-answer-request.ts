@@ -40,8 +40,8 @@ function withoutRequest(target: FriendRequest) {
   return { next, index };
 }
 
-function restoreRequest(target: FriendRequest, index: number) {
-  undoChange(requestChange(target.id));
+function restoreRequest(target: FriendRequest, index: number, change: string) {
+  undoChange(change);
   const current = readFriends();
   if (current.requests.some((item) => item.id === target.id)) return;
   current.requests.splice(Math.max(index, 0), 0, target);
@@ -103,27 +103,28 @@ export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptio
     notify(`${target.name} 님과 친구가 됐어요.`);
   };
 
-  const commitReject = async (target: FriendRequest, index: number) => {
+  const commitReject = async (target: FriendRequest, index: number, change: string) => {
     try {
       await declineFriendRequest(target.id);
-      settleChange(requestChange(target.id));
+      settleChange(change);
     } catch (error) {
-      if (isHandled(error)) settleChange(requestChange(target.id));
-      else restoreRequest(target, index);
+      if (isHandled(error)) settleChange(change);
+      else restoreRequest(target, index, change);
       await fail(error);
     }
   };
 
   const reject = (target: FriendRequest) => {
     if (working.current.has(target.id)) return;
-    holdChange(requestChange(target.id));
+    const change = requestChange(target.id);
+    holdChange(change);
     const { next, index } = withoutRequest(target);
     saveRequests(next);
     toast.show(
       `${target.name} 님의 요청을 거절했어요.`,
       '되돌리기',
-      () => restoreRequest(target, index),
-      () => void commitReject(target, index),
+      () => restoreRequest(target, index, change),
+      () => void commitReject(target, index, change),
     );
   };
 
