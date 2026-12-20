@@ -41,7 +41,7 @@
 .inboxSearch {
   flex: none;
   height: 44px;
-  margin: 12px 12px 0;
+  margin: 12px 12px 8px;
 }
 
 .inboxSearch[hidden] {
@@ -112,8 +112,20 @@
   padding: 0 12px;
 }
 
+.inboxItemWrap {
+  position: relative;
+}
+
+.inboxItemMenu {
+  position: fixed;
+  right: auto;
+  z-index: 20;
+}
+
 .inboxItem {
   display: flex;
+  -webkit-touch-callout: none;
+  user-select: none;
   gap: 14px;
   align-items: center;
   width: 100%;
@@ -143,7 +155,24 @@
   justify-content: space-between;
 }
 
+.inboxItemWho {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.inboxItemMemo {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .inboxItemName {
+  flex: none;
+  max-width: 60%;
   overflow: hidden;
   font-size: 15px;
   font-weight: 600;

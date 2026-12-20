@@ -14,7 +14,7 @@ export function PhotoQuestion() {
   const count = photos.photos.length;
 
   return (
-    <div className={styles.question} data-part="photos">
+    <div className={cx(styles.question, styles.photoQuestion)}>
       <div className={cx(styles.questionRow, styles.photoRow)}>
         <p className={styles.questionLabel}>
           사진{' '}

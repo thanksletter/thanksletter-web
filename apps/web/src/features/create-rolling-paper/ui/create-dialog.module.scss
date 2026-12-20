@@ -56,54 +56,6 @@
   }
 }
 
-.paperKind {
-  display: flex;
-  gap: 2px;
-  margin-top: 16px;
-  padding: 3px;
-  border-radius: var(--radius-sm);
-  background: var(--line);
-}
-
-.paperKindOption {
-  flex: 1;
-  height: 38px;
-  border-radius: calc(var(--radius-sm) - 3px);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
-
-.paperKindOption[aria-checked='true'] {
-  background: var(--white);
-  box-shadow: 0 1px 3px color-mix(in sRGB, var(--ink) 10%, transparent);
-  color: var(--ink);
-}
-
-.paperCreate[data-kind='solo'] .paperCreateGroup,
-.paperCreate[data-kind='group'] .paperCreateSolo {
-  display: none;
-}
-
-.paperCreateExists {
-  display: none;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: var(--radius-xs);
-  background: var(--blue-soft);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--blue-strong);
-}
-
-.paperCreate[data-kind='solo'][data-exists] .paperCreateExists {
-  display: block;
-}
-
-.paperCreate[data-kind='solo'][data-exists] .paperCreateForm {
-  display: none;
-}
-
 .paperCreate .paperSheetBody {
   margin-top: 14px;
 }

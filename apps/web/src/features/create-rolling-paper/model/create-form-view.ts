@@ -3,12 +3,7 @@ import type { ComponentType } from 'react';
 import type { Friend } from '@/entities/friend';
 import type { PaperBg } from '@/entities/rolling-paper';
 
-export type PaperKind = 'solo' | 'group';
-
 export type CreateFormView = {
-  kind: PaperKind;
-  setKind: (kind: PaperKind) => void;
-  exists: boolean;
   name: string;
   setName: (value: string) => void;
   desc: string;

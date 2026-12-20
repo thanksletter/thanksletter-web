@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useSearchParams } from 'next/navigation';
 
-import { fetchFriendInviter } from '@/entities/friend';
+import { inviterQuery } from '@/entities/friend';
 import { useDemoSession } from '@/entities/user';
 import { useAcceptInvite } from '@/features/accept-invite';
 import { returnAfterLogin } from '@/features/login';
@@ -28,19 +28,14 @@ export function useInvite() {
   const session = useDemoSession();
   const signedIn = Boolean(session?.signedIn);
   const validCode = isInviteCode(code);
-  const inviterQuery = useQuery({
-    queryKey: ['friend-inviter', code],
-    queryFn: () => fetchFriendInviter(code),
-    enabled: signedIn && validCode,
-    retry: false,
-  });
+  const inviterResult = useQuery({ ...inviterQuery(code), enabled: signedIn && validCode });
   const copy = useInviteCopy(code);
   const { result, error, pending, accept } = useAcceptInvite({ code, preview });
-  const inviter = inviterQuery.data ? toInviter(inviterQuery.data) : null;
-  const ready = session !== null && (!signedIn || !validCode || !inviterQuery.isPending);
+  const inviter = inviterResult.data ? toInviter(inviterResult.data) : null;
+  const ready = session !== null && (!signedIn || !validCode || !inviterResult.isPending);
 
   const readView = (): InviteView => {
-    if (!validCode || inviterQuery.isError) return invalidView;
+    if (!validCode || inviterResult.isError) return invalidView;
     if (!signedIn || !inviter) return signedOutView;
     if (result) return doneView(inviter, result, preview);
     const view = inviteView(inviter, preview);

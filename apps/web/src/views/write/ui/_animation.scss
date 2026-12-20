@@ -11,7 +11,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .composer[data-step='sent'] .stateMark {
+  .stateMark {
     animation: sent-pop 0.5s var(--ease-out) both;
   }
 }

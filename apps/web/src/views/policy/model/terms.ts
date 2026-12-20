@@ -6,7 +6,7 @@ import { termsServiceChapters } from './terms-service-chapters';
 
 export const terms: PolicyDocument = {
   title: '서비스 이용약관',
-  effectiveDate: '20XX년 XX월 XX일',
+  effectiveDate: '2026년 12월 21일',
   chapters: [...termsServiceChapters, ...termsMemberChapters],
   link: { href: routes.privacy, label: '개인정보 처리방침 보기' },
 };

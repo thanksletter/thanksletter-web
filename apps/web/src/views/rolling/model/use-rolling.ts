@@ -13,10 +13,12 @@ import { useNoteActions } from './use-note-actions';
 import { useNoteEditor } from './use-note-editor';
 import { useNotice } from './use-notice';
 import { usePaperCamera } from './use-paper-camera';
+import { usePaperCursors } from './use-paper-cursors';
 import { usePaperInvites } from './use-paper-invites';
 import { usePaperKeys } from './use-paper-keys';
 import { usePaperMenus } from './use-paper-menus';
 import { usePaperNavigation } from './use-paper-navigation';
+import { usePaperPresence } from './use-paper-presence';
 import { usePaperState } from './use-paper-state';
 import { useSettingsForm } from './use-settings-form';
 import { useViewportGestures } from './use-viewport-gestures';
@@ -32,7 +34,7 @@ export function useRolling() {
   const navigation = usePaperNavigation({ state, editor, menus, dialogs, notify });
   const actions = useNoteActions({ state, dialogs, navigation, notify });
   const gestures = useViewportGestures({ cameraApi, state, editor, actions, notify });
-  const createForm = useCreateForm({ state, dialogs, menus, navigation, notify });
+  const createForm = useCreateForm({ dialogs, menus, navigation, notify });
   const settings = useSettingsForm({ state, dialogs, menus, notify });
   const members = useMembers({ state, dialogs, menus, navigation, notify });
   const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
@@ -40,6 +42,12 @@ export function useRolling() {
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions });
+  const paperCursors = usePaperCursors({
+    cameraApi,
+    state,
+    active: navigation.view === 'paper' && navigation.gate === null,
+  });
+  const presence = usePaperPresence({ state, paperCursors });
 
   const fitNow = useEffectEvent(() => cameraApi.fit(state.notes));
   useLayoutEffect(() => {
@@ -63,6 +71,8 @@ export function useRolling() {
     invites,
     share,
     hub,
+    paperCursors,
+    presence,
     wide,
     toggleWide: () => {
       setWide((current) => !current);

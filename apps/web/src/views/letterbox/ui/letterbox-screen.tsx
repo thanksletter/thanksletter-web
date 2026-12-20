@@ -1,5 +1,7 @@
 'use client';
 
+import { AsyncBoundary } from '@thanksletter/ui/async-boundary';
+
 import { routes } from '@/shared/config/routes';
 import { AppShell, Topbar } from '@/widgets/app-shell';
 
@@ -9,7 +11,12 @@ import { SignedInLetterbox } from './signed-in-letterbox';
 type LetterboxScreenProps = { signedIn: boolean };
 
 export function LetterboxScreen({ signedIn }: LetterboxScreenProps) {
-  if (signedIn) return <SignedInLetterbox />;
+  if (signedIn)
+    return (
+      <AsyncBoundary>
+        <SignedInLetterbox />
+      </AsyncBoundary>
+    );
   return (
     <AppShell
       mainClassName={styles.letterboxMain}

@@ -1,4 +1,3 @@
-import { type FriendAddView } from '@/entities/friend';
 import {
   type Letter,
   type LetterCardData,
@@ -11,11 +10,11 @@ import { draftView } from './reader-view-draft';
 import { receivedView } from './reader-view-received';
 import { sentView } from './reader-view-sent';
 
-export type ReaderAction = 'reply' | 'copy' | 'stop' | 'reopen' | 'continue';
+export type ReaderAction = 'reply' | 'continue';
 
 export type ReaderAlert = { text: string; kind: 'info' | 'error' };
 
-export type LetterMenuState = { block: boolean; report: boolean };
+export type LetterMenuState = { report: boolean };
 
 export type ReaderView = {
   code: string;
@@ -23,13 +22,11 @@ export type ReaderView = {
   suffix: string;
   meta: string;
   badge: StatusBadge | null;
-  friend: FriendAddView | null;
   menu: LetterMenuState | null;
   alert: ReaderAlert | null;
   note: string;
-  card: LetterCardData;
   actions: ReaderAction[];
-};
+} & ({ card: LetterCardData } | { preview: string });
 
 export type ViewInput = {
   current: Letter | DraftItem | null;

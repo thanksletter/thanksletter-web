@@ -34,7 +34,7 @@ export function BoxMenu() {
           <TrashIcon className={styles.inboxTrashIcon} />
           휴지통
           <span className={styles.inboxTrashCount} hidden={lists.trashCount === 0}>
-            {lists.trashCount ? String(lists.trashCount) : ''}
+            {lists.trashCount ? `${lists.trashCount}${lists.trashMore ? '+' : ''}` : ''}
           </span>
         </Link>
       </div>

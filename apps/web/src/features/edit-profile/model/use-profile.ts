@@ -1,16 +1,25 @@
+import { readErrorMessage } from '@thanksletter/api';
+import { useToast } from '@thanksletter/ui/toast';
 import { useState } from 'react';
 
-import { readStatus, readUser, saveStatus, saveUser } from '@/entities/user';
+import { readStatus, readUser, saveStatus, saveUser, updateNickname } from '@/entities/user';
 
 export function useProfile() {
   const [name, setName] = useState(() => readUser().name);
   const [status, setStatus] = useState(readStatus);
+  const toast = useToast();
   return {
     name,
     status,
-    saveName: (value: string) => {
+    saveName: async (value: string) => {
       const next = value.trim();
       if (!next) return false;
+      try {
+        await updateNickname(next);
+      } catch (error) {
+        toast.show(readErrorMessage(error));
+        return false;
+      }
       saveUser(next);
       setName(next);
       return true;

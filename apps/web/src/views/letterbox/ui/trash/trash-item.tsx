@@ -1,17 +1,16 @@
 import { ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
 
-import { daysLeft, preview } from '@/entities/letter';
+import { preview, type TrashEntry } from '@/entities/letter';
 
 import { initialOf, toneOf } from '../../model/letterbox';
-import { SOON_DAYS, type TrashEntry } from '../../model/trash';
+import { SOON_DAYS } from '../../model/trash';
 import styles from './trash.module.scss';
 
 type TrashItemProps = { item: TrashEntry; onRestore: () => void; onPurge: () => void };
 
 export function TrashItem({ item, onRestore, onPurge }: TrashItemProps) {
-  const { from, body } = item.letter;
-  const left = daysLeft(item);
+  const { from, body, daysLeft: left } = item;
   return (
     <div className={cx(ui.listItem, styles.trashItem)}>
       <span className={ui.avatar} data-tone={toneOf(from)}>

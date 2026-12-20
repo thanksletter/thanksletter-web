@@ -3,7 +3,7 @@ import { EditFieldDialog } from './edit-field-dialog';
 type NameDialogProps = {
   open: boolean;
   initial: string;
-  onSave: (value: string) => boolean;
+  onSave: (value: string) => Promise<boolean>;
   onClose: () => void;
 };
 

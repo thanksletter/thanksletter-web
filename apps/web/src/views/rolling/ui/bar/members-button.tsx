@@ -1,17 +1,17 @@
 import { ChevronDownIcon } from '@thanksletter/ui';
 
-import type { RollingGroup } from '@/entities/rolling-paper';
-
-import { personOf } from '../../model/people';
+import { MAX_FACES, type Presence } from '../../model/paper-presence';
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
-import { MemberFace } from './member-face';
+import { PresenceFace } from './presence-face';
 
-type MembersButtonProps = { group: RollingGroup };
+type MembersButtonProps = { presence: Presence };
 
-export function MembersButton({ group }: MembersButtonProps) {
-  const { menus, state } = useRollingContext();
+export function MembersButton({ presence }: MembersButtonProps) {
+  const { menus, paperCursors } = useRollingContext();
   const { bindMembersButton } = menus;
+  const faces = presence.members.slice(0, MAX_FACES);
+  const rest = presence.members.length - faces.length;
   return (
     <button
       className={styles.paperMembers}
@@ -22,11 +22,18 @@ export function MembersButton({ group }: MembersButtonProps) {
       onClick={() => menus.setMembersMenu(!menus.membersMenu)}
     >
       <span className={styles.paperMembersFaces}>
-        {group.members.slice(0, 3).map((id) => (
-          <MemberFace key={id} person={personOf(id, state.userName)} />
+        {faces.map((member) => (
+          <PresenceFace key={member.id} member={member} />
         ))}
+        <span className={styles.paperMembersMore} hidden={rest <= 0}>
+          +{rest}
+        </span>
       </span>
-      <span>{group.members.length}명</span>
+      {paperCursors.live ? (
+        <span className={styles.paperMembersLive}>{presence.viewing}명 보는 중</span>
+      ) : (
+        <span>{presence.members.length}명</span>
+      )}
       <ChevronDownIcon className={styles.paperMembersChevron} />
     </button>
   );

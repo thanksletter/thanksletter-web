@@ -1,17 +1,5 @@
-import { type FriendRequest, readBlocked, readFriends } from '@/entities/friend';
-import {
-  collectReceived,
-  DEMO_DRAFT,
-  type Draft,
-  type Letter,
-  type LetterPerson,
-  OUTBOX,
-  readDraft,
-  readSent,
-  readTrash,
-} from '@/entities/letter';
-import { readUserId } from '@/entities/user';
-import { blockIdOf } from '@/features/block-user';
+import { type FriendRequest, readFriends } from '@/entities/friend';
+import { type Draft, type Letter, type LetterPerson, type NoteDraft } from '@/entities/letter';
 
 export const TABS = ['received', 'sent'] as const;
 
@@ -23,24 +11,16 @@ export type DraftItem = Draft & { code: string; recipient: LetterPerson; removeO
 
 export type Selection = { kind: LetterKind; code: string };
 
+export const itemKey = (kind: LetterKind, code: string) => `${kind}:${code}`;
+
 export const isTab = (value: unknown): value is Tab =>
   typeof value === 'string' && (TABS as readonly string[]).includes(value);
 
-export function collectDrafts(): DraftItem[] {
-  const draft = readDraft();
-  const own: DraftItem[] = draft?.recipient
-    ? [{ ...draft, recipient: draft.recipient, code: 'own-draft', removeOn: '12월 31일' }]
-    : [];
-  const demo = DEMO_DRAFT.recipient ?? { name: '' };
-  return [
-    ...own,
-    { ...DEMO_DRAFT, recipient: demo, removeOn: DEMO_DRAFT.removeOn ?? '', code: 'demo-draft' },
-  ];
-}
+export const DRAFT_CODE = 'own-draft';
 
-export function collectSent(): Letter[] {
-  const own = readSent().map((letter) => ({ ...letter, short: '오늘' }));
-  return [...own, ...OUTBOX];
+export function draftItemOf(draft: NoteDraft | null | undefined): DraftItem[] {
+  if (!draft) return [];
+  return [{ ...draft, recipient: draft.recipient ?? { name: '' }, code: DRAFT_CODE }];
 }
 
 export function requestText(requests: FriendRequest[]) {
@@ -63,31 +43,25 @@ export const normalize = (value: string) => value.trim().toLowerCase();
 
 export const emptyText = (value: string) => `'${value.trim()}'에 맞는 편지가 없어요`;
 
-export const isBlocked = (letter: Letter) =>
-  readBlocked().some(
-    (item) => item.id === blockIdOf(letter) || (item.uid && item.uid === letter.from.uid),
-  );
-
 export const toneOf = (person: LetterPerson) => person.tone ?? 8;
 
 export const initialOf = (person: LetterPerson) => person.name.slice(0, 1);
 
-export function findLetter(selection: Selection | null): Letter | DraftItem | null {
+export function findLetter(
+  selection: Selection | null,
+  sent: Letter[],
+  drafts: DraftItem[],
+): Letter | DraftItem | null {
   if (!selection) return null;
   const { kind, code } = selection;
-  if (kind === 'received')
-    return collectReceived(readUserId).find((item) => item.code === code) ?? null;
-  if (kind === 'sent') return collectSent().find((item) => item.code === code) ?? null;
-  return collectDrafts().find((item) => item.code === code) ?? null;
+  if (kind === 'received') return null;
+  if (kind === 'sent') return sent.find((item) => item.code === code) ?? null;
+  return drafts.find((item) => item.code === code) ?? null;
 }
 
 export function collectAll() {
   return {
-    received: collectReceived(readUserId),
-    drafts: collectDrafts(),
-    sent: collectSent(),
     requests: readFriends().requests,
-    trashCount: readTrash().length,
   };
 }
 

@@ -4,6 +4,7 @@ import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
 import { EditorNote } from './editor-note';
 import { PaperNote } from './paper-note';
+import { RemoteCursors } from './remote-cursors';
 
 export function PaperSheet() {
   const { cameraApi, state, editor } = useRollingContext();
@@ -31,6 +32,7 @@ export function PaperSheet() {
         ))}
         {editor.session && <EditorNote key={editor.session.key} session={editor.session} />}
       </div>
+      <RemoteCursors />
     </div>
   );
 }

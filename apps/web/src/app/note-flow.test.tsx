@@ -1,0 +1,557 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { DEFAULT_ERROR_MESSAGE } from '@thanksletter/api';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { draftQuery, handOffDraft, type NoteDraft, saveDraft } from '@/entities/letter';
+import { saveUser } from '@/entities/user';
+import { GUEST_NOTE_TEXT } from '@/features/send-letter';
+import { routes } from '@/shared/config/routes';
+import { LetterboxPage, TrashPage } from '@/views/letterbox';
+import { WRITE_TEXT, WritePage } from '@/views/write';
+
+const mocks = vi.hoisted(() => {
+  const get = vi.fn<(path: string) => ReturnType<typeof response> | undefined>();
+  const post = vi.fn<(path: string, init?: { json?: unknown }) => ReturnType<typeof response>>();
+  const put = vi.fn();
+  const remove = vi.fn();
+  return {
+    get,
+    post,
+    put,
+    remove,
+    router: { push: vi.fn(), replace: vi.fn() },
+    toast: { show: vi.fn(), hide: vi.fn() },
+  };
+});
+
+vi.mock('@/shared/api/api-client', () => ({
+  http: { get: mocks.get, post: mocks.post, put: mocks.put, delete: mocks.remove },
+}));
+vi.mock('next/navigation', () => ({
+  useRouter: () => mocks.router,
+  usePathname: () => location.pathname,
+  useSearchParams: () => new URLSearchParams(location.search),
+}));
+vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => mocks.toast }));
+
+// jsdom has the dialog element but does not implement its modal methods.
+Object.defineProperties(HTMLDialogElement.prototype, {
+  showModal: {
+    value(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    configurable: true,
+  },
+  close: {
+    value(this: HTMLDialogElement) {
+      this.open = false;
+    },
+    configurable: true,
+  },
+});
+
+const date = '2026-12-05T11:00:00Z';
+const friend = { friendSeq: 71, userSeq: 8, nickname: '테스트 친구' };
+const received = {
+  noteSeq: 15,
+  senderUserSeq: friend.userSeq,
+  senderNickname: friend.nickname,
+  preview: '받은 쪽지 일부',
+  content: '받은 쪽지 전체',
+  signature: '친구',
+  receivedAt: date,
+  status: 'NEW',
+  hasPhoto: false,
+  photos: [],
+};
+const photo = { fileId: 'restored-file', url: 'https://photo.test/1' };
+const serverDraft = {
+  draftId: 'test-draft',
+  recipientUserSeq: friend.userSeq,
+  recipientNickname: friend.nickname,
+  content: '저장한 본문',
+  signature: '저장한 서명',
+  photos: [photo],
+  savedAt: date,
+};
+const trashItem = { ...received, trashedAt: date, permanentDeleteAt: '2027-01-04T11:00:00Z' };
+const sent = {
+  noteSeq: 25,
+  recipientUserSeq: friend.userSeq,
+  recipientNickname: friend.nickname,
+  preview: '보낸 쪽지 일부',
+  sentAt: date,
+  readAt: date,
+};
+const response = (data: unknown) => ({
+  json: () => Promise.resolve({ code: 200, message: '', data }),
+});
+
+let draft: typeof serverDraft | null;
+let inbox: (typeof received)[];
+let trash: (typeof trashItem)[];
+const upload = vi.fn();
+
+function renderPage(
+  page: React.ReactElement,
+  path: string,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
+  history.replaceState(null, '', path);
+  return render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
+}
+
+function deferredResponse() {
+  let resolve: (data: unknown) => void = () => undefined;
+  const promise = new Promise<{ code: number; message: string; data: unknown }>((done) => {
+    resolve = (data) => done({ code: 200, message: '', data });
+  });
+  return { resolve, request: { json: () => promise } };
+}
+
+function failDraftFetchOnce() {
+  const originalGet = mocks.get.getMockImplementation();
+  let failures = 0;
+  mocks.get.mockImplementation((path: string) => {
+    if (path === '/api/notes/draft' && failures++ === 0) throw new Error('offline');
+    return originalGet?.(path);
+  });
+}
+
+function draftFetchCount() {
+  return mocks.get.mock.calls.filter(([path]) => path === '/api/notes/draft').length;
+}
+
+function element(selector: string, parent: ParentNode = document) {
+  const result = parent.querySelector<HTMLElement>(selector);
+  if (!result) throw new Error(`Missing element: ${selector}`);
+  return result;
+}
+
+function lastButton(parent: ParentNode) {
+  const button = [...parent.querySelectorAll('button')].at(-1);
+  if (!button) throw new Error('Missing confirmation button');
+  return button;
+}
+
+function sentPayload() {
+  return mocks.post.mock.calls.find(([path]) => path === '/api/notes')?.[1]?.json;
+}
+
+function confirmSend() {
+  fireEvent.click(lastButton(element('dialog[aria-labelledby="confirm-title"][open]')));
+}
+
+function sendComposer() {
+  fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.done }));
+  confirmSend();
+}
+
+async function writeBodyAndGoNext(body: string) {
+  fireEvent.change(await screen.findByLabelText(/고마웠나요/), { target: { value: body } });
+  fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.next }));
+}
+
+describe('웹 쪽지 흐름', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    localStorage.clear();
+    saveUser('테스트 작성자', 3);
+    vi.stubGlobal('fetch', upload);
+    draft = null;
+    inbox = [received];
+    trash = [];
+    mocks.get.mockImplementation((path: string) => {
+      switch (path) {
+        case '/api/friends':
+          return response([friend]);
+        case '/api/notes/draft':
+          return response(draft);
+        case '/api/notes/received':
+          return response(inbox);
+        case '/api/notes/sent':
+          return response([sent]);
+        case '/api/notes/trash':
+          return response(trash);
+        case '/api/notes/15':
+          return response(received);
+        default:
+          throw new Error(`Unexpected GET ${path}`);
+      }
+    });
+    mocks.post.mockImplementation((path: string) => {
+      if (path === '/api/notes/trash/restore') {
+        inbox = [received];
+        trash = [];
+      }
+      return response({ noteSeq: 25 });
+    });
+    mocks.remove.mockImplementation((path: string) => {
+      if (path === '/api/notes/received') {
+        inbox = [];
+        trash = [trashItem];
+      }
+      if (path === '/api/notes/trash/all') trash = [];
+      return response(null);
+    });
+    mocks.put.mockReturnValue(response(null));
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('친구 목록이 실패하면 예시 친구 대신 재시도를 제공한다', async () => {
+    const originalGet = mocks.get.getMockImplementation();
+    let failures = 0;
+    mocks.get.mockImplementation((path: string) => {
+      if (path === '/api/friends' && failures++ === 0) throw new Error('offline');
+      return originalGet?.(path);
+    });
+    renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('본문');
+
+    const failure = await screen.findByRole('alert');
+    expect(failure).toHaveTextContent(WRITE_TEXT.recipientsFailed);
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.retry }));
+
+    expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
+  });
+
+  it('친구 목록을 불러오는 동안 검색창은 쓸 수 있고 목록 자리에 스켈레톤을 보여 준다', async () => {
+    const friends = deferredResponse();
+    const originalGet = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path: string) =>
+      path === '/api/friends' ? friends.request : originalGet?.(path),
+    );
+    renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('본문');
+
+    expect(await screen.findByRole('status')).toHaveTextContent(WRITE_TEXT.recipientsLoading);
+    expect(screen.getByRole('searchbox')).toBeEnabled();
+    act(() => friends.resolve([friend]));
+
+    expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('임시 저장을 불러오는 동안 스켈레톤 상태를 보여 주고 불러오면 서버 본문을 보여 준다', async () => {
+    const pendingDraft = deferredResponse();
+    mocks.get.mockImplementation((path: string) =>
+      path === '/api/notes/draft' ? pendingDraft.request : undefined,
+    );
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByRole('status')).toHaveTextContent(WRITE_TEXT.draftLoading);
+    expect(screen.queryByLabelText(/고마웠나요/)).toBeNull();
+    act(() => pendingDraft.resolve(serverDraft));
+
+    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('임시 저장 조회가 실패해도 이 기기에 저장된 임시 저장이 있으면 그 본문으로 연다', async () => {
+    saveDraft({ recipient: null, body: '이 기기에 저장한 본문' });
+    failDraftFetchOnce();
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByDisplayValue('이 기기에 저장한 본문')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('임시 저장 조회가 실패하고 이 기기에 저장된 임시 저장도 없으면 다시 시도로 불러온다', async () => {
+    draft = serverDraft;
+    failDraftFetchOnce();
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(WRITE_TEXT.draftFailed);
+    fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.retry }));
+
+    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+  });
+
+  it('다른 화면에서 넘겨받은 임시 저장이면 서버 임시 저장을 조회하지 않는다', async () => {
+    handOffDraft({ recipient: null, body: '넘겨받은 본문' });
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByDisplayValue('넘겨받은 본문')).toBeVisible();
+    expect(draftFetchCount()).toBe(0);
+  });
+
+  it('편지함이 캐시해 둔 예전 임시 저장 대신 이번에 조회한 임시 저장을 쓴다', async () => {
+    draft = serverDraft;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const cached: NoteDraft = {
+      draftId: 'old-draft',
+      recipient: null,
+      body: '예전 본문',
+      removeOn: '',
+    };
+    client.setQueryData(draftQuery('3').queryKey, cached);
+    renderPage(<WritePage />, routes.write, client);
+
+    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+    expect(screen.queryByDisplayValue('예전 본문')).toBeNull();
+    expect(draftFetchCount()).toBe(1);
+  });
+
+  it('서버에서 선택한 친구의 사용자 번호로 쪽지를 보낸다', async () => {
+    renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('새 본문');
+
+    const contact = await screen.findByRole('option', { name: new RegExp(friend.nickname) });
+    fireEvent.click(contact);
+    confirmSend();
+
+    await waitFor(() =>
+      expect(sentPayload()).toMatchObject({
+        recipientUserSeq: friend.userSeq,
+        content: '새 본문',
+        fileIds: [],
+      }),
+    );
+  });
+
+  it('받는 사람 없이 쓴 쪽지는 비밀번호를 정해 링크로 보내고 링크와 비밀번호를 보여 준다', async () => {
+    const guest = { guestNoteSeq: 9, linkToken: 'guest-token', expiresAt: '2027-01-04T11:00:00Z' };
+    mocks.post.mockImplementation((path: string) =>
+      response(path === '/api/guest-notes' ? guest : { noteSeq: 25 }),
+    );
+    renderPage(<WritePage />, routes.write);
+
+    await writeBodyAndGoNext('링크로 보낼 본문');
+    fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
+    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+    const create = within(passwordDialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink });
+    expect(create).toBeDisabled();
+    fireEvent.change(within(passwordDialog).getByLabelText(GUEST_NOTE_TEXT.passwordLabel), {
+      target: { value: 'pass1234' },
+    });
+    fireEvent.click(create);
+
+    const link = `${location.origin}${routes.guestNote}?token=${guest.linkToken}`;
+    expect(await screen.findByText(link)).toBeVisible();
+    expect(screen.getByText('pass1234')).toBeVisible();
+    expect(mocks.post).toHaveBeenCalledWith('/api/guest-notes', {
+      json: {
+        content: '링크로 보낼 본문',
+        signature: '테스트 작성자',
+        password: 'pass1234',
+        fileIds: [],
+      },
+    });
+    expect(sentPayload()).toBeUndefined();
+  });
+
+  it('본문을 먼저 쓰고 다음을 누르면 받는 사람을 고르는 단계로 넘어간다', async () => {
+    renderPage(<WritePage />, routes.write);
+
+    expect(await screen.findByLabelText(/고마웠나요/)).toBeVisible();
+    expect(screen.queryByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeNull();
+    await writeBodyAndGoNext('먼저 쓴 본문');
+
+    expect(screen.getByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeVisible();
+    expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
+    expect(screen.queryByLabelText(/고마웠나요/)).toBeNull();
+    expect(mocks.post).not.toHaveBeenCalledWith('/api/guest-notes', expect.anything());
+  });
+
+  it('받는 사람을 고르고 보내기 확인을 취소한 뒤 본문 단계로 돌아가면 다음 버튼이 다시 보인다', async () => {
+    renderPage(<WritePage />, routes.write);
+    await writeBodyAndGoNext('돌아갈 본문');
+    fireEvent.click(await screen.findByRole('option', { name: new RegExp(friend.nickname) }));
+    const dialog = element('dialog[aria-labelledby="confirm-title"][open]');
+
+    fireEvent(dialog, new Event('close'));
+    act(() => history.back());
+
+    expect(await screen.findByRole('button', { name: WRITE_TEXT.next })).toBeVisible();
+    expect(screen.queryByRole('button', { name: WRITE_TEXT.done })).toBeNull();
+  });
+
+  it('받는 사람이 정해져 있으면 작성 완료에서 받는 사람 단계 없이 보내기 확인 창이 열린다', async () => {
+    draft = serverDraft;
+    renderPage(<WritePage />, routes.write);
+
+    await screen.findByDisplayValue(serverDraft.content);
+    fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.done }));
+
+    expect(element('dialog[aria-labelledby="confirm-title"][open]')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeNull();
+  });
+
+  it('링크 쪽지를 만들지 못하면 서버가 알려 준 문구를 보여 주고 결과 화면으로 넘어가지 않는다', async () => {
+    mocks.post.mockImplementation((path: string) => {
+      if (path === '/api/guest-notes') throw new Error('서버가 알려 준 문구');
+      return response({ noteSeq: 25 });
+    });
+    renderPage(<WritePage />, routes.write);
+
+    await writeBodyAndGoNext('본문');
+    fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
+    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+    fireEvent.change(within(passwordDialog).getByLabelText(GUEST_NOTE_TEXT.passwordLabel), {
+      target: { value: 'pass1234' },
+    });
+    fireEvent.click(
+      within(passwordDialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink }),
+    );
+
+    expect(await within(passwordDialog).findByRole('alert')).toHaveTextContent(
+      '서버가 알려 준 문구',
+    );
+    expect(screen.getByRole('heading', { name: WRITE_TEXT.recipientTitle })).toBeVisible();
+  });
+
+  it('직접 연 작성 화면에서 임시 저장 사진을 재업로드 없이 보낸다', async () => {
+    draft = serverDraft;
+    renderPage(<WritePage />, routes.write);
+
+    await screen.findByDisplayValue(serverDraft.content);
+    sendComposer();
+
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/api/notes', {
+        json: {
+          recipientUserSeq: friend.userSeq,
+          content: serverDraft.content,
+          signature: serverDraft.signature,
+          draftId: serverDraft.draftId,
+          fileIds: [photo.fileId],
+        },
+      }),
+    );
+    expect(upload).not.toHaveBeenCalled();
+    expect(mocks.post).not.toHaveBeenCalledWith('/api/notes/photos/upload-urls', expect.anything());
+  });
+
+  it('받은 편지를 열고 기타 신고를 제출한 뒤 원래 보낸 사람에게 답장한다', async () => {
+    const box = renderPage(<LetterboxPage />, routes.letterbox);
+    await screen.findByText(received.preview);
+    fireEvent.click(element('button[data-code="15"]'));
+    await screen.findByText(received.content);
+
+    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith('/api/notes/15/read'));
+    const menu = element('button[class*="giftMore"]');
+    fireEvent.click(menu);
+    const report = [
+      ...element('[class*="inboxLetterMenu"]').querySelectorAll('[role="menuitem"]'),
+    ].at(-1);
+    if (!report) throw new Error('Missing report menu item');
+    fireEvent.click(report);
+    const dialog = element('dialog[data-name="report"][open]');
+    fireEvent.click(element('input[value="etc"]', dialog));
+    const confirm = lastButton(dialog);
+    expect(confirm).toBeDisabled();
+    fireEvent.change(element('textarea', dialog), { target: { value: '  신고 상세 🙂  ' } });
+    fireEvent.click(confirm);
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/api/notes/15/reports', {
+        json: { reasonCode: 'ETC', detail: '신고 상세 🙂' },
+      }),
+    );
+
+    fireEvent.click(element('button[class*="inboxActionBtn"]'));
+    expect(mocks.router.push).toHaveBeenCalledWith(routes.write);
+    box.unmount();
+    renderPage(<WritePage />, routes.write);
+    fireEvent.change(await screen.findByLabelText(/고마웠나요/), {
+      target: { value: '답장 본문' },
+    });
+    sendComposer();
+
+    await waitFor(() =>
+      expect(sentPayload()).toMatchObject({
+        recipientUserSeq: received.senderUserSeq,
+        content: '답장 본문',
+      }),
+    );
+  });
+
+  it('신고 제출 중에는 Esc로 닫히지 않고 실패 문구를 신고 창 안에 표시한다', async () => {
+    let failReport = () => undefined as void;
+    mocks.post.mockImplementation((path: string) => {
+      if (path !== '/api/notes/15/reports') return response({ noteSeq: 25 });
+      return new Promise((_, reject) => {
+        failReport = () => reject(new Error('신고 실패'));
+      }) as unknown as ReturnType<typeof response>;
+    });
+    renderPage(<LetterboxPage />, routes.letterbox);
+    await screen.findByText(received.preview);
+    fireEvent.click(element('button[data-code="15"]'));
+    await screen.findByText(received.content);
+    const openReport = () => {
+      fireEvent.click(element('button[class*="giftMore"]'));
+      const item = [
+        ...element('[class*="inboxLetterMenu"]').querySelectorAll('[role="menuitem"]'),
+      ].at(-1);
+      if (!item) throw new Error('Missing report menu item');
+      fireEvent.click(item);
+      return element('dialog[data-name="report"][open]');
+    };
+
+    const dialog = openReport();
+    fireEvent.click(element('input[value="spam"]', dialog));
+    fireEvent.click(lastButton(dialog));
+    await waitFor(() => expect(lastButton(dialog)).toBeDisabled());
+    const cancel = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+
+    failReport();
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent(DEFAULT_ERROR_MESSAGE);
+    expect(screen.getAllByText(DEFAULT_ERROR_MESSAGE)).toHaveLength(1);
+
+    fireEvent.click(lastButton(dialog));
+    await waitFor(() => expect(alert).not.toBeVisible());
+    failReport();
+    await waitFor(() => expect(alert).toBeVisible());
+
+    const closing = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(closing);
+    expect(closing.defaultPrevented).toBe(false);
+    fireEvent(dialog, new Event('close'));
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+    expect(openReport()).toBe(dialog);
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('받은 편지를 휴지통으로 옮기고 복원하며 전체 삭제는 확인 후 요청한다', async () => {
+    const box = renderPage(<LetterboxPage />, routes.letterbox);
+    await screen.findByText(received.preview);
+    fireEvent.click(element('button[data-code="15"]'));
+    await screen.findByText(received.content);
+    fireEvent.click(element('button[class*="giftMore"]'));
+    fireEvent.click(element('[class*="inboxLetterMenu"] [role="menuitem"]'));
+    await waitFor(() =>
+      expect(mocks.remove).toHaveBeenCalledWith('/api/notes/received', {
+        json: { noteSeqs: [received.noteSeq] },
+      }),
+    );
+    box.unmount();
+
+    const page = renderPage(<TrashPage />, routes.trash);
+    await screen.findByText(trashItem.preview);
+    fireEvent.click(element('[class*="trashActions"] button'));
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/api/notes/trash/restore', {
+        json: { noteSeqs: [trashItem.noteSeq] },
+      }),
+    );
+    await waitFor(() => expect(screen.queryByText(trashItem.preview)).not.toBeInTheDocument());
+
+    page.unmount();
+    trash = [trashItem];
+    renderPage(<TrashPage />, routes.trash);
+    await screen.findByText(trashItem.preview);
+    fireEvent.click(element('button[class*="trashClear"]'));
+    expect(mocks.remove).not.toHaveBeenCalledWith('/api/notes/trash/all');
+    fireEvent.click(lastButton(element('dialog[data-name="purge"][open]')));
+    await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith('/api/notes/trash/all'));
+    await waitFor(() => expect(screen.queryByText(trashItem.preview)).not.toBeInTheDocument());
+  });
+});

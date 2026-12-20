@@ -1,10 +1,22 @@
 .composerForm {
   display: flex;
   flex-direction: column;
-  padding: 56px 0 0;
+  padding: 8px 20px 0;
   background: var(--white);
 }
 
 .composerProgress {
-  display: none;
+  display: block;
+  height: 4px;
+  margin: 0 0 24px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.composerProgressBar {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--blue);
+  transition: width 0.3s ease;
 }

@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 import { useComposerContext } from '../../model/composer-context';
 
 export function LeaveDialog() {
-  const { leaveOpen, closeLeave, resetComposer } = useComposerContext();
+  const { leaveOpen, closeLeave, leavePage } = useComposerContext();
   const stayRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function LeaveDialog() {
           cancelLabel="나가기"
           confirmLabel="계속 쓰기"
           confirmRef={stayRef}
-          onCancel={resetComposer}
+          onCancel={leavePage}
           onConfirm={closeLeave}
         />
       </Sheet>

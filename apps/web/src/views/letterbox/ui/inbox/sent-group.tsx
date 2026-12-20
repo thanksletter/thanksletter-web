@@ -1,19 +1,22 @@
-import { type Letter, preview, STATUS, statusOf } from '@/entities/letter';
+import { type Letter, preview, STATUS } from '@/entities/letter';
 
+import { itemKey } from '../../model/letterbox';
 import styles from '../letterbox.module.scss';
-import { SentItem } from './sent-item';
+import { type ItemMenuAnchor, SentItem } from './sent-item';
+import { SentItemMenu } from './sent-item-menu';
 
 type SentGroupProps = {
   letters: Letter[];
   currentCode?: string;
+  anchor?: ItemMenuAnchor;
   onOpen: (code: string) => void;
 };
 
-export function SentGroup({ letters, currentCode, onOpen }: SentGroupProps) {
+export function SentGroup({ letters, currentCode, anchor, onOpen }: SentGroupProps) {
   return (
     <div className={styles.inboxGroup}>
       {letters.map((letter) => {
-        const status = STATUS[statusOf(letter)];
+        const status = STATUS[letter.status ?? 'unread'];
         return (
           <SentItem
             key={letter.code}
@@ -25,6 +28,9 @@ export function SentGroup({ letters, currentCode, onOpen }: SentGroupProps) {
             tone={status.tone}
             current={letter.code === currentCode}
             onOpen={() => onOpen(letter.code)}
+            menuKey={itemKey('sent', letter.code)}
+            anchor={anchor}
+            menu={<SentItemMenu letter={letter} />}
           />
         );
       })}

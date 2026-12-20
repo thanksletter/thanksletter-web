@@ -1,6 +1,6 @@
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
-import { type Draft, type Letter, type LetterPerson } from '../model/letter';
+import { type Letter, type LetterPerson } from '../model/letter';
 
 export type OutboxStatus = 'unread' | 'read' | 'closed';
 
@@ -10,12 +10,6 @@ const CLOSED_KEY = 'thanksletter.demo.closed';
 const OPENED_KEY = 'thanksletter.demo.opened';
 
 const SENDER: LetterPerson = { name: '채원', self: true, tone: 4 };
-
-export const DEMO_DRAFT: Draft = {
-  recipient: { name: '하준', uid: 'hajun', tone: 1 },
-  body: '하준아, 올해 프로젝트 마감 때 주말까지 같이 남아 줘서 고마워.',
-  removeOn: '12월 31일',
-};
 
 export const OUTBOX: Letter[] = [
   {
@@ -63,19 +57,7 @@ function readClosed() {
   return readJSON<string[]>(CLOSED_KEY, () => DEFAULT_CLOSED);
 }
 
-function writeClosed(codes: string[]) {
-  writeJSON(CLOSED_KEY, codes);
-}
-
 export const isClosed = (code: string) => readClosed().includes(code);
-
-export function closeLink(code: string) {
-  if (!isClosed(code)) writeClosed([code, ...readClosed()]);
-}
-
-export function reopenLink(code: string) {
-  writeClosed(readClosed().filter((item) => item !== code));
-}
 
 function readOpened() {
   return readJSON<Record<string, string>>(OPENED_KEY, () => ({}));
@@ -94,15 +76,6 @@ export function markOpened(letter: Letter) {
   const opened = readOpened();
   if (opened[letter.code]) return;
   writeJSON(OPENED_KEY, { ...opened, [letter.code]: openedAt() });
-}
-
-export const readAtOf = (letter: Letter): string | undefined =>
-  readOpened()[letter.code] ?? letter.readAt;
-
-export function statusOf(letter: Letter): OutboxStatus {
-  if (isClosed(letter.code)) return 'closed';
-  if (readOpened()[letter.code]) return 'read';
-  return letter.status ?? 'unread';
 }
 
 export const STATUS: Record<OutboxStatus, StatusBadge> = {

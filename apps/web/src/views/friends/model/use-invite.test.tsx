@@ -19,7 +19,11 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => mocks.params }));
 vi.mock('@/entities/user', () => ({ useDemoSession: () => mocks.session }));
 vi.mock('@/entities/friend', () => ({
   toneOf: (userSeq: number) => (userSeq % 6) + 1,
-  fetchFriendInviter: mocks.fetchFriendInviter,
+  inviterQuery: (code: string) => ({
+    queryKey: ['friend-inviter', code],
+    queryFn: () => mocks.fetchFriendInviter(code) as Promise<unknown>,
+    retry: false,
+  }),
   acceptFriendInvitation: mocks.acceptFriendInvitation,
 }));
 vi.mock('@/features/login', () => ({ returnAfterLogin: vi.fn() }));

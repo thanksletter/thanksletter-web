@@ -1,20 +1,18 @@
-import { BodyQuestion } from '../body-step/body-question';
-import { ComposerActions } from '../composer-actions/composer-actions';
-import { PhotoQuestion } from '../photo-step/photo-question';
-import { RecipientQuestion } from '../recipient-step/recipient-question';
-import { SignQuestion } from '../sign-step/sign-question';
+'use client';
+
+import { useComposerContext } from '../../model/composer-context';
+import { BodyStep } from '../body-step/body-step';
+import { RecipientStep } from '../recipient-step/recipient-step';
 import styles from '../write-page.module.scss';
 import { ComposerProgress } from './composer-progress';
 
 export function ComposerForm() {
+  const { step } = useComposerContext();
+
   return (
     <section className={styles.composerForm}>
-      <ComposerProgress />
-      <RecipientQuestion />
-      <BodyQuestion />
-      <SignQuestion />
-      <PhotoQuestion />
-      <ComposerActions />
+      <ComposerProgress percent={step === 'body' ? 50 : 100} />
+      {step === 'body' ? <BodyStep /> : <RecipientStep />}
     </section>
   );
 }

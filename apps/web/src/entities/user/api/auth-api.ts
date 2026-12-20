@@ -2,6 +2,7 @@ import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
 
+import type { TermsCode } from '../model/terms';
 import type { UserProfile } from '../model/user-profile';
 
 type AuthorizationUrl = { authorizationUrl: string };
@@ -17,6 +18,18 @@ export async function fetchMe() {
 
 export async function logoutSession() {
   await http.post('/api/auth/logout');
+}
+
+export async function agreeTerms(termsCodes: readonly TermsCode[]) {
+  await http.post('/api/users/me/terms-agreements', { json: { termsCodes } });
+}
+
+export async function cancelSignUp() {
+  await http.delete('/api/users/me/signup');
+}
+
+export async function updateNickname(nickname: string) {
+  await http.put('/api/users/settings/nickname', { json: { nickname } });
 }
 
 export async function withdrawUser() {

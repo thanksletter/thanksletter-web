@@ -8,7 +8,6 @@ export function draftView(draft: DraftItem, input: ViewInput): ReaderView {
     suffix: ' 님에게 쓰는 편지',
     meta: '',
     badge: null,
-    friend: null,
     menu: null,
     alert: input.alert,
     note: `보내지 않으면 ${draft.removeOn}에 자동으로 삭제돼요.`,

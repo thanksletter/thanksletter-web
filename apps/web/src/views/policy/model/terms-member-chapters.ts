@@ -146,7 +146,7 @@ export const termsMemberChapters: PolicyChapterData[] = [
   {
     title: '부칙',
     blocks: [
-      text('이 약관은 20XX년 XX월 XX일부터 시행합니다.'),
+      text('이 약관은 2026년 12월 21일부터 시행합니다.'),
       ul('운영자: 정준우', '문의: jungjunwoojun@gmail.com'),
     ],
   },

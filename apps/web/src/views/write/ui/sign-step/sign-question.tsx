@@ -11,7 +11,7 @@ export function SignQuestion() {
   const { sign } = useComposerContext();
 
   return (
-    <div className={cx(styles.question, styles.questionRow)} data-part="sign">
+    <div className={cx(styles.question, styles.questionRow)}>
       <p className={styles.questionLabel}>서명</p>
       <SignView hidden={sign.editing} sign={sign.sign} onEdit={sign.startEdit} />
       <SignForm

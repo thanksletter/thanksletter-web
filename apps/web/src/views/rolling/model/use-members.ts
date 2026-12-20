@@ -1,9 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { readFriends } from '@/entities/friend';
-import { sentInvites } from '@/entities/rolling-paper';
+import { paperMembersQuery, sentInvites } from '@/entities/rolling-paper';
+import { readUserSeq } from '@/entities/user';
 import {
   cancelMemberInvite,
   inviteMember,
@@ -25,26 +26,52 @@ type MemberDeps = {
   notify: (text: string) => void;
 };
 
+export type RosterMember = { id: string; name: string; owner: boolean };
+
 type MemberConfirm = { kind: 'kick' | 'invited'; groupId: string; id: string; name: string };
 
 export function useMembers({ state, dialogs, menus, navigation, notify }: MemberDeps) {
   const queryClient = useQueryClient();
   const [confirm, setConfirm] = useState<MemberConfirm | null>(null);
   const [, setVersion] = useState(0);
+  const working = useRef(new Set<string>());
+  const [busyKeys, setBusyKeys] = useState<string[]>([]);
   const group = state.access.group;
   const manage = group?.owner === 'mine';
-  const pending = group ? sentInvites(group.id) : [];
+  const paperId = group?.id ?? '';
+  const { data: serverMembers } = useQuery({
+    ...paperMembersQuery(paperId),
+    enabled: paperId !== '',
+  });
+  const myUserSeq = readUserSeq();
+  const roster: RosterMember[] = serverMembers
+    ? serverMembers.map((member) => ({
+        id: member.userSeq === myUserSeq ? 'mine' : String(member.userSeq),
+        name: member.nickname,
+        owner: member.owner,
+      }))
+    : (group?.members ?? []).map((id) => ({
+        id,
+        name: personOf(id, state.userName).name,
+        owner: id === group?.owner,
+      }));
+  const memberIds = roster.map((member) => member.id);
+  const pending = group ? sentInvites(group.id).filter((id) => !memberIds.includes(id)) : [];
   const invitable =
     group && manage
       ? readFriends()
-          .friends.filter((friend) => !group.members.includes(friend.id))
+          .friends.filter((friend) => !memberIds.includes(friend.id))
           .sort(
             (left, right) =>
               Number(pending.includes(right.id)) - Number(pending.includes(left.id)) ||
               left.name.localeCompare(right.name, 'ko'),
           )
       : [];
-  const nameOf = (id: string) => personOf(id, state.userName).name;
+  const nameOf = (id: string) =>
+    roster.find((member) => member.id === id && id !== 'mine')?.name ??
+    personOf(id, state.userName).name;
+  const refreshMembers = () =>
+    queryClient.invalidateQueries({ queryKey: paperMembersQuery(paperId).queryKey });
   const rerender = () => setVersion((current) => current + 1);
 
   const run = async (call: () => Promise<string>) => {
@@ -57,6 +84,19 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     }
   };
 
+  async function once(groupId: string, id: string, task: () => Promise<void>) {
+    const key = `${groupId}:${id}`;
+    if (working.current.has(key)) return;
+    working.current.add(key);
+    setBusyKeys([...working.current]);
+    try {
+      await task();
+    } finally {
+      working.current.delete(key);
+      setBusyKeys([...working.current]);
+    }
+  }
+
   function kick(id: string) {
     if (!group) return;
     setConfirm({ kind: 'kick', groupId: group.id, id, name: nameOf(id) });
@@ -66,25 +106,31 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     const target = confirm;
     setConfirm(null);
     if (!group || target?.kind !== 'kick' || target.groupId !== group.id) return;
-    if (await run(() => kickMember(group, target.id, target.name))) state.refresh();
+    if (!(await run(() => kickMember(group, target.id, target.name)))) return;
+    void refreshMembers();
+    state.refresh();
   }
 
   async function invite(id: string) {
     if (!group) return;
     const name = nameOf(id);
-    if (!(await run(() => inviteMember(group, id, name)))) return;
-    setConfirm({ kind: 'invited', groupId: group.id, id, name });
+    await once(group.id, id, async () => {
+      if (!(await run(() => inviteMember(group, id, name)))) return;
+      setConfirm({ kind: 'invited', groupId: group.id, id, name });
+    });
   }
 
-  function cancelInvite(groupId: string, id: string) {
-    notify(cancelMemberInvite(groupId, id, nameOf(id)));
-    rerender();
+  async function cancelInvite(groupId: string, id: string) {
+    await once(groupId, id, async () => {
+      await run(() => cancelMemberInvite(groupId, id, nameOf(id)));
+      rerender();
+    });
   }
 
   function cancelSentInvite() {
     const target = confirm;
     setConfirm(null);
-    if (target?.kind === 'invited') cancelInvite(target.groupId, target.id);
+    if (target?.kind === 'invited') void cancelInvite(target.groupId, target.id);
   }
 
   async function leave() {
@@ -95,6 +141,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   }
 
   function openManage() {
+    if (paperId !== '') void refreshMembers();
     menus.setMembersMenu(false);
     dialogs.openDialog('members');
   }
@@ -102,12 +149,14 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
   return {
     group,
     manage,
+    roster,
     invitable,
     pending,
+    busy: (id: string) => (group ? busyKeys.includes(`${group.id}:${id}`) : false),
     kick,
     invite: (id: string) => void invite(id),
     cancelInvite: (id: string) => {
-      if (group) cancelInvite(group.id, id);
+      if (group) void cancelInvite(group.id, id);
     },
     leave: () => void leave(),
     openManage,

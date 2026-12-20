@@ -47,6 +47,18 @@
   display: grid;
 }
 
+.paperGateJoin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.paperGateJoin[hidden] {
+  display: none;
+}
+
 .paperGateTitle {
   margin-top: 6px;
   font-size: 20px;

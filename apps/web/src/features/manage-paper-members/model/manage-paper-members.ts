@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { readErrorStatus } from '@thanksletter/api';
 
 import {
+  cancelInvitation,
   cancelInvite,
   inviteMember as sendInvitation,
   leavePaper,
@@ -32,7 +33,14 @@ export async function inviteMember(group: RollingGroup, memberId: string, name: 
     : `${name} 님에게 참여 요청을 보냈어요.`;
 }
 
-export function cancelMemberInvite(groupId: string, memberId: string, name: string) {
+const NOT_FOUND = 404;
+
+export async function cancelMemberInvite(groupId: string, memberId: string, name: string) {
+  try {
+    await cancelInvitation(groupId, memberId);
+  } catch (error) {
+    if (readErrorStatus(error) !== NOT_FOUND) throw error;
+  }
   cancelInvite(groupId, memberId);
   return `${name} 님에게 보낸 초대를 취소했어요.`;
 }

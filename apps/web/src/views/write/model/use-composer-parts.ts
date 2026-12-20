@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 
-import { useSendLetter } from '@/features/send-letter';
-import { useShareLetter } from '@/features/share-letter';
+import { useSendGuestNote, useSendLetter } from '@/features/send-letter';
 
 import type { InitialState } from './initial-state';
 import type { Recipient } from './types';
@@ -18,13 +17,20 @@ export function useComposerParts(init: InitialState, chosen: Recipient | null, b
   const photos = usePhotos(init.photos, markSaving);
   const sign = useSign(init.sign, init.userName, markSaving);
   const sender = useSendLetter(init.confirm);
-  const share = useShareLetter(sender.sentLink);
-  const draft = { recipient: chosen, body, sign: sign.sign, photos: photos.urls };
+  const guest = useSendGuestNote();
+  const draft = {
+    recipient: chosen,
+    body,
+    sign: sign.sign,
+    photos: photos.urls,
+    photoFileIds: init.photoFileIds,
+    draftId: init.draftId,
+  };
   const autosave = useAutosave(draft);
 
   useLayoutEffect(() => {
     savingRef.current = autosave.markSaving;
   });
 
-  return { picker, photos, sign, sender, share, draft, autosave };
+  return { picker, photos, sign, sender, guest, draft, autosave };
 }

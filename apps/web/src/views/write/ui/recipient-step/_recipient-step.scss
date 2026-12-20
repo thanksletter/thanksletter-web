@@ -1,99 +1,14 @@
-.recipient {
-  position: relative;
-}
-
-.recipientSelect {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  height: 60px;
-  padding: 0 18px;
-  border-radius: var(--radius-md);
-  background: var(--background-subtle);
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  font-size: 17px;
-  text-align: left;
-  transition: box-shadow 0.2s ease;
-}
-
-.recipientSelect[aria-expanded='true'] {
-  box-shadow: var(--focus-ring-field);
-}
-
-.recipientPlaceholder {
-  color: var(--ink-placeholder);
-}
-
-.recipientChosen {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.recipientChosenName {
-  font-weight: 700;
-}
-
-.recipientChevron {
-  margin-left: auto;
-  color: var(--ink-3);
-  transition: transform 0.2s ease;
-}
-
-.recipientSelect[aria-expanded='true'] .recipientChevron {
-  transform: rotate(180deg);
-}
-
-.recipientPicker,
-.recipientForm {
-  position: absolute;
-  top: 68px;
-  right: 0;
-  left: 0;
-  z-index: 5;
-  border-radius: var(--radius-md);
-  background: var(--white);
-  box-shadow: var(--shadow-card-hover);
-}
-
 .recipientPicker {
-  padding: 12px 0 4px;
+  margin: 0 -20px;
 }
 
 .recipientPicker .search {
-  margin: 0 12px 4px;
+  margin: 0 20px 8px;
 }
 
-.recipientPicker .list {
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.recipientPicker .listItem,
-.recipientPicker .addRow {
+.recipientPicker .listItem {
   width: 100%;
   min-height: 60px;
-  padding-inline: 16px;
+  padding-inline: 20px;
   text-align: left;
-}
-
-.recipientForm {
-  padding: 4px 20px 20px;
-}
-
-.recipientForm .lineField {
-  margin-top: 16px;
-}
-
-.recipientForm .lineFieldInput {
-  height: 44px;
-  font-size: 18px;
-}
-
-.recipientFormActions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 16px;
 }

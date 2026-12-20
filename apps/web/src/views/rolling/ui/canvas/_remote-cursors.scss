@@ -1,0 +1,82 @@
+.remoteCursors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.remoteCursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(var(--cursor-x), var(--cursor-y)) scale(calc(1 / var(--paper-scale, 1)));
+  transform-origin: 0 0;
+  transition: transform 120ms linear;
+  will-change: transform;
+}
+
+.remoteCursor .cursorShape {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 2px color-mix(in sRGB, var(--ink) 22%, transparent));
+}
+
+.remoteCursorName {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 3px 10px 3px 7px;
+  border-radius: 999px;
+  background: var(--cursor-bg);
+  color: var(--cursor-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.remoteCursorName::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cursor-ink);
+}
+
+.cursorShape {
+  display: block;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cursorShape[data-look='solid'] {
+  fill: var(--cursor-ink);
+  stroke: var(--white);
+  stroke-width: 1.6;
+}
+
+.cursorShape[data-look='solid'][data-line] {
+  fill: var(--cursor-bg);
+  stroke: var(--cursor-ink);
+  stroke-width: 1.8;
+}
+
+@for $tone from 1 through 8 {
+  .remoteCursor[data-tone='#{$tone}'],
+  .cursorShape[data-tone='#{$tone}'],
+  .cursorTone[data-tone='#{$tone}'] {
+    --cursor-bg: var(--tone-#{$tone}-bg);
+    --cursor-ink: var(--tone-#{$tone}-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remoteCursor {
+    transition: none;
+  }
+}

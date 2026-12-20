@@ -15,9 +15,7 @@ export function SiteFooter({ className }: SiteFooterProps) {
       <nav className={styles.footerLinks} aria-label="서비스 정보">
         <FooterLink href={routes.about}>서비스 소개</FooterLink>
         <FooterLink href={routes.terms}>이용약관</FooterLink>
-        <FooterLink href={routes.privacy} strong>
-          개인정보 처리방침
-        </FooterLink>
+        <FooterLink href={routes.privacy}>개인정보 처리방침</FooterLink>
       </nav>
       <p className={styles.footerCopy}>© 2026 Thanks Letter</p>
     </footer>

@@ -1,49 +1,70 @@
 import { discardDraft, finishDraft } from '@/features/save-draft';
-import type { LetterSender } from '@/features/send-letter';
-import type { LetterShare } from '@/features/share-letter';
+import type { GuestNoteSender, LetterSender } from '@/features/send-letter';
 
 import type { Recipient, Step } from './types';
 import type { Autosave } from './use-autosave';
 
-type ComposerDraft = { recipient: Recipient | null; body: string; sign: string; photos: string[] };
+type ComposerDraft = {
+  recipient: Recipient | null;
+  body: string;
+  sign: string;
+  photos: string[];
+  photoFileIds?: Record<string, string>;
+  draftId: string;
+};
 
 type SendDeps = {
   ready: boolean;
   draft: ComposerDraft;
-  userName: string;
   chosen: Recipient | null;
   autosave: Autosave;
   sender: LetterSender;
-  share: LetterShare;
+  guest: GuestNoteSender;
   setStep: (next: Step) => void;
 };
 
 export function useComposerSend(deps: SendDeps) {
-  const { ready, draft, userName, chosen, autosave, sender, share, setStep } = deps;
+  const { ready, draft, chosen, autosave, sender, guest, setStep } = deps;
 
-  function finish() {
+  function confirmSend(to: Recipient) {
     if (!ready) return;
     autosave.cancelSave();
-    finishDraft(draft);
+    finishDraft({ ...draft, recipient: to });
     sender.openConfirm();
   }
 
   function sendLetter() {
     if (sender.sending || !ready || !chosen) return;
     const input = {
-      userName,
       sign: draft.sign,
       to: chosen,
+      draftId: draft.draftId,
       body: draft.body,
       photos: draft.photos,
+      photoFileIds: draft.photoFileIds,
     };
-    sender.send(input, () => {
-      share.reset();
+    void sender.send(input, () => {
       autosave.cancelSave();
       discardDraft();
       setStep('sent');
     });
   }
 
-  return { finish, sendLetter };
+  function sendGuestNote(password: string) {
+    if (guest.sending || !ready || chosen) return;
+    const input = {
+      sign: draft.sign,
+      draftId: draft.draftId,
+      body: draft.body,
+      photos: draft.photos,
+      photoFileIds: draft.photoFileIds,
+    };
+    void guest.send(input, password, () => {
+      autosave.cancelSave();
+      discardDraft();
+      setStep('sent');
+    });
+  }
+
+  return { confirmSend, sendLetter, sendGuestNote };
 }
