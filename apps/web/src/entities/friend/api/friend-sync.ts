@@ -1,3 +1,5 @@
+import { watchSession } from '@/shared/lib/session-user';
+
 import type { Friend } from '../model/friend';
 import { toFriend, toRequest, toSent } from '../model/server-friend';
 import { readFriends, saveFriends } from './demo-friends';
@@ -10,12 +12,14 @@ import {
 import { takeNewFriends } from './known-friends';
 
 export async function syncFriends(userSeq?: number): Promise<Friend[]> {
+  const isSameSession = watchSession();
   const [friends, received, sent, invitation] = await Promise.all([
     fetchFriends(),
     fetchReceivedRequests(),
     fetchSentRequests(),
     issueFriendInvitation(),
   ]);
+  if (!isSameSession()) return [];
   const state = readFriends();
   const next = friends.map(toFriend);
   const joined = userSeq === undefined ? [] : takeNewFriends(userSeq, next, state.friends ?? []);

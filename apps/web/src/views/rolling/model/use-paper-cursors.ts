@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { loadPaper } from '@/entities/rolling-paper';
+import { noteMutationKey, refreshPaper } from '@/entities/rolling-paper';
 import { isSignedIn, readUser, readUserSeq } from '@/entities/user';
 
 import { CursorChannel, cursorChannelUrl } from './cursor-channel';
@@ -12,7 +12,14 @@ import {
   readCursorStyle,
   saveCursorStyle,
 } from './cursor-style';
-import { isNoteMutation, isNotesChanged, NOTE_RELOAD_DELAY, NOTES_CHANGED } from './note-sync';
+import {
+  isNoteMutation,
+  isNotesChanged,
+  NOTE_RELOAD_DELAY,
+  NOTES_CHANGED,
+  RELOAD_RETRIES,
+  RELOAD_RETRY_DELAY,
+} from './note-sync';
 import {
   applyCursorMessage,
   asksHello,
@@ -44,7 +51,7 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
 
   const reload = useEffectEvent(async () => {
     if (!paperKey) return;
-    await loadPaper(queryClient, paperKey);
+    await refreshPaper(queryClient, paperKey);
     state.syncNotes(paperKey);
   });
 
@@ -52,6 +59,26 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     const viewport = getViewport();
     if (!paperId || !viewport) return;
     let reloadTimer: ReturnType<typeof setTimeout> | undefined;
+    let reloadWaiting = false;
+    const isSavingNote = () => queryClient.isMutating({ mutationKey: noteMutationKey }) > 0;
+    let reloadFailures = 0;
+    let closed = false;
+    const tryReload = () =>
+      reload().then(
+        () => true,
+        () => false,
+      );
+    const reloadNotes = async () => {
+      const reloaded = isSavingNote() || (await tryReload());
+      if (closed) return;
+      reloadWaiting = isSavingNote();
+      reloadFailures = reloaded || reloadFailures >= RELOAD_RETRIES ? 0 : reloadFailures + 1;
+      if (reloadFailures > 0) queueReload(RELOAD_RETRY_DELAY);
+    };
+    const queueReload = (delay = NOTE_RELOAD_DELAY) => {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => void reloadNotes(), delay);
+    };
     let known: RemoteCursors = NO_CURSORS;
     const sender = new CursorSender(
       (payload) => channel.send(payload),
@@ -60,16 +87,17 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     const channel = new CursorChannel(cursorChannelUrl(window.location.origin, paperId), {
       onMessage: (message) => {
         if (isNotesChanged(message.payload)) {
-          clearTimeout(reloadTimer);
-          reloadTimer = setTimeout(() => void reload(), NOTE_RELOAD_DELAY);
+          queueReload();
           return;
         }
         known = applyCursorMessage(known, message, Date.now());
         if (asksHello(message)) sender.hello();
         setCursors(known);
       },
-      onOpen: () => sender.hello(true),
-      onReconnect: () => void reload(),
+      onOpen: () => {
+        sender.hello(true);
+        queueReload();
+      },
     });
     senderRef.current = sender;
     const touches = new Set<number>();
@@ -129,8 +157,11 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     }, PRUNE_INTERVAL);
     const helloTimer = setInterval(() => sender.hello(), HELLO_INTERVAL);
     const stopNoteWatch = queryClient.getMutationCache().subscribe((event) => {
-      if (event.type !== 'updated' || event.action.type !== 'success') return;
-      if (isNoteMutation(event.mutation)) channel.send(NOTES_CHANGED);
+      if (event.type !== 'updated' || !isNoteMutation(event.mutation)) return;
+      if (event.action.type === 'success') channel.send(NOTES_CHANGED);
+      if (!reloadWaiting || isSavingNote()) return;
+      reloadWaiting = false;
+      queueReload();
     });
     viewport.addEventListener('pointerdown', onDown);
     viewport.addEventListener('pointermove', onMove);
@@ -150,6 +181,7 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
       window.removeEventListener('pagehide', onHide);
       clearInterval(pruneTimer);
       clearInterval(helloTimer);
+      closed = true;
       clearTimeout(reloadTimer);
       stopNoteWatch();
       sender.bye();
