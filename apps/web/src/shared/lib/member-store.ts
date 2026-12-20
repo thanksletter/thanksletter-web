@@ -1,50 +1,44 @@
 import { readUserSeq } from './session-user';
 import { readJSON, writeJSON } from './store';
 
+export const FRIENDS_KEY = 'thanksletter.demo.friends.v5';
+export const BLOCKED_KEY = 'thanksletter.demo.blocked';
+
 const MEMBER_PREFIX = 'thanksletter.member';
-const CACHED_PREFIX = 'thanksletter.cached';
 const CLAIMED_KEY = 'thanksletter.legacy-claimed';
+const CLAIM_DONE = 'done';
 
 const MEMBER_LEGACY = {
   status: 'thanksletter.demo.status',
   'friend-memo': 'thanksletter.demo.friend-memo',
 } as const;
 
-const CACHED_LEGACY = {
-  friends: 'thanksletter.demo.friends.v5',
-  blocked: 'thanksletter.demo.blocked',
-} as const;
-
 type MemberName = keyof typeof MEMBER_LEGACY;
-type CachedName = keyof typeof CACHED_LEGACY;
 
 const memberKey = (name: string, userSeq: number) => `${MEMBER_PREFIX}.${userSeq}.${name}`;
-
-const cachedKey = (name: string, userSeq = readUserSeq()) =>
-  `${CACHED_PREFIX}.${userSeq ?? 'guest'}.${name}`;
 
 function moveValue(from: string, to: string) {
   const saved = localStorage.getItem(from);
   if (saved === null) return;
-  localStorage.setItem(to, saved);
+  if (localStorage.getItem(to) === null) localStorage.setItem(to, saved);
   localStorage.removeItem(from);
 }
 
 export function claimLegacyValues() {
   try {
-    if (localStorage.getItem(CLAIMED_KEY) !== null) return;
+    const claimed = localStorage.getItem(CLAIMED_KEY);
+    if (claimed === CLAIM_DONE) return;
     const userSeq = readUserSeq();
-    localStorage.setItem(CLAIMED_KEY, '1');
+    if (claimed !== null && claimed !== String(userSeq)) return;
     if (userSeq === undefined) {
-      Object.values(CACHED_LEGACY).forEach((key) => localStorage.removeItem(key));
+      localStorage.setItem(CLAIMED_KEY, CLAIM_DONE);
       return;
     }
+    localStorage.setItem(CLAIMED_KEY, String(userSeq));
     Object.entries(MEMBER_LEGACY).forEach(([name, key]) =>
       moveValue(key, memberKey(name, userSeq)),
     );
-    Object.entries(CACHED_LEGACY).forEach(([name, key]) =>
-      moveValue(key, cachedKey(name, userSeq)),
-    );
+    localStorage.setItem(CLAIMED_KEY, CLAIM_DONE);
   } catch {
     return;
   }
@@ -62,33 +56,19 @@ export function writeMemberValue(name: MemberName, value: unknown) {
   return userSeq !== undefined && writeJSON(memberKey(name, userSeq), value);
 }
 
-export function readCachedValue<T>(
-  name: CachedName,
-  fallback: () => T,
-  validate?: (value: unknown) => boolean,
-): T {
-  claimLegacyValues();
-  return readJSON(cachedKey(name), fallback, validate);
-}
-
-export function writeCachedValue(name: CachedName, value: unknown) {
-  claimLegacyValues();
-  return writeJSON(cachedKey(name), value);
-}
-
-function removeKeys(prefix: string) {
+function removeKeys(findKeys: () => string[]) {
   try {
-    Object.keys(localStorage)
-      .filter((key) => key.startsWith(prefix))
-      .forEach((key) => localStorage.removeItem(key));
+    findKeys().forEach((key) => localStorage.removeItem(key));
   } catch {
     return;
   }
 }
 
-export const clearCachedValues = () => removeKeys(`${CACHED_PREFIX}.`);
+export const clearMemberLists = () => removeKeys(() => [FRIENDS_KEY, BLOCKED_KEY]);
 
 export function clearMemberValues() {
   const userSeq = readUserSeq();
-  if (userSeq !== undefined) removeKeys(`${MEMBER_PREFIX}.${userSeq}.`);
+  if (userSeq === undefined) return;
+  const prefix = `${MEMBER_PREFIX}.${userSeq}.`;
+  removeKeys(() => Object.keys(localStorage).filter((key) => key.startsWith(prefix)));
 }

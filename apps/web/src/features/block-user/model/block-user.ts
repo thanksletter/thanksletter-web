@@ -1,5 +1,6 @@
 import { block, blockUser } from '@/entities/friend';
 import type { Letter } from '@/entities/letter';
+import { readUserSeq } from '@/entities/user';
 import { today } from '@/shared/lib/date';
 
 export const blockIdOf = (letter: Letter) =>
@@ -13,7 +14,8 @@ export function blockLetterSender(letter: Letter) {
 
 export async function blockNoteAuthor(userSeq: number, name: string) {
   const id = String(userSeq);
+  const blocker = readUserSeq();
   await blockUser(id);
-  block({ id, name, uid: id, date: today() });
+  if (readUserSeq() === blocker) block({ id, name, uid: id, date: today() });
   return `${name} 님을 차단했어요. 이 사람의 포스트잇은 더 보이지 않아요.`;
 }
