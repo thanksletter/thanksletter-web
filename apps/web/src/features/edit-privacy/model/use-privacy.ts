@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
-import { useRef } from 'react';
 
 import {
   myProfileQuery,
@@ -16,12 +15,13 @@ const SETTINGS = {
 
 export type PrivacyKey = keyof typeof SETTINGS;
 
+const saving = new Set<PrivacyKey>();
+
 export function usePrivacy() {
   const toast = useToast();
   const client = useQueryClient();
   const query = myProfileQuery();
   const { data: profile } = useQuery(query);
-  const saving = useRef(new Set<PrivacyKey>());
 
   const show = (key: PrivacyKey, enabled: boolean) =>
     client.setQueryData(
@@ -30,17 +30,19 @@ export function usePrivacy() {
     );
 
   const toggle = async (key: PrivacyKey, enabled: boolean) => {
-    if (!profile || saving.current.has(key)) return;
-    saving.current.add(key);
+    if (!profile || saving.has(key)) return;
+    saving.add(key);
     try {
       await client.cancelQueries({ queryKey: query.queryKey });
       show(key, enabled);
       await SETTINGS[key].save(enabled);
+      await client.cancelQueries({ queryKey: query.queryKey });
+      show(key, enabled);
     } catch (error) {
       show(key, !enabled);
       toast.show(readErrorMessage(error));
     } finally {
-      saving.current.delete(key);
+      saving.delete(key);
     }
   };
 
