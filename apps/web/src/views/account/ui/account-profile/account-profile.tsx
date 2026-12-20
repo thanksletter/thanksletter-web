@@ -22,11 +22,12 @@ export function AccountProfile({
 }: AccountProfileProps) {
   return (
     <section className={styles.accountProfile}>
+      {uid !== undefined && <span className={styles.accountUid}>#{uid}</span>}
       <Avatar tone={4} className={styles.accountAvatar}>
         {name.slice(0, 1)}
       </Avatar>
       <div className={styles.accountProfileBody}>
-        <ProfileNameLine name={name} uid={uid} onEdit={onEditName} />
+        <ProfileNameLine name={name} onEdit={onEditName} />
         <ProfileStatus status={status} onEdit={onEditStatus} />
         <ProfileMeta />
       </div>
