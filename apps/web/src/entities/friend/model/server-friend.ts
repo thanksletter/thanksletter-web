@@ -1,11 +1,17 @@
 import type { Friend, FriendRequest, SentRequest } from './friend';
 
-export type FriendSummaryResponse = { friendSeq: number; userSeq: number; nickname: string };
+export type FriendSummaryResponse = {
+  friendSeq: number;
+  userSeq: number;
+  nickname: string;
+  profileImageUrl?: string | null;
+};
 
 export type FriendRequestSummaryResponse = {
   friendRequestSeq: number;
   userSeq: number;
   nickname: string;
+  profileImageUrl?: string | null;
 };
 
 export type FriendInvitationResponse = { token: string; shortUrl: string };
@@ -23,11 +29,16 @@ const TONES = 6;
 
 export const toneOf = (userSeq: number) => (userSeq % TONES) + 1;
 
-export const toFriend = ({ userSeq, nickname }: FriendSummaryResponse): Friend => ({
+export const toFriend = ({
+  userSeq,
+  nickname,
+  profileImageUrl,
+}: FriendSummaryResponse): Friend => ({
   id: String(userSeq),
   name: nickname,
   uid: String(userSeq),
   tone: toneOf(userSeq),
+  photo: profileImageUrl ?? undefined,
   sub: '',
 });
 
@@ -35,10 +46,12 @@ export const toRequest = ({
   friendRequestSeq,
   userSeq,
   nickname,
+  profileImageUrl,
 }: FriendRequestSummaryResponse): FriendRequest => ({
   id: String(friendRequestSeq),
   name: nickname,
   tone: toneOf(userSeq),
+  photo: profileImageUrl ?? undefined,
   reason: '친구 요청',
   date: '대기 중',
   uid: String(userSeq),

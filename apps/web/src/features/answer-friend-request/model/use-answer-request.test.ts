@@ -28,7 +28,13 @@ vi.mock('@/entities/friend', () => ({
 }));
 
 const request = (id: string): FriendRequest =>
-  ({ id, name: `요청${id}`, uid: `u${id}`, tone: 1 }) as FriendRequest;
+  ({
+    id,
+    name: `요청${id}`,
+    uid: `u${id}`,
+    tone: 1,
+    photo: `https://photo/${id}`,
+  }) as FriendRequest;
 
 const requestIds = () => store.requests.map((item) => item.id);
 
@@ -56,6 +62,7 @@ describe('useAnswerRequest', () => {
     await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('요청1 님과 친구가 됐어요.'));
     expect(requestIds()).toEqual(['2']);
     expect(store.friends[0].id).toBe('u1');
+    expect(store.friends[0].photo).toBe('https://photo/1');
   });
 
   it('수락에 실패하면 목록을 그대로 두고 오류를 알린다', async () => {
