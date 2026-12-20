@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as friend from '@/entities/friend';
-import { findUserByUid, sendFriendRequest } from '@/entities/friend';
+import { findUserByUid, sendFriendRequest, syncFriends } from '@/entities/friend';
 
 import { useUidSearch } from './use-uid-search';
 
@@ -10,6 +10,7 @@ vi.mock('@/entities/friend', async (importOriginal) => ({
   ...(await importOriginal<typeof friend>()),
   findUserByUid: vi.fn(),
   sendFriendRequest: vi.fn(),
+  syncFriends: vi.fn(() => Promise.resolve([])),
 }));
 
 const search = (myUid?: string) => renderHook(() => useUidSearch(myUid)).result;
@@ -55,5 +56,22 @@ describe('useUidSearch', () => {
     await act(() => Promise.resolve());
     expect(sendFriendRequest).toHaveBeenCalledWith('7');
     expect(result.current.result[0]).toBe('친구 요청을 보냈어요');
+  });
+
+  it('상대의 요청이 이미 있어 친구가 되면 친구 목록을 갱신하고 안내한다.', async () => {
+    vi.mocked(findUserByUid).mockResolvedValue({ userSeq: '7', name: '민서' });
+    vi.mocked(sendFriendRequest).mockResolvedValue('FRIEND');
+    const result = search();
+    act(() => result.current.setValue('AB12CD'));
+    await act(async () => {
+      result.current.submit();
+      await Promise.resolve();
+    });
+    await act(async () => {
+      result.current.confirm();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(result.current.result[0]).toBe('친구가 되었어요'));
+    expect(syncFriends).toHaveBeenCalledTimes(1);
   });
 });

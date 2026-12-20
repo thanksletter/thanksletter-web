@@ -29,7 +29,7 @@ export function PaperMinimap() {
     >
       <div className={styles.paperMapNotes}>
         {state.notes.map((note) => (
-          <MinimapNote key={note.id} note={note} mine={note.author === state.userName} />
+          <MinimapNote key={note.id} note={note} mine={note.mine} />
         ))}
       </div>
       <span className={styles.paperMapFrame} ref={bindFrame} />

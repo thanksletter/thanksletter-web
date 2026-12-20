@@ -19,6 +19,8 @@ import {
 
 export const noteMutationKey = ['rolling-paper-note'] as const;
 
+const REFRESH_ATTEMPTS = 3;
+
 export const paperKeys = {
   all: ['rolling-papers'] as const,
   list: () => [...paperKeys.all, 'list'] as const,
@@ -29,12 +31,18 @@ export const paperKeys = {
 
 const fetchPapers = async () => (await fetchPaperList()).map(toListedPaper);
 
-async function fetchStoredPaper(key: string) {
-  const linkToken = linkTokenOf(key);
-  if (linkToken) return toStoredPaper(await fetchSharedPaper(linkToken), linkToken);
-  if (key !== MINE) return toStoredPaper(await fetchPaper(key));
+async function fetchMyPaper(queryClient: QueryClient) {
+  const listed = cachedPapers(queryClient).find((paper) => paper.key === MINE);
+  const cached = listed && (await fetchPaper(listed.paperId).catch(() => null));
+  if (cached) return toStoredPaper(cached);
   const mine = (await fetchPapers()).find((paper) => paper.key === MINE);
   return mine ? toStoredPaper(await fetchPaper(mine.paperId)) : null;
+}
+
+async function fetchStoredPaper(queryClient: QueryClient, key: string) {
+  const linkToken = linkTokenOf(key);
+  if (linkToken) return toStoredPaper(await fetchSharedPaper(linkToken), linkToken);
+  return key === MINE ? fetchMyPaper(queryClient) : toStoredPaper(await fetchPaper(key));
 }
 
 export const paperListQuery = () =>
@@ -51,19 +59,65 @@ export const inviteListQuery = () =>
   queryOptions({ queryKey: paperKeys.invites(), queryFn: fetchReceivedInvites });
 
 export const paperQuery = (key: string) =>
-  queryOptions({ queryKey: paperKeys.detail(key), queryFn: () => fetchStoredPaper(key) });
+  queryOptions({
+    queryKey: paperKeys.detail(key),
+    queryFn: ({ client }) => fetchStoredPaper(client, key),
+  });
 
-export async function loadPaper(queryClient: QueryClient, key: string) {
-  const paper = await queryClient.fetchQuery({ ...paperQuery(key), staleTime: 0 });
+function savePaper(queryClient: QueryClient, key: string, paper: StoredPaper | null) {
   if (paper && paper.key !== key) queryClient.setQueryData(paperKeys.detail(paper.key), paper);
   return paper;
 }
 
+export async function loadPaper(queryClient: QueryClient, key: string) {
+  const paper = await queryClient.fetchQuery({ ...paperQuery(key), staleTime: 0 });
+  return savePaper(queryClient, key, paper);
+}
+
+export async function prefetchPaper(queryClient: QueryClient, key: string) {
+  if (!cachedPaper(queryClient, key)) await queryClient.prefetchQuery(paperQuery(key));
+}
+
+type NoteChange = { paperKey?: string; paper?: { key: string } } | undefined;
+
+function isChangingNotes(queryClient: QueryClient, key: string) {
+  const shownKey = cachedPaper(queryClient, key)?.key ?? key;
+  const changes = queryClient
+    .getMutationCache()
+    .findAll({ mutationKey: noteMutationKey, status: 'pending' });
+  return changes.some(({ state }) => {
+    const change = state.variables as NoteChange;
+    const changedKey = change?.paperKey ?? change?.paper?.key;
+    return changedKey === undefined || changedKey === shownKey;
+  });
+}
+
+export async function refreshPaper(queryClient: QueryClient, key: string) {
+  for (let attempt = 0; attempt < REFRESH_ATTEMPTS; attempt += 1) {
+    const before = cachedPaper(queryClient, key);
+    const wasChanging = isChangingNotes(queryClient, key);
+    const paper = await fetchStoredPaper(queryClient, key);
+    const changed =
+      wasChanging || isChangingNotes(queryClient, key) || cachedPaper(queryClient, key) !== before;
+    if (!changed) {
+      if (paper) queryClient.setQueryData(paperKeys.detail(key), paper);
+      return savePaper(queryClient, key, paper);
+    }
+  }
+  return cachedPaper(queryClient, key);
+}
+
+export const forgetPaper = (queryClient: QueryClient, key: string) =>
+  queryClient.removeQueries({ queryKey: paperKeys.detail(key) });
+
 export const loadPapers = (queryClient: QueryClient) =>
   queryClient.fetchQuery({ ...paperListQuery(), staleTime: 0 });
 
-export const cachedPaper = (queryClient: QueryClient, key: string) =>
-  queryClient.getQueryData(paperQuery(key).queryKey) ?? null;
+export function cachedPaper(queryClient: QueryClient, key: string) {
+  const paper = queryClient.getQueryData(paperQuery(key).queryKey) ?? null;
+  if (!paper || paper.key === key) return paper;
+  return queryClient.getQueryData(paperQuery(paper.key).queryKey) ?? paper;
+}
 
 export const cachedPapers = (queryClient: QueryClient) =>
   queryClient.getQueryData(paperListQuery().queryKey) ?? [];

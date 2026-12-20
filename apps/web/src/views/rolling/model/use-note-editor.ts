@@ -1,5 +1,5 @@
 import { readErrorMessage } from '@thanksletter/api';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
 import { useSaveNote } from '@/features/write-note';
@@ -25,6 +25,8 @@ export function useNoteEditor(
   notify: (text: string) => void,
 ) {
   const [session, setSession] = useState<EditorSession | null>(null);
+  const openKey = useRef<number | null>(null);
+  const saving = useRef(false);
   const saveNote = useSaveNote();
   const fields = useNoteFields();
   const { text, setText, color, setColor, style, setStyle, size, setSize } = fields;
@@ -51,12 +53,18 @@ export function useNoteEditor(
     saveNoteDraft(paperId, { noteId: editing?.id ?? null, box, tilt, text, color, style, size });
   }, [session, paperId, text, color, style, size]);
 
+  function start(box: DraftBox, editing: RollingNote | null, tilt: number) {
+    const key = Date.now();
+    openKey.current = key;
+    setSession({ ...box, key, editing, tilt });
+  }
+
   function restore() {
     const saved = session || !paperId ? null : readNoteDraft(paperId);
     if (!saved) return;
     const editing = state.notes.find((note) => note.id === saved.noteId) ?? null;
     draft.reset(saved.box);
-    setSession({ ...saved.box, key: Date.now(), editing, tilt: saved.tilt });
+    start(saved.box, editing, saved.tilt);
     state.setWelcome(false);
     setText(saved.text);
     setColor(saved.color);
@@ -73,7 +81,7 @@ export function useNoteEditor(
     state.setSelectBar(false);
     const box = draftStart(point, note);
     draft.reset(box);
-    setSession({ ...box, key: Date.now(), editing: note, tilt: note?.tilt ?? 0 });
+    start(box, note, note?.tilt ?? 0);
     state.setWelcome(false);
     setText(note?.text ?? '');
     setColor(note?.color ?? color);
@@ -84,6 +92,7 @@ export function useNoteEditor(
 
   function end() {
     if (session) clearNoteDraft();
+    openKey.current = null;
     draft.stop();
     syncBar(false);
     setSession(null);
@@ -97,22 +106,26 @@ export function useNoteEditor(
   async function save() {
     const body = text.trim();
     const paper = state.stored;
-    if (!body || !session || !paper) return;
+    if (!body || !session || !paper || saving.current) return;
     const owner = state.owner;
-    const editing = session.editing;
+    const { key, editing } = session;
     const fields = { ...draft.draft.current, text: body, color, style, size };
-    end();
+    saving.current = true;
     let saved: Awaited<ReturnType<typeof saveNote.mutateAsync>>;
     try {
       saved = await saveNote.mutateAsync({ paper, editing, fields });
     } catch (error) {
       notify(readErrorMessage(error));
       return;
+    } finally {
+      saving.current = false;
     }
     const { note, message } = saved;
+    const replaced = openKey.current !== null && openKey.current !== key;
+    if (openKey.current === key) end();
     state.syncNotes(paper.key);
     notify(message);
-    if (state.owner === owner) state.select(note);
+    if (state.owner === owner && !replaced) state.select(note);
   }
 
   useScreenResize(
@@ -128,13 +141,14 @@ export function useNoteEditor(
 
   return {
     session,
+    saving: saveNote.isPending,
     bindBar,
     ...fields,
     bindNote,
     bindText,
     focusText,
-    startDrag: draft.startDrag,
-    startResize: draft.startResize,
+    startDrag: saveNote.isPending ? undefined : draft.startDrag,
+    startResize: saveNote.isPending ? undefined : draft.startResize,
     open,
     restore,
     close,

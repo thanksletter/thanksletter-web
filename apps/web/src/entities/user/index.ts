@@ -5,6 +5,7 @@ export {
   logoutSession,
   requestLoginUrl,
   updateNickname,
+  updateNotification,
   withdrawUser,
 } from './api/auth-api';
 export { clearAll } from './api/demo-clear-all';
@@ -15,12 +16,8 @@ export {
   JOINED,
   nextUserIdChange,
   normalizeUserId,
-  type NotifyKey,
-  type NotifySettings,
-  readNotify,
   readStatus,
   readUserId,
-  saveNotify,
   saveStatus,
   USER_ID_COOLDOWN_DAYS,
   USER_ID_PATTERN,
@@ -38,5 +35,5 @@ export { fetchMyStats, myStatsQuery } from './api/stats-api';
 export { demoSuspension, type Suspension } from './model/suspension';
 export { REQUIRED_TERMS_CODES, type TermsCode } from './model/terms';
 export { useDemoSession } from './model/use-demo-session';
-export type { UserProfile } from './model/user-profile';
+export type { NotificationSettingType, UserProfile } from './model/user-profile';
 export type { UserStats } from './model/user-stats';

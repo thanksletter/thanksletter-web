@@ -59,6 +59,11 @@ export function useRolling() {
     if (state.fitToken) fitNow();
   }, [state.fitToken]);
 
+  const refitNow = useEffectEvent(() => cameraApi.refit(state.notes));
+  useLayoutEffect(() => {
+    if (state.refitToken) refitNow();
+  }, [state.refitToken]);
+
   return {
     ready,
     notice,

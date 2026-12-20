@@ -8,6 +8,7 @@ import {
   receivedLetter,
   receivedQuery,
   receivedSeqsFrom,
+  unreadCountQuery,
 } from './received-notes';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { get: vi.fn() } }));
@@ -39,6 +40,18 @@ describe('받은 쪽지 조회', () => {
     const [path, options] = vi.mocked(http.get).mock.calls.at(-1) ?? [];
     expect(path).toBe('/api/notes/received');
     expect(options).toMatchObject({ searchParams: { limit: 20, index: 6 } });
+  });
+
+  it('안 읽은 쪽지 개수를 전체 기준으로 조회하고 받은 쪽지 목록과 함께 갱신한다.', async () => {
+    const client = new QueryClient();
+    respond({ unreadCount: 32 });
+
+    const count = await client.fetchQuery(unreadCountQuery('user'));
+    await client.invalidateQueries({ queryKey: receivedQuery('user').queryKey });
+
+    expect(count).toBe(32);
+    expect(vi.mocked(http.get).mock.calls.at(-1)?.[0]).toBe('/api/notes/received/unread/count');
+    expect(client.getQueryState(unreadCountQuery('user').queryKey)?.isInvalidated).toBe(true);
   });
 
   it('오래된 미열람 쪽지를 지난 편지에 안 읽음으로 표시한다.', () => {

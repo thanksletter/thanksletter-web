@@ -7,17 +7,18 @@ type EditorTextProps = { limit: number };
 
 export function EditorText({ limit }: EditorTextProps) {
   const { editor } = useRollingContext();
-  const { focusText, bindText } = editor;
+  const { focusText, bindText, saving } = editor;
 
   useEffect(() => {
-    focusText();
-  }, [focusText]);
+    if (!saving) focusText();
+  }, [focusText, saving]);
 
   return (
     <textarea
       className={styles.paperEditorText}
       ref={bindText}
       maxLength={limit}
+      readOnly={saving}
       placeholder="한마디 남겨 주세요"
       aria-label="남길 말"
       data-ref="editor-text"

@@ -1,7 +1,6 @@
-import { findPerson, friendStatusText, readFriends } from '@/entities/friend';
+import { findPerson, friendStatusText, readFriends, toneOf } from '@/entities/friend';
+import type { RollingNote } from '@/entities/rolling-paper';
 import { readStatus } from '@/entities/user';
-
-import { AUTHOR_TONES } from './constants';
 
 export type Person = { id: string; name: string; tone: number };
 
@@ -21,48 +20,54 @@ export function statusOf(id: string) {
 export const displayName = (person: Person) =>
   person.id === 'mine' ? `${person.name} (나)` : person.name;
 
-export function authorFriend(name: string | undefined, owner: string) {
-  const friend = readFriends().friends.find((item) => item.name === name);
+const UNKNOWN_TONE = 8;
+
+export function authorFriend(note: RollingNote | null, owner: string) {
+  if (!note || note.mine || note.authorUserSeq === null) return null;
+  const uid = String(note.authorUserSeq);
+  const friend = readFriends().friends.find((item) => item.uid === uid);
   return friend && friend.id !== owner ? friend : null;
 }
 
 export type ProfileView = {
+  uid: string | null;
   name: string;
   title: string;
   tone: number;
   status: string;
   action: { label: string; mode: 'write' | 'request' | 'none'; disabled: boolean } | null;
-  friend: { uid: string; tone: number } | null;
 };
 
-export function profileView(name: string, userName: string): ProfileView {
-  const friends = readFriends();
-  const friend = friends.friends.find((item) => item.name === name) ?? null;
-  const requested = friends.sent.some((item) => item.name === name);
-  const self = name === userName;
+export function profileView({ author, authorUserSeq, mine }: RollingNote): ProfileView {
+  const uid = authorUserSeq === null ? null : String(authorUserSeq);
   const base = {
-    name,
-    title: self ? `${name} (나)` : name,
-    tone: AUTHOR_TONES.get(name) ?? 8,
-    friend: friend ? { uid: friend.uid, tone: friend.tone } : null,
+    uid,
+    name: author,
+    title: mine ? `${author} (나)` : author,
+    tone: authorUserSeq === null ? UNKNOWN_TONE : toneOf(authorUserSeq),
   };
+  if (mine) return { ...base, status: readStatus() || '내 포스트잇이에요', action: null };
+  if (uid === null) return { ...base, status: 'Thanks Letter 사용자', action: null };
+  const { friends, sent } = readFriends();
+  const friend = friends.find((item) => item.uid === uid);
   if (friend) {
     return {
       ...base,
+      tone: friend.tone,
       status: friendStatusText(friend) || '친구',
-      action: self ? null : { label: '편지 쓰기', mode: 'write', disabled: false },
+      action: { label: '편지 쓰기', mode: 'write', disabled: false },
     };
   }
-  if (requested) {
+  if (sent.some((item) => item.uid === uid)) {
     return {
       ...base,
       status: '친구 요청을 보냈어요',
-      action: self ? null : { label: '요청함', mode: 'none', disabled: true },
+      action: { label: '요청함', mode: 'none', disabled: true },
     };
   }
   return {
     ...base,
-    status: self ? readStatus() || '내 포스트잇이에요' : 'Thanks Letter 사용자',
-    action: self ? null : { label: '친구 요청', mode: 'request', disabled: false },
+    status: 'Thanks Letter 사용자',
+    action: { label: '친구 요청', mode: 'request', disabled: false },
   };
 }

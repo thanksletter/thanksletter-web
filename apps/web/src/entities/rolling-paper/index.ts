@@ -18,6 +18,7 @@ export { markSeen, readSeen } from './api/demo-seen';
 export {
   cachedPaper,
   cachedPapers,
+  forgetPaper,
   inviteListQuery,
   loadPaper,
   loadPapers,
@@ -25,6 +26,8 @@ export {
   paperListQuery,
   paperMembersQuery,
   paperQuery,
+  prefetchPaper,
+  refreshPaper,
   setPaper,
   setPaperNotes,
   setPapers,

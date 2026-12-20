@@ -25,7 +25,7 @@ describe('ToastProvider', () => {
     act(() => toast.current.show('해제했어요', '되돌리기', vi.fn(), onExpire));
     expect(onExpire).not.toHaveBeenCalled();
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(10_000);
     });
 
     expect(onExpire).toHaveBeenCalledTimes(1);
@@ -40,7 +40,7 @@ describe('ToastProvider', () => {
     act(() => toast.current.show('해제했어요', '되돌리기', onAction, onExpire));
     fireEvent.click(screen.getByText('되돌리기'));
     act(() => {
-      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(10_000);
     });
 
     expect(onAction).toHaveBeenCalledTimes(1);
@@ -76,5 +76,31 @@ describe('ToastProvider', () => {
     });
 
     expect(onExpire).toHaveBeenCalledTimes(1);
+  });
+
+  it('되돌리기가 있는 알림은 10초 동안 보여 준다', () => {
+    const toast = renderToast();
+
+    act(() => toast.current.show('삭제했어요', '되돌리기', vi.fn()));
+    act(() => {
+      vi.advanceTimersByTime(9999);
+    });
+    expect(screen.getByText('되돌리기')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(screen.queryByText('되돌리기')).not.toBeInTheDocument();
+  });
+
+  it('되돌리기가 없는 알림은 5초 뒤에 사라진다', () => {
+    const toast = renderToast();
+
+    act(() => toast.current.show('저장했어요'));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(screen.queryByText('저장했어요')).not.toBeInTheDocument();
   });
 });

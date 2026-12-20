@@ -1,0 +1,69 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { paperQuery, type RollingNote, type StoredPaper } from '@/entities/rolling-paper';
+import { blockNoteAuthor } from '@/features/block-user';
+
+import { useNoteReport } from './use-note-report';
+
+vi.mock('@/features/block-user', () => ({ blockNoteAuthor: vi.fn() }));
+
+const noteOf = (id: string, authorUserSeq: number) =>
+  ({ id, author: '가람', authorUserSeq, mine: false }) as RollingNote;
+
+const NOTES = [noteOf('a', 7), noteOf('b', 8)];
+
+function setup() {
+  const client = new QueryClient();
+  const { queryKey } = paperQuery('mine');
+  client.setQueryData(queryKey, { key: 'mine', notes: NOTES } as StoredPaper);
+  const state = { owner: 'mine', select: vi.fn(), syncNotes: vi.fn() };
+  const dialogs = { openDialog: vi.fn(), closeDialog: vi.fn() };
+  const notify = vi.fn();
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const deps = { state, dialogs, detail: NOTES[0], notify } as unknown as Parameters<
+    typeof useNoteReport
+  >[0];
+  const { result } = renderHook(() => useNoteReport(deps), { wrapper });
+  const confirm = () =>
+    act(async () => {
+      result.current.confirmBlock();
+      await Promise.resolve();
+    });
+  return {
+    confirm,
+    dialogs,
+    notify,
+    ids: () => client.getQueryData(queryKey)?.notes.map((n) => n.id),
+  };
+}
+
+describe('useNoteReport 작성자 차단', () => {
+  beforeEach(() => vi.mocked(blockNoteAuthor).mockReset());
+
+  it('서버에 차단을 저장한 후 이름이 같은 다른 작성자의 포스트잇은 유지한다', async () => {
+    vi.mocked(blockNoteAuthor).mockResolvedValueOnce('차단했어요');
+    const { confirm, notify, ids } = setup();
+
+    await confirm();
+
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('차단했어요'));
+    expect(blockNoteAuthor).toHaveBeenCalledWith(7, '가람');
+    expect(ids()).toEqual(['b']);
+  });
+
+  it('차단에 실패하면 포스트잇과 확인 창을 유지한다', async () => {
+    vi.mocked(blockNoteAuthor).mockRejectedValueOnce(new Error('실패'));
+    const { confirm, dialogs, notify, ids } = setup();
+
+    await confirm();
+
+    await vi.waitFor(() => expect(notify).toHaveBeenCalled());
+    expect(ids()).toEqual(['a', 'b']);
+    expect(dialogs.closeDialog).not.toHaveBeenCalled();
+  });
+});

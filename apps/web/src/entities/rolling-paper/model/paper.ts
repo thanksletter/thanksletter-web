@@ -21,6 +21,8 @@ export type PaperBg = { paint: PaperPaint; pattern: PaperPattern };
 export type RollingNote = {
   id: string;
   author: string;
+  authorUserSeq: number | null;
+  mine: boolean;
   x: number;
   y: number;
   color: string;
@@ -32,7 +34,9 @@ export type RollingNote = {
   height?: number;
 };
 
-export type Papers = Record<string, Record<string, RollingNote[]>>;
+export type DemoNote = Omit<RollingNote, 'authorUserSeq' | 'mine'>;
+
+export type Papers = Record<string, Record<string, DemoNote[]>>;
 
 export const THIS_YEAR = 2026;
 

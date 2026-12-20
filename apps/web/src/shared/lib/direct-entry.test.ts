@@ -27,6 +27,17 @@ describe('isDirectEntryAllowed', () => {
     expect(isDirectEntryAllowed('/write', '')).toBe(true);
   });
 
+  it.each([routes.login, routes.about, routes.terms, routes.privacy])(
+    '로그인 없이 볼 수 있는 %s 페이지는 바로 들어올 수 있다',
+    (pathname) => {
+      expect(isDirectEntryAllowed(pathname, '')).toBe(true);
+    },
+  );
+
+  it('없는 주소는 안내 화면을 표시하도록 이동하지 않는다', () => {
+    expect(isDirectEntryAllowed('/no-such-page', '')).toBe(true);
+  });
+
   it('그 밖의 페이지는 막는다', () => {
     expect(isDirectEntryAllowed('/letterbox', '?tab=sent')).toBe(false);
     expect(isDirectEntryAllowed('/account', '')).toBe(false);

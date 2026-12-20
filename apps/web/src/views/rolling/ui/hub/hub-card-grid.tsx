@@ -20,7 +20,7 @@ export function HubCardGrid() {
   const [picked, setPicked] = useState<HubTabKey | null>(null);
   const hubOpen = ready && navigation.view === 'hub';
   const selected = picked ?? (hubOpen ? readHubTab() : 'made');
-  const cards = hubOpen ? hubCards(state.papers, state.userName) : [];
+  const cards = hubOpen ? hubCards(state.papers) : [];
   const tabs = hubTabs(cards);
   const current = tabs.find((tab) => tab.key === selected) ?? tabs[0];
   const keys = current.cards.map((card) => card.entry.key);
@@ -75,6 +75,7 @@ export function HubCardGrid() {
                 key={key}
                 card={card}
                 dragging={dragging === key}
+                onPrepare={() => navigation.prepare(key)}
                 onOpen={() => navigation.loadPaper(key, 'push')}
                 onRemove={() => hub.deletePaper(card.entry)}
               />

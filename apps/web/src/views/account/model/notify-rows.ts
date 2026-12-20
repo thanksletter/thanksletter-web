@@ -1,4 +1,4 @@
-import type { NotifyKey } from '@/entities/user';
+import type { NotifyKey } from '@/features/edit-notification';
 
 export type NotifyRow = { key: NotifyKey; label: string; sub: string };
 

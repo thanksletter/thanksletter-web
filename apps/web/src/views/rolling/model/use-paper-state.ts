@@ -17,7 +17,7 @@ import { readUser } from '@/entities/user';
 import { markNotesSeen } from '@/features/read-rolling-paper';
 
 import { freshNoteIds } from './fresh-notes';
-import { EMPTY_ACCESS, paperAccess, paperTitle, visibleNotes } from './paper-access';
+import { EMPTY_ACCESS, paperAccess, paperTitle } from './paper-access';
 import { mergeOrder, sortPapers } from './paper-order';
 import { useNoteSelection } from './use-note-selection';
 import { usePaperOverlays } from './use-paper-overlays';
@@ -41,6 +41,7 @@ export function usePaperState(ready: boolean) {
   const [title, setTitle] = useState<string | null>(null);
   const overlays = usePaperOverlays();
   const [fitToken, setFitToken] = useState(0);
+  const [refitToken, setRefitToken] = useState(0);
   const [revision, refresh] = useReducer((value: number) => value + 1, 0);
   const loadId = useRef(0);
   const ownerRef = useRef(MINE);
@@ -52,16 +53,13 @@ export function usePaperState(ready: boolean) {
     () => (ready && revision >= 0 ? paperAccess(stored) : EMPTY_ACCESS),
     [ready, stored, revision],
   );
-  const notes = useMemo(
-    () => (ready ? visibleNotes(paper, access.owner) : []),
-    [ready, paper, access.owner],
-  );
+  const notes = ready ? paper : NO_NOTES;
   const userName = ready ? readUser().name : '';
 
   function syncNotes(key: string) {
     if (ownerRef.current !== key) return;
     const current = cachedPaper(queryClient, key);
-    if (current) syncOverlays(visibleNotes(current.notes, current.owner));
+    if (current) syncOverlays(current.notes);
   }
 
   function reorderPapers(keys: string[]) {
@@ -77,17 +75,29 @@ export function usePaperState(ready: boolean) {
     ownerRef.current = key;
     const opened = cachedPaper(queryClient, key);
     const nextAccess = paperAccess(opened);
-    const visible = visibleNotes(opened?.notes ?? NO_NOTES, nextAccess.owner);
+    const visible = opened?.notes ?? NO_NOTES;
     const seen = new Set(readSeen());
-    const name = readUser().name;
     loadId.current += 1;
     setOwner(key);
-    setFresh(freshNoteIds(visible, nextAccess.mine, seen, name));
+    setFresh(freshNoteIds(visible, nextAccess.mine, seen));
     if (nextAccess.mine) markNotesSeen(visible.map((note) => note.id));
     setTitle(paperTitle(opened));
     syncOverlays(visible);
     setFitToken((token) => token + 1);
     refresh();
+  }
+
+  function updatePaper(key: string) {
+    if (ownerRef.current !== key) return;
+    const updated = cachedPaper(queryClient, key);
+    const { mine } = paperAccess(updated);
+    const visible = updated?.notes ?? NO_NOTES;
+    const added = freshNoteIds(visible, mine, new Set(readSeen()));
+    if (added.size > 0) setFresh((current) => new Set([...current, ...added]));
+    if (mine) markNotesSeen(visible.map((note) => note.id));
+    setTitle(paperTitle(updated));
+    syncOverlays(visible);
+    setRefitToken((token) => token + 1);
   }
 
   return {
@@ -107,11 +117,13 @@ export function usePaperState(ready: boolean) {
     setTitle,
     ...overlays,
     fitToken,
+    refitToken,
     requestFit: () => setFitToken((token) => token + 1),
     loadId,
     refresh,
     syncNotes,
     openPaper,
+    updatePaper,
     reorderPapers,
   };
 }

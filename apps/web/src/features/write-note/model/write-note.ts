@@ -4,7 +4,7 @@ import {
   type StoredPaper,
   updatePostIt,
 } from '@/entities/rolling-paper';
-import { readUser } from '@/entities/user';
+import { readUser, readUserSeq } from '@/entities/user';
 
 type NoteFields = {
   x: number;
@@ -29,7 +29,14 @@ export async function saveNote({ paper, editing, fields }: SaveInput) {
   const target = paper.linkToken ? { shareToken: paper.linkToken } : { paperId: paper.paperId };
   const id = await createPostIt(target, { ...fields, tilt });
   return {
-    note: { id, author: readUser().name, ...fields, tilt },
+    note: {
+      id,
+      author: readUser().name,
+      authorUserSeq: readUserSeq() ?? null,
+      mine: true,
+      ...fields,
+      tilt,
+    },
     message: '포스트잇을 붙였어요. 누르면 옮기고, 크기를 변경하고 회전할 수 있어요.',
   };
 }

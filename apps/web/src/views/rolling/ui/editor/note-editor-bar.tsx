@@ -20,13 +20,13 @@ export function NoteEditorBar() {
         editor.save();
       }}
     >
-      <div className={styles.paperEditorBar}>
+      <div className={styles.paperEditorBar} inert={editor.saving}>
         <StyleOptions value={editor.style} onPick={editor.setStyle} />
         <SizeOptions value={editor.size} onPick={editor.setSize} />
         <SwatchList label="종이 색" value={editor.color} onPick={editor.setColor} />
         <EditorCount count={editor.text.length} />
         <EditorActions
-          canSave={Boolean(editor.text.trim())}
+          canSave={Boolean(editor.text.trim()) && !editor.saving}
           onCancel={editor.close}
           onSave={editor.save}
         />
