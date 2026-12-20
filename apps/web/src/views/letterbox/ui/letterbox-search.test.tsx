@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { HTTPError } from '@thanksletter/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -87,12 +87,13 @@ const fail = (status: number) => ({
 
 const searchesOf = (path: string) =>
   mocks.get.mock.calls.filter(([called]) => called === path).map(([, options]) => options);
+const SETTLED_MS = 350;
 const pending = () => ({ json: () => new Promise(() => undefined) });
 
-function renderLetterbox(search = '') {
+function renderLetterbox(search = '', staleTime = 60_000) {
   history.replaceState(null, '', `${routes.letterbox}${search}`);
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+    defaultOptions: { queries: { retry: false, staleTime } },
   });
   return render(
     <QueryClientProvider client={client}>
@@ -238,5 +239,53 @@ describe('편지함 검색', () => {
     expect(
       await screen.findByText("이름과 편지 앞부분에서 '없는 말' 검색 결과가 없어요"),
     ).toBeInTheDocument();
+  });
+  it('이전에 성공한 검색을 다시 조회하다 실패하면 실패 안내와 다시 검색을 표시한다', async () => {
+    searchResult = () => ok([]);
+    renderLetterbox('', 0);
+    await type('받은 편지 검색', '없는 말');
+    expect(await screen.findByText("'없는 말'에 맞는 편지가 없어요")).toBeInTheDocument();
+    await type('받은 편지 검색', '');
+    await act(() => new Promise((done) => setTimeout(done, SETTLED_MS)));
+    searchResult = () => fail(500);
+    await type('받은 편지 검색', '없는 말');
+
+    expect(await screen.findByText('편지를 검색하지 못했어요')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다시 검색' })).toBeInTheDocument();
+  });
+
+  it('검색으로만 찾은 편지를 여는 중에 보낸 사람을 차단하면 늦게 온 본문을 표시하지 않는다', async () => {
+    const found = note(81, 7, '가람');
+    let resolveDetail: (value: unknown) => void = () => undefined;
+    searchResult = () => ok([found]);
+    const original = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path, options) =>
+      path === '/api/notes/81'
+        ? {
+            json: () =>
+              new Promise((done) => {
+                resolveDetail = done;
+              }),
+          }
+        : original?.(path, options),
+    );
+    mocks.post.mockImplementation(() => ok(null));
+    renderLetterbox();
+    await type('받은 편지 검색', '가람');
+    await waitFor(() => expect(item(81)).toBeInTheDocument());
+    fireEvent.click(item(81) as Element);
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/api/notes/81', expect.anything()));
+
+    fireEvent.contextMenu(item(81) as Element);
+    fireEvent.click(screen.getByRole('menuitem', { name: '차단' }));
+    searchResult = () => ok([]);
+    const dialog = document.querySelector('dialog[data-name="item-confirm"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: '차단' }));
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalled());
+    await waitFor(() => expect(item(81)).not.toBeInTheDocument());
+    resolveDetail({ code: 200, message: '', data: found });
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+
+    expect(screen.queryByText(found.content)).not.toBeInTheDocument();
   });
 });
