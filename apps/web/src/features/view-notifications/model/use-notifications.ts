@@ -18,6 +18,7 @@ import { readUserSeq } from '@/entities/user';
 
 import { friendAddedMessage } from './friend-added';
 import { markNotificationsRead, type NotificationPages } from './notification-cache';
+import { refreshLists } from './refresh-lists';
 
 export function useNotifications(open: boolean) {
   const queryClient = useQueryClient();
@@ -39,6 +40,7 @@ export function useNotifications(open: boolean) {
     const channel = new NotificationChannel(notificationChannelUrl(window.location.origin), {
       onNotification: (notification) => {
         refresh();
+        refreshLists(queryClient, notification.type);
         void friendAddedMessage(notification, readUserSeq())
           .then((message) => message && toast.show(message))
           .catch(() => undefined);

@@ -13,7 +13,7 @@ export function InviteView() {
     <AppShell mainClassName={styles.inviteMain}>
       {invite.ready && view && (
         <section className={styles.invite} data-state={view.state}>
-          <p className={styles.invitePreview} hidden={!invite.preview || view.state === 'invalid'}>
+          <p className={styles.invitePreview} hidden={!invite.preview || !invite.inviter}>
             친구가 링크를 열면 이렇게 보여요
           </p>
           <InviteCard invite={invite} title={view.title} body={view.body} />

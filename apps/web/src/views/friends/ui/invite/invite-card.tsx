@@ -4,6 +4,7 @@ import { classNames as cx } from '@thanksletter/utils';
 import type { InviteModel } from '../../model/use-invite';
 import { InviteAskActions } from './invite-ask-actions';
 import { InviteDoneActions } from './invite-done-actions';
+import { InviteFailedActions } from './invite-failed-actions';
 import { InviteFriendActions } from './invite-friend-actions';
 import { InviteInvalidActions } from './invite-invalid-actions';
 import { InviteOwnActions } from './invite-own-actions';
@@ -36,6 +37,7 @@ export function InviteCard({ invite, title, body }: InviteCardProps) {
       <InviteFriendActions onWrite={invite.write} />
       <InviteOwnActions copy={invite.copy} />
       <InviteInvalidActions />
+      <InviteFailedActions onRetry={invite.retry} />
     </div>
   );
 }

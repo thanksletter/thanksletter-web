@@ -8,12 +8,13 @@ import {
   type BlockedPerson,
   blockUser,
   readBlocked,
+  rememberFriend,
   syncBlocked,
   unblock,
   unblockUser,
 } from '@/entities/friend';
 import { noteKeys } from '@/entities/letter';
-import { readUserId } from '@/entities/user';
+import { readUserId, saveUser } from '@/entities/user';
 
 import { useBlocked } from './use-blocked';
 
@@ -24,6 +25,7 @@ vi.mock('@/entities/friend', () => ({
   block: vi.fn(),
   blockUser: vi.fn(),
   readBlocked: vi.fn(),
+  rememberFriend: vi.fn(),
   syncBlocked: vi.fn(),
   unblock: vi.fn(),
   unblockUser: vi.fn(),
@@ -42,6 +44,7 @@ function setup() {
 
 describe('useBlocked', () => {
   beforeEach(() => {
+    saveUser('지민', 3);
     vi.clearAllMocks();
     vi.mocked(readBlocked).mockReturnValue([PERSON]);
     vi.mocked(syncBlocked).mockResolvedValue([PERSON]);
@@ -58,6 +61,7 @@ describe('useBlocked', () => {
     await waitFor(() => expect(result.current.items).toEqual([]));
     const [message, , undo] = show.mock.calls[0] as ShowArgs;
     expect(message).toBe('가람 님의 차단을 해제했어요.');
+    expect(rememberFriend).toHaveBeenCalledWith(3, '11');
     act(() => undo());
 
     await waitFor(() => expect(result.current.items).toEqual([PERSON]));
