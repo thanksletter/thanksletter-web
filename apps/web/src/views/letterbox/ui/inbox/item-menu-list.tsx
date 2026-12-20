@@ -3,7 +3,11 @@
 import { classNames as cx } from '@thanksletter/utils';
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
-import { type MenuPosition, placeItemMenu } from '../../model/item-menu-position';
+import {
+  type MenuPosition,
+  placeItemMenu,
+  toContainingBlock,
+} from '../../model/item-menu-position';
 import styles from '../letterbox.module.scss';
 
 type ItemMenuListProps = { label: string; children: ReactNode };
@@ -16,13 +20,13 @@ function useMenuPosition() {
     const item = menu?.parentElement;
     if (!menu || !item) return;
     const viewport = { width: window.innerWidth, height: window.innerHeight };
-    setPosition(
-      placeItemMenu(item.getBoundingClientRect(), menu.getBoundingClientRect(), viewport),
-    );
+    const origin = menu.getBoundingClientRect();
+    const place = placeItemMenu(item.getBoundingClientRect(), origin, viewport);
+    setPosition(toContainingBlock(place, origin));
   }, []);
   const style: CSSProperties = position
     ? { top: position.top, left: position.left }
-    : { visibility: 'hidden' };
+    : { top: 0, left: 0, visibility: 'hidden' };
   return { ref, style };
 }
 
