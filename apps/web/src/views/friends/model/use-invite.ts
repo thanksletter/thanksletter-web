@@ -42,8 +42,9 @@ export function useInvite() {
   const readView = (): InviteView => {
     if (!validCode) return invalidView;
     if (!signedIn) return signedOutView;
-    if (!inviter) return isInvalid(inviterResult.error) ? invalidView : failedView;
-    if (result) return doneView(inviter, result, preview);
+    if (inviter && result) return doneView(inviter, result, preview);
+    if (inviterResult.isError && isInvalid(inviterResult.error)) return invalidView;
+    if (!inviter) return failedView;
     const view = inviteView(inviter, preview);
     return error ? { ...view, body: readErrorMessage(error) } : view;
   };

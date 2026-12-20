@@ -12,19 +12,35 @@ const knownKey = (userSeq: number) => `${KNOWN_KEY}.${userSeq}`;
 const readKnown = (userSeq: number) =>
   readJSON<string[] | null>(knownKey(userSeq), () => null, isIdList);
 
+const rememberedKey = (userSeq: number) => `${KNOWN_KEY}.remembered.${userSeq}`;
+
+const isTimes = (value: unknown) => typeof value === 'object' && value !== null;
+
+const readRemembered = (userSeq: number) =>
+  readJSON<Record<string, number>>(rememberedKey(userSeq), () => ({}), isTimes);
+
 export function rememberFriend(userSeq: number, friendId: string) {
-  const known = readKnown(userSeq);
-  if (known && !known.includes(friendId)) writeJSON(knownKey(userSeq), [...known, friendId]);
+  writeJSON(rememberedKey(userSeq), { ...readRemembered(userSeq), [friendId]: Date.now() });
 }
 
-export function takeNewFriends(userSeq: number, friends: Friend[], local: Friend[]): Friend[] {
+export function takeNewFriends(
+  userSeq: number,
+  friends: Friend[],
+  local: Friend[],
+  startedAt = Date.now(),
+): Friend[] {
   const known = readKnown(userSeq);
+  const remembered = readRemembered(userSeq);
+  const ids = new Set(friends.map((friend) => friend.id));
+  writeJSON(knownKey(userSeq), [...ids]);
   writeJSON(
-    knownKey(userSeq),
-    friends.map((friend) => friend.id),
+    rememberedKey(userSeq),
+    Object.fromEntries(
+      Object.entries(readRemembered(userSeq)).filter(([id, at]) => !ids.has(id) && at >= startedAt),
+    ),
   );
   if (known === null) return [];
-  const seen = new Set([...known, ...local.map((friend) => friend.id)]);
+  const seen = new Set([...known, ...Object.keys(remembered), ...local.map((friend) => friend.id)]);
   return friends.filter((friend) => !seen.has(friend.id));
 }
 
