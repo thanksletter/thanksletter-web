@@ -29,7 +29,7 @@ export function FriendRow({ friend }: FriendRowProps) {
         aria-label={`${friend.name} 메뉴 열기`}
         onClick={onToggle}
       >
-        <PersonAvatar name={friend.name} tone={friend.tone} />
+        <PersonAvatar name={friend.name} tone={friend.tone} photo={friend.photo} />
         <PersonBody
           name={friend.name}
           sub={friendStatusText(friend) || memoOf(friend.id) || friend.sub}

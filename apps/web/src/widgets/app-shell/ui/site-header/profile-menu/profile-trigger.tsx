@@ -1,12 +1,13 @@
-import { ui } from '@thanksletter/ui';
+import { AvatarPhoto, ui } from '@thanksletter/ui';
 
 type ProfileTriggerProps = {
   name: string;
+  photo: string | null;
   open: boolean;
   onToggle: () => void;
 };
 
-export function ProfileTrigger({ name, open, onToggle }: ProfileTriggerProps) {
+export function ProfileTrigger({ name, photo, open, onToggle }: ProfileTriggerProps) {
   return (
     <button
       className={ui.siteNavAvatar}
@@ -17,6 +18,7 @@ export function ProfileTrigger({ name, open, onToggle }: ProfileTriggerProps) {
       onClick={onToggle}
     >
       <span>{name.slice(0, 1)}</span>
+      <AvatarPhoto url={photo} />
     </button>
   );
 }

@@ -1,4 +1,5 @@
 .avatar {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -9,6 +10,15 @@
   font-size: 15px;
   font-weight: 700;
   color: var(--tone-8-ink);
+}
+
+.avatarPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .avatar.small {

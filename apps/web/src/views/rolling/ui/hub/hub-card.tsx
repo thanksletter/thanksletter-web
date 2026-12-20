@@ -1,15 +1,26 @@
+import { MINE } from '@/entities/rolling-paper';
+
 import type { HubCardData } from '../../model/hub-cards';
 import { RemoveMark } from '../common/remove-mark';
 import styles from '../rolling.module.scss';
 import { HubCardPreview } from './hub-card-preview';
 
-type HubCardProps = { card: HubCardData; onOpen: () => void; onRemove: () => void };
+type HubCardProps = {
+  card: HubCardData;
+  dragging: boolean;
+  onOpen: () => void;
+  onRemove: () => void;
+};
 
-export function HubCard({ card, onOpen, onRemove }: HubCardProps) {
+export function HubCard({ card, dragging, onOpen, onRemove }: HubCardProps) {
+  const movable = card.entry.key !== MINE;
   return (
     <button
       className={styles.paperCard}
       type="button"
+      data-paper-key={card.entry.key}
+      data-movable={movable ? '' : undefined}
+      data-dragging={dragging ? '' : undefined}
       onClick={(event) => {
         if ((event.target as Element).closest('[data-handle="hub-remove"]')) onRemove();
         else onOpen();
@@ -23,7 +34,11 @@ export function HubCard({ card, onOpen, onRemove }: HubCardProps) {
       <span className={styles.paperCardBadge} hidden={card.fresh === 0}>
         새 {card.fresh}
       </span>
-      <RemoveMark className={styles.paperCardRemove} handle="hub-remove" label="롤링 페이퍼 삭제" />
+      <RemoveMark
+        className={styles.paperCardRemove}
+        handle="hub-remove"
+        label={card.made ? '롤링 페이퍼 삭제' : '롤링 페이퍼에서 나가기'}
+      />
     </button>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useToast } from '@thanksletter/ui/toast';
 import { useCallback, useEffect } from 'react';
 
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/entities/notification';
 import { readUserSeq } from '@/entities/user';
 
+import { friendAddedMessage } from './friend-added';
 import {
   markNotificationsRead,
   type NotificationPages,
@@ -23,6 +25,7 @@ import {
 
 export function useNotifications(open: boolean) {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const userId = String(readUserSeq() ?? '');
   const listKey = notificationKeys.list(userId);
   const countKey = notificationKeys.unreadCount(userId);
@@ -36,6 +39,9 @@ export function useNotifications(open: boolean) {
           prependNotification(data, notification),
         );
         void queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(userId) });
+        void friendAddedMessage(notification, readUserSeq())
+          .then((message) => message && toast.show(message))
+          .catch(() => undefined);
       },
       onReconnect: () => {
         void queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) });
@@ -43,7 +49,7 @@ export function useNotifications(open: boolean) {
     });
     channel.open();
     return () => channel.close();
-  }, [queryClient, userId]);
+  }, [queryClient, toast, userId]);
 
   useEffect(() => {
     if (open) void queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) });
