@@ -38,9 +38,16 @@
 
 .accountUid {
   position: absolute;
-  top: 16px;
-  right: 20px;
+  top: 12px;
+  right: 14px;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
   font-size: 13px;
   font-weight: 500;
   color: var(--ink-3);
+  transition: background 0.15s;
+}
+
+.accountUid:hover {
+  background: var(--background-subtle);
 }
