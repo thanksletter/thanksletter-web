@@ -34,6 +34,7 @@ export type PaperDetailResponse = {
   backgroundPattern: string;
   shareToken: string | null;
   owner: boolean;
+  ownerNickname?: string;
   postIts: PostItResponse[];
 };
 

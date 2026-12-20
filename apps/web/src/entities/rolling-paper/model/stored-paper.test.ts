@@ -42,4 +42,46 @@ describe('toStoredPaper', () => {
 
     expect(paper).toMatchObject({ key: linkKey('token'), kind: 'shared', linkToken: 'token' });
   });
+
+  it('닉네임이 있는 다른 사람의 나에게 받기는 님의 롤링 페이퍼 이름으로 저장한다', () => {
+    const paper = toStoredPaper(
+      detail({
+        paperType: 'PERSONAL',
+        owner: false,
+        title: '내 롤링 페이퍼',
+        ownerNickname: '가람',
+      }),
+      'token',
+    );
+
+    expect(paper.name).toBe('가람 님의 롤링 페이퍼');
+  });
+
+  it('내가 만든 나에게 받기는 닉네임이 있어도 응답의 제목을 이름으로 저장한다', () => {
+    const paper = toStoredPaper(
+      detail({
+        paperType: 'PERSONAL',
+        owner: true,
+        title: '내 롤링 페이퍼',
+        ownerNickname: '가람',
+      }),
+    );
+
+    expect(paper.name).toBe('내 롤링 페이퍼');
+  });
+
+  it('닉네임이 없는 다른 사람의 나에게 받기는 응답의 제목을 이름으로 저장한다', () => {
+    const paper = toStoredPaper(
+      detail({ paperType: 'PERSONAL', owner: false, title: '내 롤링 페이퍼' }),
+      'token',
+    );
+
+    expect(paper.name).toBe('내 롤링 페이퍼');
+  });
+
+  it('닉네임이 있는 함께 쓰기는 응답의 제목을 이름으로 저장한다', () => {
+    const paper = toStoredPaper(detail({ paperType: 'GROUP', ownerNickname: '가람' }));
+
+    expect(paper.name).toBe('개발팀');
+  });
 });
