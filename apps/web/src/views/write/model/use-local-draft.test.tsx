@@ -62,7 +62,11 @@ describe('useLocalDraft', () => {
   it('본문을 모두 삭제하면 이 기기에 저장한 이전 본문을 빈 내용으로 변경한다.', () => {
     const empty = { ...draft, body: '' };
     vi.mocked(readDraft).mockReturnValueOnce(draft);
-    renderHook(() => useLocalDraft(empty, false, false));
+    const { rerender } = renderHook(
+      ({ current, changed }) => useLocalDraft(current, changed, false),
+      { initialProps: { current: draft, changed: true } },
+    );
+    rerender({ current: empty, changed: false });
 
     vi.advanceTimersByTime(1000);
 
@@ -71,7 +75,10 @@ describe('useLocalDraft', () => {
 
   it('불러온 임시 저장과 내용이 같아지면 이 기기에 저장한 내용을 삭제한다.', () => {
     vi.mocked(readDraft).mockReturnValueOnce({ ...draft, body: '수정한 본문' });
-    renderHook(() => useLocalDraft(draft, false, true));
+    const { rerender } = renderHook(({ changed }) => useLocalDraft(draft, changed, true), {
+      initialProps: { changed: true },
+    });
+    rerender({ changed: false });
 
     vi.advanceTimersByTime(1000);
 
@@ -80,9 +87,21 @@ describe('useLocalDraft', () => {
 
   it('이 기기에 저장한 다른 편지는 삭제하지 않는다.', () => {
     vi.mocked(readDraft).mockReturnValueOnce({ ...draft, draftId: 'draft-2' });
-    renderHook(() => useLocalDraft(draft, false, true));
+    const { rerender } = renderHook(({ changed }) => useLocalDraft(draft, changed, true), {
+      initialProps: { changed: true },
+    });
+    rerender({ changed: false });
 
     vi.advanceTimersByTime(1000);
+
+    expect(clearDraft).not.toHaveBeenCalled();
+    expect(handOffDraft).not.toHaveBeenCalled();
+  });
+
+  it('이 화면에서 수정하지 않았으면 다른 탭에서 저장한 내용을 삭제하지 않는다.', () => {
+    renderHook(() => useLocalDraft(draft, false, true));
+
+    window.dispatchEvent(new Event('pagehide'));
 
     expect(clearDraft).not.toHaveBeenCalled();
     expect(handOffDraft).not.toHaveBeenCalled();
