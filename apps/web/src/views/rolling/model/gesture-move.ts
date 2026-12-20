@@ -33,6 +33,11 @@ function rotatedTilt(node: HTMLElement, point: MovePoint) {
   return point.shiftKey ? Math.round(tilt / SNAP_DEGREES) * SNAP_DEGREES : Math.round(tilt);
 }
 
+function shownHeightAfter({ shownHeight, height: before }: PointerGesture, height: number) {
+  if (shownHeight === undefined || shownHeight === before) return height;
+  return shownHeight < before ? shownHeight : Math.max(height, shownHeight);
+}
+
 function resizedBox(current: PointerGesture, tilt: number, deltaX: number, deltaY: number) {
   const radian = (tilt * Math.PI) / 180;
   const cos = Math.cos(radian);
@@ -40,7 +45,8 @@ function resizedBox(current: PointerGesture, tilt: number, deltaX: number, delta
   const width = clamp(current.width + deltaX * cos + deltaY * sin, MIN_WIDTH, MAX_WIDTH);
   const height = clamp(current.height + deltaY * cos - deltaX * sin, MIN_HEIGHT, MAX_HEIGHT);
   const halfWidth = (width - current.width) / 2;
-  const halfHeight = (height - current.height) / 2;
+  const halfHeight =
+    (shownHeightAfter(current, height) - (current.shownHeight ?? current.height)) / 2;
   return {
     width,
     height,

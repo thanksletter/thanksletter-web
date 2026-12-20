@@ -34,6 +34,7 @@ export function startGesture(
     originY: origin.y,
     width: note?.width ?? NOTE_WIDTH,
     height: note?.height ?? NOTE_DEFAULT_HEIGHT,
+    shownHeight: node?.offsetHeight || undefined,
     moved: false,
   };
 }

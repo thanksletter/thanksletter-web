@@ -11,6 +11,7 @@ export type PointerGesture = {
   originY: number;
   width: number;
   height: number;
+  shownHeight?: number;
   moved: boolean;
 };
 

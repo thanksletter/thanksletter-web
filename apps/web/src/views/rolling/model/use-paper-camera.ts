@@ -13,7 +13,7 @@ function boundsOf(
   { x, y, tilt, width = NOTE_WIDTH, height: minHeight = NOTE_HEIGHT }: RollingNote,
   rendered = 0,
 ) {
-  const height = Math.max(minHeight, rendered);
+  const height = rendered || minHeight;
   const radian = ((tilt ?? 0) * Math.PI) / 180;
   const cos = Math.abs(Math.cos(radian));
   const sin = Math.abs(Math.sin(radian));
