@@ -120,6 +120,25 @@ describe('새 알림을 받은 뒤 목록 갱신', () => {
     await waitFor(() => expect(stale(box)).toBe(true));
   });
 
+  it('화면이 처음 목록을 불러오는 중에 초대를 받으면 그 조회가 끝난 뒤 다시 불러온다', async () => {
+    const { client, receive } = setup();
+    const { queryKey } = inviteListQuery();
+    const queryFn = vi
+      .fn<() => Promise<unknown[]>>()
+      .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)))
+      .mockResolvedValue([]);
+    let finish: (invites: unknown[]) => void = () => undefined;
+    const observer = new QueryObserver(client, { queryKey, queryFn });
+    const stop = observer.subscribe(() => undefined);
+    await waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1));
+
+    receive('ROLLING_PAPER_INVITED');
+    finish([]);
+
+    await waitFor(() => expect(queryFn).toHaveBeenCalledTimes(2));
+    stop();
+  });
+
   it('롤링 페이퍼 화면이 목록을 표시하고 있으면 목록을 다시 조회한다', async () => {
     const { client, receive } = setup();
     client.setQueryData(paperListQuery().queryKey, []);
