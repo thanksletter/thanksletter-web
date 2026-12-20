@@ -13,7 +13,7 @@ import {
   readNotification,
   unreadCountQuery,
 } from '@/entities/notification';
-import { readUserId } from '@/entities/user';
+import { readUserSeq } from '@/entities/user';
 
 import {
   markNotificationsRead,
@@ -23,7 +23,7 @@ import {
 
 export function useNotifications(open: boolean) {
   const queryClient = useQueryClient();
-  const userId = readUserId();
+  const userId = String(readUserSeq() ?? '');
   const listKey = notificationKeys.list(userId);
   const countKey = notificationKeys.unreadCount(userId);
   const unread = useQuery(unreadCountQuery(userId));
@@ -35,9 +35,7 @@ export function useNotifications(open: boolean) {
         queryClient.setQueryData<NotificationPages>(notificationKeys.list(userId), (data) =>
           prependNotification(data, notification),
         );
-        queryClient.setQueryData<number>(notificationKeys.unreadCount(userId), (count) =>
-          notification.read ? count : (count ?? 0) + 1,
-        );
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(userId) });
       },
       onReconnect: () => {
         void queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) });

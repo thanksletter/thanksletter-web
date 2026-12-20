@@ -11,7 +11,7 @@ const NORMAL_CLOSURE = 1000;
 const POLICY_VIOLATION = 1008;
 const BASE_DELAY = 1_000;
 const MAX_DELAY = 30_000;
-const MAX_ATTEMPTS = 10;
+const MAX_DELAY_ATTEMPT = Math.ceil(Math.log2(MAX_DELAY / BASE_DELAY));
 const NOTIFICATION_CREATED = 'NOTIFICATION_CREATED';
 
 export const notificationChannelUrl = (origin: string) =>
@@ -88,9 +88,8 @@ export class NotificationChannel {
   }
 
   private retry() {
-    if (this.attempt >= MAX_ATTEMPTS) return;
     const delay = reconnectDelay(this.attempt, this.random);
-    this.attempt += 1;
+    this.attempt = Math.min(this.attempt + 1, MAX_DELAY_ATTEMPT);
     this.retryTimer = setTimeout(() => this.connect(), delay);
   }
 }
