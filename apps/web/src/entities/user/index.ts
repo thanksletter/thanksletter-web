@@ -13,7 +13,6 @@ export { clearReturnTo, peekReturnTo, setReturnTo, takeReturnTo } from './api/de
 export {
   changeUserId,
   isTakenUserId,
-  JOINED,
   nextUserIdChange,
   normalizeUserId,
   readStatus,

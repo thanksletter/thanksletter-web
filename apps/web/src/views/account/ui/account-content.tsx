@@ -34,7 +34,14 @@ export function AccountContent() {
       <PrivacySection />
       <HelpSection />
       <AccountFoot onLogout={() => dialog.open('logout')} />
-      <AccountDialogs dialog={dialog} profile={profile} onLogout={logout} />
+      <AccountDialogs
+        dialog={dialog}
+        profile={profile}
+        onLogout={() => {
+          dialog.close();
+          logout();
+        }}
+      />
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 
-import { clearAll, withdrawUser } from '@/entities/user';
+import { clearAll, readUserSeq, withdrawUser } from '@/entities/user';
 import { routes } from '@/shared/config/routes';
 
 export function useLeaveAccount() {
@@ -12,13 +12,14 @@ export function useLeaveAccount() {
   const toast = useToast();
 
   const leave = async () => {
+    const userSeq = readUserSeq();
     try {
       await withdrawUser();
     } catch (error) {
       toast.show(readErrorMessage(error));
       return;
     }
-    clearAll();
+    clearAll(userSeq);
     router.push(routes.home);
   };
 

@@ -2,18 +2,11 @@
 
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-import { returnAfterLogin, signIn, startKakaoLogin } from '@/features/login';
-import { routes } from '@/shared/config/routes';
-
-const DEMO_NAME = '채원';
-
-const isSuspendedDemo = () => new URLSearchParams(location.search).get('demo') === 'suspended';
+import { returnAfterLogin, startKakaoLogin } from '@/features/login';
 
 export function useLogin() {
-  const router = useRouter();
   const toast = useToast();
   const starting = useRef(false);
 
@@ -31,11 +24,6 @@ export function useLogin() {
   }, []);
 
   const goKakao = () => {
-    if (isSuspendedDemo()) {
-      signIn(DEMO_NAME, true);
-      router.push(routes.suspended);
-      return;
-    }
     if (starting.current) return;
     starting.current = true;
     startKakaoLogin().catch((error: unknown) => {
