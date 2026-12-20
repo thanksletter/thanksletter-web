@@ -19,7 +19,7 @@ export function PaperViewport() {
       className={styles.paperViewport}
       ref={bindViewport}
       tabIndex={FOCUSABLE}
-      aria-label="롤링 페이퍼 도화지. 드래그해서 움직이고, 확대 버튼이나 두 손가락으로 크기를 조절할 수 있어요."
+      aria-label="롤링 페이퍼 도화지. Enter 키로 포스트잇을 작성하고, 드래그해서 움직이고, 확대 버튼이나 두 손가락으로 크기를 조절할 수 있어요."
       data-background={state.background.paint}
       data-pattern={state.background.pattern}
       onPointerDown={gestures.onPointerDown}

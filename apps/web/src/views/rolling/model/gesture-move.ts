@@ -13,6 +13,10 @@ import { placeNode } from './note-placement';
 import { clamp, type PaperCamera } from './paper-camera';
 import type { PointerGesture } from './viewport-gesture';
 
+const clampX = (x: number) => clamp(x, 0, PAPER_SIZE.width - NOTE_WIDTH);
+
+const clampY = (y: number) => clamp(y, 0, PAPER_SIZE.height - NOTE_HEIGHT);
+
 type MovePoint = { clientX: number; clientY: number; shiftKey: boolean };
 
 function rotatedTilt(node: HTMLElement, point: MovePoint) {
@@ -29,6 +33,22 @@ function rotatedTilt(node: HTMLElement, point: MovePoint) {
   return point.shiftKey ? Math.round(tilt / SNAP_DEGREES) * SNAP_DEGREES : Math.round(tilt);
 }
 
+function resizedBox(current: PointerGesture, tilt: number, deltaX: number, deltaY: number) {
+  const radian = (tilt * Math.PI) / 180;
+  const cos = Math.cos(radian);
+  const sin = Math.sin(radian);
+  const width = clamp(current.width + deltaX * cos + deltaY * sin, MIN_WIDTH, MAX_WIDTH);
+  const height = clamp(current.height + deltaY * cos - deltaX * sin, MIN_HEIGHT, MAX_HEIGHT);
+  const halfWidth = (width - current.width) / 2;
+  const halfHeight = (height - current.height) / 2;
+  return {
+    width,
+    height,
+    x: clampX(current.originX + halfWidth * cos - halfHeight * sin - halfWidth),
+    y: clampY(current.originY + halfWidth * sin + halfHeight * cos - halfHeight),
+  };
+}
+
 export function moveGesture(
   current: PointerGesture,
   point: MovePoint,
@@ -39,8 +59,7 @@ export function moveGesture(
   const { note, node } = current;
   const scale = camera.view.scale;
   if (current.type === 'resize' && note) {
-    note.width = clamp(current.width + deltaX / scale, MIN_WIDTH, MAX_WIDTH);
-    note.height = clamp(current.height + deltaY / scale, MIN_HEIGHT, MAX_HEIGHT);
+    Object.assign(note, resizedBox(current, note.tilt ?? 0, deltaX / scale, deltaY / scale));
     placeNode(node, note);
     return;
   }
@@ -50,8 +69,8 @@ export function moveGesture(
     return;
   }
   if (current.type === 'drag' && note) {
-    note.x = clamp(current.originX + deltaX / scale, 0, PAPER_SIZE.width - NOTE_WIDTH);
-    note.y = clamp(current.originY + deltaY / scale, 0, PAPER_SIZE.height - NOTE_HEIGHT);
+    note.x = clampX(current.originX + deltaX / scale);
+    note.y = clampY(current.originY + deltaY / scale);
     placeNode(node, note);
     node?.toggleAttribute('data-dragging', true);
     return;

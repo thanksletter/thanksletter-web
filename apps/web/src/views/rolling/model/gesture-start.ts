@@ -22,6 +22,7 @@ export function startGesture(
     if (handle === 'rotate' && movable) type = 'rotate';
     if (handle === 'resize' && own) type = 'resize';
   }
+  const origin = type === 'pan' || !note ? view : note;
   return {
     type,
     note,
@@ -29,8 +30,8 @@ export function startGesture(
     target,
     startX: point.clientX,
     startY: point.clientY,
-    originX: type === 'drag' && note ? note.x : view.x,
-    originY: type === 'drag' && note ? note.y : view.y,
+    originX: origin.x,
+    originY: origin.y,
     width: note?.width ?? NOTE_WIDTH,
     height: note?.height ?? NOTE_DEFAULT_HEIGHT,
     moved: false,
