@@ -1,11 +1,12 @@
 'use client';
 
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { AsyncBoundary } from '@thanksletter/ui/async-boundary';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { noteRecipientsQuery } from '@/entities/friend';
 import { draftDetailQuery } from '@/entities/letter';
 import { useDemoSession } from '@/entities/user';
 import { DRAFT_PARAM, routes } from '@/shared/config/routes';
@@ -36,6 +37,7 @@ function DraftFailure({ onRetry }: { onRetry: () => void }) {
 }
 
 function WriteSession({ userSeq }: { userSeq: number }) {
+  usePrefetchQuery(noteRecipientsQuery(userSeq));
   const router = useRouter();
   const [draftId] = useState(() => new URLSearchParams(location.search).get(DRAFT_PARAM));
   const [round, setRound] = useState(0);
