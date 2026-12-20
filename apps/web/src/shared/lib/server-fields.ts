@@ -2,6 +2,17 @@ import { readJSON, writeJSON } from './store';
 
 const SERVER_FIELDS_KEY = 'thanksletter.server-fields';
 
+let checked = false;
+
 export const hasServerFields = () => readJSON<boolean>(SERVER_FIELDS_KEY, () => false);
 
-export const markServerFields = (supported: boolean) => writeJSON(SERVER_FIELDS_KEY, supported);
+export const isServerFieldsChecked = () => checked;
+
+export function beginServerFieldsCheck() {
+  checked = false;
+}
+
+export function markServerFields(supported: boolean) {
+  checked = true;
+  return writeJSON(SERVER_FIELDS_KEY, supported);
+}

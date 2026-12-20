@@ -1,5 +1,5 @@
 import { readMemberValue, writeMemberValue } from '@/shared/lib/member-store';
-import { hasServerFields } from '@/shared/lib/server-fields';
+import { hasServerFields, isServerFieldsChecked } from '@/shared/lib/server-fields';
 
 import { readFriends, saveFriends } from './demo-friends';
 
@@ -48,12 +48,17 @@ function markUnsent(id: string, unsent: boolean) {
   writeMemberValue('unsent-memo', unsent ? [...others, id] : others);
 }
 
+export const clearUnsentMemos = () => writeMemberValue('unsent-memo', []);
+
 export function saveMemo(id: string, text: string) {
   const memos = readMemos();
+  const before = memos[id] ?? '';
   if (text) memos[id] = text;
   else delete memos[id];
   writeMemberValue('friend-memo', memos);
-  if (!hasServerFields() || !text) markUnsent(id, !hasServerFields() && Boolean(text));
+  if (!isServerFieldsChecked()) {
+    if (text || before) markUnsent(id, true);
+  } else if (!text) markUnsent(id, false);
 }
 
 export function readMemo(id: string) {

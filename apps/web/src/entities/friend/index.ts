@@ -10,6 +10,7 @@ export {
   saveFriends,
 } from './api/demo-friends';
 export {
+  clearUnsentMemos,
   isMemoSavedHere,
   isMemoUnsent,
   type MemoSnapshot,

@@ -17,6 +17,7 @@ import {
 } from '@/entities/user';
 import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
+import { beginServerFieldsCheck } from '@/shared/lib/server-fields';
 import { watchSession } from '@/shared/lib/session-user';
 
 import { loginErrorMessage } from './login-error';
@@ -58,6 +59,7 @@ export function useSessionSync() {
     const stopWatchingExpiry = onSessionExpired(() => {
       signedOut = true;
     });
+    beginServerFieldsCheck();
     client
       .fetchQuery(myProfileQuery())
       .then((profile) => {
