@@ -5,6 +5,7 @@ import { http } from '@/shared/api/api-client';
 import {
   answerInvite,
   createPersonalPaper,
+  fetchPaperList,
   fetchReceivedInvites,
   fetchSharePreview,
   inviteMember,
@@ -146,6 +147,29 @@ describe('공유 링크 함께 쓰기 참여 API', () => {
     await expect(joinSharedPaper('token', '1234')).resolves.toBe('paper00001');
     expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/shared/token/join', {
       json: { password: '1234' },
+    });
+  });
+
+  describe('fetchPaperList', () => {
+    beforeEach(() => vi.mocked(http.get).mockReset());
+
+    it('롤링 페이퍼가 50개를 넘으면 다음 페이지까지 조회한다', async () => {
+      const page = (from: number, count: number) =>
+        Array.from({ length: count }, (_, index) => ({ rollingPaperSeq: from - index }));
+      vi.mocked(http.get)
+        .mockReturnValueOnce({
+          json: () => Promise.resolve({ code: 200, message: '', data: page(80, 50) }),
+        } as unknown as ReturnType<typeof http.get>)
+        .mockReturnValueOnce({
+          json: () => Promise.resolve({ code: 200, message: '', data: page(30, 3) }),
+        } as unknown as ReturnType<typeof http.get>);
+
+      const papers = await fetchPaperList();
+
+      expect(papers).toHaveLength(53);
+      expect(http.get).toHaveBeenLastCalledWith('/api/rolling-papers', {
+        searchParams: { limit: 50, index: 31 },
+      });
     });
   });
 });

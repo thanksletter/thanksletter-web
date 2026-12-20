@@ -73,4 +73,21 @@ describe('HubCardGrid', () => {
 
     expect(prepare).toHaveBeenCalledWith('group00001');
   });
+
+  it('삭제할 수 없는 내 롤링 페이퍼에는 삭제 버튼을 표시하지 않는다', () => {
+    const paper = (key: string, kind: ListedPaper['kind']) =>
+      ({
+        key,
+        paperId: key,
+        kind,
+        name: key,
+        desc: '',
+        background: { paint: 'cream', pattern: 'dots' },
+        owner: true,
+        notes: [],
+      }) as ListedPaper;
+    show(true, false, [paper('mine', 'mine'), paper('paper00001', 'group')]);
+
+    expect(screen.getAllByLabelText('롤링 페이퍼 삭제')).toHaveLength(1);
+  });
 });
