@@ -30,8 +30,10 @@ export function useShareLinkSettings(stored: StoredPaper | null) {
       updateLinkStatus(target.paperId, open),
     onMutate: ({ target }) =>
       queryClient.cancelQueries({ queryKey: shareLinkQuery(target.shareToken).queryKey }),
-    onSuccess: (_data, { target, open }) => {
-      queryClient.setQueryData(shareLinkQuery(target.shareToken).queryKey, open);
+    onSuccess: async (_data, { target, open }) => {
+      const { queryKey } = shareLinkQuery(target.shareToken);
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData(queryKey, open);
       setMessage({ text: open ? '공유 링크를 열었어요.' : '공유 링크를 닫았어요.', failed: false });
     },
     onError,
@@ -56,8 +58,8 @@ export function useShareLinkSettings(stored: StoredPaper | null) {
     if (paper && !pending) status.mutate({ target: paper, open });
   }
 
-  function reissue(onSettled: () => void) {
-    if (paper && !pending) token.mutate(paper, { onSettled });
+  function reissue() {
+    if (paper && !pending) token.mutate(paper);
   }
 
   return {

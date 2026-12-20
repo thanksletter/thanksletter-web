@@ -4,13 +4,19 @@ import { useRollingContext } from '../../model/rolling-context';
 
 export function PaperReissueDialog() {
   const { dialogs, shareLink, state } = useRollingContext();
-  const back = () => dialogs.openDialog('background');
+  const open = dialogs.dialog === 'reissue';
+  const back = () => {
+    if (open) dialogs.openDialog('background');
+  };
   return (
     <ReissueLinkDialog
-      open={dialogs.dialog === 'reissue'}
+      open={open}
       group={state.access.group !== null}
       onClose={back}
-      onConfirm={() => shareLink.reissue(back)}
+      onConfirm={() => {
+        shareLink.reissue();
+        back();
+      }}
     />
   );
 }
