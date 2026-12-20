@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
 
-import { authorFriend } from './people';
+import { useAuthorPaper } from './use-author-paper';
 import { useAuthorProfile } from './use-author-profile';
 import type { Dialogs } from './use-dialogs';
 import { useNoteEdits } from './use-note-edits';
@@ -21,18 +21,12 @@ export function useNoteActions({ state, dialogs, navigation, notify }: NoteActio
   const { remove, recolor } = useNoteEdits({ state, dialogs, notify });
   const [detail, setDetail] = useState<RollingNote | null>(null);
   const { profile, openProfile, profileAction } = useAuthorProfile({ dialogs, notify });
+  const openAuthorPaper = useAuthorPaper({ state, dialogs, navigation, detail, notify });
   const report = useNoteReport({ state, dialogs, detail, notify });
 
   function openDetail(note: RollingNote) {
     setDetail(note);
     dialogs.openDialog('note');
-  }
-
-  function openAuthorPaper() {
-    const friend = authorFriend(detail, state.owner);
-    if (!friend) return;
-    dialogs.closeDialog('note');
-    navigation.loadPaper(friend.id, 'push');
   }
 
   function tap(note: RollingNote, target: Element) {

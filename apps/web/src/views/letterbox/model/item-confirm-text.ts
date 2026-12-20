@@ -43,8 +43,8 @@ export function itemConfirmText(item: ItemPending): ConfirmText {
   return {
     title: `${name} 님을 차단할까요?`,
     body: [
-      '차단하면 이 사람의 편지를 더 받지 않아요. 차단은 내 정보에서 해제할 수 있어요.',
-      '해당 사용자가 보낸 모든 편지는 전부 휴지통으로 이동합니다. 롤링 페이퍼는 그대로 남아요.',
+      '차단하면 이 회원과 주고받은 편지가 편지함에 보이지 않고, 차단을 해제하면 다시 보여요.',
+      '차단은 내 정보에서 해제할 수 있어요.',
     ],
     action: '차단',
     danger: true,

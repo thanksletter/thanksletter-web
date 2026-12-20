@@ -1,12 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 
+import { noteKeys } from '@/entities/letter';
 import {
   reportPostIt,
   type ReportReason,
   type RollingNote,
   setPaperNotes,
 } from '@/entities/rolling-paper';
+import { readUserId } from '@/entities/user';
 import { blockNoteAuthor } from '@/features/block-user';
 import { useReport } from '@/features/report';
 
@@ -64,6 +66,7 @@ export function useNoteReport({ state, dialogs, detail, notify }: ReportDeps) {
       notify(readErrorMessage(error));
       return;
     }
+    void queryClient.resetQueries({ queryKey: noteKeys.user(readUserId()) });
     setPaperNotes(queryClient, owner, (notes) =>
       notes.filter((note) => note.authorUserSeq !== userSeq),
     );

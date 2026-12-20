@@ -17,8 +17,6 @@ vi.mock('@/entities/user', () => ({ readUserId: () => 'user' }));
 vi.mock('@/entities/friend', () => ({ block: vi.fn(), blockUser: vi.fn() }));
 vi.mock('@/entities/letter', () => ({
   noteKeys: { box: (userId: string, box: string) => ['notes', userId, box] },
-  receivedSeqsFrom: vi.fn(),
-  removeReceivedNotes: vi.fn(),
 }));
 vi.mock('@/features/read-letter', () => ({ markLetterRead: vi.fn(), markLetterUnread: vi.fn() }));
 vi.mock('@/features/trash-letter', () => ({
@@ -39,7 +37,10 @@ function setup() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
   );
-  const { result } = renderHook(() => useItemMenu({ refresh, closeDetailOf }), { wrapper });
+  const { result } = renderHook(
+    () => useItemMenu({ refresh, closeDetailOf, closeDetailFrom: vi.fn() }),
+    { wrapper },
+  );
   return { result, closeDetailOf };
 }
 

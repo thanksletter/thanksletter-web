@@ -39,9 +39,10 @@ describe('받은 편지 메뉴 확인 문구', () => {
     });
   });
 
-  it('차단은 보낸 모든 편지가 휴지통으로 이동한다고 주의를 준다.', () => {
+  it('차단하면 편지가 보이지 않고 해제하면 다시 보인다고 안내한다.', () => {
     const text = itemConfirmText({ action: 'block', letter });
     expect(text.title).toBe('민서 님을 차단할까요?');
-    expect(text.body.join(' ')).toContain('모든 편지는 전부 휴지통으로 이동합니다');
+    expect(text.body.join(' ')).toContain('편지함에 보이지 않고, 차단을 해제하면 다시 보여요');
+    expect(text.body.join(' ')).not.toContain('휴지통');
   });
 });

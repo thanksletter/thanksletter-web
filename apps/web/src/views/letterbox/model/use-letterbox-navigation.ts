@@ -13,7 +13,7 @@ import { routes } from '@/shared/config/routes';
 import { keepSiteMark } from '@/shared/lib/site-history';
 import { useGoBack } from '@/shared/lib/use-go-back';
 
-import { type HistoryEntry, readEntry, type Selection, type Tab } from './letterbox';
+import { type HistoryEntry, readEntry, type Selection, selectionOf, type Tab } from './letterbox';
 import { restorable, tabOf, writeTab } from './letterbox-history';
 import { useLetterboxHistory } from './use-letterbox-history';
 
@@ -80,8 +80,11 @@ export function useLetterboxNavigation({ refresh, onOpen, onRestore }: Navigatio
   useLetterboxHistory(tab, restore);
 
   const closeDetail = () => {
-    if (readEntry()?.detail) history.back();
-    else setSelection(null);
+    const entry = readEntry();
+    setSelection(null);
+    if (!selectionOf(entry)) return;
+    history.replaceState(keepSiteMark({ tab: tabOf(entry, initialTab) }), '');
+    if (entry?.detail) history.back();
   };
 
   const back = () => {

@@ -188,8 +188,11 @@ describe('usePaperScreens 공유 링크 참여', () => {
 
     await act(() => result.current.joinPaper('9999'));
 
-    expect(deps.notify).toHaveBeenCalledWith('롤링 페이퍼 비밀번호가 일치하지 않습니다.');
-    expect(result.current.gate?.kind).toBe('join');
+    expect(result.current.gate).toMatchObject({
+      kind: 'join',
+      error: '롤링 페이퍼 비밀번호가 일치하지 않습니다.',
+    });
+    expect(deps.notify).not.toHaveBeenCalled();
   });
 
   it('참여 화면이 아니면 참여를 요청하지 않는다', async () => {
