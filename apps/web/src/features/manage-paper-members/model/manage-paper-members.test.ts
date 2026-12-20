@@ -94,6 +94,17 @@ describe('롤링 페이퍼 멤버 관리', () => {
     expect(cancelInvite).toHaveBeenCalledWith('paper00001', '12');
   });
 
+  it('친구가 이미 응답한 초대면 기록을 지우고 다시 초대할 수 있다고 알려 준다', async () => {
+    vi.mocked(cancelInvitation).mockRejectedValueOnce(new ConflictError('conflict'));
+
+    const message = await cancelMemberInvite('paper00001', '12', '민준');
+
+    expect(cancelInvite).toHaveBeenCalledWith('paper00001', '12');
+    expect(message).toBe(
+      '민준 님이 이미 응답한 초대예요. 참여하지 않았다면 다시 초대할 수 있어요.',
+    );
+  });
+
   it('서버 초대 취소가 실패하면 기록을 지우지 않는다', async () => {
     vi.mocked(cancelInvitation).mockRejectedValueOnce(new Error('실패'));
 

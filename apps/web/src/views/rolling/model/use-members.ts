@@ -124,6 +124,7 @@ export function useMembers({ state, dialogs, menus, navigation, notify }: Member
     await once(groupId, id, async () => {
       await run(() => cancelMemberInvite(groupId, id, nameOf(id)));
       rerender();
+      void refreshMembers();
     });
   }
 
