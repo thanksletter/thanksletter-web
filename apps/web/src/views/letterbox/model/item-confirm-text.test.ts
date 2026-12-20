@@ -24,6 +24,14 @@ describe('받은 편지 메뉴 확인 문구', () => {
     expect(itemConfirmText({ action: 'read', letter }).danger).toBe(false);
   });
 
+  it('안 읽음 처리는 읽지 않은 편지로 표시한다고 안내한다.', () => {
+    expect(itemConfirmText({ action: 'unread', letter })).toMatchObject({
+      title: '안 읽음으로 표시할까요?',
+      action: '안 읽음 처리',
+      danger: false,
+    });
+  });
+
   it('차단은 보낸 모든 편지가 휴지통으로 이동한다고 주의를 준다.', () => {
     const text = itemConfirmText({ action: 'block', letter });
     expect(text.title).toBe('민서 님을 차단할까요?');
