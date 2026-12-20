@@ -48,9 +48,9 @@ export function useRolling() {
     cameraApi,
     state,
     active: navigation.view === 'paper' && navigation.gate === null,
-    onAccessLost: (paperKey) => {
+    onAccessLost: (paperKeys) => {
       dialogs.closeDialog();
-      navigation.closePaper(paperKey);
+      navigation.closePaper(paperKeys);
     },
   });
   const presence = usePaperPresence({ state, paperCursors });

@@ -200,10 +200,10 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     }
   }
 
-  function closePaper(key: string) {
+  function closePaper(keys: string[]) {
     const draft = editor.session ? editor.text.trim() : '';
-    forgetPaper(queryClient, key);
-    if (!state.isShown(key) || loadingRef.current === requestRef.current) return;
+    keys.forEach((key) => forgetPaper(queryClient, key));
+    if (!state.isShown(keys[0]) || loadingRef.current === requestRef.current) return;
     showGate('removed');
     setGate({ kind: 'removed', owner: null, draft });
     menus.closeAll();

@@ -46,7 +46,7 @@ type CursorDeps = {
   cameraApi: PaperCameraApi;
   state: PaperState;
   active: boolean;
-  onAccessLost: (paperKey: string) => void;
+  onAccessLost: (paperKeys: string[]) => void;
 };
 
 export function usePaperCursors({ cameraApi, state, active, onAccessLost }: CursorDeps) {
@@ -67,15 +67,13 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
     state.syncNotes(paperKey);
   });
 
-  const confirmAccess = useEffectEvent(() =>
-    paperKey ? checkAccess(queryClient, paperKey) : Promise.resolve('signed-out' as const),
-  );
-  const syncPaper = useEffectEvent(() => {
-    if (paperKey) state.syncNotes(paperKey);
+  const confirmAccess = useEffectEvent(async () => {
+    if (!paperKey) return { keys: [], access: 'signed-out' as const };
+    const keys = [...new Set([paperKey, state.stored?.paperId ?? paperKey])];
+    return { keys, access: await checkAccess(queryClient, paperKey) };
   });
-  const loseAccess = useEffectEvent(() => {
-    if (paperKey) onAccessLost(paperKey);
-  });
+  const loseAccess = useEffectEvent((keys: string[]) => onAccessLost(keys));
+  const syncPaper = useEffectEvent((key: string) => state.syncNotes(key));
 
   useEffect(() => {
     const viewport = getViewport();
@@ -83,21 +81,21 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
     let left = false;
     let recheckTimer: ReturnType<typeof setTimeout> | undefined;
     const confirm = async () => {
-      const access = await confirmAccess();
+      const { keys, access } = await confirmAccess();
       if (left) return;
-      if (access === 'lost') loseAccess();
+      if (access === 'lost') loseAccess(keys);
       else if (access === 'unknown') {
         recheckTimer = setTimeout(() => void confirm(), RECHECK_DELAY);
       } else if (access === 'open') {
-        syncPaper();
+        syncPaper(keys[0]);
         channel.resume();
       }
     };
     const recheckPaper = async () => {
-      const access = await confirmAccess();
+      const { keys, access } = await confirmAccess();
       if (left) return;
-      if (access === 'lost') loseAccess();
-      else if (access === 'open') syncPaper();
+      if (access === 'lost') loseAccess(keys);
+      else if (access === 'open') syncPaper(keys[0]);
     };
     let reloadTimer: ReturnType<typeof setTimeout> | undefined;
     let reloadWaiting = false;
