@@ -8,7 +8,13 @@ vi.mock('@/shared/api/api-client', () => ({
   http: { get: vi.fn() },
 }));
 
-const STATS = { receivedNoteCount: 3, sentNoteCount: 1, friendCount: 5, postItCount: 2 };
+const STATS = {
+  receivedNoteCount: 3,
+  sentNoteCount: 1,
+  friendCount: 5,
+  postItCount: 2,
+  rollingPaperCount: 1,
+};
 
 describe('stats-api', () => {
   beforeEach(() => {
