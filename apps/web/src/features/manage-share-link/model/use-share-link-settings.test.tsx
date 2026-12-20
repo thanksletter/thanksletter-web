@@ -98,6 +98,22 @@ describe('useShareLinkSettings', () => {
     expect(linkOpen('new')).toBe(true);
   });
 
+  it('재발급하는 동안 이전 링크가 닫힌 것으로 조회돼도 새 링크의 상태를 유지한다', async () => {
+    let finish = (_response: never) => {};
+    vi.mocked(http.post).mockReturnValue({
+      json: () => new Promise((done) => (finish = done)),
+    } as never);
+    const { client, result, linkOpen } = setup();
+    act(() => result.current.reissue());
+    await waitFor(() => expect(http.post).toHaveBeenCalled());
+
+    client.setQueryData(shareLinkQuery('old').queryKey, false);
+    finish({ code: 200, message: '', data: { shareToken: 'new' } } as never);
+
+    await waitFor(() => expect(result.current.message.text).toMatch('링크를 재발급했어요.'));
+    expect(linkOpen('new')).toBe(true);
+  });
+
   it('소유자가 아니면 링크를 관리할 수 없다', () => {
     const { result } = setup({ ...PAPER, owner: false });
 
