@@ -34,14 +34,14 @@ function setup(cursors: Map<number, RemoteCursor>) {
   return setupWith({ current: cursors });
 }
 
-function setupWith(cursors: { current: Map<number, RemoteCursor> }) {
+function setupWith(cursors: { current: Map<number, RemoteCursor> }, group = true, live = true) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
   const deps = {
     state: {
-      access: { group: { id: 'rp1', owner: '1', members: [] } },
+      access: { group: group ? { id: 'rp1', owner: '1', members: [] } : null },
       stored: { paperId: 'rp1' },
       userName: '민준',
     },
@@ -50,7 +50,7 @@ function setupWith(cursors: { current: Map<number, RemoteCursor> }) {
     ({
       cursors: cursors.current,
       style: { shape: 'arrow', tone: 1 },
-      live: true,
+      live,
     }) as unknown as Parameters<typeof usePaperPresence>[0]['paperCursors'];
   return renderHook(() => usePaperPresence({ ...deps, paperCursors: paperCursors() }), { wrapper });
 }
@@ -88,5 +88,20 @@ describe('usePaperPresence', () => {
     rerender();
 
     await waitFor(() => expect(fetchMembers).toHaveBeenCalledTimes(3));
+  });
+
+  it('개인 롤링 페이퍼는 멤버 목록 없이 보는 중인 사람을 표시한다', () => {
+    fetchMembers.mockClear();
+    const { result } = setupWith({ current: new Map([[9, cursorOf(9)]]) }, false);
+
+    expect(fetchMembers).not.toHaveBeenCalled();
+    expect(result.current?.viewing).toBe(2);
+    expect(result.current?.members.map((member) => member.name)).toEqual(['민준', '준호']);
+  });
+
+  it('개인 롤링 페이퍼에서 커서 공유에 연결되지 않았으면 표시하지 않는다', () => {
+    const { result } = setupWith({ current: new Map() }, false, false);
+
+    expect(result.current).toBeNull();
   });
 });

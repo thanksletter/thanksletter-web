@@ -80,4 +80,20 @@ describe('paperPresence', () => {
 
     expect(presence.viewing).toBe(1);
   });
+
+  it('개인 롤링 페이퍼는 나와 보는 중인 사람을 표시한다', () => {
+    const presence = paperPresence({
+      group: null,
+      serverMembers: undefined,
+      me: ME,
+      cursors: viewing(9, '하늘'),
+      live: true,
+    });
+
+    expect(presence.members.map((member) => [member.name, member.me, member.viewing])).toEqual([
+      ['민준', true, true],
+      ['하늘', false, true],
+    ]);
+    expect(presence.viewing).toBe(2);
+  });
 });
