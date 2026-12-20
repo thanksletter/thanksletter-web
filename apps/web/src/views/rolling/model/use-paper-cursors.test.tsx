@@ -4,13 +4,13 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as rollingPaper from '@/entities/rolling-paper';
-import { loadPaper, noteMutationKey } from '@/entities/rolling-paper';
+import { noteMutationKey, refreshPaper } from '@/entities/rolling-paper';
 
 import { usePaperCursors } from './use-paper-cursors';
 
 vi.mock('@/entities/rolling-paper', async (importOriginal) => ({
   ...(await importOriginal<typeof rollingPaper>()),
-  loadPaper: vi.fn(() => Promise.resolve(null)),
+  refreshPaper: vi.fn(() => Promise.resolve(null)),
 }));
 const user = { signedIn: true };
 const readProfile = vi.fn(() => Promise.resolve({}));
@@ -326,7 +326,7 @@ describe('usePaperCursors', () => {
     act(() => FakeSocket.instances[0].receive({ userSeq: 7, payload: { type: 'notes' } }));
     await act(() => vi.advanceTimersByTimeAsync(300));
 
-    expect(loadPaper).toHaveBeenCalledWith(expect.anything(), 'rp1');
+    expect(refreshPaper).toHaveBeenCalledWith(expect.anything(), 'rp1');
     expect(syncNotes).toHaveBeenCalledWith('rp1');
   });
 
