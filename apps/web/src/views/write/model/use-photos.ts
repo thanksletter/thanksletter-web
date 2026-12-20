@@ -17,6 +17,7 @@ export function usePhotos(initial: string[]) {
   );
   const [error, setError] = useState('');
   const listRef = useRef(photos);
+  const waiting = useRef<File[]>([]);
   const nextId = useRef(initial.length + 1);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const destroyed = useRef(false);
@@ -47,6 +48,7 @@ export function usePhotos(initial: string[]) {
         if (!alive(id)) return;
         if (listRef.current.some((photo) => photo.url === url)) {
           commit(listRef.current.filter((photo) => photo.id !== id));
+          attach(waiting.current);
           setError(DUPLICATE_ERROR);
           return;
         }
@@ -65,10 +67,10 @@ export function usePhotos(initial: string[]) {
       });
   }
 
-  function addFiles(files: File[]) {
-    setError('');
+  function attach(files: File[]) {
     const room = MAX_PHOTOS - listRef.current.length;
     if (files.length > room) setError(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`);
+    waiting.current = files.slice(room);
     const added = files.slice(0, room).map((file) => {
       const valid = file.size <= MAX_BYTES && file.type.startsWith('image/');
       if (!valid) setError(SIZE_ERROR);
@@ -79,7 +81,13 @@ export function usePhotos(initial: string[]) {
     added.filter((item) => item.valid).forEach((item) => upload(item.photo.id, item.file));
   }
 
+  function addFiles(files: File[]) {
+    setError('');
+    attach(files);
+  }
+
   function remove(id: number) {
+    waiting.current = [];
     commit(listRef.current.filter((photo) => photo.id !== id));
     setError('');
   }
