@@ -253,6 +253,7 @@ describe('편지함', () => {
     visit({ tab: 'received' });
     visit(opened);
 
+    expect(screen.queryByText(minseo.content)).not.toBeInTheDocument();
     await waitFor(() => expect(mocks.toast.show).toHaveBeenCalledWith('열 수 없는 편지예요.'));
     await waitFor(() => expect(screen.queryByText(minseo.content)).not.toBeInTheDocument());
   });
