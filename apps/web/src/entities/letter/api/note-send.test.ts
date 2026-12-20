@@ -63,7 +63,10 @@ describe('uploadNotePhotos', () => {
     });
     expect(put).toHaveBeenCalledWith(
       'https://upload/1',
-      expect.objectContaining({ method: 'PUT', headers: { 'Content-Type': 'image/jpeg' } }),
+      expect.objectContaining({
+        method: 'PUT',
+        headers: { 'Content-Type': 'image/jpeg', 'If-None-Match': '*' },
+      }),
     );
     expect(fileIds).toEqual(['file-1']);
   });
