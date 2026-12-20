@@ -53,7 +53,7 @@ export function useSessionSync() {
           router.replace(routes.loginTerms);
           return;
         }
-        signIn(profile.nickname, false, profile.userSeq);
+        signIn(profile.nickname, false, profile.userSeq, profile.uid);
         void syncFriends(profile.userSeq)
           .then((joined) => {
             const message = newFriendsMessage(joined);

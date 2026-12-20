@@ -1,5 +1,6 @@
 export type UserProfile = {
   userSeq: number;
+  uid: string;
   nickname: string;
   profileImageUrl: string | null;
   friendListPublic: boolean;

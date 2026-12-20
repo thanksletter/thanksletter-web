@@ -16,7 +16,7 @@ export function useTermsConsent() {
 
   const enterService = async () => {
     const profile = await fetchMe();
-    signIn(profile.nickname, false, profile.userSeq);
+    signIn(profile.nickname, false, profile.userSeq, profile.uid);
     void syncFriends().catch(() => undefined);
     const replyReturn = guestNoteReplyReturn(peekReturnTo());
     if (replyReturn === null) {

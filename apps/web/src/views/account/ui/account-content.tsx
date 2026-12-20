@@ -1,4 +1,4 @@
-import { readUserSeq } from '@/entities/user';
+import { readUid } from '@/entities/user';
 import { useProfile } from '@/features/edit-profile';
 import { useLogout } from '@/features/logout';
 
@@ -18,7 +18,7 @@ export function AccountContent() {
   const dialog = useDialog<AccountDialogName>();
   const profile = useProfile();
   const { logout } = useLogout();
-  const uid = readUserSeq()?.toString();
+  const uid = readUid();
   return (
     <div className={styles.account}>
       <AccountProfile
