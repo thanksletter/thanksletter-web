@@ -40,6 +40,12 @@ function resize(tilt: number, deltaX: number, deltaY: number) {
   return note;
 }
 
+function shownNode(height: number) {
+  const node = document.createElement('div');
+  Object.defineProperty(node, 'offsetHeight', { value: height });
+  return node;
+}
+
 describe('moveGesture', () => {
   it('회전하지 않은 포스트잇은 위치를 유지하고 크기만 변경한다', () => {
     expect(resize(0, 40, 20)).toMatchObject({ x: 1000, y: 1000, width: 240, height: 220 });
@@ -89,7 +95,7 @@ describe('moveGesture', () => {
     const gesture: PointerGesture = {
       type: 'resize',
       note,
-      node: null,
+      node: shownNode(300),
       target: document.createElement('span'),
       startX: 0,
       startY: 0,
@@ -114,7 +120,7 @@ describe('moveGesture', () => {
     const gesture: PointerGesture = {
       type: 'resize',
       note: note as RollingNote,
-      node: null,
+      node: shownNode(60),
       target: document.createElement('span'),
       startX: 0,
       startY: 0,
@@ -135,5 +141,35 @@ describe('moveGesture', () => {
     );
 
     expect(note.y).toBeCloseTo(expected);
+  });
+
+  it('폭을 늘려 본문 줄이 줄어든 만큼 보이는 높이 변화로 위치를 보정한다', () => {
+    const node = document.createElement('div');
+    let shown = 300;
+    Object.defineProperty(node, 'offsetHeight', { get: () => shown });
+    const note = { id: 'note', tilt: 90, x: 1000, y: 1000, width: 220, height: 140 } as RollingNote;
+    const gesture: PointerGesture = {
+      type: 'resize',
+      note,
+      node,
+      target: document.createElement('span'),
+      startX: 0,
+      startY: 0,
+      originX: 1000,
+      originY: 1000,
+      width: 220,
+      height: 140,
+      shownHeight: 300,
+      moved: true,
+    };
+    node.style.setProperty = (name: string, value: string | null) => {
+      if (name === '--note-w') shown = value === '320px' ? 200 : 300;
+    };
+
+    moveGesture(gesture, { clientX: 0, clientY: 100, shiftKey: false }, 0, 100, new PaperCamera());
+
+    expect(note.width).toBeCloseTo(320);
+    expect(note.x).toBeCloseTo(1000);
+    expect(note.y).toBeCloseTo(1100);
   });
 });

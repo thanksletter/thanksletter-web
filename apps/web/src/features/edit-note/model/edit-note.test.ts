@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { movePostIt, type RollingNote, updatePostIt } from '@/entities/rolling-paper';
 
-import { placeNote } from './edit-note';
+import { placeNote, savedPlacementOf } from './edit-note';
 
 vi.mock('@/entities/rolling-paper', () => ({ movePostIt: vi.fn(), updatePostIt: vi.fn() }));
 
@@ -28,5 +28,22 @@ describe('placeNote', () => {
 
     expect(updatePostIt).not.toHaveBeenCalled();
     expect(movePostIt).toHaveBeenCalledTimes(1);
+  });
+
+  it('크기 저장만 실패하면 원래 오류를 전달하고 저장된 위치를 알려 준다', async () => {
+    const failure = new Error('크기 저장 실패');
+    vi.mocked(updatePostIt).mockRejectedValue(failure);
+    vi.mocked(movePostIt).mockResolvedValue(undefined);
+
+    const error: unknown = await placeNote(note, { ...note, x: 10, width: 240 }).catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(error).toBe(failure);
+    expect(savedPlacementOf(error, note)).toEqual({ ...note, x: 10 });
+  });
+
+  it('저장 결과를 모르는 오류는 이전 상태로 되돌린다', () => {
+    expect(savedPlacementOf(new Error('다른 오류'), note)).toBe(note);
   });
 });
