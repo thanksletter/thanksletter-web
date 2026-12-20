@@ -112,4 +112,10 @@ describe('useStatus', () => {
     expect(result.current.status).toBe('');
     expect(readStatus()).toBe('');
   });
+
+  it('내 정보를 다시 조회하면 다른 화면의 상태 메시지도 새 값으로 바꾼다', async () => {
+    await setup('다른 기기에서 바꾼 상태');
+
+    expect(readStatus()).toBe('다른 기기에서 바꾼 상태');
+  });
 });
