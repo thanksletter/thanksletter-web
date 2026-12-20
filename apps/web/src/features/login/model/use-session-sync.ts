@@ -1,6 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { isUnauthorized } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -20,6 +21,7 @@ import { watchSession } from '@/shared/lib/session-user';
 
 import { loginErrorMessage } from './login-error';
 import { moveMemos, moveStatus } from './move-browser-values';
+import { canceledReturn } from './return-after-login';
 import { signIn } from './sign-in';
 
 const LOGIN_ERROR_PARAM = 'loginError';
@@ -52,6 +54,10 @@ export function useSessionSync() {
     const isSameSession = watchSession();
     if (!isSignedIn() && !hasLoginPending()) return stopListening;
     let active = true;
+    let signedOut = false;
+    const stopWatchingExpiry = onSessionExpired(() => {
+      signedOut = true;
+    });
     client
       .fetchQuery(myProfileQuery())
       .then((profile) => {
@@ -83,10 +89,14 @@ export function useSessionSync() {
         if (!takeLoginPending()) return;
         router.replace(takeReturnTo() ?? routes.home);
       })
-      .catch(() => undefined);
+      .catch((error: unknown) => {
+        if (!active || !signedOut || !isUnauthorized(error) || !takeLoginPending()) return;
+        if (location.pathname === routes.home) router.replace(canceledReturn(takeReturnTo()));
+      });
     return () => {
       active = false;
       stopListening();
+      stopWatchingExpiry();
     };
   }, [router, toast, client]);
 }

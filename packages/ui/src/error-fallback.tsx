@@ -7,12 +7,14 @@ export type ErrorFallbackProps = {
   title?: ReactNode;
   description?: ReactNode;
   onRetry?: () => void;
+  action?: ReactNode;
 };
 
 export function ErrorFallback({
   title = '문제가 생겼어요',
   description = '잠시 후 다시 시도해 주세요.',
   onRetry,
+  action,
 }: ErrorFallbackProps) {
   return (
     <div role="alert" className={styles.error}>
@@ -23,6 +25,7 @@ export function ErrorFallback({
           다시 시도
         </Button>
       )}
+      {action}
     </div>
   );
 }
