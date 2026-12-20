@@ -16,6 +16,7 @@ export function EditorNote({ session }: EditorNoteProps) {
     <div
       className={cx(styles.paperNote, styles.paperEditorNote)}
       ref={bindNote}
+      inert={editor.saving}
       style={noteStyle(session)}
       data-ref="editor-note"
       data-color={editor.color}

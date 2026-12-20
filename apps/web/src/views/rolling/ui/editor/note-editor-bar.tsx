@@ -14,6 +14,7 @@ export function NoteEditorBar() {
       ref={bindBar}
       className={styles.paperEditor}
       hidden={!editor.session}
+      inert={editor.saving}
       data-paper-toolbar
       onSubmit={(event) => {
         event.preventDefault();
