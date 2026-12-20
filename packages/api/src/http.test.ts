@@ -66,6 +66,26 @@ describe('createHttp refresh', () => {
     expect(onExpired).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['서버 오류', () => new Response(null, { status: 503 })],
+    [
+      '네트워크 오류',
+      () => {
+        throw new TypeError('Failed to fetch');
+      },
+    ],
+  ])('재발급이 %s로 실패하면 만료로 처리하지 않는다', async (_, reissue) => {
+    const { http, calls, onExpired } = setup((request) =>
+      request.url.endsWith('/api/auth/refresh') ? reissue() : unauthorized(),
+    );
+
+    const error: unknown = await http.get('/api/users/me').catch((caught: unknown) => caught);
+
+    expect(isHTTPError(error) && error.response.status).toBe(401);
+    expect(calls).toEqual(['GET /api/users/me', 'POST /api/auth/refresh']);
+    expect(onExpired).not.toHaveBeenCalled();
+  });
+
   it('인증 API의 401은 재발급하지 않는다', async () => {
     const { http, calls } = setup(unauthorized);
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { paperPresence } from './paper-presence';
-import { applyCursorMessage, NO_CURSORS } from './remote-cursors';
+import { applyCursorMessage, cursorsByMember, NO_TAB_CURSORS } from './remote-cursors';
 
 vi.mock('./people', () => ({
   personOf: (id: string, userName: string) => ({
@@ -20,7 +20,9 @@ const SERVER_MEMBERS = [
 ];
 
 const viewing = (userSeq: number, name: string, tone = 7) =>
-  applyCursorMessage(NO_CURSORS, { userSeq, payload: { type: 'hello', name, tone } }, 0);
+  cursorsByMember(
+    applyCursorMessage(NO_TAB_CURSORS, { userSeq, payload: { type: 'hello', name, tone } }, 0),
+  );
 
 describe('paperPresence', () => {
   it('서버 멤버 목록에 보는 중인 멤버와 고른 색을 표시하고 보는 중인 멤버를 앞에 둔다', () => {

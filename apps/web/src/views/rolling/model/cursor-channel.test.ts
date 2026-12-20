@@ -41,9 +41,10 @@ function setup() {
   const sockets: FakeSocket[] = [];
   const onMessage = vi.fn();
   const onReconnect = vi.fn();
+  const onConnectFailed = vi.fn();
   const channel = new CursorChannel(
     URL,
-    { onMessage, onOpen: vi.fn(), onReconnect },
+    { onMessage, onOpen: vi.fn(), onReconnect, onConnectFailed },
     () => {
       const socket = new FakeSocket();
       sockets.push(socket);
@@ -52,7 +53,7 @@ function setup() {
     () => 1,
   );
   channel.open();
-  return { channel, sockets, onMessage, onReconnect };
+  return { channel, sockets, onMessage, onReconnect, onConnectFailed };
 }
 
 describe('cursorChannelUrl', () => {
@@ -147,15 +148,27 @@ describe('CursorChannel', () => {
     expect(sockets).toHaveLength(1);
   });
 
-  it('여러 번 실패하면 더 이상 다시 연결하지 않는다', () => {
+  it('연결 실패가 계속되어도 최대 10초 간격으로 다시 연결한다', () => {
     const { sockets } = setup();
 
-    for (let attempt = 0; attempt < 12; attempt += 1) {
-      sockets[sockets.length - 1].drop(1006);
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      sockets[attempt].drop(1006);
       vi.advanceTimersByTime(10_000);
     }
 
-    expect(sockets).toHaveLength(9);
+    expect(sockets).toHaveLength(21);
+  });
+
+  it('연결하지 못했을 때만 연결 실패를 알린다', () => {
+    const { sockets, onConnectFailed } = setup();
+    sockets[0].open();
+    sockets[0].drop(1006);
+    expect(onConnectFailed).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(500);
+    sockets[1].drop(1006);
+
+    expect(onConnectFailed).toHaveBeenCalledOnce();
   });
 
   it('닫으면 연결을 정상 종료하고 다시 연결하지 않는다', () => {
