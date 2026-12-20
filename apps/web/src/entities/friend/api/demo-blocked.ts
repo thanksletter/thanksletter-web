@@ -4,13 +4,8 @@ export type BlockedPerson = { id: string; name: string; date: string; uid?: stri
 
 const BLOCKED_KEY = 'thanksletter.demo.blocked';
 
-const DEFAULT_BLOCKED: BlockedPerson[] = [
-  { id: 'b1', name: '김하늘', date: '12월 21일' },
-  { id: 'b2', name: '이서준', date: '12월 3일' },
-];
-
 export function readBlocked() {
-  return readJSON<BlockedPerson[]>(BLOCKED_KEY, () => DEFAULT_BLOCKED, Array.isArray);
+  return readJSON<BlockedPerson[]>(BLOCKED_KEY, () => [], Array.isArray);
 }
 
 export function saveBlocked(people: BlockedPerson[]) {
