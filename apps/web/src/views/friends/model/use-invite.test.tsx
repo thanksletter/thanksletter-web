@@ -165,4 +165,12 @@ describe('친구 초대 페이지', () => {
 
     expect(mocks.writeTo).toHaveBeenCalledWith({ name: '지민', uid: '7', tone: 2 });
   });
+
+  it('로그인 링크에 초대 페이지로 돌아올 주소를 담는다', () => {
+    const { result } = renderInvite(`code=${CODE}`);
+
+    expect(result.current.loginHref).toBe(
+      `/login?next=${encodeURIComponent(`/friends/invite?code=${CODE}`)}`,
+    );
+  });
 });
