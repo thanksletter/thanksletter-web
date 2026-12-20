@@ -6,7 +6,7 @@ import { usePaperKeys } from './use-paper-keys';
 const remove = vi.fn();
 
 function mount() {
-  const note = { id: 'note', author: '가람' };
+  const note = { id: 'note', author: '가람', mine: true };
   const deps = {
     cameraApi: { camera: { zoomCenter: vi.fn() }, fit: vi.fn() },
     state: {

@@ -111,7 +111,7 @@ describe('toListedPaper', () => {
     backgroundPattern: 'GRID',
     owner: true,
     ownerNickname: '가람',
-    postIts: [{ postItId: 'note000001', authorName: '나래', colorCode: 'PINK' }],
+    postIts: [{ postItId: 'note000001', authorName: '나래', mine: false, colorCode: 'PINK' }],
   };
 
   it('목록 응답만으로 카드에 필요한 값을 만든다', () => {
@@ -123,7 +123,7 @@ describe('toListedPaper', () => {
       desc: '고마워요',
       background: { paint: 'mint', pattern: 'grid' },
       owner: true,
-      notes: [{ id: 'note000001', author: '나래', color: 'pink' }],
+      notes: [{ id: 'note000001', author: '나래', mine: false, color: 'pink' }],
     });
   });
 

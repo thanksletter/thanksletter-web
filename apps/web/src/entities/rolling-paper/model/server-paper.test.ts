@@ -8,6 +8,8 @@ describe('server-paper', () => {
       toNote({
         postItId: 'abcdEFGH12',
         authorName: '지민',
+        authorUserSeq: 7,
+        mine: false,
         content: '고마워요',
         colorCode: 'PINK',
         displayStyle: 'TEXT',
@@ -21,6 +23,8 @@ describe('server-paper', () => {
     ).toEqual({
       id: 'abcdEFGH12',
       author: '지민',
+      authorUserSeq: 7,
+      mine: false,
       x: 120,
       y: 80,
       color: 'pink',
