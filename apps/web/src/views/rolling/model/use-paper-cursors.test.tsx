@@ -4,13 +4,13 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as rollingPaper from '@/entities/rolling-paper';
-import { loadPaper, noteMutationKey } from '@/entities/rolling-paper';
+import { noteMutationKey, refreshPaper } from '@/entities/rolling-paper';
 
 import { usePaperCursors } from './use-paper-cursors';
 
 vi.mock('@/entities/rolling-paper', async (importOriginal) => ({
   ...(await importOriginal<typeof rollingPaper>()),
-  loadPaper: vi.fn(() => Promise.resolve(null)),
+  refreshPaper: vi.fn(() => Promise.resolve(null)),
 }));
 const user = { signedIn: true };
 
@@ -59,6 +59,7 @@ const HELLO = { type: 'hello', ask: true, x: null, y: null, name: '민준', shap
 const at = (x: number) => ({ type: 'cursor', x, y: 160, name: '민준', shape: 'arrow', tone: 2 });
 
 const camera = { offset: 0 };
+const noteSaving = { promise: Promise.resolve() };
 
 function setup(group = true, active = true) {
   const viewport = document.createElement('div');
@@ -84,7 +85,7 @@ function setup(group = true, active = true) {
       paperCursors: usePaperCursors(deps as unknown as Parameters<typeof usePaperCursors>[0]),
       noteMutation: useMutation({
         mutationKey: noteMutationKey,
-        mutationFn: () => Promise.resolve(),
+        mutationFn: () => noteSaving.promise,
       }),
     }),
     { wrapper },
@@ -96,6 +97,8 @@ describe('usePaperCursors', () => {
   beforeEach(() => {
     FakeSocket.instances = [];
     camera.offset = 0;
+    noteSaving.promise = Promise.resolve();
+    vi.mocked(refreshPaper).mockClear();
     user.signedIn = true;
     localStorage.clear();
     vi.stubGlobal('WebSocket', FakeSocket);
@@ -277,8 +280,48 @@ describe('usePaperCursors', () => {
     act(() => FakeSocket.instances[0].receive({ userSeq: 7, payload: { type: 'notes' } }));
     await act(() => vi.advanceTimersByTimeAsync(300));
 
-    expect(loadPaper).toHaveBeenCalledWith(expect.anything(), 'rp1');
+    expect(refreshPaper).toHaveBeenCalledWith(expect.anything(), 'rp1');
     expect(syncNotes).toHaveBeenCalledWith('rp1');
+  });
+
+  it('처음 연결되면 연결하는 동안 변경된 포스트잇을 다시 조회한다', async () => {
+    setup();
+
+    act(() => FakeSocket.instances[0].open());
+    await act(() => vi.advanceTimersByTimeAsync(300));
+
+    expect(refreshPaper).toHaveBeenCalledOnce();
+  });
+
+  it('다시 조회하지 못하면 두 번까지 다시 시도한다', async () => {
+    vi.mocked(refreshPaper)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(new Error('offline'));
+    setup();
+
+    act(() => FakeSocket.instances[0].receive({ userSeq: 7, payload: { type: 'notes' } }));
+    await act(() => vi.advanceTimersByTimeAsync(5_000));
+
+    expect(refreshPaper).toHaveBeenCalledTimes(3);
+  });
+
+  it('내 포스트잇을 저장하는 동안에는 저장을 마친 뒤 다시 조회한다', async () => {
+    let finishSaving: () => void = () => undefined;
+    noteSaving.promise = new Promise((resolve) => {
+      finishSaving = resolve;
+    });
+    const { result } = setup();
+    act(() => result.current.noteMutation.mutate());
+    await act(() => vi.advanceTimersByTimeAsync(0));
+
+    act(() => FakeSocket.instances[0].receive({ userSeq: 7, payload: { type: 'notes' } }));
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+    expect(refreshPaper).not.toHaveBeenCalled();
+
+    finishSaving();
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(refreshPaper).toHaveBeenCalledOnce();
   });
 
   it('내 포스트잇 변경이 성공하면 변경 알림을 보낸다', async () => {

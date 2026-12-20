@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { USER_KEY } from '@/shared/lib/session-user';
+
 import { readFriends, saveFriends } from './demo-friends';
 import {
   fetchFriends,
@@ -39,5 +41,16 @@ describe('syncFriends', () => {
     expect(saved.friends.map((friend) => friend.id)).toEqual(['11']);
     expect(saved.requests.map((request) => request.id)).toEqual(['2']);
     expect(saved.sent.map((sent) => sent.uid)).toEqual(['13']);
+  });
+
+  it('조회하는 동안 로그아웃하면 친구 목록을 저장하지 않는다', async () => {
+    vi.mocked(saveFriends).mockClear();
+    localStorage.setItem(USER_KEY, JSON.stringify({ name: '지민', userSeq: 1 }));
+
+    const syncing = syncFriends(1);
+    localStorage.removeItem(USER_KEY);
+
+    await expect(syncing).resolves.toEqual([]);
+    expect(saveFriends).not.toHaveBeenCalled();
   });
 });

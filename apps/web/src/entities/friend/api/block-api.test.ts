@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/shared/api/api-client';
+import { USER_KEY } from '@/shared/lib/session-user';
 
 import { blockUser, syncBlocked, unblockUser } from './block-api';
 import { readBlocked, saveBlocked } from './demo-blocked';
@@ -31,6 +32,17 @@ describe('block-api', () => {
     expect(http.get).toHaveBeenCalledWith('/api/users/blocks', { searchParams: { limit: 50 } });
     expect(saveBlocked).toHaveBeenCalledWith([{ id: '11', name: '가람', uid: '11', date: '' }]);
     expect(blocked).toHaveLength(1);
+  });
+
+  it('조회하는 동안 로그아웃하면 차단 목록을 저장하지 않는다', async () => {
+    localStorage.setItem(USER_KEY, JSON.stringify({ name: '지민', userSeq: 1 }));
+    vi.mocked(http.get).mockReturnValue(respond([]));
+
+    const syncing = syncBlocked();
+    localStorage.removeItem(USER_KEY);
+
+    await expect(syncing).resolves.toEqual([]);
+    expect(saveBlocked).not.toHaveBeenCalled();
   });
 
   it('사용자를 차단하고 차단을 해제한다', async () => {
