@@ -1,10 +1,9 @@
 import { Switch } from '@thanksletter/ui';
 
-import type { NotifyRow as NotifyRowData } from '../../model/notify-rows';
 import styles from '../account.module.scss';
 
 type NotifyRowProps = {
-  row: NotifyRowData;
+  row: { key: string; label: string; sub: string };
   checked: boolean;
   disabled: boolean;
   onChange: (enabled: boolean) => void;
