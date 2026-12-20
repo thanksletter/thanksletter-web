@@ -3,4 +3,5 @@ export type UserStats = {
   sentNoteCount: number;
   friendCount: number;
   postItCount: number;
+  rollingPaperCount: number;
 };
