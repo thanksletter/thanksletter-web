@@ -10,7 +10,7 @@ function afterIdle(client: QueryClient, queryKey: QueryKey, run: () => void) {
   const waiting = new Set<string>(
     cache
       .findAll({ queryKey, fetchStatus: 'fetching' })
-      .filter((query) => !query.isActive())
+      .filter((query) => !query.isActive() || query.state.data === undefined)
       .map((query) => query.queryHash),
   );
   if (waiting.size === 0) return false;

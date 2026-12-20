@@ -1,42 +1,67 @@
+import { readUserSeq } from '@/shared/lib/session-user';
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
-const PENDING_KEY = 'thanksletter.friends.pending';
+const PENDING_PREFIX = 'thanksletter.friends.pending.';
 const KEEP_MS = 60 * 60 * 1000;
 
 type PendingEntry = { held: boolean; at: number };
-type PendingStore = Record<string, PendingEntry>;
 
-const isStore = (value: unknown) => typeof value === 'object' && value !== null;
+const isEntry = (value: unknown) =>
+  typeof value === 'object' && value !== null && typeof (value as PendingEntry).at === 'number';
 
-function readStore(now = Date.now()): PendingStore {
-  const store = readJSON<PendingStore>(PENDING_KEY, () => ({}), isStore);
-  return Object.fromEntries(Object.entries(store).filter(([, entry]) => now - entry.at < KEEP_MS));
+const userPrefix = () => `${PENDING_PREFIX}${readUserSeq() ?? ''}.`;
+
+const keyOf = (change: string) => `${userPrefix()}${change}`;
+
+function remove(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    return;
+  }
 }
 
-function update(change: string, entry: PendingEntry | null) {
-  const store = readStore();
-  if (entry) store[change] = entry;
-  else delete store[change];
-  writeJSON(PENDING_KEY, store);
+function readEntry(change: string, now = Date.now()) {
+  const key = keyOf(change);
+  const entry = readJSON<PendingEntry | null>(key, () => null, isEntry);
+  if (entry && now - entry.at < KEEP_MS) return entry;
+  if (entry) remove(key);
+  return null;
 }
 
 export const friendChange = (friendId: string) => `friend:${friendId}`;
 
 export const requestChange = (requestId: string) => `request:${requestId}`;
 
-export const holdChange = (change: string) => update(change, { held: true, at: Date.now() });
+export const holdChange = (change: string) =>
+  writeJSON(keyOf(change), { held: true, at: Date.now() });
 
-export const undoChange = (change: string) => update(change, null);
+export const undoChange = (change: string) => remove(keyOf(change));
 
-export const settleChange = (change: string) => update(change, { held: false, at: Date.now() });
+export const settleChange = (change: string) =>
+  writeJSON(keyOf(change), { held: false, at: Date.now() });
 
 export function trackChanges() {
   const startedAt = Date.now();
-  return () => {
-    const store = readStore();
-    return (change: string) => {
-      const entry = store[change];
-      return Boolean(entry && (entry.held || entry.at >= startedAt));
-    };
+  return (change: string) => {
+    const entry = readEntry(change);
+    return Boolean(entry && (entry.held || entry.at >= startedAt));
   };
+}
+
+function storedChanges() {
+  const prefix = userPrefix();
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(prefix))
+      .map((key) => key.slice(prefix.length));
+  } catch {
+    return [];
+  }
+}
+
+export function settleMissing(present: ReadonlySet<string>) {
+  storedChanges().forEach((change) => {
+    if (!present.has(change) && readEntry(change)?.held) settleChange(change);
+  });
 }

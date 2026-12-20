@@ -5,7 +5,7 @@ import { toFriend, toRequest, toSent } from '../model/server-friend';
 import { readFriends, saveFriends } from './demo-friends';
 import { fetchFriends, fetchReceivedRequests, fetchSentRequests } from './friend-api';
 import { takeNewFriends } from './known-friends';
-import { friendChange, requestChange, trackChanges } from './pending-changes';
+import { friendChange, requestChange, settleMissing, trackChanges } from './pending-changes';
 
 export async function syncFriends(userSeq?: number): Promise<Friend[]> {
   const isSameSession = watchSession();
@@ -17,7 +17,13 @@ export async function syncFriends(userSeq?: number): Promise<Friend[]> {
     fetchSentRequests(),
   ]);
   if (!isSameSession()) return [];
-  const hidden = readHidden();
+  settleMissing(
+    new Set([
+      ...friends.map((friend) => friendChange(String(friend.userSeq))),
+      ...received.map((request) => requestChange(String(request.friendRequestSeq))),
+    ]),
+  );
+  const hidden = readHidden;
   const state = readFriends();
   const next = friends.map(toFriend).filter((friend) => !hidden(friendChange(friend.id)));
   const joined =
