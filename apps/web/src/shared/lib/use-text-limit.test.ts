@@ -9,10 +9,10 @@ function fieldWith(value: string, caret = value.length) {
   return field;
 }
 
-const insert = (data: string, isComposing = false) =>
+const insert = (data: string | null, isComposing = false, inputType = 'insertFromPaste') =>
   Object.assign(new Event('beforeinput', { cancelable: true }), {
     data,
-    inputType: 'insertFromPaste',
+    inputType,
     isComposing,
     dataTransfer: null,
   }) as unknown as InputEvent;
@@ -45,5 +45,16 @@ describe('limitInsert', () => {
     limitInsert(fieldWith('가'.repeat(10)), event, 10);
 
     expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('글자 수가 가득 차면 줄바꿈을 막는다', () => {
+    const execCommand = vi.fn(() => true);
+    document.execCommand = execCommand;
+    const event = insert(null, false, 'insertLineBreak');
+
+    limitInsert(fieldWith('가'.repeat(10)), event, 10);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(execCommand).not.toHaveBeenCalled();
   });
 });
