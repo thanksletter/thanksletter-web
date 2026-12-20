@@ -32,6 +32,11 @@ const keyOf = (detail: PaperDetailResponse, linkToken: string | null) => {
   return linkKey(linkToken ?? detail.rollingPaperId);
 };
 
+const nameOf = (detail: PaperDetailResponse) =>
+  detail.paperType === 'PERSONAL' && !detail.owner && detail.ownerNickname
+    ? `${detail.ownerNickname} 님의 롤링 페이퍼`
+    : detail.title;
+
 export function toStoredPaper(
   detail: PaperDetailResponse,
   linkToken: string | null = null,
@@ -43,7 +48,7 @@ export function toStoredPaper(
     linkToken: linkTokenOf(key) ? linkToken : null,
     shareToken: detail.shareToken,
     kind: key === MINE ? 'mine' : detail.paperType === 'GROUP' ? 'group' : 'shared',
-    name: detail.title,
+    name: nameOf(detail),
     desc: detail.description ?? '',
     background: toBackground(detail.backgroundColor, detail.backgroundPattern),
     owner: detail.owner,
