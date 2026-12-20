@@ -41,8 +41,10 @@ export function useShareLinkSettings(stored: StoredPaper | null) {
 
   const token = useMutation({
     mutationFn: (target: LinkPaper) => reissueShareToken(target.paperId),
-    onSuccess: (shareToken, target) => {
-      const open = queryClient.getQueryData(shareLinkQuery(target.shareToken).queryKey);
+    onMutate: (target) => ({
+      open: queryClient.getQueryData(shareLinkQuery(target.shareToken).queryKey),
+    }),
+    onSuccess: (shareToken, target, { open }) => {
       if (open !== undefined) {
         queryClient.setQueryData(shareLinkQuery(shareToken).queryKey, open);
       }

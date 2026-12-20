@@ -44,11 +44,14 @@ export function useRolling() {
   const members = useMembers({ state, dialogs, menus, navigation, notify });
   const memberFriends = useMemberFriends(notify);
   const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
-  const { data: linkOpen } = useQuery({
+  const { data: linkOpen, isLoading: linkChecking } = useQuery({
     ...shareLinkQuery(shareLink.shareToken ?? ''),
     enabled: shareLink.shareToken !== null,
   });
-  const share = useShareLink({ ...state.access, closed: linkOpen === false }, notify);
+  const share = useShareLink(
+    { ...state.access, closed: linkOpen === false, checking: linkChecking },
+    notify,
+  );
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions });

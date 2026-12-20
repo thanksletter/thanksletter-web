@@ -12,6 +12,10 @@ export function useShareLink(target: ShareTarget, notify: (text: string) => void
       notify('링크는 롤링 페이퍼를 만든 사람만 복사할 수 있어요.');
       return;
     }
+    if (target.checking) {
+      notify('링크 상태를 확인하고 있어요. 잠시 후 다시 눌러 주세요.');
+      return;
+    }
     if (target.closed) {
       notify('공유 링크가 닫혀 있어요. 롤링 페이퍼 설정에서 링크를 열어 주세요.');
       return;
