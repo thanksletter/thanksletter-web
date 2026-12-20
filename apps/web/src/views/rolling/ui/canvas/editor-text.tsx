@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { clampText } from '@/shared/lib/text-limit';
+import { clampField } from '@/shared/lib/text-limit';
 
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
@@ -25,14 +25,10 @@ export function EditorText({ limit }: EditorTextProps) {
       data-ref="editor-text"
       value={editor.text}
       onChange={(event) => {
-        const { value, selectionEnd } = event.target;
         const composing = (event.nativeEvent as InputEvent).isComposing;
-        editor.setText(composing ? value : clampText(value, limit, selectionEnd));
+        editor.setText(composing ? event.target.value : clampField(event.target, limit));
       }}
-      onCompositionEnd={(event) => {
-        const { value, selectionEnd } = event.currentTarget;
-        editor.setText(clampText(value, limit, selectionEnd));
-      }}
+      onCompositionEnd={(event) => editor.setText(clampField(event.currentTarget, limit))}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
         if (!(event.altKey || event.metaKey || event.ctrlKey)) return;

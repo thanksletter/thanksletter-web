@@ -1,6 +1,6 @@
 'use client';
 
-import { clampText, textLength } from '@/shared/lib/text-limit';
+import { clampField, textLength } from '@/shared/lib/text-limit';
 
 import { useComposerContext } from '../../model/composer-context';
 import { BODY_LIMIT } from '../../model/text-limit';
@@ -22,14 +22,10 @@ export function BodyQuestion() {
           placeholder="그날 어떤 일이 고마웠는지 적어 보세요"
           value={body}
           onChange={(event) => {
-            const { value, selectionEnd } = event.target;
             const composing = (event.nativeEvent as InputEvent).isComposing;
-            changeBody(composing ? value : clampText(value, BODY_LIMIT, selectionEnd));
+            changeBody(composing ? event.target.value : clampField(event.target, BODY_LIMIT));
           }}
-          onCompositionEnd={(event) => {
-            const { value, selectionEnd } = event.currentTarget;
-            changeBody(clampText(value, BODY_LIMIT, selectionEnd));
-          }}
+          onCompositionEnd={(event) => changeBody(clampField(event.currentTarget, BODY_LIMIT))}
         />
         <BodyCount length={textLength(body)} />
       </div>
