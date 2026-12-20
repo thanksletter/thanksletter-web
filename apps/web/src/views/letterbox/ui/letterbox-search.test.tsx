@@ -288,4 +288,76 @@ describe('편지함 검색', () => {
 
     expect(screen.queryByText(found.content)).not.toBeInTheDocument();
   });
+  it('검색어를 바꾼 뒤 같은 보낸 사람을 차단하면 이전 검색으로 연 편지의 늦은 본문을 표시하지 않는다', async () => {
+    const first = note(81, 7, '가람');
+    const second = note(82, 7, '가람');
+    let resolveDetail: (value: unknown) => void = () => undefined;
+    searchResult = (keyword) => ok(keyword === '가람' ? [first] : [second]);
+    const original = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path, options) =>
+      path === '/api/notes/81'
+        ? {
+            json: () =>
+              new Promise((done) => {
+                resolveDetail = done;
+              }),
+          }
+        : original?.(path, options),
+    );
+    mocks.post.mockImplementation(() => ok(null));
+    renderLetterbox();
+    await type('받은 편지 검색', '가람');
+    await waitFor(() => expect(item(81)).toBeInTheDocument());
+    fireEvent.click(item(81) as Element);
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/api/notes/81', expect.anything()));
+    await type('받은 편지 검색', '두 번째');
+    await waitFor(() => expect(item(82)).toBeInTheDocument());
+
+    fireEvent.contextMenu(item(82) as Element);
+    fireEvent.click(screen.getByRole('menuitem', { name: '차단' }));
+    searchResult = () => ok([]);
+    const dialog = document.querySelector('dialog[data-name="item-confirm"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: '차단' }));
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalled());
+    await waitFor(() => expect(item(82)).not.toBeInTheDocument());
+    resolveDetail({ code: 200, message: '', data: first });
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+
+    expect(screen.queryByText(first.content)).not.toBeInTheDocument();
+  });
+
+  it('차단 전에 시작한 검색 응답이 늦게 와도 차단한 상대의 편지를 표시하지 않는다', async () => {
+    let resolveSearch: (value: unknown) => void = () => undefined;
+    let blocked = false;
+    const original = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path, options) => {
+      if (path !== '/api/notes/sent/search') return original?.(path, options);
+      if (blocked) return ok([]);
+      return {
+        json: () =>
+          new Promise((done) => {
+            resolveSearch = done;
+          }),
+      };
+    });
+    mocks.post.mockImplementation(() => ok(null));
+    renderLetterbox('?tab=sent');
+    await type('보낸 편지 검색', '보낸');
+    await waitFor(() => expect(searchesOf('/api/notes/sent/search')).toHaveLength(1));
+
+    fireEvent.click(screen.getByRole('tab', { name: /받은 편지/ }));
+    fireEvent.contextMenu(item(15) as Element);
+    fireEvent.click(screen.getByRole('menuitem', { name: '차단' }));
+    blocked = true;
+    const dialog = document.querySelector('dialog[data-name="item-confirm"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: '차단' }));
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/api/users/blocks', expect.anything()),
+    );
+    resolveSearch({ code: 200, message: '', data: [sentNote] });
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalled());
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+
+    expect(item(25)).not.toBeInTheDocument();
+  });
 });
