@@ -15,7 +15,6 @@ export const noteMutationKey = ['rolling-paper-note'] as const;
 export const paperKeys = {
   all: ['rolling-papers'] as const,
   list: () => [...paperKeys.all, 'list'] as const,
-  count: () => [...paperKeys.all, 'count'] as const,
   detail: (key: string) => [...paperKeys.all, 'detail', key] as const,
   invites: () => [...paperKeys.all, 'invites'] as const,
   members: (paperId: string) => [...paperKeys.all, 'members', paperId] as const,
@@ -38,12 +37,6 @@ async function fetchStoredPaper(key: string) {
 
 export const paperListQuery = () =>
   queryOptions({ queryKey: paperKeys.list(), queryFn: () => fetchPapers() });
-
-export const paperCountQuery = () =>
-  queryOptions({
-    queryKey: paperKeys.count(),
-    queryFn: async () => (await fetchPaperList()).length,
-  });
 
 export const paperMembersQuery = (paperId: string) =>
   queryOptions({
