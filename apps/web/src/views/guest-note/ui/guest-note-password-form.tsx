@@ -10,9 +10,19 @@ type GuestNotePasswordFormProps = {
   opening: boolean;
   message: string;
   onOpen: (password: string, onFailed: () => void) => void;
+  title?: string;
+  submitLabel?: string;
+  pendingLabel?: string;
 };
 
-export function GuestNotePasswordForm({ opening, message, onOpen }: GuestNotePasswordFormProps) {
+export function GuestNotePasswordForm({
+  opening,
+  message,
+  onOpen,
+  title = GUEST_NOTE_VIEW_TEXT.lockedTitle,
+  submitLabel = GUEST_NOTE_VIEW_TEXT.open,
+  pendingLabel = GUEST_NOTE_VIEW_TEXT.opening,
+}: GuestNotePasswordFormProps) {
   const [password, setPassword] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -27,7 +37,7 @@ export function GuestNotePasswordForm({ opening, message, onOpen }: GuestNotePas
 
   return (
     <form className={styles.lock} onSubmit={submit}>
-      <h1 className={ui.stateTitle}>{GUEST_NOTE_VIEW_TEXT.lockedTitle}</h1>
+      <h1 className={ui.stateTitle}>{title}</h1>
       <LineField
         className={styles.lockField}
         ref={inputRef}
@@ -48,7 +58,7 @@ export function GuestNotePasswordForm({ opening, message, onOpen }: GuestNotePas
         }
       />
       <Button type="submit" block disabled={password === '' || opening}>
-        {opening ? GUEST_NOTE_VIEW_TEXT.opening : GUEST_NOTE_VIEW_TEXT.open}
+        {opening ? pendingLabel : submitLabel}
       </Button>
     </form>
   );
