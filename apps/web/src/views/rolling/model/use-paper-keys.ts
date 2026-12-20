@@ -49,7 +49,7 @@ export function usePaperKeys({ cameraApi, state, editor, menus, actions }: KeyDe
 
   function writeOnCanvas(event: KeyboardEvent) {
     const viewport = getViewport();
-    if (!viewport || event.target !== viewport || editor.session) return false;
+    if (!viewport || event.target !== viewport || editor.session || !state.stored) return false;
     if (event.key !== 'Enter' && event.key !== ' ') return false;
     event.preventDefault();
     const rect = camera.rect();
