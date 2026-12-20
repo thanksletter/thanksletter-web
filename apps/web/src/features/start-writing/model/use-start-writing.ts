@@ -13,7 +13,7 @@ export function useStartWriting() {
   return useCallback(() => {
     if (isSignedIn()) {
       clearReturnTo();
-      startNewLetter();
+      if (location.pathname !== routes.write) startNewLetter();
       router.push(routes.write);
       return;
     }

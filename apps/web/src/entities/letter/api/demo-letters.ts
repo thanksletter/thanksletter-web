@@ -42,7 +42,12 @@ function removeItem(key: string | null) {
   }
 }
 
-export const clearDraftRequest = () => removeItem(requestKey());
+let unsavedRequest: { key: string; draft: Draft } | null = null;
+
+export function clearDraftRequest() {
+  unsavedRequest = null;
+  removeItem(requestKey());
+}
 
 export function clearDraft() {
   removeItem(draftKey());
@@ -53,13 +58,20 @@ const hasContent = (draft: Draft | null) => Boolean(draft?.body?.trim() || draft
 
 export function requestDraft(draft: Draft) {
   const key = requestKey();
-  if (key && hasContent(readDraft())) writeJSON(key, draft);
-  else handOffDraft(draft);
+  if (!key || !hasContent(readDraft())) {
+    handOffDraft(draft);
+    return;
+  }
+  clearDraftRequest();
+  if (!writeJSON(key, draft)) unsavedRequest = { key, draft };
 }
 
 export function readDraftRequest() {
   const key = requestKey();
-  return key && hasContent(readDraft()) ? readJSON<Draft | null>(key, () => null) : null;
+  if (!key || !hasContent(readDraft())) return null;
+  return unsavedRequest?.key === key
+    ? unsavedRequest.draft
+    : readJSON<Draft | null>(key, () => null);
 }
 
 export function readLetter(code?: string | null): Letter | null {
