@@ -93,6 +93,9 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
         channel.resume();
       }
     };
+    const checkLost = async () => {
+      if ((await confirmAccess()) === 'lost' && !left) loseAccess();
+    };
     let reloadTimer: ReturnType<typeof setTimeout> | undefined;
     let reloadWaiting = false;
     const isSavingNote = () => queryClient.isMutating({ mutationKey: noteMutationKey }) > 0;
@@ -135,7 +138,10 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
         sender.hello(true);
         queueReload();
       },
-      onConnectFailed: () => void queryClient.prefetchQuery({ ...myProfileQuery(), staleTime: 0 }),
+      onConnectFailed: () => {
+        void queryClient.prefetchQuery({ ...myProfileQuery(), staleTime: 0 });
+        void checkLost();
+      },
     });
     senderRef.current = sender;
     const touches = new Set<number>();

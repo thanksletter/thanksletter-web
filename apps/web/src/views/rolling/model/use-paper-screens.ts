@@ -41,6 +41,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
   const [gate, setGate] = useState<GateState | null>(null);
   const routedSearchRef = useRef<string | null>(null);
   const requestRef = useRef(0);
+  const loadingRef = useRef<number | null>(null);
 
   function writeUrl(change: (url: URL) => void, mode: UrlMode) {
     writeHistory(change, mode);
@@ -96,6 +97,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       await updateShownPaper(key, cached.key, request);
       return;
     }
+    loadingRef.current = request;
     let failed = false;
     const checkFailure = (error: unknown) => {
       failed = isTemporary(error);
@@ -111,6 +113,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       else showGate('invalid');
       return;
     }
+    loadingRef.current = null;
     showPaper(loaded, mode);
   }
 
@@ -200,6 +203,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
   function closePaper(key: string) {
     const draft = editor.session ? editor.text.trim() : '';
     forgetPaper(queryClient, key);
+    if (loadingRef.current === requestRef.current) return;
     showGate('removed');
     setGate({ kind: 'removed', owner: null, draft });
     menus.closeAll();
