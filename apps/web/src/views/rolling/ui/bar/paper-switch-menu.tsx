@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { paperListQuery } from '@/entities/rolling-paper';
+import { paperListQuery, readPaperOrder } from '@/entities/rolling-paper';
 
 import { paperList } from '../../model/paper-access';
+import { sortPapers } from '../../model/paper-order';
 import { useRollingContext } from '../../model/rolling-context';
 import styles from '../rolling.module.scss';
 import { PaperSwitchItem } from './paper-switch-item';
@@ -14,7 +15,7 @@ export function PaperSwitchMenu() {
   const { bindPaperMenu } = menus;
   const opened = ready && menus.paperMenu;
   const { data, isError } = useQuery({ ...paperListQuery(), enabled: opened });
-  const papers = opened && data ? paperList(data) : [];
+  const papers = opened && data ? paperList(sortPapers(data, readPaperOrder())) : [];
   const status = isError ? '목록을 불러오지 못했어요' : '목록을 불러오는 중이에요';
   return (
     <div
