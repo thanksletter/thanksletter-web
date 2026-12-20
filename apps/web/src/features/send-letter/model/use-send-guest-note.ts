@@ -57,6 +57,7 @@ export function useSendGuestNote() {
         signature: input.sign,
         password,
         fileIds,
+        draftId: input.draftId,
       });
       if (userSeq !== readUserSeq()) return;
       await clearNoteDraft(input.draftId).catch(() => undefined);

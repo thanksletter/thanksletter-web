@@ -31,6 +31,7 @@ export {
   setPaper,
   setPaperNotes,
   setPapers,
+  shareLinkQuery,
 } from './api/paper-queries';
 export {
   answerInvite,
@@ -47,11 +48,13 @@ export {
   leavePaper,
   movePostIt,
   type NewPostIt,
+  reissueShareToken,
   removeMember,
   reportPostIt,
   type ReportReason,
   restorePaper,
   restorePostIt,
+  updateLinkStatus,
   updatePaper,
   updatePostIt,
 } from './api/rolling-paper-api';

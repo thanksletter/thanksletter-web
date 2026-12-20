@@ -25,6 +25,7 @@ export type SendGuestNoteInput = {
   signature: string;
   password: string;
   fileIds: string[];
+  draftId?: string;
 };
 
 export type SentGuestNote = { guestNoteSeq: number; linkToken: string; expiresAt: string };

@@ -4,6 +4,7 @@ type NotificationChannelHandlers = {
   onNotification: (notification: Notification) => void;
   onReconnect: () => void;
   onConnectFailed: () => void;
+  onReady: () => void;
 };
 
 type SocketFactory = (url: string) => WebSocket;
@@ -14,6 +15,7 @@ const BASE_DELAY = 1_000;
 const MAX_DELAY = 30_000;
 const MAX_DELAY_ATTEMPT = Math.ceil(Math.log2(MAX_DELAY / BASE_DELAY));
 const NOTIFICATION_CREATED = 'NOTIFICATION_CREATED';
+const CONNECTION_READY = 'CONNECTION_READY';
 
 export const notificationChannelUrl = (origin: string) =>
   `${origin.replace(/^http/, 'ws')}/api/notifications/connections`;
@@ -41,11 +43,26 @@ export function parseNotificationMessage(data: unknown): Notification | null {
   }
 }
 
+export function isConnectionReadyMessage(data: unknown) {
+  if (typeof data !== 'string') return false;
+  try {
+    const message: unknown = JSON.parse(data);
+    return (
+      typeof message === 'object' &&
+      message !== null &&
+      (message as Record<string, unknown>).type === CONNECTION_READY
+    );
+  } catch {
+    return false;
+  }
+}
+
 export class NotificationChannel {
   private socket: WebSocket | null = null;
   private attempt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
   private stopped = false;
+  private reconnecting = false;
 
   constructor(
     private readonly url: string,
@@ -56,6 +73,13 @@ export class NotificationChannel {
 
   open() {
     this.stopped = false;
+    this.connect();
+  }
+
+  resume() {
+    if (this.stopped || this.socket) return;
+    clearTimeout(this.retryTimer);
+    this.attempt = 0;
     this.connect();
   }
 
@@ -73,17 +97,24 @@ export class NotificationChannel {
     let opened = false;
     socket.addEventListener('open', () => {
       opened = true;
-      if (this.attempt > 0) this.handlers.onReconnect();
+      if (this.reconnecting) this.handlers.onReconnect();
+      this.reconnecting = false;
       this.attempt = 0;
     });
     socket.addEventListener('message', (event: MessageEvent) => {
+      if (isConnectionReadyMessage(event.data)) {
+        this.handlers.onReady();
+        return;
+      }
       const notification = parseNotificationMessage(event.data);
       if (notification) this.handlers.onNotification(notification);
     });
     socket.addEventListener('close', (event: CloseEvent) => {
       if (this.socket !== socket) return;
       this.socket = null;
-      if (this.stopped || event.code === POLICY_VIOLATION) return;
+      if (this.stopped) return;
+      this.reconnecting = true;
+      if (event.code === POLICY_VIOLATION) return;
       if (!opened) this.handlers.onConnectFailed();
       this.retry();
     });

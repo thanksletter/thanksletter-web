@@ -5,6 +5,8 @@ import { shrinkImage } from './shrink-image';
 const file = new File(['photo'], 'photo.png', { type: 'image/png' });
 const size = { width: 0, height: 0, broken: false };
 const drawImage = vi.fn();
+const fillRect = vi.fn();
+const context = { drawImage, fillRect, fillStyle: '' };
 const revokeObjectURL = vi.fn();
 
 class FakeImage {
@@ -22,11 +24,12 @@ describe('shrinkImage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     size.broken = false;
+    context.fillStyle = '';
     vi.stubGlobal('Image', FakeImage);
     vi.stubGlobal('URL', { createObjectURL: () => 'blob:photo', revokeObjectURL });
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-      drawImage,
-    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      context as unknown as CanvasRenderingContext2D,
+    );
     vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,');
   });
   afterEach(() => {
@@ -48,6 +51,16 @@ describe('shrinkImage', () => {
     await shrinkImage(file);
 
     expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 300, 200);
+  });
+
+  it('투명한 사진은 흰색 배경을 채운 뒤 그린다.', async () => {
+    Object.assign(size, { width: 300, height: 200 });
+    fillRect.mockImplementation(() => expect(context.fillStyle).toBe('white'));
+
+    await shrinkImage(file);
+
+    expect(fillRect).toHaveBeenCalledWith(0, 0, 300, 200);
+    expect(fillRect).toHaveBeenCalledBefore(drawImage);
   });
 
   it('사진을 읽지 못하면 오류를 던진다.', async () => {

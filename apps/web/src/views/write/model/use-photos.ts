@@ -8,14 +8,16 @@ export const MAX_PHOTOS = 3;
 const MAX_BYTES = 10 * 1024 * 1024;
 const UPLOAD_DELAY = 900;
 
+export const DUPLICATE_ERROR = '이미 첨부한 사진이에요. 다른 사진을 선택해 주세요.';
 const SIZE_ERROR = '10MB 이하의 사진 파일만 첨부할 수 있어요.';
 
 export function usePhotos(initial: string[]) {
   const [photos, setPhotos] = useState<Photo[]>(() =>
-    initial.map((url, index) => ({ id: index + 1, url, status: 'done' })),
+    [...new Set(initial)].map((url, index) => ({ id: index + 1, url, status: 'done' })),
   );
   const [error, setError] = useState('');
   const listRef = useRef(photos);
+  const waiting = useRef<File[]>([]);
   const nextId = useRef(initial.length + 1);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const destroyed = useRef(false);
@@ -44,6 +46,14 @@ export function usePhotos(initial: string[]) {
     shrinkImage(file)
       .then((url) => {
         if (!alive(id)) return;
+        const same = listRef.current.find((photo) => photo.url === url);
+        if (same) {
+          const later = Math.max(same.id, id);
+          commit(listRef.current.filter((photo) => photo.id !== later));
+          setError(DUPLICATE_ERROR);
+          attach(waiting.current);
+          if (later === id) return;
+        }
         update(id, { url });
         const timer = setTimeout(() => {
           timers.current.delete(timer);
@@ -59,10 +69,10 @@ export function usePhotos(initial: string[]) {
       });
   }
 
-  function addFiles(files: File[]) {
-    setError('');
+  function attach(files: File[]) {
     const room = MAX_PHOTOS - listRef.current.length;
     if (files.length > room) setError(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`);
+    waiting.current = files.slice(room);
     const added = files.slice(0, room).map((file) => {
       const valid = file.size <= MAX_BYTES && file.type.startsWith('image/');
       if (!valid) setError(SIZE_ERROR);
@@ -73,7 +83,13 @@ export function usePhotos(initial: string[]) {
     added.filter((item) => item.valid).forEach((item) => upload(item.photo.id, item.file));
   }
 
+  function addFiles(files: File[]) {
+    setError('');
+    attach(files);
+  }
+
   function remove(id: number) {
+    waiting.current = [];
     commit(listRef.current.filter((photo) => photo.id !== id));
     setError('');
   }
