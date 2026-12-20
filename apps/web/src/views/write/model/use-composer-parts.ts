@@ -23,7 +23,7 @@ export function useComposerParts(init: InitialState, chosen: Recipient | null, b
     draftId: init.draftId,
   };
   const changed = photos.busy || isChanged(contentOf(draft, init.userName), init.base);
-  const localDraft = useLocalDraft(draft, changed);
+  const localDraft = useLocalDraft(draft, changed, init.fromServer);
 
   return { picker, photos, sign, sender, guest, draft, changed, localDraft };
 }

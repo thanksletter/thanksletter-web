@@ -1,6 +1,7 @@
 'use client';
 
 import { useComposerContext } from '../../model/composer-context';
+import { bodyMaxLength, clampBody, textLength } from '../../model/text-limit';
 import styles from '../write-page.module.scss';
 import { BodyCount } from './body-count';
 
@@ -16,12 +17,16 @@ export function BodyQuestion() {
         <textarea
           className={styles.bodyControl}
           id="letter-body"
-          maxLength={1000}
+          maxLength={bodyMaxLength(body)}
           placeholder="그날 어떤 일이 고마웠는지 적어 보세요"
           value={body}
-          onChange={(event) => changeBody(event.target.value)}
+          onChange={(event) => {
+            const { value } = event.target;
+            const composing = (event.nativeEvent as InputEvent).isComposing;
+            changeBody(composing ? value : clampBody(value));
+          }}
         />
-        <BodyCount length={body.length} />
+        <BodyCount length={textLength(body)} />
       </div>
     </div>
   );
