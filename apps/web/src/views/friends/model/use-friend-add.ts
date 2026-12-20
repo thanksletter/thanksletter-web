@@ -2,21 +2,22 @@
 
 import { useState } from 'react';
 
-import { useIdRequest } from '@/features/send-friend-request';
+import { readUserSeq } from '@/entities/user';
+import { useUidSearch } from '@/features/send-friend-request';
 import { useInviteLink } from '@/features/share-invite';
 
 export function useFriendAdd(code: string | null) {
   const [open, setOpen] = useState(false);
   const invite = useInviteLink(code);
-  const idRequest = useIdRequest(() => open);
+  const uidSearch = useUidSearch(readUserSeq()?.toString());
 
   const show = () => {
     invite.reset();
-    idRequest.reset();
+    uidSearch.reset();
     setOpen(true);
   };
 
-  return { open, show, close: () => setOpen(false), invite, idRequest, code };
+  return { open, show, close: () => setOpen(false), invite, uidSearch, code };
 }
 
 export type FriendAdd = ReturnType<typeof useFriendAdd>;
