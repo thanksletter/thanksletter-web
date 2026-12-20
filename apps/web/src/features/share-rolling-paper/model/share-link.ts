@@ -4,6 +4,7 @@ export type ShareTarget = {
   paper: RollingGroup | null;
   group: RollingGroup | null;
   shareToken: string | null;
+  closed?: boolean;
 };
 
 export const shareQuery = (shareToken: string) => `?link=${shareToken}`;

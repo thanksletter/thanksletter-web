@@ -1,5 +1,6 @@
 import { ConfirmDock, LineField, ui } from '@thanksletter/ui';
 import { Layer, Sheet } from '@thanksletter/ui/layer';
+import type { ReactNode } from 'react';
 
 import type { SettingsFormView, SettingsPickers } from '../model/settings-form-view';
 
@@ -9,6 +10,7 @@ type SettingsDialogProps = {
   settings: SettingsFormView;
   pickers: SettingsPickers;
   labelClassName: string;
+  children?: ReactNode;
 };
 
 export function SettingsDialog({
@@ -17,6 +19,7 @@ export function SettingsDialog({
   settings,
   pickers,
   labelClassName,
+  children,
 }: SettingsDialogProps) {
   const { Pattern, Paint } = pickers;
   return (
@@ -52,6 +55,7 @@ export function SettingsDialog({
         <Pattern value={settings.background} onPick={settings.setBackground} />
         <p className={labelClassName}>색</p>
         <Paint value={settings.background} onPick={settings.setBackground} />
+        {children}
         <ConfirmDock confirmLabel="변경하기" onCancel={onClose} onConfirm={settings.save} />
       </Sheet>
     </Layer>
