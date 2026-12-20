@@ -34,7 +34,7 @@ export function usePaperPresence({ state, paperCursors }: PresenceDeps) {
     void queryClient.invalidateQueries({ queryKey: paperMembersQuery(paperId).queryKey });
   }, [unlisted, paperId, queryClient]);
 
-  if (!group) return null;
+  if (!group && !paperCursors.live) return null;
   return paperPresence({
     group,
     serverMembers: data,
