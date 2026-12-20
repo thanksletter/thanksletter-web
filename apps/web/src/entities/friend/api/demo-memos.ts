@@ -48,17 +48,25 @@ function markUnsent(id: string, unsent: boolean) {
   writeMemberValue('unsent-memo', unsent ? [...others, id] : others);
 }
 
-export const clearUnsentMemos = () => writeMemberValue('unsent-memo', []);
-
-export function saveMemo(id: string, text: string) {
+function writeBrowserMemo(id: string, text: string) {
   const memos = readMemos();
   const before = memos[id] ?? '';
   if (text) memos[id] = text;
   else delete memos[id];
   writeMemberValue('friend-memo', memos);
+  return before;
+}
+
+export function saveMemo(id: string, text: string) {
+  const before = writeBrowserMemo(id, text);
   if (!isServerFieldsChecked()) {
     if (text || before) markUnsent(id, true);
   } else if (!text) markUnsent(id, false);
+}
+
+export function dropBrowserMemo(id: string) {
+  writeBrowserMemo(id, '');
+  markUnsent(id, false);
 }
 
 export function readMemo(id: string) {
@@ -87,6 +95,6 @@ export function restoreMemo(id: string, { memo, saved }: MemoSnapshot) {
 }
 
 export function saveServerMemo(id: string, text: string) {
-  saveMemo(id, '');
+  dropBrowserMemo(id);
   showMemo(id, text);
 }

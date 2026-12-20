@@ -1,10 +1,9 @@
 import {
-  clearUnsentMemos,
+  dropBrowserMemo,
   isMemoSavedHere,
   isMemoUnsent,
   readBrowserMemo,
   readFriends,
-  saveMemo,
   saveServerMemo,
   updateFriendMemo,
 } from '@/entities/friend';
@@ -56,17 +55,13 @@ export async function moveStatus({
 }
 
 export async function moveMemos(userSeq: number) {
-  if (readUserSeq() !== userSeq) return;
-  if (!hasServerFields()) {
-    clearUnsentMemos();
-    return;
-  }
+  if (readUserSeq() !== userSeq || !hasServerFields()) return;
   for (const { id, memo } of readFriends().friends) {
     const saved = readBrowserMemo(id);
     const unsent = isMemoUnsent(id);
     if (memo === undefined || (!saved && !unsent)) continue;
     if ((memo !== null && !unsent) || (memo === null && !saved)) {
-      saveMemo(id, '');
+      dropBrowserMemo(id);
       continue;
     }
     await attempt(() =>
