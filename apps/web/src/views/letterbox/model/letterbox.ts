@@ -11,6 +11,8 @@ export type DraftItem = Draft & { code: string; recipient: LetterPerson; removeO
 
 export type Selection = { kind: LetterKind; code: string };
 
+export const itemKey = (kind: LetterKind, code: string) => `${kind}:${code}`;
+
 export const isTab = (value: unknown): value is Tab =>
   typeof value === 'string' && (TABS as readonly string[]).includes(value);
 
