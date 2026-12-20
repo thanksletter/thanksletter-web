@@ -73,18 +73,28 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
     return { keys, access: await checkAccess(queryClient, paperKey) };
   });
   const loseAccess = useEffectEvent((keys: string[]) => onAccessLost(keys));
+  const isCurrent = useEffectEvent((key: string) => key === state.stored?.key);
   const syncPaper = useEffectEvent((key: string) => state.syncNotes(key));
 
   useEffect(() => {
     const viewport = getViewport();
     if (!paperId || !viewport) return;
     let left = false;
+    let checkCount = 0;
     let recheckTimer: ReturnType<typeof setTimeout> | undefined;
-    const confirm = async () => {
-      const { keys, access } = await confirmAccess();
-      if (left) return;
-      if (access === 'lost') loseAccess(keys);
-      else if (access === 'unknown') {
+    const checkLatest = async () => {
+      const check = ++checkCount;
+      const result = await confirmAccess();
+      return left || check !== checkCount ? null : result;
+    };
+    const confirm = async (): Promise<void> => {
+      const result = await checkLatest();
+      if (!result) return;
+      const { keys, access } = result;
+      if (access === 'lost') {
+        loseAccess(keys);
+        if (!isCurrent(keys[0])) return confirm();
+      } else if (access === 'unknown') {
         recheckTimer = setTimeout(() => void confirm(), RECHECK_DELAY);
       } else if (access === 'open') {
         syncPaper(keys[0]);
@@ -92,8 +102,9 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
       }
     };
     const recheckPaper = async () => {
-      const { keys, access } = await confirmAccess();
-      if (left) return;
+      const result = await checkLatest();
+      if (!result) return;
+      const { keys, access } = result;
       if (access === 'lost') loseAccess(keys);
       else if (access === 'open') syncPaper(keys[0]);
     };
