@@ -1,3 +1,4 @@
+import { HTTPError } from '@thanksletter/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/shared/api/api-client';
@@ -5,6 +6,7 @@ import { http } from '@/shared/api/api-client';
 import {
   answerInvite,
   createPersonalPaper,
+  fetchLinkOpen,
   fetchReceivedInvites,
   fetchSharePreview,
   inviteMember,
@@ -147,5 +149,29 @@ describe('공유 링크 함께 쓰기 참여 API', () => {
     expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/shared/token/join', {
       json: { password: '1234' },
     });
+  });
+});
+
+describe('fetchLinkOpen', () => {
+  const failed = (status: number) =>
+    new HTTPError(new Response(null, { status }), new Request('http://localhost'), {} as never);
+
+  it('공유 링크 미리보기가 열리면 열린 링크로 본다', async () => {
+    vi.mocked(http.get).mockResolvedValueOnce({} as never);
+
+    await expect(fetchLinkOpen('token')).resolves.toBe(true);
+    expect(http.get).toHaveBeenCalledWith('/api/rolling-papers/share/token/preview');
+  });
+
+  it('찾을 수 없으면 닫힌 링크로 본다', async () => {
+    vi.mocked(http.get).mockRejectedValueOnce(failed(404));
+
+    await expect(fetchLinkOpen('token')).resolves.toBe(false);
+  });
+
+  it('일시적인 오류는 닫힌 링크로 보지 않는다', async () => {
+    vi.mocked(http.get).mockRejectedValueOnce(failed(500));
+
+    await expect(fetchLinkOpen('token')).rejects.toThrow();
   });
 });

@@ -1,0 +1,91 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  cachedPaper,
+  paperQuery,
+  shareLinkQuery,
+  type StoredPaper,
+} from '@/entities/rolling-paper';
+import { http } from '@/shared/api/api-client';
+
+import { useShareLinkSettings } from './use-share-link-settings';
+
+vi.mock('@/shared/api/api-client', () => ({ http: { post: vi.fn(), put: vi.fn() } }));
+
+const PAPER = {
+  key: 'mine',
+  paperId: 'paper00001',
+  owner: true,
+  shareToken: 'old',
+  notes: [],
+} as unknown as StoredPaper;
+
+const tokenResponse = (shareToken: string) =>
+  ({ json: () => Promise.resolve({ code: 200, message: '', data: { shareToken } }) }) as never;
+
+function setup(paper: StoredPaper = PAPER) {
+  const client = new QueryClient();
+  client.setQueryData(paperQuery(paper.key).queryKey, paper);
+  client.setQueryData(shareLinkQuery('old').queryKey, true);
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const { result } = renderHook(() => useShareLinkSettings(paper), { wrapper });
+  return {
+    client,
+    result,
+    linkOpen: (token: string) => client.getQueryData(shareLinkQuery(token).queryKey),
+  };
+}
+
+describe('useShareLinkSettings', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it('링크를 닫으면 서버에 저장하고 닫힌 상태로 표시한다', async () => {
+    vi.mocked(http.put).mockResolvedValue({} as never);
+    const { result, linkOpen } = setup();
+
+    act(() => result.current.changeOpen(false));
+
+    await waitFor(() => expect(result.current.message.text).toBe('공유 링크를 닫았어요.'));
+    expect(http.put).toHaveBeenCalledWith('/api/rolling-papers/paper00001/link-status', {
+      json: { linkStatus: 'CLOSED' },
+    });
+    expect(linkOpen('old')).toBe(false);
+  });
+
+  it('링크 상태를 변경하지 못하면 이전 상태를 유지하고 오류를 표시한다', async () => {
+    vi.mocked(http.put).mockRejectedValue(new Error('실패'));
+    const { result, linkOpen } = setup();
+
+    act(() => result.current.changeOpen(false));
+
+    await waitFor(() => expect(result.current.message.failed).toBe(true));
+    expect(linkOpen('old')).toBe(true);
+  });
+
+  it('재발급하면 새 링크를 복사 대상으로 바꾸고 열림 상태를 유지한다', async () => {
+    vi.mocked(http.post).mockReturnValue(tokenResponse('new'));
+    const { client, result, linkOpen } = setup();
+    const onSettled = vi.fn();
+
+    act(() => result.current.reissue(onSettled));
+
+    await waitFor(() => expect(onSettled).toHaveBeenCalled());
+    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/paper00001/share-token');
+    expect(cachedPaper(client, 'mine')?.shareToken).toBe('new');
+    expect(linkOpen('new')).toBe(true);
+  });
+
+  it('소유자가 아니면 링크를 관리할 수 없다', () => {
+    const { result } = setup({ ...PAPER, owner: false });
+
+    act(() => result.current.changeOpen(false));
+
+    expect(result.current.shareToken).toBeNull();
+    expect(http.put).not.toHaveBeenCalled();
+  });
+});
