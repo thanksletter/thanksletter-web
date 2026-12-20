@@ -1,7 +1,9 @@
 'use client';
 
 import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { StateView, ui } from '@thanksletter/ui';
 import { AsyncBoundary } from '@thanksletter/ui/async-boundary';
+import { classNames as cx } from '@thanksletter/utils';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -14,6 +16,7 @@ import { AppShell, Topbar } from '@/widgets/app-shell';
 
 import { useClientReady } from '../model/use-client-ready';
 import { WRITE_TEXT } from '../model/write-text';
+import { LoadFailure } from './load-failure';
 import { WriteScreen } from './write-screen';
 import { WriteSkeleton } from './write-skeleton/write-skeleton';
 
@@ -28,10 +31,7 @@ function ContinuedScreen({ userSeq, draftId, onRestart }: ContinuedScreenProps) 
 function DraftFailure({ onRetry }: { onRetry: () => void }) {
   return (
     <AppShell topbar={<Topbar title="" />}>
-      <p role="alert">{WRITE_TEXT.draftFailed}</p>
-      <button type="button" onClick={onRetry}>
-        {WRITE_TEXT.retry}
-      </button>
+      <LoadFailure message={WRITE_TEXT.draftFailed} onRetry={onRetry} />
     </AppShell>
   );
 }
@@ -66,7 +66,15 @@ export function WritePage() {
   if (session?.userSeq === undefined) {
     return (
       <AppShell topbar={<Topbar title="" />}>
-        <Link href={routes.login}>로그인</Link>
+        <StateView
+          title={WRITE_TEXT.loginTitle}
+          body={WRITE_TEXT.loginBody}
+          actions={
+            <Link className={cx(ui.btn, ui.medium, ui.primary)} href={routes.login}>
+              {WRITE_TEXT.login}
+            </Link>
+          }
+        />
       </AppShell>
     );
   }

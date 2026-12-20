@@ -33,7 +33,7 @@ export function UidSearchForm({
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          placeholder="친구의 UID 6자리를 입력해 주세요"
+          placeholder="UID 6자리 입력"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {

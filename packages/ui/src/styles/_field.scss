@@ -268,3 +268,9 @@
   outline: 2px solid var(--blue);
   outline-offset: -1px;
 }
+
+@container (width <= 600px) {
+  .searchInput {
+    font-size: 16px;
+  }
+}

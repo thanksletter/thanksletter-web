@@ -172,6 +172,7 @@
 }
 
 .inboxItemName {
+  display: block;
   flex: none;
   max-width: 60%;
   overflow: hidden;
@@ -180,6 +181,10 @@
   color: var(--ink);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.inboxSent .inboxItemName {
+  max-width: 100%;
 }
 
 .inboxItemMeta {

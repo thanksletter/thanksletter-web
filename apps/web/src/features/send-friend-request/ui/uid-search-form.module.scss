@@ -9,7 +9,7 @@
 
 .row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
 }
 
@@ -30,7 +30,21 @@
   outline-offset: -1px;
 }
 
+.input::placeholder {
+  font-size: 14px;
+  color: var(--ink-placeholder);
+}
+
 .row .submit {
   flex: none;
   height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+}
+
+@container (width <= 600px) {
+  .input {
+    font-size: 16px;
+  }
 }

@@ -174,4 +174,16 @@
     width: 90px;
     height: 60px;
   }
+
+  .paperMap[data-editing] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@container (width <= 340px) {
+  .paperZoom {
+    left: 12px;
+    transform: none;
+  }
 }
