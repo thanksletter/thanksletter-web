@@ -148,6 +148,27 @@ describe('받은 편지 이미지 저장', () => {
     expect(show).toHaveBeenCalledWith('편지를 이미지로 저장했어요.');
   });
 
+  it('다시 받은 사진도 원래 순서 자리에 그린다', async () => {
+    const renewed = ['https://photo.test/new-1', 'https://photo.test/new-2'];
+    const bitmaps = new Map<string, object>();
+    vi.stubGlobal('fetch', (url: string) =>
+      url === renewed[0] || url === PHOTOS[1]
+        ? Promise.resolve(new Response(url))
+        : Promise.resolve(new Response(null, { status: 403 })),
+    );
+    vi.stubGlobal('createImageBitmap', async (blob: Blob) => {
+      const bitmap = { width: 400, height: 300, close: vi.fn() };
+      bitmaps.set(await blob.text(), bitmap);
+      return bitmap;
+    });
+    get.mockReturnValue(detail(renewed));
+    await save();
+
+    const calls = drawImage.mock.calls as [object, ...number[]][];
+    const leftOf = (url: string) => calls.find(([bitmap]) => bitmap === bitmaps.get(url))?.[5] ?? 0;
+    expect(leftOf('https://photo.test/new-1')).toBeLessThan(leftOf('https://photo.test/2'));
+  });
+
   it('사진을 불러오지 못하면 글만 저장하고 안내한다', async () => {
     request.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')));
     await save();
