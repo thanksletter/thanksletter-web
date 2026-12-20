@@ -9,7 +9,7 @@ export const termsServiceChapters: PolicyChapterData[] = [
         title: '제1조 (목적)',
         blocks: [
           text(
-            '이 약관은 정준우(이하 "운영자")가 제공하는 Thanks Letter 서비스(이하 "서비스")를 이용할 때 운영자와 회원 사이의 권리, 의무, 책임 사항과 이용 절차를 정하는 것을 목적으로 합니다.',
+            '이 약관은 Thanks Letter(이하 "운영자")가 제공하는 Thanks Letter 서비스(이하 "서비스")를 이용할 때 운영자와 회원 사이의 권리, 의무, 책임 사항과 이용 절차를 정하는 것을 목적으로 합니다.',
           ),
         ],
       },
