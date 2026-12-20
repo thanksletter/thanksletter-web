@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  isConnectionReadyMessage,
   NotificationChannel,
   notificationChannelUrl,
   parseNotificationMessage,
@@ -42,9 +43,10 @@ function setup() {
   const onNotification = vi.fn();
   const onReconnect = vi.fn();
   const onConnectFailed = vi.fn();
+  const onReady = vi.fn();
   const channel = new NotificationChannel(
     URL,
-    { onNotification, onReconnect, onConnectFailed },
+    { onNotification, onReconnect, onConnectFailed, onReady },
     () => {
       const socket = new FakeSocket();
       sockets.push(socket);
@@ -53,7 +55,7 @@ function setup() {
     () => 1,
   );
   channel.open();
-  return { channel, sockets, onNotification, onReconnect, onConnectFailed };
+  return { channel, sockets, onNotification, onReconnect, onConnectFailed, onReady };
 }
 
 describe('notificationChannelUrl', () => {
@@ -75,6 +77,14 @@ describe('parseNotificationMessage', () => {
       parseNotificationMessage(JSON.stringify({ type: 'OTHER', notification: NOTIFICATION })),
     ).toBeNull();
     expect(parseNotificationMessage(JSON.stringify({ type: 'NOTIFICATION_CREATED' }))).toBeNull();
+  });
+});
+
+describe('isConnectionReadyMessage', () => {
+  it('연결 준비 완료 메시지만 구분한다', () => {
+    expect(isConnectionReadyMessage(JSON.stringify({ type: 'CONNECTION_READY' }))).toBe(true);
+    expect(isConnectionReadyMessage(JSON.stringify({ type: 'NOTIFICATION_CREATED' }))).toBe(false);
+    expect(isConnectionReadyMessage('not json')).toBe(false);
   });
 });
 
@@ -142,6 +152,59 @@ describe('NotificationChannel', () => {
 
     sockets[0].drop(1008);
     vi.advanceTimersByTime(60_000);
+
+    expect(sockets).toHaveLength(1);
+  });
+
+  it('서버가 연결 준비 완료를 보내면 놓친 알림을 조회하도록 알린다', () => {
+    const { sockets, onReady, onNotification } = setup();
+    sockets[0].open();
+
+    sockets[0].receive(JSON.stringify({ type: 'CONNECTION_READY' }));
+
+    expect(onReady).toHaveBeenCalledOnce();
+    expect(onNotification).not.toHaveBeenCalled();
+  });
+
+  it('서버가 닫은 연결은 다시 이어 달라고 하면 바로 연결하고 놓친 알림을 조회하도록 알린다', () => {
+    const { channel, sockets, onReconnect } = setup();
+    sockets[0].open();
+    sockets[0].drop(1008);
+
+    channel.resume();
+    sockets[1].open();
+
+    expect(sockets).toHaveLength(2);
+    expect(onReconnect).toHaveBeenCalledOnce();
+  });
+
+  it('다시 연결을 기다리는 중에 이어 달라고 하면 기다리지 않고 연결하고 놓친 알림을 조회하도록 알린다', () => {
+    const { channel, sockets, onReconnect } = setup();
+    sockets[0].open();
+    sockets[0].drop(1006);
+
+    channel.resume();
+    sockets[1].open();
+    vi.advanceTimersByTime(60_000);
+
+    expect(sockets).toHaveLength(2);
+    expect(onReconnect).toHaveBeenCalledOnce();
+  });
+
+  it('처음 연결될 때는 다시 연결로 알리지 않는다', () => {
+    const { sockets, onReconnect } = setup();
+
+    sockets[0].open();
+
+    expect(onReconnect).not.toHaveBeenCalled();
+  });
+
+  it('연결되어 있거나 닫은 채널은 이어 달라고 해도 새로 연결하지 않는다', () => {
+    const { channel, sockets } = setup();
+    sockets[0].open();
+    channel.resume();
+    channel.close();
+    channel.resume();
 
     expect(sockets).toHaveLength(1);
   });
