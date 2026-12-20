@@ -10,6 +10,7 @@ import { useAcceptInvite } from '@/features/accept-invite';
 import { returnAfterLogin } from '@/features/login';
 import { useInviteCopy } from '@/features/share-invite';
 import { writeTo } from '@/features/start-writing';
+import { routes } from '@/shared/config/routes';
 
 import {
   doneView,
@@ -64,6 +65,7 @@ export function useInvite() {
     accept,
     retry: () => void inviterResult.refetch(),
     write,
+    loginHref: `${routes.login}?next=${encodeURIComponent(`${routes.friendsInvite}?${params.toString()}`)}`,
     login: () => returnAfterLogin(location.href),
     copy,
   };

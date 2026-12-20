@@ -20,7 +20,6 @@ export function RequestProfile({ request }: RequestProfileProps) {
         <h2 className={cx(ui.sheetTitle, styles.name)} id="request-title">
           {request.name}
         </h2>
-        <p className={styles.uid}>{request.uid}</p>
       </div>
     </div>
   );
