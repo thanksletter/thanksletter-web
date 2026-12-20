@@ -542,4 +542,16 @@ describe('usePaperCursors 권한 확인', () => {
 
     expect(onAccessLost).toHaveBeenCalledExactlyOnceWith('rp1');
   });
+
+  it('연결에 실패한 뒤 조회에 성공하면 포스트잇을 화면에 맞춘다', async () => {
+    vi.mocked(refreshPaper).mockResolvedValue({ key: 'rp1' } as never);
+    const { syncNotes } = setup();
+
+    await act(async () => {
+      FakeSocket.instances[0].dispatchEvent(new CloseEvent('close', { code: 1006 }));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(syncNotes).toHaveBeenCalledWith('rp1');
+  });
 });

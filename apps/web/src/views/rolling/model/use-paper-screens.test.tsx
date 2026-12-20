@@ -53,7 +53,13 @@ const STORED = { key: 'paper00001', linkToken: null };
 
 function setup() {
   const deps = {
-    state: { select: vi.fn(), openPaper: vi.fn(), updatePaper: vi.fn(), setTitle: vi.fn() },
+    state: {
+      select: vi.fn(),
+      openPaper: vi.fn(),
+      updatePaper: vi.fn(),
+      setTitle: vi.fn(),
+      isShown: vi.fn(() => true),
+    },
     editor: { close: vi.fn(), session: null as object | null, text: '' },
     menus: { closeAll: vi.fn(), setPaperMenu: vi.fn() },
     notify: vi.fn(),
@@ -374,5 +380,15 @@ describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
     await act(() => moving);
     expect(result.current.gate).toBeNull();
     expect(result.current.view).toBe('paper');
+  });
+
+  it('저장된 다른 롤링 페이퍼를 이미 열었으면 안내 화면으로 바꾸지 않는다', () => {
+    const { result, deps } = setup();
+    deps.state.isShown.mockReturnValue(false);
+
+    act(() => result.current.closePaper('paper00001'));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+    expect(result.current.gate).toBeNull();
   });
 });
