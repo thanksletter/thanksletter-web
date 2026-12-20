@@ -74,7 +74,8 @@ export function useLetterbox() {
     setDialog,
     setAlert,
   });
-  const reportedOpen = current !== null && actions.reported.includes(current.code);
+  const reportedOpen =
+    alert !== null && current !== null && actions.reported.includes(current.code);
   useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
   const itemMenu = useItemMenu({
     refresh,

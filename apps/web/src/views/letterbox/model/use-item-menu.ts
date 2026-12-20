@@ -11,7 +11,7 @@ import { useMoveToTrash } from '@/features/trash-letter';
 import { today } from '@/shared/lib/date';
 
 import type { LetterKind } from './letterbox';
-import { useRefreshBoxes } from './use-refresh-boxes';
+import { useExpireDetails, useRefreshBoxes } from './use-refresh-boxes';
 
 export type ItemAction = 'remove' | 'removeSent' | 'read' | 'unread' | 'block';
 
@@ -26,6 +26,7 @@ type ItemMenuDeps = {
 export function useItemMenu({ refresh, closeDetailOf, closeDetailFrom }: ItemMenuDeps) {
   const toast = useToast();
   const refreshBoxes = useRefreshBoxes();
+  const expireDetails = useExpireDetails();
   const moveToTrash = useMoveToTrash(refresh);
   const moveSentToTrash = useMoveToTrash(refresh, 'sent');
   const [openCode, setOpenCode] = useState<string | null>(null);
@@ -67,6 +68,7 @@ export function useItemMenu({ refresh, closeDetailOf, closeDetailFrom }: ItemMen
     block({ id: senderSeq, name: letter.from.name, uid: senderSeq, date: today() });
     closeDetailFrom(senderSeq);
     await refreshBoxes('received', 'sent', 'trash');
+    await expireDetails();
     refresh();
   };
 

@@ -14,3 +14,12 @@ export function useRefreshBoxes() {
       boxes.map((box) => client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), box) })),
     );
 }
+
+export function useExpireDetails() {
+  const client = useQueryClient();
+  return () => {
+    const queryKey = [...noteKeys.user(readUserId()), 'detail'];
+    client.removeQueries({ queryKey, type: 'inactive' });
+    return client.invalidateQueries({ queryKey, refetchType: 'none' });
+  };
+}
