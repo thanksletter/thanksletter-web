@@ -35,7 +35,6 @@ export function useAuthorPaper({ state, dialogs, navigation, detail, notify }: A
     const friend = authorFriend(detail, state.owner);
     if (!friend || pending.current) return;
     const current = ++request.current;
-    const { search } = location;
     pending.current = true;
     let shareToken = '';
     let message = `${friend.name} 님의 롤링 페이퍼를 확인할 수 없어요.`;
@@ -46,7 +45,6 @@ export function useAuthorPaper({ state, dialogs, navigation, detail, notify }: A
     }
     if (current !== request.current) return;
     pending.current = false;
-    if (location.search !== search) return;
     dialogs.closeDialog('note');
     if (!shareToken) notify(message);
     else if (linkKey(shareToken) !== state.owner) navigation.loadPaper(linkKey(shareToken), 'push');
