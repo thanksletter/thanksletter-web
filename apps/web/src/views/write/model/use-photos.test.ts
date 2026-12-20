@@ -63,6 +63,13 @@ describe('usePhotos', () => {
     expect(photos.error).toContain('최대 3장');
   });
 
+  it('중복 사진을 제외하고도 세 장을 넘으면 최대 장수를 안내한다', async () => {
+    const photos = await attach(['data:same'], ['same', 'second', 'third', 'fourth']);
+
+    expect(photos.urls).toEqual(['data:same', 'data:second', 'data:third']);
+    expect(photos.error).toContain('최대 3장');
+  });
+
   it('이전에 저장한 초안의 중복 사진은 한 장만 복원한다', async () => {
     const photos = await attach(['data:same', 'data:same']);
 
