@@ -7,11 +7,20 @@ const KNOWN_KEY = 'thanksletter.friends.known';
 const isIdList = (value: unknown) =>
   Array.isArray(value) && value.every((id) => typeof id === 'string');
 
+const knownKey = (userSeq: number) => `${KNOWN_KEY}.${userSeq}`;
+
+const readKnown = (userSeq: number) =>
+  readJSON<string[] | null>(knownKey(userSeq), () => null, isIdList);
+
+export function rememberFriend(userSeq: number, friendId: string) {
+  const known = readKnown(userSeq);
+  if (known && !known.includes(friendId)) writeJSON(knownKey(userSeq), [...known, friendId]);
+}
+
 export function takeNewFriends(userSeq: number, friends: Friend[], local: Friend[]): Friend[] {
-  const key = `${KNOWN_KEY}.${userSeq}`;
-  const known = readJSON<string[] | null>(key, () => null, isIdList);
+  const known = readKnown(userSeq);
   writeJSON(
-    key,
+    knownKey(userSeq),
     friends.map((friend) => friend.id),
   );
   if (known === null) return [];

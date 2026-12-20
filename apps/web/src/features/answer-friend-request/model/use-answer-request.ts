@@ -1,7 +1,9 @@
 'use client';
 
-import { readErrorMessage } from '@thanksletter/api';
+import { useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage, readErrorStatus } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
+import { useRef, useState } from 'react';
 
 import {
   acceptFriendRequest,
@@ -10,9 +12,21 @@ import {
   declineFriendRequest,
   type FriendRequest,
   type FriendsState,
+  holdChange,
+  newFriendsMessage,
   readFriends,
+  requestChange,
   saveFriends,
+  settleChange,
+  syncFriends,
+  undoChange,
 } from '@/entities/friend';
+import { noteKeys } from '@/entities/letter';
+import { readUserId, readUserSeq } from '@/entities/user';
+
+const HANDLED_STATUSES = [404, 409];
+
+const isHandled = (error: unknown) => HANDLED_STATUSES.includes(readErrorStatus(error) ?? 0);
 
 type AnswerRequestOptions = {
   notify: (message: string) => void;
@@ -27,6 +41,7 @@ function withoutRequest(target: FriendRequest) {
 }
 
 function restoreRequest(target: FriendRequest, index: number) {
+  undoChange(requestChange(target.id));
   const current = readFriends();
   if (current.requests.some((item) => item.id === target.id)) return;
   current.requests.splice(Math.max(index, 0), 0, target);
@@ -35,25 +50,47 @@ function restoreRequest(target: FriendRequest, index: number) {
 
 export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptions) {
   const toast = useToast();
+  const client = useQueryClient();
+  const working = useRef(new Set<string>());
+  const [busyIds, setBusyIds] = useState<string[]>([]);
 
   const saveRequests = (next: FriendsState) => {
     saveFriends(next);
     if (next.requests.length === 0) onRequestsEmpty();
   };
 
-  const send = async (call: () => Promise<void>) => {
+  const lock = async (target: FriendRequest, run: () => Promise<void>) => {
+    if (working.current.has(target.id)) return;
+    working.current.add(target.id);
+    setBusyIds([...working.current]);
     try {
-      await call();
-      return true;
-    } catch (error) {
-      toast.show(readErrorMessage(error));
-      return false;
+      await run();
+    } finally {
+      working.current.delete(target.id);
+      setBusyIds([...working.current]);
     }
   };
 
+  const resync = async (error: unknown) => {
+    const joined = await syncFriends(readUserSeq()).catch(() => []);
+    toast.show(newFriendsMessage(joined) ?? readErrorMessage(error));
+    if (readFriends().requests.length === 0) onRequestsEmpty();
+  };
+
+  const fail = async (error: unknown) => {
+    if (isHandled(error)) await resync(error);
+    else toast.show(readErrorMessage(error));
+  };
+
   const accept = async (target: FriendRequest) => {
-    if (!(await send(() => acceptFriendRequest(target.id)))) return;
+    try {
+      await acceptFriendRequest(target.id);
+    } catch (error) {
+      await fail(error);
+      return;
+    }
     const { next } = withoutRequest(target);
+    next.friends = next.friends.filter((friend) => friend.id !== target.uid);
     next.friends.unshift({
       id: target.uid,
       name: target.name,
@@ -67,10 +104,19 @@ export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptio
   };
 
   const commitReject = async (target: FriendRequest, index: number) => {
-    if (!(await send(() => declineFriendRequest(target.id)))) restoreRequest(target, index);
+    try {
+      await declineFriendRequest(target.id);
+      settleChange(requestChange(target.id));
+    } catch (error) {
+      if (isHandled(error)) settleChange(requestChange(target.id));
+      else restoreRequest(target, index);
+      await fail(error);
+    }
   };
 
   const reject = (target: FriendRequest) => {
+    if (working.current.has(target.id)) return;
+    holdChange(requestChange(target.id));
     const { next, index } = withoutRequest(target);
     saveRequests(next);
     toast.show(
@@ -82,15 +128,22 @@ export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptio
   };
 
   const blockRequest = async (target: FriendRequest) => {
-    if (!(await send(() => blockUser(target.uid)))) return;
+    try {
+      await blockUser(target.uid);
+    } catch (error) {
+      await fail(error);
+      return;
+    }
     saveRequests(withoutRequest(target).next);
     block({ id: target.uid, name: target.name, uid: target.uid, date: '오늘' });
+    void client.resetQueries({ queryKey: noteKeys.user(readUserId()) });
     notify(`${target.name} 님을 차단했어요. 더 이상 친구 요청을 받지 않아요.`);
   };
 
   return {
-    accept: (target: FriendRequest) => void accept(target),
+    busy: (requestId: string) => busyIds.includes(requestId),
+    accept: (target: FriendRequest) => void lock(target, () => accept(target)),
     reject,
-    blockRequest: (target: FriendRequest) => void blockRequest(target),
+    blockRequest: (target: FriendRequest) => void lock(target, () => blockRequest(target)),
   };
 }

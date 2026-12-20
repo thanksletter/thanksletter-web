@@ -61,6 +61,7 @@
 .invite[data-state='done'] .inviteDone,
 .invite[data-state='friend'] .inviteFriend,
 .invite[data-state='own'] .inviteOwn,
+.invite[data-state='failed'] .inviteFailed,
 .invite[data-state='invalid'] .inviteInvalid {
   display: flex;
 }

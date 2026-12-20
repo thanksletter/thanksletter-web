@@ -8,12 +8,13 @@ import {
   type BlockedPerson,
   blockUser,
   readBlocked,
+  rememberFriend,
   syncBlocked,
   unblock,
   unblockUser,
 } from '@/entities/friend';
 import { noteKeys } from '@/entities/letter';
-import { readUserId } from '@/entities/user';
+import { readUserId, readUserSeq } from '@/entities/user';
 
 export function useBlocked() {
   const toast = useToast();
@@ -42,6 +43,8 @@ export function useBlocked() {
 
   const release = async (person: BlockedPerson) => {
     if (!(await send(() => unblockUser(person.uid ?? person.id)))) return;
+    const userSeq = readUserSeq();
+    if (userSeq !== undefined) rememberFriend(userSeq, person.uid ?? person.id);
     setItems(unblock(person.id));
     toast.show(`${person.name} 님의 차단을 해제했어요.`, '되돌리기', () => void restore(person));
   };

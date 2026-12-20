@@ -12,6 +12,7 @@ export type FriendsApi = {
   onUnfriend: () => void;
   onEditMemo: (friend: Friend) => void;
   onOpenRequest: (request: FriendRequest) => void;
+  isAnswering: (requestId: string) => boolean;
   onAccept: (request: FriendRequest) => void;
   onReject: (request: FriendRequest) => void;
 };
