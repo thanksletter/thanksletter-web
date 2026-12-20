@@ -9,7 +9,7 @@ export const privacyCollectSections: PolicyChapterData[] = [
       table(
         ['구분', '수집 시점', '항목'],
         ['필수', '가입(소셜 로그인)', '소셜 계정 고유 식별값(카카오 회원번호), 이름(닉네임)'],
-        ['선택', '가입(소셜 로그인)', '[프로필 사진]'],
+        ['선택', '가입(소셜 로그인)', '프로필 사진'],
         [
           '필수',
           '서비스 이용',
@@ -87,11 +87,6 @@ export const privacyCollectSections: PolicyChapterData[] = [
           'Amazon Web Services, Inc.',
           '서버·데이터 저장(클라우드 인프라)',
           '회원 탈퇴 또는 위탁 계약 종료 시까지',
-        ],
-        [
-          '[AI 필터링 업체]',
-          '익명 편지·포스트잇 내용의 부적절 표현 검사',
-          '검사 후 즉시 파기(업체 정책 확인 필요)',
         ],
       ),
     ],
