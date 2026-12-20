@@ -12,7 +12,13 @@ vi.mock('@/entities/rolling-paper', async (importOriginal) => ({
   ...(await importOriginal<typeof rollingPaper>()),
   loadPaper: vi.fn(() => Promise.resolve(null)),
 }));
-vi.mock('@/entities/user', () => ({ readUser: () => ({ name: '민준' }), readUserSeq: () => 1 }));
+const user = { signedIn: true };
+
+vi.mock('@/entities/user', () => ({
+  isSignedIn: () => user.signedIn,
+  readUser: () => ({ name: '민준' }),
+  readUserSeq: () => 1,
+}));
 
 class FakeSocket extends EventTarget {
   static readonly OPEN = 1;
@@ -90,6 +96,7 @@ describe('usePaperCursors', () => {
   beforeEach(() => {
     FakeSocket.instances = [];
     camera.offset = 0;
+    user.signedIn = true;
     localStorage.clear();
     vi.stubGlobal('WebSocket', FakeSocket);
     vi.useFakeTimers();
@@ -109,7 +116,17 @@ describe('usePaperCursors', () => {
     );
   });
 
-  it('나에게 받기 롤링 페이퍼에서는 연결하지 않는다', () => {
+  it('나에게 받기 롤링 페이퍼를 열어도 커서 공유에 연결한다', () => {
+    setup(false);
+
+    expect(FakeSocket.instances).toHaveLength(1);
+    expect(FakeSocket.instances[0].url).toBe(
+      `ws://${window.location.host}/api/rolling-papers/rp1/cursors`,
+    );
+  });
+
+  it('로그인하지 않았으면 연결하지 않는다', () => {
+    user.signedIn = false;
     setup(false);
 
     expect(FakeSocket.instances).toHaveLength(0);

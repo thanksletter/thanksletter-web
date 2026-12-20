@@ -18,4 +18,14 @@ describe('gateText', () => {
       gateText({ kind: 'join', owner: null, join: { ...JOIN, passwordRequired: true } }).body,
     ).toBe('멤버 3명이 함께 쓰고 있어요. 비밀번호를 입력하면 참여할 수 있어요.');
   });
+
+  it('다른 사람의 롤링 페이퍼 참여 화면은 참여할지 묻는다', () => {
+    expect(
+      gateText({ kind: 'join', owner: null, join: { ...JOIN, visitPaperId: 'paper00002' } }),
+    ).toEqual({
+      lead: '개발팀에',
+      tail: '참여할까요?',
+      body: '참여하면 함께 보고 있는 사람들과 실시간으로 포스트잇을 붙일 수 있어요.',
+    });
+  });
 });
