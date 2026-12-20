@@ -557,7 +557,9 @@ describe('usePaperCursors 권한 확인', () => {
 
   it('확인하는 동안 같은 롤링 페이퍼를 다른 주소로 다시 열면 이전 주소만 알린다', async () => {
     let fail = (_error: Error) => {};
-    vi.mocked(refreshPaper).mockReturnValue(new Promise((_, rejectPaper) => (fail = rejectPaper)));
+    vi.mocked(refreshPaper)
+      .mockReturnValueOnce(new Promise((_, rejectPaper) => (fail = rejectPaper)))
+      .mockReturnValue(new Promise(() => {}));
     const { onAccessLost, deps, rerender } = await reject();
 
     deps.state.stored = { key: 'link:new', paperId: 'rp1' };
@@ -565,5 +567,43 @@ describe('usePaperCursors 권한 확인', () => {
     await act(() => Promise.resolve(fail(failed(404))));
 
     expect(onAccessLost).toHaveBeenCalledExactlyOnceWith(['rp1']);
+  });
+
+  it('확인하는 동안 같은 롤링 페이퍼를 다른 주소로 다시 열면 새 주소로 확인하고 다시 연결한다', async () => {
+    let fail = (_error: Error) => {};
+    vi.mocked(refreshPaper)
+      .mockReturnValueOnce(new Promise((_, rejectPaper) => (fail = rejectPaper)))
+      .mockResolvedValue({ key: 'link:new' } as never);
+    const { deps, rerender, syncNotes } = await reject();
+
+    deps.state.stored = { key: 'link:new', paperId: 'rp1' };
+    rerender();
+    await act(async () => {
+      fail(failed(404));
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+
+    expect(syncNotes).toHaveBeenCalledWith('link:new');
+    expect(FakeSocket.instances).toHaveLength(2);
+  });
+
+  it('늦게 도착한 이전 확인 결과는 반영하지 않는다', async () => {
+    let fail = (_error: Error) => {};
+    vi.mocked(refreshPaper)
+      .mockReturnValueOnce(new Promise((_, rejectPaper) => (fail = rejectPaper)))
+      .mockResolvedValue({ key: 'rp1' } as never);
+    const { onAccessLost } = setup();
+
+    await act(async () => {
+      FakeSocket.instances[0].dispatchEvent(new CloseEvent('close', { code: 1006 }));
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    await act(async () => {
+      FakeSocket.instances[1].dispatchEvent(new CloseEvent('close', { code: 1006 }));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(() => Promise.resolve(fail(failed(403))));
+
+    expect(onAccessLost).not.toHaveBeenCalled();
   });
 });
