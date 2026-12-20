@@ -4,19 +4,6 @@ import type { Notification } from '@/entities/notification';
 
 export type NotificationPages = InfiniteData<Notification[], number | undefined>;
 
-export function prependNotification(
-  data: NotificationPages | undefined,
-  notification: Notification,
-): NotificationPages | undefined {
-  if (!data) return data;
-  const exists = data.pages.some((page) =>
-    page.some((item) => item.notificationSeq === notification.notificationSeq),
-  );
-  if (exists) return data;
-  const [first = [], ...rest] = data.pages;
-  return { ...data, pages: [[notification, ...first], ...rest] };
-}
-
 export function markNotificationsRead(
   data: NotificationPages | undefined,
   notificationSeq?: number,
