@@ -1,15 +1,9 @@
 'use client';
 
 import { BellIcon, ChevronIcon, ui } from '@thanksletter/ui';
-import Link from 'next/link';
 import { useCallback, useRef, useState } from 'react';
 
-import {
-  badgeText,
-  notificationDate,
-  notificationHref,
-  notificationLabel,
-} from '@/entities/notification';
+import { badgeText, notificationDate, notificationLabel } from '@/entities/notification';
 import { useNotifications } from '@/features/view-notifications';
 import { useDismiss } from '@/shared/lib/use-dismiss';
 
@@ -26,7 +20,6 @@ export function NotificationMenu() {
     hasMore,
     loadingMore,
     loadMore,
-    markRead,
     markAllRead,
   } = useNotifications(open);
 
@@ -65,15 +58,7 @@ export function NotificationMenu() {
               <ul className={ui.siteNotifyList}>
                 {notifications.map((notification) => (
                   <li className={ui.siteNotifyRow} key={notification.notificationSeq}>
-                    <Link
-                      className={ui.siteNotifyItem}
-                      data-read={notification.read}
-                      href={notificationHref(notification.type)}
-                      onClick={() => {
-                        markRead(notification);
-                        close();
-                      }}
-                    >
+                    <div className={ui.siteNotifyItem} data-read={notification.read}>
                       <span className={ui.siteNotifyLabel}>
                         {notificationLabel(notification.type)}
                         {!notification.read && (
@@ -84,7 +69,7 @@ export function NotificationMenu() {
                       <time className={ui.siteNotifyDate} dateTime={notification.createdAt}>
                         {notificationDate(notification.createdAt)}
                       </time>
-                    </Link>
+                    </div>
                   </li>
                 ))}
               </ul>

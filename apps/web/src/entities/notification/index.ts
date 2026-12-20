@@ -15,7 +15,6 @@ export {
   badgeText,
   type Notification,
   notificationDate,
-  notificationHref,
   notificationLabel,
   type NotificationType,
 } from './model/notification';
