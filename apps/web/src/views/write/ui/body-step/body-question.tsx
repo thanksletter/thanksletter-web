@@ -1,6 +1,7 @@
 'use client';
 
 import { clampField, textLength } from '@/shared/lib/text-limit';
+import { useTextLimit } from '@/shared/lib/use-text-limit';
 
 import { useComposerContext } from '../../model/composer-context';
 import { BODY_LIMIT } from '../../model/text-limit';
@@ -9,6 +10,7 @@ import { BodyCount } from './body-count';
 
 export function BodyQuestion() {
   const { chosen, body, changeBody } = useComposerContext();
+  const bindLimit = useTextLimit(BODY_LIMIT);
 
   return (
     <div className={styles.question}>
@@ -18,6 +20,7 @@ export function BodyQuestion() {
       <div>
         <textarea
           className={styles.bodyControl}
+          ref={bindLimit}
           id="letter-body"
           placeholder="그날 어떤 일이 고마웠는지 적어 보세요"
           value={body}
