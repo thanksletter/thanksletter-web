@@ -1,0 +1,139 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { readFriends, readMemo, saveFriends, saveMemo } from '@/entities/friend';
+import { readStatus, saveStatus, saveUser, type UserProfile } from '@/entities/user';
+import { http } from '@/shared/api/api-client';
+
+import { moveMemos, moveStatus } from './move-browser-values';
+
+vi.mock('@/shared/api/api-client', () => ({ http: { put: vi.fn(), delete: vi.fn() } }));
+
+const STATUS_PATH = '/api/users/settings/status-message';
+
+const profileOf = (statusMessage?: string | null) =>
+  ({ userSeq: 1, nickname: '가람', statusMessage }) as UserProfile;
+
+const saveFriendWith = (memo?: string | null) =>
+  saveFriends({
+    friends: [{ id: '11', uid: '11', name: '나래', tone: 1, sub: '', memo }],
+    requests: [],
+    sent: [],
+    invite: '',
+  });
+
+describe('브라우저에 남은 값 이전', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    saveUser('가람', 1);
+    vi.mocked(http.put)
+      .mockReset()
+      .mockResolvedValue(undefined as never);
+  });
+
+  it('서버에 상태 메시지가 없으면 브라우저 값을 한 번만 옮긴다', async () => {
+    saveStatus('브라우저 상태');
+
+    await expect(moveStatus(profileOf(null))).resolves.toBe('브라우저 상태');
+    await expect(moveStatus(profileOf(null))).resolves.toBeNull();
+
+    expect(http.put).toHaveBeenCalledOnce();
+    expect(http.put).toHaveBeenCalledWith(STATUS_PATH, {
+      json: { statusMessage: '브라우저 상태' },
+    });
+    expect(readStatus()).toBe('');
+  });
+
+  it('서버에 상태 메시지가 있으면 서버 값을 사용한다', async () => {
+    saveStatus('브라우저 상태');
+
+    await moveStatus(profileOf('서버 상태'));
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readStatus()).toBe('서버 상태');
+  });
+
+  it('상태 메시지를 지원하지 않는 이전 서버에서는 브라우저 값을 유지한다', async () => {
+    saveStatus('브라우저 상태');
+
+    await moveStatus(profileOf());
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readStatus()).toBe('브라우저 상태');
+  });
+
+  it('옮기지 못하면 브라우저 값을 남겨 다음에 다시 옮긴다', async () => {
+    saveStatus('브라우저 상태');
+    vi.mocked(http.put).mockRejectedValueOnce(new Error('실패'));
+
+    await moveStatus(profileOf(null));
+    expect(readStatus()).toBe('브라우저 상태');
+    await moveStatus(profileOf(null));
+
+    expect(http.put).toHaveBeenCalledTimes(2);
+  });
+
+  it('서버에 친구 메모가 없을 때만 브라우저 메모를 한 번 옮긴다', async () => {
+    saveMemo('11', '브라우저 메모');
+    saveFriendWith(null);
+
+    await moveMemos();
+    saveFriendWith(null);
+    await moveMemos();
+
+    expect(http.put).toHaveBeenCalledOnce();
+    expect(http.put).toHaveBeenCalledWith('/api/friends/11/memo', {
+      json: { memo: '브라우저 메모' },
+    });
+  });
+
+  it('옮긴 메모를 친구 목록에 바로 반영한다', async () => {
+    saveMemo('11', '브라우저 메모');
+    saveFriendWith(null);
+
+    await moveMemos();
+
+    expect(readFriends().friends[0]?.memo).toBe('브라우저 메모');
+    expect(readMemo('11')).toBe('브라우저 메모');
+  });
+
+  it('서버에 친구 메모가 있으면 브라우저 메모를 옮기지 않고 서버 값을 사용한다', async () => {
+    saveMemo('11', '브라우저 메모');
+    saveFriendWith('서버 메모');
+
+    await moveMemos();
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readMemo('11')).toBe('서버 메모');
+  });
+
+  it('메모를 지원하지 않는 이전 서버에서는 브라우저 메모를 유지한다', async () => {
+    saveMemo('11', '브라우저 메모');
+    saveFriendWith();
+
+    await moveMemos();
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readMemo('11')).toBe('브라우저 메모');
+  });
+
+  it('옮기는 사이 회원이 바뀌면 남은 메모를 다른 회원으로 보내지 않는다', async () => {
+    saveMemo('11', '메모1');
+    saveMemo('12', '메모2');
+    saveFriends({
+      friends: ['11', '12'].map((id) => ({ id, uid: id, name: id, tone: 1, sub: '', memo: null })),
+      requests: [],
+      sent: [],
+      invite: '',
+    });
+    vi.mocked(http.put).mockImplementationOnce(() => {
+      saveUser('다른 회원', 2);
+      return Promise.resolve() as never;
+    });
+
+    await moveMemos();
+
+    expect(http.put).toHaveBeenCalledOnce();
+    saveUser('가람', 1);
+    expect(readMemo('12')).toBe('메모2');
+  });
+});
