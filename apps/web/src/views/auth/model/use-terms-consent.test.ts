@@ -2,11 +2,11 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncFriends } from '@/entities/friend';
-import { fetchMe, markLoginPending } from '@/entities/user';
+import { clearReturnTo, fetchMe, markLoginPending, peekReturnTo } from '@/entities/user';
 import { useAgreeTerms } from '@/features/agree-terms';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
 import { signIn } from '@/features/login';
-import { routes } from '@/shared/config/routes';
+import { GUEST_NOTE_REPLY_PARAM, routes } from '@/shared/config/routes';
 
 import { useTermsConsent } from './use-terms-consent';
 
@@ -18,10 +18,17 @@ let onAgreed: () => Promise<void> = () => Promise.resolve();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
 vi.mock('@/entities/friend', () => ({ syncFriends: vi.fn() }));
-vi.mock('@/entities/user', () => ({ fetchMe: vi.fn(), markLoginPending: vi.fn() }));
+vi.mock('@/entities/user', () => ({
+  clearReturnTo: vi.fn(),
+  fetchMe: vi.fn(),
+  markLoginPending: vi.fn(),
+  peekReturnTo: vi.fn(),
+}));
 vi.mock('@/features/login', () => ({ signIn: vi.fn() }));
 vi.mock('@/features/agree-terms', () => ({ useAgreeTerms: vi.fn() }));
 vi.mock('@/features/cancel-sign-up', () => ({ useCancelSignUp: vi.fn() }));
+
+const GUEST_REPLY_RETURN = `${routes.guestNote}?token=abc&${GUEST_NOTE_REPLY_PARAM}=1`;
 
 const PROFILE = {
   userSeq: 1,
@@ -45,6 +52,7 @@ describe('useTermsConsent', () => {
     vi.clearAllMocks();
     vi.mocked(syncFriends).mockResolvedValue(undefined);
     vi.stubGlobal('location', { ...window.location, replace: locationReplace });
+    vi.mocked(peekReturnTo).mockReturnValue(null);
     mockPending(false, false);
   });
 
@@ -57,6 +65,57 @@ describe('useTermsConsent', () => {
     expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq);
     expect(syncFriends).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith(routes.welcome);
+  });
+
+  it('비회원 쪽지 답장하기로 로그인했으면 동의 후 답장 비밀번호 확인 화면으로 이동한다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(GUEST_REPLY_RETURN);
+    renderHook(() => useTermsConsent());
+
+    await act(() => onAgreed());
+
+    expect(replace).toHaveBeenCalledWith(GUEST_REPLY_RETURN);
+  });
+
+  it('비회원 쪽지 답장하기로 로그인했으면 돌아올 주소를 삭제한다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(GUEST_REPLY_RETURN);
+    renderHook(() => useTermsConsent());
+
+    await act(() => onAgreed());
+
+    expect(clearReturnTo).toHaveBeenCalled();
+  });
+
+  it('비회원 쪽지 화면에서 답장하기가 아닌 방법으로 로그인했으면 동의 후 가입 완료 화면으로 이동한다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(`${routes.guestNote}?token=abc`);
+    renderHook(() => useTermsConsent());
+
+    await act(() => onAgreed());
+
+    expect(replace).toHaveBeenCalledWith(routes.welcome);
+  });
+
+  it('돌아올 주소가 다른 사이트를 가리키면 동의 후 가입 완료 화면으로 이동한다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(`//evil.test${GUEST_REPLY_RETURN}`);
+    renderHook(() => useTermsConsent());
+
+    await act(() => onAgreed());
+
+    expect(replace).toHaveBeenCalledWith(routes.welcome);
+  });
+
+  it('다른 화면에서 로그인했으면 동의 후 가입 완료 화면으로 이동하고 돌아올 주소를 유지한다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(routes.letterbox);
+    renderHook(() => useTermsConsent());
+
+    await act(() => onAgreed());
+
+    expect(replace).toHaveBeenCalledWith(routes.welcome);
+    expect(clearReturnTo).not.toHaveBeenCalled();
   });
 
   it('동의를 저장한 뒤 내 정보 조회에 실패하면 로그인 확인을 표시하고 첫 화면을 새로 연다.', async () => {

@@ -7,7 +7,7 @@ import { toneOf } from '@/entities/friend';
 import { DELETED_USER, readDraft } from '@/entities/letter';
 import { clearUser, saveUser, takeReturnTo } from '@/entities/user';
 import { REPLY_GUEST_NOTE_TEXT } from '@/features/reply-guest-note';
-import { routes } from '@/shared/config/routes';
+import { GUEST_NOTE_REPLY_PARAM, routes } from '@/shared/config/routes';
 import { longDate } from '@/shared/lib/date';
 
 import { GUEST_NOTE_LINK_TOKEN_LENGTH, GUEST_NOTE_VIEW_TEXT } from '../model/guest-note-text';
@@ -77,6 +77,12 @@ function renderPage() {
       <GuestNotePage />
     </QueryClientProvider>,
   );
+}
+
+function replyReturnUrl() {
+  const url = new URL(location.href);
+  url.searchParams.set(GUEST_NOTE_REPLY_PARAM, '1');
+  return url;
 }
 
 function submitPassword(value = password) {
@@ -303,23 +309,25 @@ describe('GuestNotePage 답장하기', () => {
     );
   });
 
-  it('로그인하기를 누르면 현재 쪽지 주소를 돌아올 주소로 저장한다.', async () => {
+  it('로그인하기를 누르면 답장 표시를 붙인 쪽지 주소를 돌아올 주소로 저장한다.', async () => {
     await openNote();
     fireEvent.click(replyButton());
 
     fireEvent.click(await screen.findByRole('button', { name: REPLY_GUEST_NOTE_TEXT.login }));
 
-    expect(takeReturnTo()).toBe(`${location.pathname}${location.search}${location.hash}`);
+    const back = replyReturnUrl();
+    expect(takeReturnTo()).toBe(`${back.pathname}${back.search}${back.hash}`);
   });
 
-  it('로그인하기를 누르면 돌아올 주소와 함께 로그인 화면으로 이동한다.', async () => {
+  it('로그인하기를 누르면 답장 표시를 붙인 돌아올 주소와 함께 로그인 화면으로 이동한다.', async () => {
     await openNote();
     fireEvent.click(replyButton());
 
     fireEvent.click(await screen.findByRole('button', { name: REPLY_GUEST_NOTE_TEXT.login }));
 
+    const back = replyReturnUrl();
     expect(mocks.push).toHaveBeenCalledWith(
-      `${routes.login}?next=${encodeURIComponent(`${location.pathname}${location.search}`)}`,
+      `${routes.login}?next=${encodeURIComponent(`${back.pathname}${back.search}`)}`,
     );
   });
 
@@ -419,5 +427,98 @@ describe('GuestNotePage 답장하기', () => {
       expect(await screen.findByText(GUEST_NOTE_VIEW_TEXT.expiredTitle)).toBeVisible();
       expect(screen.queryByText(/first line/)).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('GuestNotePage 로그인 후 답장 비밀번호 확인', () => {
+  beforeEach(() => {
+    mocks.post.mockReset();
+    mocks.push.mockReset();
+    mocks.search.value = `token=${token}&${GUEST_NOTE_REPLY_PARAM}=1`;
+    clearUser();
+    sessionStorage.clear();
+    localStorage.clear();
+    saveUser('me', 5);
+  });
+  afterEach(cleanup);
+
+  function submitReplyPassword(value = password) {
+    fireEvent.change(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel), {
+      target: { value },
+    });
+    fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_VIEW_TEXT.replyWrite }));
+  }
+
+  it('답장하려면 비밀번호를 다시 입력하라는 안내를 보여 준다.', () => {
+    renderPage();
+
+    expect(
+      screen.getByRole('heading', { name: GUEST_NOTE_VIEW_TEXT.replyPasswordTitle }),
+    ).toBeVisible();
+  });
+
+  it('로그인하지 않았으면 일반 열람 화면을 보여 준다.', () => {
+    clearUser();
+    renderPage();
+
+    expect(screen.getByRole('heading', { name: GUEST_NOTE_VIEW_TEXT.lockedTitle })).toBeVisible();
+  });
+
+  it('입력한 비밀번호로 답장 수락을 요청한다.', async () => {
+    succeed(accepted);
+    renderPage();
+
+    submitReplyPassword();
+
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith(`/api/guest-notes/${token}/accept`, {
+        json: { password },
+      }),
+    );
+  });
+
+  it('수락되면 보낸 사람을 받는 사람으로 정해 쪽지 쓰기 화면으로 이동한다.', async () => {
+    succeed(accepted);
+    renderPage();
+
+    submitReplyPassword();
+
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(routes.write));
+    expect(readDraft()?.recipient).toEqual({
+      name: accepted.senderNickname,
+      uid: String(accepted.senderUserSeq),
+      tone: toneOf(accepted.senderUserSeq),
+    });
+  });
+
+  it('수락된 뒤에는 답장 쓰기 버튼이 비활성화되어 다시 요청하지 않는다.', async () => {
+    succeed(accepted);
+    renderPage();
+
+    submitReplyPassword();
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(routes.write));
+    fireEvent.submit(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel));
+
+    expect(screen.getByRole('button', { name: GUEST_NOTE_VIEW_TEXT.replyWriting })).toBeDisabled();
+    expect(mocks.post).toHaveBeenCalledTimes(1);
+  });
+
+  it('서버가 거절 사유를 알려 주면 그 문구를 보여 주고 입력란을 유지한다.', async () => {
+    fail(403, { code: 403, message: serverMessage });
+    renderPage();
+
+    submitReplyPassword();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(serverMessage);
+    expect(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).toHaveValue(password);
+  });
+
+  it('열람 기간이 지났으면 만료 화면을 보여 준다.', async () => {
+    fail(410);
+    renderPage();
+
+    submitReplyPassword();
+
+    expect(await screen.findByText(GUEST_NOTE_VIEW_TEXT.expiredTitle)).toBeVisible();
   });
 });
