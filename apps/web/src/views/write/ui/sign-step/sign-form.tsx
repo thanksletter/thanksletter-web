@@ -2,6 +2,7 @@ import { ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
 import type { RefObject } from 'react';
 
+import { SIGN_LIMIT } from '../../model/text-limit';
 import styles from '../write-page.module.scss';
 
 type SignFormProps = {
@@ -20,13 +21,13 @@ export function SignForm({ hidden, inputRef, value, onChange, onApply, onCancel 
         ref={inputRef}
         className={styles.signInput}
         type="text"
-        maxLength={12}
+        maxLength={SIGN_LIMIT}
         aria-label="서명"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') onApply();
-          if (event.key === 'Escape') onCancel();
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) onApply();
+          if (event.key === 'Escape' && !event.nativeEvent.isComposing) onCancel();
         }}
       />
       <span className={styles.signSuffix}>드림</span>

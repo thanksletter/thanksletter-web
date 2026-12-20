@@ -12,13 +12,14 @@ import {
   saveNoteDraft,
 } from './note-draft';
 import { DELETED_USER } from './note-paging';
-import { uploadNotePhotos } from './note-send';
+import { forgetUploadedPhotos, uploadNotePhotos } from './note-send';
 
 vi.mock('@/shared/api/api-client', () => ({
   http: { get: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 vi.mock('./note-send', () => ({
   recipientSeqOf: (uid?: string) => (uid ? Number(uid) : null),
+  forgetUploadedPhotos: vi.fn(),
   uploadNotePhotos: vi.fn(),
 }));
 
@@ -137,6 +138,14 @@ describe('임시 저장 요청', () => {
         fileIds: ['file-9'],
       },
     });
+  });
+
+  it('임시 저장에 사용한 사진은 새 편지에서 다시 올리도록 기록을 삭제한다', async () => {
+    vi.mocked(uploadNotePhotos).mockResolvedValueOnce(['file-9']);
+
+    await saveNoteDraft({ draftId: 'draft-1', recipient: null, body: '', photos: ['photo'] });
+
+    expect(forgetUploadedPhotos).toHaveBeenCalledWith(['file-9']);
   });
 
   it('받는 사람과 서명이 없으면 비워서 임시 저장한다', async () => {
