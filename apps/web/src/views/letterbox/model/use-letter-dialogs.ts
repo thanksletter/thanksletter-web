@@ -7,6 +7,7 @@ import type { Letter } from '@/entities/letter';
 import { isReportDetailValid, reportNote, useReport } from '@/features/report';
 
 import type { DialogName, DialogState } from './use-letter-actions';
+import { useRefreshBoxes } from './use-refresh-boxes';
 
 type DialogDeps = Omit<DialogState, 'setAlert'> & {
   received: Letter | null;
@@ -17,6 +18,7 @@ type DialogDeps = Omit<DialogState, 'setAlert'> & {
 export function useLetterDialogs(deps: DialogDeps) {
   const { dialog, setDialog, received, closeMenu, info } = deps;
   const report = useReport();
+  const refreshBoxes = useRefreshBoxes();
   const [reportDetail, setReportDetail] = useState('');
   const [reporting, setReporting] = useState(false);
   const [reportError, setReportError] = useState('');
@@ -38,6 +40,7 @@ export function useLetterDialogs(deps: DialogDeps) {
     setDialog(null);
     setReported((codes) => [...codes, received.code]);
     info(report.submit());
+    void refreshBoxes('received', 'trash');
   };
 
   const openDialog = (name: DialogName) => {

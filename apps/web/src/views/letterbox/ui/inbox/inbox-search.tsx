@@ -17,7 +17,7 @@ export function InboxSearch({ label, value, hidden, onChange }: InboxSearchProps
       <input
         className={ui.searchInput}
         type="search"
-        placeholder="이름이나 내용으로 찾기"
+        placeholder="이름이나 편지 앞부분으로 찾기"
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}

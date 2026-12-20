@@ -1,18 +1,17 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { block, blockUser } from '@/entities/friend';
-import { type Letter, noteKeys, receivedSeqsFrom, removeReceivedNotes } from '@/entities/letter';
-import { readUserId } from '@/entities/user';
+import type { Letter } from '@/entities/letter';
 import { markLetterRead, markLetterUnread } from '@/features/read-letter';
 import { useMoveToTrash } from '@/features/trash-letter';
 import { today } from '@/shared/lib/date';
 
 import type { LetterKind } from './letterbox';
+import { useRefreshBoxes } from './use-refresh-boxes';
 
 export type ItemAction = 'remove' | 'removeSent' | 'read' | 'unread' | 'block';
 
@@ -21,11 +20,12 @@ export type ItemPending = { action: ItemAction; letter: Letter };
 type ItemMenuDeps = {
   refresh: () => void;
   closeDetailOf: (kind: LetterKind, codes: string[]) => void;
+  closeDetailFrom: (senderSeq: string) => void;
 };
 
-export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
+export function useItemMenu({ refresh, closeDetailOf, closeDetailFrom }: ItemMenuDeps) {
   const toast = useToast();
-  const client = useQueryClient();
+  const refreshBoxes = useRefreshBoxes();
   const moveToTrash = useMoveToTrash(refresh);
   const moveSentToTrash = useMoveToTrash(refresh, 'sent');
   const [openCode, setOpenCode] = useState<string | null>(null);
@@ -57,12 +57,6 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     };
   }, [openCode]);
 
-  const refreshBoxes = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'received') }),
-      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'trash') }),
-    ]);
-
   const choose = (action: ItemAction, letter: Letter) => {
     setOpenCode(null);
     setPending({ action, letter });
@@ -71,12 +65,9 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
   const blockSender = async (letter: Letter, senderSeq: string) => {
     await blockUser(senderSeq);
     block({ id: senderSeq, name: letter.from.name, uid: senderSeq, date: today() });
-    const seqs = await receivedSeqsFrom(senderSeq);
-    if (seqs.length > 0) await removeReceivedNotes(seqs);
-    await refreshBoxes();
+    closeDetailFrom(senderSeq);
+    await refreshBoxes('received', 'sent', 'trash');
     refresh();
-    closeDetailOf('received', seqs.map(String));
-    return seqs.length;
   };
 
   const run = async (item: ItemPending) => {
@@ -91,20 +82,20 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     }
     if (action === 'read') {
       await markLetterRead(letter.code);
-      await refreshBoxes();
+      await refreshBoxes('received', 'trash');
       toast.show('편지를 읽음으로 표시했어요.');
       return;
     }
     if (action === 'unread') {
       await markLetterUnread(letter.code);
-      await refreshBoxes();
+      await refreshBoxes('received', 'trash');
       toast.show('편지를 안 읽음으로 표시했어요.');
       return;
     }
     const senderSeq = letter.from.uid;
     if (!senderSeq) return;
-    const moved = await blockSender(letter, senderSeq);
-    toast.show(`${letter.from.name} 님을 차단했어요. 편지 ${moved}통을 휴지통으로 옮겼어요.`);
+    await blockSender(letter, senderSeq);
+    toast.show(`${letter.from.name} 님을 차단했어요. 차단을 해제하면 편지가 다시 보여요.`);
   };
 
   const confirm = async () => {

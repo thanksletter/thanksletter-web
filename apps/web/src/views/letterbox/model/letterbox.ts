@@ -32,7 +32,8 @@ export function matches(
 
 export const normalize = (value: string) => value.trim().toLowerCase();
 
-export const emptyText = (value: string) => `'${value.trim()}'에 맞는 편지가 없어요`;
+export const emptyText = (value: string) =>
+  `이름과 편지 앞부분에서 '${value.trim()}' 검색 결과가 없어요`;
 
 export const toneOf = (person: LetterPerson) => person.tone ?? 8;
 
