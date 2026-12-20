@@ -1,6 +1,7 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
+import { useSyncExternalStore } from 'react';
 
 import {
   myProfileQuery,
@@ -15,20 +16,47 @@ const SETTINGS = {
 
 export type PrivacyKey = keyof typeof SETTINGS;
 
-const savingByClient = new WeakMap<QueryClient, Map<PrivacyKey, boolean>>();
+type Saving = {
+  values: Map<PrivacyKey, boolean>;
+  listeners: Set<() => void>;
+  version: number;
+  subscribe: (listener: () => void) => () => void;
+};
+
+const savingByClient = new WeakMap<QueryClient, Saving>();
 
 function savingOf(client: QueryClient) {
   const saved = savingByClient.get(client);
   if (saved) return saved;
-  const created = new Map<PrivacyKey, boolean>();
+  const listeners = new Set<() => void>();
+  const created: Saving = {
+    values: new Map(),
+    listeners,
+    version: 0,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
   savingByClient.set(client, created);
   return created;
+}
+
+function changeSaving(saving: Saving, change: () => void) {
+  change();
+  saving.version += 1;
+  saving.listeners.forEach((listener) => listener());
 }
 
 export function usePrivacy() {
   const toast = useToast();
   const client = useQueryClient();
   const saving = savingOf(client);
+  useSyncExternalStore(
+    saving.subscribe,
+    () => saving.version,
+    () => saving.version,
+  );
   const query = myProfileQuery();
   const { data: profile } = useQuery(query);
 
@@ -39,17 +67,17 @@ export function usePrivacy() {
     );
 
   const toggle = async (key: PrivacyKey, enabled: boolean) => {
-    if (!profile || saving.has(key)) return;
-    saving.set(key, enabled);
+    if (!profile || saving.values.has(key)) return;
+    changeSaving(saving, () => saving.values.set(key, enabled));
     try {
       await client.cancelQueries({ queryKey: query.queryKey });
       show(key, enabled);
       await SETTINGS[key].save(enabled);
-      saving.delete(key);
+      changeSaving(saving, () => saving.values.delete(key));
       await client.cancelQueries({ queryKey: query.queryKey });
       show(key, enabled);
     } catch (error) {
-      saving.delete(key);
+      changeSaving(saving, () => saving.values.delete(key));
       show(key, !enabled);
       toast.show(readErrorMessage(error));
     }
@@ -57,7 +85,8 @@ export function usePrivacy() {
 
   return {
     ready: profile !== undefined,
-    isEnabled: (key: PrivacyKey) => saving.get(key) ?? profile?.[SETTINGS[key].field] ?? false,
+    isEnabled: (key: PrivacyKey) =>
+      saving.values.get(key) ?? profile?.[SETTINGS[key].field] ?? false,
     toggle,
   };
 }
