@@ -16,7 +16,7 @@ vi.mock('@/entities/user', () => ({ readUserId: () => 'user' }));
 vi.mock('@/entities/letter', () => ({
   noteKeys: {
     box: (userId: string, box: string) => ['notes', userId, box],
-    draft: (userId: string) => ['notes', userId, 'draft'],
+    drafts: (userId: string) => ['notes', userId, 'drafts'],
   },
   noteSeqOf: Number,
   restoreTrashNotes: vi.fn(),

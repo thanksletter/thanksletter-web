@@ -5,7 +5,6 @@ export {
   isMine,
   isSentLetter,
   keepReceived,
-  markDraftSynced,
   preview,
   readDraft,
   readLetter,
@@ -32,8 +31,9 @@ export {
 } from './api/note-commands';
 export {
   clearNoteDraft,
-  draftQuery,
-  draftRestoreQuery,
+  draftDetailQuery,
+  type DraftEntry,
+  draftListQuery,
   newDraftId,
   type NoteDraft,
   saveNoteDraft,

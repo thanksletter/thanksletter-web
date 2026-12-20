@@ -3,11 +3,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/shared/api/api-client';
 
-import { clearNoteDraft, draftQuery, noteDraft, saveNoteDraft } from './note-draft';
+import {
+  clearNoteDraft,
+  draftDetailQuery,
+  draftEntry,
+  draftListQuery,
+  noteDraft,
+  saveNoteDraft,
+} from './note-draft';
 import { DELETED_USER } from './note-paging';
 import { uploadNotePhotos } from './note-send';
 
-vi.mock('@/shared/api/api-client', () => ({ http: { get: vi.fn(), put: vi.fn() } }));
+vi.mock('@/shared/api/api-client', () => ({
+  http: { get: vi.fn(), put: vi.fn(), delete: vi.fn() },
+}));
 vi.mock('./note-send', () => ({
   recipientSeqOf: (uid?: string) => (uid ? Number(uid) : null),
   uploadNotePhotos: vi.fn(),
@@ -48,24 +57,63 @@ describe('noteDraft', () => {
   it('받는 사람이 탈퇴했으면 탈퇴한 사용자로 표시한다', () => {
     expect(noteDraft({ ...response, recipientNickname: null })?.recipient?.name).toBe(DELETED_USER);
   });
+});
 
-  it('내용이 모두 비어 있으면 임시 저장이 없는 것으로 본다', () => {
-    const empty = { ...response, recipientUserSeq: null, content: '', signature: null, photos: [] };
+const summary = {
+  draftId: 'draft-1',
+  recipientUserSeq: 4,
+  recipientNickname: 'recipient',
+  preview: 'preview',
+  savedAt: '2026-12-01T00:00:00Z',
+};
 
-    expect(noteDraft(empty)).toBeNull();
+describe('draftEntry', () => {
+  it('받는 사람 이름과 미리 보기를 목록에서 쓰는 모양으로 바꾼다', () => {
+    expect(draftEntry(summary)).toMatchObject({
+      draftId: 'draft-1',
+      recipientName: 'recipient',
+      preview: 'preview',
+    });
+  });
+
+  it('보관 기간 90일 뒤 날짜를 삭제 예정일로 계산한다', () => {
+    const expected = new Date('2027-03-01T00:00:00Z').toLocaleDateString('ko-KR');
+
+    expect(draftEntry(summary).removeOn).toBe(expected);
+  });
+
+  it('받는 사람이 없으면 받는 사람 이름을 비워 둔다', () => {
+    expect(draftEntry({ ...summary, recipientUserSeq: null }).recipientName).toBeNull();
+  });
+
+  it('받는 사람이 탈퇴했으면 탈퇴한 사용자로 표시한다', () => {
+    expect(draftEntry({ ...summary, recipientNickname: null }).recipientName).toBe(DELETED_USER);
   });
 });
 
 describe('임시 저장 요청', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('임시 저장이 없으면 빈 값으로 조회된다', async () => {
+  it('임시 저장 목록을 조회한다', async () => {
     vi.mocked(http.get).mockReturnValueOnce({
-      json: () => Promise.resolve({ code: 200, message: '', data: null }),
+      json: () => Promise.resolve({ code: 200, message: '', data: [summary] }),
     } as unknown as ReturnType<typeof http.get>);
 
-    await expect(new QueryClient().fetchQuery(draftQuery('user'))).resolves.toBeNull();
-    expect(vi.mocked(http.get).mock.calls.at(-1)?.[0]).toBe('/api/notes/draft');
+    const drafts = await new QueryClient().fetchQuery(draftListQuery('user'));
+
+    expect(drafts.map((draft) => draft.draftId)).toEqual(['draft-1']);
+    expect(vi.mocked(http.get).mock.calls.at(-1)?.[0]).toBe('/api/notes/drafts');
+  });
+
+  it('임시 저장 하나를 번호로 조회한다', async () => {
+    vi.mocked(http.get).mockReturnValueOnce({
+      json: () => Promise.resolve({ code: 200, message: '', data: response }),
+    } as unknown as ReturnType<typeof http.get>);
+
+    const draft = await new QueryClient().fetchQuery(draftDetailQuery('user', 'draft-1'));
+
+    expect(draft.body).toBe('content');
+    expect(vi.mocked(http.get).mock.calls.at(-1)?.[0]).toBe('/api/notes/drafts/draft-1');
   });
 
   it('사진을 올린 뒤 파일 번호와 함께 임시 저장한다', async () => {
@@ -107,17 +155,9 @@ describe('임시 저장 요청', () => {
     });
   });
 
-  it('임시 저장을 지우면 빈 내용으로 덮어쓴다', async () => {
+  it('임시 저장을 삭제하면 번호로 삭제를 요청한다', async () => {
     await clearNoteDraft('draft-1');
 
-    expect(http.put).toHaveBeenCalledWith('/api/notes/draft', {
-      json: {
-        draftId: 'draft-1',
-        recipientUserSeq: null,
-        content: '',
-        signature: null,
-        fileIds: [],
-      },
-    });
+    expect(http.delete).toHaveBeenCalledWith('/api/notes/drafts/draft-1');
   });
 });

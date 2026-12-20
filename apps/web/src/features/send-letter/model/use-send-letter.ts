@@ -58,7 +58,7 @@ export function useSendLetter(initialOpen: boolean) {
       if (userSeq !== readUserSeq()) return;
       await Promise.all([
         client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'sent') }),
-        client.invalidateQueries({ queryKey: noteKeys.draft(String(userSeq)) }),
+        client.invalidateQueries({ queryKey: noteKeys.drafts(String(userSeq)) }),
       ]);
       if (userSeq !== readUserSeq()) return;
       setSentName(input.to.name);

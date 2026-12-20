@@ -15,13 +15,7 @@ export {
 export { friendKeys, inviterQuery, noteRecipientsQuery } from './api/friend-queries';
 export { syncFriends } from './api/friend-sync';
 export { newFriendsMessage } from './api/known-friends';
-export {
-  findUserByUid,
-  normalizeUid,
-  UID_PATTERN,
-  type UidMatch,
-  UidSearchNotReadyError,
-} from './api/uid-search';
+export { findUserByUid, normalizeUid, UID_PATTERN, type UidMatch } from './api/uid-search';
 export { inviteLink } from './lib/invite-link';
 export { type Friend, type FriendRequest, type FriendsState, type Member } from './model/friend';
 export { type FriendAddTarget, type FriendAddView, friendAddView } from './model/friend-add';

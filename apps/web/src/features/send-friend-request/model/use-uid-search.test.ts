@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as friend from '@/entities/friend';
-import { findUserByUid, sendFriendRequest, UidSearchNotReadyError } from '@/entities/friend';
+import { findUserByUid, sendFriendRequest } from '@/entities/friend';
 
 import { useUidSearch } from './use-uid-search';
 
@@ -33,14 +33,14 @@ describe('useUidSearch', () => {
     expect(findUserByUid).not.toHaveBeenCalled();
   });
 
-  it('검색 API가 준비되지 않았으면 준비 중이라고 안내한다.', async () => {
-    vi.mocked(findUserByUid).mockRejectedValue(new UidSearchNotReadyError());
+  it('UID에 해당하는 사람이 없으면 없는 UID라고 안내한다.', async () => {
+    vi.mocked(findUserByUid).mockResolvedValue(null);
     const result = search();
     act(() => result.current.setValue('AB12CD'));
     act(() => result.current.submit());
     await act(() => Promise.resolve());
     expect(result.current.resultOpen).toBe(true);
-    expect(result.current.result[0]).toBe('UID 검색을 준비하고 있어요');
+    expect(result.current.result[0]).toBe('존재하지 않는 UID예요');
   });
 
   it('찾은 사람에게 친구 요청을 보낸다.', async () => {

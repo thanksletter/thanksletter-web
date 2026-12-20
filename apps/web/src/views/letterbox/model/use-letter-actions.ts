@@ -2,7 +2,7 @@
 
 import { type Letter } from '@/entities/letter';
 
-import { type DraftItem, type Selection } from './letterbox';
+import { type Selection } from './letterbox';
 import { type ReaderAlert } from './reader-view';
 import { useLetterDialogs } from './use-letter-dialogs';
 import { useReaderActions } from './use-reader-actions';
@@ -16,7 +16,7 @@ export type DialogState = {
 };
 
 type ActionOptions = DialogState & {
-  current: Letter | DraftItem | null;
+  current: Letter | null;
   selection: Selection | null;
   refresh: () => void;
   closeDetail: () => void;
@@ -33,11 +33,9 @@ export function useLetterActions({
   setDialog,
   setAlert,
 }: ActionOptions) {
-  const received = selection?.kind === 'received' ? (current as Letter | null) : null;
+  const received = selection?.kind === 'received' ? current : null;
   const info = (text: string) => setAlert({ text, kind: 'info' });
   const reader = useReaderActions({
-    current,
-    selection,
     received,
     refresh,
     closeDetail,

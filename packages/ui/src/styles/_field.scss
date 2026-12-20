@@ -251,31 +251,6 @@
   color: var(--ink-placeholder);
 }
 
-.saveState {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--green);
-}
-
-.saveState .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.saveStateDone {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.saveState[data-idle],
-.saveState.idle {
-  color: var(--ink-3);
-}
-
 .copyFallback {
   width: 100%;
   height: 44px;
