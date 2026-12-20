@@ -8,14 +8,15 @@ import { PresenceFace } from './presence-face';
 type MembersButtonProps = { presence: Presence };
 
 export function MembersButton({ presence }: MembersButtonProps) {
-  const { menus, paperCursors } = useRollingContext();
+  const { menus } = useRollingContext();
   const { bindMembersButton } = menus;
-  const faces = presence.members.slice(0, MAX_FACES);
-  const rest = presence.members.length - faces.length;
+  const faces = presence.members.filter((member) => member.viewing).slice(0, MAX_FACES);
+  const rest = presence.viewing - faces.length;
   return (
     <button
       className={styles.paperMembers}
       type="button"
+      aria-label={`멤버 ${presence.members.length}명, ${presence.viewing}명 보는 중`}
       aria-haspopup="menu"
       aria-expanded={menus.membersMenu}
       ref={bindMembersButton}
@@ -25,15 +26,8 @@ export function MembersButton({ presence }: MembersButtonProps) {
         {faces.map((member) => (
           <PresenceFace key={member.id} member={member} />
         ))}
-        <span className={styles.paperMembersMore} hidden={rest <= 0}>
-          +{rest}
-        </span>
       </span>
-      {paperCursors.live ? (
-        <span className={styles.paperMembersLive}>{presence.viewing}명 보는 중</span>
-      ) : (
-        <span>{presence.members.length}명</span>
-      )}
+      {rest > 0 && <span>외 {rest}명</span>}
       <ChevronDownIcon className={styles.paperMembersChevron} />
     </button>
   );

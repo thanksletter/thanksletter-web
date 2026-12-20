@@ -7,6 +7,7 @@ import { writeFlag } from './paper-texts';
 import { useCreateForm } from './use-create-form';
 import { useDialogs } from './use-dialogs';
 import { useHubActions } from './use-hub-actions';
+import { useMemberFriends } from './use-member-friends';
 import { useMembers } from './use-members';
 import { useMounted } from './use-mounted';
 import { useNoteActions } from './use-note-actions';
@@ -37,6 +38,7 @@ export function useRolling() {
   const createForm = useCreateForm({ dialogs, menus, navigation, notify });
   const settings = useSettingsForm({ state, dialogs, menus, notify });
   const members = useMembers({ state, dialogs, menus, navigation, notify });
+  const memberFriends = useMemberFriends(notify);
   const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
   const share = useShareLink(state.access, notify);
   const hub = useHubActions(navigation);
@@ -68,6 +70,7 @@ export function useRolling() {
     createForm,
     settings,
     members,
+    memberFriends,
     invites,
     share,
     hub,

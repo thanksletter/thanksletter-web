@@ -9,6 +9,7 @@ export { ClearIcon } from './clear-icon';
 export { CloseIcon } from './close-icon';
 export { CloseSmallIcon } from './close-small-icon';
 export { CopyIcon } from './copy-icon';
+export { CrownIcon } from './crown-icon';
 export { ExpandIcon } from './expand-icon';
 export { GearIcon } from './gear-icon';
 export { HeartIcon } from './heart-icon';
