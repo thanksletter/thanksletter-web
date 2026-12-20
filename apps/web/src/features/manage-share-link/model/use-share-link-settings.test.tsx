@@ -13,7 +13,7 @@ import { http } from '@/shared/api/api-client';
 
 import { useShareLinkSettings } from './use-share-link-settings';
 
-vi.mock('@/shared/api/api-client', () => ({ http: { post: vi.fn(), put: vi.fn() } }));
+vi.mock('@/shared/api/api-client', () => ({ http: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
 
 const PAPER = {
   key: 'mine',
@@ -57,6 +57,25 @@ describe('useShareLinkSettings', () => {
     expect(linkOpen('old')).toBe(false);
   });
 
+  it('변경하는 동안 시작한 이전 상태 조회가 늦게 도착해도 변경한 상태를 유지한다', async () => {
+    let save = (_response: never) => {};
+    let read = (_response: never) => {};
+    vi.mocked(http.put).mockReturnValue(new Promise((done) => (save = done)) as never);
+    vi.mocked(http.get).mockReturnValue(new Promise((done) => (read = done)) as never);
+    const { client, result, linkOpen } = setup();
+    act(() => result.current.changeOpen(false));
+    await waitFor(() => expect(http.put).toHaveBeenCalled());
+
+    const reading = client.fetchQuery(shareLinkQuery('old')).catch(() => undefined);
+    await act(() => Promise.resolve(save({} as never)));
+    await waitFor(() => expect(linkOpen('old')).toBe(false));
+    read({} as never);
+    await reading;
+    await act(() => new Promise((done) => setTimeout(done)));
+
+    expect(linkOpen('old')).toBe(false);
+  });
+
   it('링크 상태를 변경하지 못하면 이전 상태를 유지하고 오류를 표시한다', async () => {
     vi.mocked(http.put).mockRejectedValue(new Error('실패'));
     const { result, linkOpen } = setup();
@@ -70,11 +89,10 @@ describe('useShareLinkSettings', () => {
   it('재발급하면 새 링크를 복사 대상으로 바꾸고 열림 상태를 유지한다', async () => {
     vi.mocked(http.post).mockReturnValue(tokenResponse('new'));
     const { client, result, linkOpen } = setup();
-    const onSettled = vi.fn();
 
-    act(() => result.current.reissue(onSettled));
+    act(() => result.current.reissue());
 
-    await waitFor(() => expect(onSettled).toHaveBeenCalled());
+    await waitFor(() => expect(result.current.message.text).toMatch('링크를 재발급했어요.'));
     expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/paper00001/share-token');
     expect(cachedPaper(client, 'mine')?.shareToken).toBe('new');
     expect(linkOpen('new')).toBe(true);
