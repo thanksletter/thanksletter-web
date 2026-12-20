@@ -12,7 +12,7 @@ export function SentItemMenu({ letter }: SentItemMenuProps) {
   const { itemMenu } = useLetterboxContext();
   return (
     <ItemMenuList label={`${letter.to.name} 님에게 보낸 편지`}>
-      <MenuItem onClick={() => itemMenu.saveSent(letter)}>이미지로 저장</MenuItem>
+      <MenuItem onClick={() => itemMenu.choose('removeSent', letter)}>휴지통으로 보내기</MenuItem>
     </ItemMenuList>
   );
 }

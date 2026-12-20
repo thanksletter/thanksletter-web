@@ -6,6 +6,7 @@ import {
   deleteTrashNotes,
   emptyTrashNotes,
   removeReceivedNotes,
+  removeSentNotes,
   reportReceivedNote,
   restoreTrashNotes,
 } from './note-commands';
@@ -21,6 +22,11 @@ describe('쪽지 명령 API', () => {
     await removeReceivedNotes([1, 2]);
 
     expect(http.delete).toHaveBeenCalledWith('/api/notes/received', { json: { noteSeqs: [1, 2] } });
+  });
+
+  it('보낸 쪽지를 삭제하면 쪽지 번호 목록을 본문에 담아 요청한다', async () => {
+    await removeSentNotes([7]);
+    expect(http.delete).toHaveBeenCalledWith('/api/notes/sent', { json: { noteSeqs: [7] } });
   });
 
   it('휴지통 쪽지를 복원하면 쪽지 번호 목록을 본문에 담아 요청한다', async () => {

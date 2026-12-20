@@ -14,6 +14,9 @@ const summary = {
   noteSeq: 8,
   senderUserSeq: 2,
   senderNickname: 'sender',
+  recipientUserSeq: 3,
+  recipientNickname: 'recipient',
+  sent: false,
   preview: 'preview',
   receivedAt: '2026-12-01T00:00:00Z',
   trashedAt: '2026-12-05T00:00:00Z',
@@ -37,7 +40,8 @@ describe('휴지통 쪽지 조회', () => {
     expect(trashEntry(summary, now)).toMatchObject({
       code: '8',
       body: summary.preview,
-      from: { name: summary.senderNickname, uid: '2' },
+      person: { name: summary.senderNickname, uid: '2' },
+      sent: false,
       daysLeft: 7,
     });
   });
@@ -49,6 +53,13 @@ describe('휴지통 쪽지 조회', () => {
   });
 
   it('보낸 사람이 탈퇴했으면 탈퇴한 사용자로 표시한다.', () => {
-    expect(trashEntry({ ...summary, senderNickname: null }, now).from.name).toBe(DELETED_USER);
+    expect(trashEntry({ ...summary, senderNickname: null }, now).person.name).toBe(DELETED_USER);
+  });
+
+  it('보낸 쪽지는 받은 사람을 표시한다.', () => {
+    expect(trashEntry({ ...summary, sent: true }, now)).toMatchObject({
+      person: { name: summary.recipientNickname, uid: '3' },
+      sent: true,
+    });
   });
 });
