@@ -1,16 +1,18 @@
 import { preview } from '@/entities/letter';
 
-import { type DraftItem } from '../../model/letterbox';
+import { type DraftItem, itemKey } from '../../model/letterbox';
 import styles from '../letterbox.module.scss';
-import { SentItem } from './sent-item';
+import { DraftItemMenu } from './draft-item-menu';
+import { type ItemMenuAnchor, SentItem } from './sent-item';
 
 type DraftGroupProps = {
   drafts: DraftItem[];
   currentCode?: string;
+  anchor?: ItemMenuAnchor;
   onOpen: (code: string) => void;
 };
 
-export function DraftGroup({ drafts, currentCode, onOpen }: DraftGroupProps) {
+export function DraftGroup({ drafts, currentCode, anchor, onOpen }: DraftGroupProps) {
   return (
     <div className={styles.inboxGroup}>
       {drafts.map((draft) => (
@@ -24,6 +26,9 @@ export function DraftGroup({ drafts, currentCode, onOpen }: DraftGroupProps) {
           tone={draft.done ? 'blue' : ''}
           current={draft.code === currentCode}
           onOpen={() => onOpen(draft.code)}
+          menuKey={itemKey('draft', draft.code)}
+          anchor={anchor}
+          menu={<DraftItemMenu draft={draft} />}
         />
       ))}
     </div>
