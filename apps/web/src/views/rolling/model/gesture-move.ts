@@ -1,4 +1,4 @@
-import { PAPER_SIZE } from '@/entities/rolling-paper';
+import { PAPER_SIZE, type RollingNote } from '@/entities/rolling-paper';
 
 import {
   MAX_HEIGHT,
@@ -33,35 +33,54 @@ function rotatedTilt(node: HTMLElement, point: MovePoint) {
   return point.shiftKey ? Math.round(tilt / SNAP_DEGREES) * SNAP_DEGREES : Math.round(tilt);
 }
 
-function shownHeights({ note, shownHeight, height: saved }: PointerGesture, height: number) {
-  const before = shownHeight ?? saved;
-  if (note?.style === 'text') return { before, after: before };
-  return { before, after: before > saved ? Math.max(height, before) : height };
+type Size = { width: number; height: number };
+
+function resizedSize(
+  current: PointerGesture,
+  cos: number,
+  sin: number,
+  deltaX: number,
+  deltaY: number,
+) {
+  return {
+    width: clamp(current.width + deltaX * cos + deltaY * sin, MIN_WIDTH, MAX_WIDTH),
+    height: clamp(current.height + deltaY * cos - deltaX * sin, MIN_HEIGHT, MAX_HEIGHT),
+  };
 }
 
-function resizedBox(current: PointerGesture, tilt: number, deltaX: number, deltaY: number) {
-  const radian = (tilt * Math.PI) / 180;
-  const cos = Math.cos(radian);
-  const sin = Math.sin(radian);
-  const width = clamp(current.width + deltaX * cos + deltaY * sin, MIN_WIDTH, MAX_WIDTH);
-  const height = clamp(current.height + deltaY * cos - deltaX * sin, MIN_HEIGHT, MAX_HEIGHT);
-  const halfWidth = (width - current.width) / 2;
-  const shown = shownHeights(current, height);
-  const halfHeight = (shown.after - shown.before) / 2;
+function resizedPosition(
+  current: PointerGesture,
+  cos: number,
+  sin: number,
+  size: Size,
+  shown: number,
+) {
+  const halfWidth = (size.width - current.width) / 2;
+  const halfHeight = (shown - (current.shownHeight ?? current.height)) / 2;
   return {
-    width,
-    height,
     x: clamp(
       current.originX + halfWidth * cos - halfHeight * sin - halfWidth,
       0,
-      PAPER_SIZE.width - width,
+      PAPER_SIZE.width - size.width,
     ),
     y: clamp(
       current.originY + halfWidth * sin + halfHeight * cos - halfHeight,
       0,
-      PAPER_SIZE.height - shown.after,
+      PAPER_SIZE.height - shown,
     ),
   };
+}
+
+function resizeNote(current: PointerGesture, note: RollingNote, deltaX: number, deltaY: number) {
+  const radian = ((note.tilt ?? 0) * Math.PI) / 180;
+  const cos = Math.cos(radian);
+  const sin = Math.sin(radian);
+  const size = resizedSize(current, cos, sin, deltaX, deltaY);
+  Object.assign(note, size);
+  placeNode(current.node, note);
+  const shown = current.node?.offsetHeight || size.height;
+  Object.assign(note, resizedPosition(current, cos, sin, size, shown));
+  placeNode(current.node, note);
 }
 
 export function moveGesture(
@@ -74,8 +93,7 @@ export function moveGesture(
   const { note, node } = current;
   const scale = camera.view.scale;
   if (current.type === 'resize' && note) {
-    Object.assign(note, resizedBox(current, note.tilt ?? 0, deltaX / scale, deltaY / scale));
-    placeNode(node, note);
+    resizeNote(current, note, deltaX / scale, deltaY / scale);
     return;
   }
   if (current.type === 'rotate' && note && node) {

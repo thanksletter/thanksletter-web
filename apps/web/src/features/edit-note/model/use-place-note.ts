@@ -9,7 +9,7 @@ import {
   setPaperNotes,
 } from '@/entities/rolling-paper';
 
-import { placeNote } from './edit-note';
+import { placeNote, savedPlacementOf } from './edit-note';
 
 type PlaceInput = { paperKey: string; before: RollingNote; note: RollingNote };
 
@@ -19,7 +19,7 @@ export function usePlaceNote() {
     mutationKey: noteMutationKey,
     mutationFn: ({ before, note }: PlaceInput) => placeNote(before, note),
     onMutate: ({ paperKey, note }) => setPaperNotes(queryClient, paperKey, replaceNote(note)),
-    onError: (_error, { paperKey, before }) =>
-      setPaperNotes(queryClient, paperKey, replaceNote(before)),
+    onError: (error, { paperKey, before }) =>
+      setPaperNotes(queryClient, paperKey, replaceNote(savedPlacementOf(error, before))),
   });
 }
