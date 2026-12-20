@@ -10,7 +10,11 @@ const push = vi.fn();
 
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show, hide: vi.fn() }) }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
-vi.mock('@/entities/user', () => ({ clearAll: vi.fn(), withdrawUser: vi.fn() }));
+vi.mock('@/entities/user', () => ({
+  clearAll: vi.fn(),
+  readUserSeq: () => 1,
+  withdrawUser: vi.fn(),
+}));
 
 describe('useLeaveAccount', () => {
   beforeEach(() => {
@@ -24,7 +28,7 @@ describe('useLeaveAccount', () => {
     result.current();
 
     await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
-    expect(clearAll).toHaveBeenCalled();
+    expect(clearAll).toHaveBeenCalledWith(1);
   });
 
   it('탈퇴에 실패하면 정보를 지우지 않고 오류를 알린다', async () => {

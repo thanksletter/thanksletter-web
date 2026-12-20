@@ -53,8 +53,14 @@ const STORED = { key: 'paper00001', linkToken: null };
 
 function setup() {
   const deps = {
-    state: { select: vi.fn(), openPaper: vi.fn(), updatePaper: vi.fn(), setTitle: vi.fn() },
-    editor: { close: vi.fn() },
+    state: {
+      select: vi.fn(),
+      openPaper: vi.fn(),
+      updatePaper: vi.fn(),
+      setTitle: vi.fn(),
+      isShown: vi.fn(() => true),
+    },
+    editor: { close: vi.fn(), session: null as object | null, text: '' },
     menus: { closeAll: vi.fn(), setPaperMenu: vi.fn() },
     notify: vi.fn(),
   };
@@ -341,5 +347,57 @@ describe('usePaperScreens 다른 사람의 롤링 페이퍼 참여', () => {
     await act(() => result.current.loadPaper('mine'));
 
     expect(result.current.gate).toBeNull();
+  });
+});
+
+describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
+  it('저장한 내용을 지우고 작성하던 내용과 함께 안내 화면을 보여 준다', () => {
+    const { result, deps } = setup();
+    deps.editor.session = {};
+    deps.editor.text = ' 쓰던 글 ';
+
+    act(() => result.current.closePaper(['paper00001']));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+    expect(deps.editor.close).toHaveBeenCalled();
+    expect(deps.menus.closeAll).toHaveBeenCalled();
+    expect(result.current.gate).toEqual({ kind: 'removed', owner: null, draft: '쓰던 글' });
+  });
+
+  it('다른 롤링 페이퍼로 이동하는 중이면 이동을 취소하지 않는다', async () => {
+    let finish = (_paper: never) => {};
+    vi.mocked(loadPaper).mockReturnValue(new Promise((done) => (finish = done)));
+    const { result } = setup();
+    let moving = Promise.resolve();
+    act(() => {
+      moving = result.current.loadPaper('paper00002');
+    });
+
+    act(() => result.current.closePaper(['paper00001']));
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+
+    finish({ key: 'paper00002', linkToken: null } as never);
+    await act(() => moving);
+    expect(result.current.gate).toBeNull();
+    expect(result.current.view).toBe('paper');
+  });
+
+  it('저장된 다른 롤링 페이퍼를 이미 열었으면 안내 화면으로 바꾸지 않는다', () => {
+    const { result, deps } = setup();
+    deps.state.isShown.mockReturnValue(false);
+
+    act(() => result.current.closePaper(['paper00001']));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+    expect(result.current.gate).toBeNull();
+  });
+
+  it('공유 링크로 연 롤링 페이퍼는 링크와 롤링 페이퍼의 저장한 내용을 모두 지운다', () => {
+    const { result } = setup();
+
+    act(() => result.current.closePaper(['link:token', 'paper00001']));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'link:token');
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
   });
 });

@@ -12,6 +12,7 @@ import { useLogout } from './use-logout';
 const push = vi.fn();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show: vi.fn(), hide: vi.fn() }) }));
 vi.mock('@/entities/user', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   logoutSession: vi.fn(),

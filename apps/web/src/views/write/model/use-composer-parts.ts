@@ -17,7 +17,7 @@ export function useComposerParts(init: InitialState, chosen: Recipient | null, b
   const draft = {
     recipient: chosen,
     body,
-    sign: sign.sign,
+    sign: sign.current,
     photos: photos.urls,
     photoFileIds: init.photoFileIds,
     draftId: init.draftId,

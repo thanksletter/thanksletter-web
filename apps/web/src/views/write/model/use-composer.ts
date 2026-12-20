@@ -38,7 +38,13 @@ export function useComposer(serverDraft?: NoteDraft | null) {
     setStep,
   });
 
+  function goRecipient() {
+    sign.apply();
+    enterRecipient();
+  }
+
   function finish() {
+    sign.apply();
     if (chosen) confirmSend();
   }
 
@@ -74,6 +80,7 @@ export function useComposer(serverDraft?: NoteDraft | null) {
   };
 
   const saveAndLeave = async () => {
+    sign.apply();
     if (await draftSaver.save(draft)) leavePage();
   };
 
@@ -99,7 +106,7 @@ export function useComposer(serverDraft?: NoteDraft | null) {
     chooseLink,
     changeBody: setBody,
     finish,
-    goRecipient: enterRecipient,
+    goRecipient,
     sendLetter,
     sendGuestNote,
     changeRecipient,

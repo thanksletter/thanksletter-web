@@ -89,6 +89,22 @@ describe('쪽지 작성 화면 새로고침 복원', () => {
     expect(readInitialState().base.recipient).toBe(draft.recipient.uid);
   });
 
+  it('닉네임이 10자를 넘으면 기본 서명을 10자로 줄이고 변경으로 보지 않는다', () => {
+    const name = '💌'.repeat(11);
+    saveUser(name, 1);
+
+    const state = readInitialState();
+
+    expect(state).toMatchObject({ userName: name, sign: '💌'.repeat(10) });
+    expect(state.base.sign).toBe(state.sign);
+  });
+
+  it('이 기기에 저장한 10자를 넘는 서명은 10자로 줄여 복원한다', () => {
+    saveDraft({ ...draft, sign: '가나다라마바사아자차카' });
+
+    expect(readInitialState().sign).toBe('가나다라마바사아자차');
+  });
+
   it('90일이 지난 기기 저장은 복원하지 않고 지운다', () => {
     const expired = { ...draft, body: '오래된 내용', savedAt: Date.now() - 91 * DAY };
     localStorage.setItem(LOCAL_KEY, JSON.stringify(expired));

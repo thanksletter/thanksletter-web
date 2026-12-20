@@ -1,6 +1,6 @@
+import { readMemberValue, writeMemberValue } from '@/shared/lib/member-store';
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
-const STATUS_KEY = 'thanksletter.demo.status';
 const USER_ID_KEY = 'thanksletter.demo.userId';
 const USER_ID_CHANGED_KEY = 'thanksletter.demo.userIdChangedAt';
 const DAY = 24 * 60 * 60 * 1000;
@@ -14,12 +14,10 @@ export const USER_ID_PATTERN = /^.{2,20}$/u;
 
 export const normalizeUserId = (value: string) => value.trim();
 
-export const JOINED = '2026년 11월 가입';
-
-export const readStatus = () => readJSON<string>(STATUS_KEY, () => '');
+export const readStatus = () => readMemberValue<string>('status', () => '');
 
 export function saveStatus(text: string) {
-  writeJSON(STATUS_KEY, text);
+  writeMemberValue('status', text);
 }
 
 const createUserId = () => `thank_${Math.floor(Math.random() * 90000) + 10000}`;

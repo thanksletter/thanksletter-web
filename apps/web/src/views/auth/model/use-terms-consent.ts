@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 import { syncFriends } from '@/entities/friend';
 import { clearReturnTo, fetchMe, markLoginPending, peekReturnTo } from '@/entities/user';
@@ -8,11 +9,14 @@ import { useAgreeTerms } from '@/features/agree-terms';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
 import { signIn } from '@/features/login';
 import { routes } from '@/shared/config/routes';
+import { markFromSite } from '@/shared/lib/site-history';
 
 import { guestNoteReplyReturn } from './guest-note-reply-return';
 
 export function useTermsConsent() {
   const router = useRouter();
+
+  useEffect(markFromSite, []);
 
   const enterService = async () => {
     const profile = await fetchMe();

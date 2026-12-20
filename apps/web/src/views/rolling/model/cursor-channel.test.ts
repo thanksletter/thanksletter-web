@@ -183,3 +183,63 @@ describe('CursorChannel', () => {
     expect(sockets).toHaveLength(1);
   });
 });
+
+describe('CursorChannel 권한 확인', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function setupRejected() {
+    const sockets: FakeSocket[] = [];
+    const onRejected = vi.fn();
+    const handlers = {
+      onMessage: vi.fn(),
+      onOpen: vi.fn(),
+      onReconnect: vi.fn(),
+      onConnectFailed: vi.fn(),
+      onRejected,
+    };
+    const channel = new CursorChannel(
+      URL,
+      handlers,
+      () => {
+        const socket = new FakeSocket();
+        sockets.push(socket);
+        return socket as unknown as WebSocket;
+      },
+      () => 1,
+    );
+    channel.open();
+    sockets[0].open();
+    return { channel, sockets, onRejected };
+  }
+
+  it('서버가 1008로 종료하면 알리고 요청을 받은 뒤에만 다시 연결한다', () => {
+    const { channel, sockets, onRejected } = setupRejected();
+
+    sockets[0].drop(1008);
+    vi.advanceTimersByTime(60_000);
+    expect(onRejected).toHaveBeenCalledOnce();
+    expect(sockets).toHaveLength(1);
+
+    channel.resume();
+    vi.advanceTimersByTime(500);
+    expect(sockets).toHaveLength(2);
+  });
+
+  it('닫은 뒤에는 종료를 알리거나 다시 연결하지 않는다', () => {
+    const { channel, sockets, onRejected } = setupRejected();
+
+    channel.close();
+    sockets[0].drop(1008);
+    channel.resume();
+    vi.advanceTimersByTime(60_000);
+
+    expect(onRejected).not.toHaveBeenCalled();
+    expect(sockets).toHaveLength(1);
+  });
+});

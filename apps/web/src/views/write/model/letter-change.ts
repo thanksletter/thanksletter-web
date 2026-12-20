@@ -1,5 +1,7 @@
 import type { LetterPerson } from '@/entities/letter';
 
+import { signOf } from './text-limit';
+
 export type LetterContent = {
   recipient: string | null;
   body: string;
@@ -17,7 +19,7 @@ type LetterFields = {
 export const contentOf = (letter: LetterFields, userName: string): LetterContent => ({
   recipient: letter.recipient ? (letter.recipient.uid ?? letter.recipient.name) : null,
   body: letter.body ?? '',
-  sign: letter.sign || userName,
+  sign: signOf(letter.sign, userName),
   photos: letter.photos ?? [],
 });
 

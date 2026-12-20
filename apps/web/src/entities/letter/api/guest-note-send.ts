@@ -9,11 +9,7 @@ const GUEST_NOTES = '/api/guest-notes';
 
 export const GUEST_PASSWORD_RULE = '4자 이상 20자 이하, 공백 없이 입력해 주세요.';
 
-const guestPasswordSchema = z
-  .string()
-  .min(4, GUEST_PASSWORD_RULE)
-  .max(20, GUEST_PASSWORD_RULE)
-  .regex(/^\S+$/, GUEST_PASSWORD_RULE);
+const guestPasswordSchema = z.string().regex(/^\S{4,20}$/u, GUEST_PASSWORD_RULE);
 
 export function guestPasswordError(password: string) {
   const result = guestPasswordSchema.safeParse(password);
@@ -25,6 +21,7 @@ export type SendGuestNoteInput = {
   signature: string;
   password: string;
   fileIds: string[];
+  draftId?: string;
 };
 
 export type SentGuestNote = { guestNoteSeq: number; linkToken: string; expiresAt: string };

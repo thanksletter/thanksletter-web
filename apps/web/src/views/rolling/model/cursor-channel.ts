@@ -2,6 +2,7 @@ export type CursorMessage = { userSeq: number; payload: unknown };
 
 type CursorChannelHandlers = {
   onMessage: (message: CursorMessage) => void;
+  onRejected?: () => void;
   onOpen: () => void;
   onConnectFailed: () => void;
 };
@@ -55,6 +56,10 @@ export class CursorChannel {
     this.socket.send(JSON.stringify(payload));
   }
 
+  resume() {
+    if (!this.stopped && !this.socket) this.retry();
+  }
+
   close() {
     this.stopped = true;
     clearTimeout(this.retryTimer);
@@ -78,6 +83,7 @@ export class CursorChannel {
     });
     socket.addEventListener('close', (event: CloseEvent) => {
       if (this.socket !== socket) return;
+      if (event.code === POLICY_VIOLATION) this.handlers.onRejected?.();
       this.socket = null;
       if (this.stopped || event.code === POLICY_VIOLATION) return;
       if (!opened) this.handlers.onConnectFailed();

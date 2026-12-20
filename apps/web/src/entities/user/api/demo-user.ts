@@ -1,5 +1,6 @@
 'use client';
 
+import { claimLegacyValues, clearMemberLists } from '@/shared/lib/member-store';
 import {
   readSavedUser,
   readUid,
@@ -22,14 +23,18 @@ export const saveUser = (
   name: string,
   userSeq: number | null = readUserSeq() ?? null,
   uid: string | null = readUid() ?? null,
-) =>
+) => {
+  claimLegacyValues();
+  if ((readUserSeq() ?? null) !== userSeq) clearMemberLists();
   write(
     localStorage,
     USER_KEY,
     JSON.stringify({ name, userSeq: userSeq ?? undefined, uid: uid ?? undefined }),
   );
+};
 
 export function clearUser() {
+  claimLegacyValues();
   write(localStorage, USER_KEY, null);
   write(localStorage, SUSPENSION_KEY, null);
 }

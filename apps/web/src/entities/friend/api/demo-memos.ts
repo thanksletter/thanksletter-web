@@ -1,10 +1,6 @@
-import { readJSON, writeJSON } from '@/shared/lib/store';
+import { readMemberValue, writeMemberValue } from '@/shared/lib/member-store';
 
-const MEMO_KEY = 'thanksletter.demo.friend-memo';
-
-function readMemos() {
-  return readJSON<Record<string, string>>(MEMO_KEY, () => ({}));
-}
+const readMemos = () => readMemberValue<Record<string, string>>('friend-memo', () => ({}));
 
 export const readMemo = (id: string) => readMemos()[id] ?? '';
 
@@ -12,5 +8,5 @@ export function saveMemo(id: string, text: string) {
   const memos = readMemos();
   if (text) memos[id] = text;
   else delete memos[id];
-  writeJSON(MEMO_KEY, memos);
+  writeMemberValue('friend-memo', memos);
 }

@@ -5,6 +5,7 @@ import { PaperInvitesDialog } from '../paper-invites/paper-invites-dialog';
 import { MemberConfirmDialogs } from '../paper-members/member-confirm-dialogs';
 import { PaperMembersDialog } from '../paper-members/paper-members-dialog';
 import { PaperReportDialog } from '../paper-report/paper-report-dialog';
+import { PaperReissueDialog } from '../paper-settings/paper-reissue-dialog';
 import { PaperSettingsDialog } from '../paper-settings/paper-settings-dialog';
 import { ProfileDialog } from '../profile-dialog/profile-dialog';
 
@@ -17,6 +18,7 @@ export function RollingDialogs() {
       <PaperBlockDialog />
       <PaperCreateDialog />
       <PaperSettingsDialog />
+      <PaperReissueDialog />
       <PaperMembersDialog />
       <MemberConfirmDialogs />
       <PaperInvitesDialog />

@@ -1,8 +1,7 @@
+import { BLOCKED_KEY } from '@/shared/lib/member-store';
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
 export type BlockedPerson = { id: string; name: string; date: string; uid?: string };
-
-const BLOCKED_KEY = 'thanksletter.demo.blocked';
 
 export function readBlocked() {
   return readJSON<BlockedPerson[]>(BLOCKED_KEY, () => [], Array.isArray);

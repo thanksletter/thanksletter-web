@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { type OpenedGuestNote, openGuestNote } from '@/entities/letter';
+import { guestPasswordError, type OpenedGuestNote, openGuestNote } from '@/entities/letter';
 
 import { type GuestNoteFailure, guestNoteFailureOf } from './guest-note-failure';
 
@@ -17,6 +17,11 @@ export function useOpenGuestNote(token: string) {
 
   const open = (typed: string, onFailed: () => void) => {
     if (sending.current) return;
+    if (guestPasswordError(typed)) {
+      setFailure('wrongPassword');
+      onFailed();
+      return;
+    }
     sending.current = true;
     setFailure(null);
     mutation.mutate(typed, {
