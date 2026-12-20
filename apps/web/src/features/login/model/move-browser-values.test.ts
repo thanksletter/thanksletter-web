@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readFriends, readMemo, saveFriends, saveMemo } from '@/entities/friend';
-import { readStatus, saveStatus, saveUser, type UserProfile } from '@/entities/user';
+import { readFriends, readMemo, saveFriends, saveMemo, saveServerMemo } from '@/entities/friend';
+import {
+  markServerFields,
+  readStatus,
+  saveServerStatus,
+  saveStatus,
+  saveUser,
+  type UserProfile,
+} from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 
 import { moveMemos, moveStatus } from './move-browser-values';
@@ -25,6 +32,7 @@ describe('브라우저에 남은 값 이전', () => {
   beforeEach(() => {
     localStorage.clear();
     saveUser('가람', 1);
+    markServerFields(true);
     vi.mocked(http.put)
       .mockReset()
       .mockResolvedValue(undefined as never);
@@ -76,9 +84,9 @@ describe('브라우저에 남은 값 이전', () => {
     saveMemo('11', '브라우저 메모');
     saveFriendWith(null);
 
-    await moveMemos();
+    await moveMemos(1);
     saveFriendWith(null);
-    await moveMemos();
+    await moveMemos(1);
 
     expect(http.put).toHaveBeenCalledOnce();
     expect(http.put).toHaveBeenCalledWith('/api/friends/11/memo', {
@@ -90,7 +98,7 @@ describe('브라우저에 남은 값 이전', () => {
     saveMemo('11', '브라우저 메모');
     saveFriendWith(null);
 
-    await moveMemos();
+    await moveMemos(1);
 
     expect(readFriends().friends[0]?.memo).toBe('브라우저 메모');
     expect(readMemo('11')).toBe('브라우저 메모');
@@ -100,17 +108,18 @@ describe('브라우저에 남은 값 이전', () => {
     saveMemo('11', '브라우저 메모');
     saveFriendWith('서버 메모');
 
-    await moveMemos();
+    await moveMemos(1);
 
     expect(http.put).not.toHaveBeenCalled();
     expect(readMemo('11')).toBe('서버 메모');
   });
 
   it('메모를 지원하지 않는 이전 서버에서는 브라우저 메모를 유지한다', async () => {
+    markServerFields(false);
     saveMemo('11', '브라우저 메모');
     saveFriendWith();
 
-    await moveMemos();
+    await moveMemos(1);
 
     expect(http.put).not.toHaveBeenCalled();
     expect(readMemo('11')).toBe('브라우저 메모');
@@ -127,13 +136,59 @@ describe('브라우저에 남은 값 이전', () => {
     });
     vi.mocked(http.put).mockImplementationOnce(() => {
       saveUser('다른 회원', 2);
+      markServerFields(true);
       return Promise.resolve() as never;
     });
 
-    await moveMemos();
+    await moveMemos(1);
 
     expect(http.put).toHaveBeenCalledOnce();
     saveUser('가람', 1);
     expect(readMemo('12')).toBe('메모2');
+  });
+
+  it('이전 서버로 돌아가면 브라우저에 저장한 상태 메시지를 표시한다', async () => {
+    await moveStatus(profileOf('서버 상태'));
+    await moveStatus(profileOf());
+
+    saveStatus('브라우저 상태');
+
+    expect(readStatus()).toBe('브라우저 상태');
+  });
+
+  it('옮기는 동안 사용자가 저장한 상태 메시지를 이전 값으로 덮어쓰지 않는다', async () => {
+    saveStatus('브라우저 상태');
+    vi.mocked(http.put).mockImplementationOnce(() => {
+      saveServerStatus('새 상태');
+      return Promise.resolve() as never;
+    });
+
+    await expect(moveStatus(profileOf(null))).resolves.toBeNull();
+
+    expect(readStatus()).toBe('새 상태');
+  });
+
+  it('옮기는 동안 사용자가 저장한 메모를 이전 값으로 덮어쓰지 않는다', async () => {
+    saveMemo('11', '브라우저 메모');
+    saveFriendWith(null);
+    vi.mocked(http.put).mockImplementationOnce(() => {
+      saveServerMemo('11', '새 메모');
+      return Promise.resolve() as never;
+    });
+
+    await moveMemos(1);
+
+    expect(readMemo('11')).toBe('새 메모');
+  });
+
+  it('다른 회원으로 바뀐 뒤에는 이전 회원의 목록으로 메모를 옮기지 않는다', async () => {
+    saveMemo('11', '브라우저 메모');
+    saveFriendWith(null);
+    saveUser('나래', 2);
+    markServerFields(true);
+
+    await moveMemos(1);
+
+    expect(http.put).not.toHaveBeenCalled();
   });
 });

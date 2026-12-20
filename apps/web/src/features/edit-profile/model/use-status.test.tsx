@@ -66,4 +66,25 @@ describe('useStatus', () => {
     expect(http.put).not.toHaveBeenCalled();
     expect(result.current.status).toBe('새 상태');
   });
+
+  it('먼저 보낸 저장이 늦게 실패해도 나중에 성공한 상태 메시지를 유지한다', async () => {
+    const { result } = await setup('서버 상태');
+    let failFirst: (error: Error) => void = () => undefined;
+    vi.mocked(http.put)
+      .mockImplementationOnce(() => new Promise((_, reject) => (failFirst = reject)) as never)
+      .mockResolvedValueOnce(undefined as never);
+
+    let first: Promise<boolean> = Promise.resolve(true);
+    act(() => {
+      first = result.current.saveStatus('첫 상태');
+    });
+    await waitFor(() => expect(http.put).toHaveBeenCalledOnce());
+    await act(async () => expect(await result.current.saveStatus('두 번째 상태')).toBe(true));
+    await act(async () => {
+      failFirst(new Error('실패'));
+      await first;
+    });
+
+    expect(result.current.status).toBe('두 번째 상태');
+  });
 });
