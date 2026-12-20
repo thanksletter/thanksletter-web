@@ -1,4 +1,4 @@
-import { type PaperBg, readSeen, type StoredPaper } from '@/entities/rolling-paper';
+import { type ListedPaper, type PaperBg, readSeen } from '@/entities/rolling-paper';
 
 import { blockedNames, type PaperEntry, paperList } from './paper-access';
 
@@ -12,7 +12,7 @@ export type HubCardData = {
   dots: { id: string; color: string }[];
 };
 
-export function hubCards(papers: StoredPaper[], userName: string): HubCardData[] {
+export function hubCards(papers: ListedPaper[], userName: string): HubCardData[] {
   const blocked = blockedNames();
   const seen = new Set(readSeen());
   const entries = paperList(papers);

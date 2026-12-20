@@ -1,6 +1,7 @@
 import { readBlocked } from '@/entities/friend';
 import {
   groupOf,
+  type ListedPaper,
   MINE,
   type RollingGroup,
   type RollingNote,
@@ -39,7 +40,7 @@ export function paperAccess(stored: StoredPaper | null): PaperAccess {
   };
 }
 
-export const paperList = (papers: StoredPaper[]): PaperEntry[] =>
+export const paperList = (papers: ListedPaper[]): PaperEntry[] =>
   papers.map((paper) => ({
     key: paper.key,
     year: THIS_YEAR,
