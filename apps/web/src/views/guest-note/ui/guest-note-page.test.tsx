@@ -178,6 +178,16 @@ describe('GuestNotePage', () => {
     expect(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).toHaveValue(password);
   });
 
+  it('형식에 맞지 않는 비밀번호는 요청하지 않고 비밀번호 오류로 표시한다.', async () => {
+    renderPage();
+
+    submitPassword('123');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(GUEST_NOTE_VIEW_TEXT.wrongPassword);
+    expect(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).toHaveValue('123');
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+
   it('비밀번호가 틀리면 입력란에 초점이 돌아온다.', async () => {
     fail(403);
     renderPage();

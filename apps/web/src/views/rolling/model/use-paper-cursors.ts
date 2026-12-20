@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { noteMutationKey, refreshPaper } from '@/entities/rolling-paper';
 import { isSignedIn, myProfileQuery, readUser, readUserSeq } from '@/entities/user';
 
+import { checkAccess } from './check-access';
 import { CursorChannel, cursorChannelUrl } from './cursor-channel';
 import { CursorSender } from './cursor-sender';
 import {
@@ -37,12 +38,18 @@ const PRUNE_INTERVAL = 5_000;
 const HELLO_INTERVAL = 10_000;
 const MOUSE = 'mouse';
 const TOUCH_LINGER = 2_000;
+const RECHECK_DELAY = 3_000;
 
 const createTabId = () => Math.random().toString(36).slice(2, 12);
 
-type CursorDeps = { cameraApi: PaperCameraApi; state: PaperState; active: boolean };
+type CursorDeps = {
+  cameraApi: PaperCameraApi;
+  state: PaperState;
+  active: boolean;
+  onAccessLost: (paperKeys: string[]) => void;
+};
 
-export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
+export function usePaperCursors({ cameraApi, state, active, onAccessLost }: CursorDeps) {
   const queryClient = useQueryClient();
   const [cursors, setCursors] = useState<RemoteCursors>(NO_CURSORS);
   const [style, setStyleState] = useState<CursorStyle>(() =>
@@ -55,14 +62,52 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
   const { camera, getViewport } = cameraApi;
 
   const reload = useEffectEvent(async () => {
-    if (!paperKey) return;
+    if (!paperKey) return null;
     await refreshPaper(queryClient, paperKey);
-    state.syncNotes(paperKey);
+    return paperKey;
   });
+
+  const confirmAccess = useEffectEvent(async () => {
+    if (!paperKey) return { keys: [], access: 'signed-out' as const };
+    const keys = [...new Set([paperKey, state.stored?.paperId ?? paperKey])];
+    return { keys, access: await checkAccess(queryClient, paperKey) };
+  });
+  const loseAccess = useEffectEvent((keys: string[]) => onAccessLost(keys));
+  const isCurrent = useEffectEvent((key: string) => key === state.stored?.key);
+  const syncPaper = useEffectEvent((key: string) => state.syncNotes(key));
 
   useEffect(() => {
     const viewport = getViewport();
     if (!paperId || !viewport) return;
+    let left = false;
+    let checkCount = 0;
+    let recheckTimer: ReturnType<typeof setTimeout> | undefined;
+    const checkLatest = async () => {
+      const check = ++checkCount;
+      const result = await confirmAccess();
+      return left || check !== checkCount ? null : result;
+    };
+    const confirm = async (): Promise<void> => {
+      const result = await checkLatest();
+      if (!result) return;
+      const { keys, access } = result;
+      if (access === 'lost') {
+        loseAccess(keys);
+        if (!isCurrent(keys[0])) return confirm();
+      } else if (access === 'unknown') {
+        recheckTimer = setTimeout(() => void confirm(), RECHECK_DELAY);
+      } else if (access === 'open') {
+        syncPaper(keys[0]);
+        channel.resume();
+      }
+    };
+    const recheckPaper = async () => {
+      const result = await checkLatest();
+      if (!result) return;
+      const { keys, access } = result;
+      if (access === 'lost') loseAccess(keys);
+      else if (access === 'open') syncPaper(keys[0]);
+    };
     let reloadTimer: ReturnType<typeof setTimeout> | undefined;
     let reloadWaiting = false;
     const isSavingNote = () => queryClient.isMutating({ mutationKey: noteMutationKey }) > 0;
@@ -70,7 +115,10 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     let closed = false;
     const tryReload = () =>
       reload().then(
-        () => true,
+        (key) => {
+          if (key && !closed) syncPaper(key);
+          return true;
+        },
         () => false,
       );
     const reloadNotes = async () => {
@@ -91,6 +139,7 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
       () => ({ name: readUser().name, ...styleRef.current }),
     );
     const channel = new CursorChannel(cursorChannelUrl(window.location.origin, paperId), {
+      onRejected: () => void confirm(),
       onMessage: (message) => {
         if (isNotesChanged(message.payload)) {
           queueReload();
@@ -104,7 +153,10 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
         sender.hello(true);
         queueReload();
       },
-      onConnectFailed: () => void queryClient.prefetchQuery({ ...myProfileQuery(), staleTime: 0 }),
+      onConnectFailed: () => {
+        void queryClient.prefetchQuery({ ...myProfileQuery(), staleTime: 0 });
+        void recheckPaper();
+      },
     });
     senderRef.current = sender;
     const touches = new Set<number>();
@@ -180,6 +232,8 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     window.addEventListener('pagehide', onHide);
     channel.open();
     return () => {
+      left = true;
+      clearTimeout(recheckTimer);
       viewport.removeEventListener('pointerdown', onDown);
       viewport.removeEventListener('pointermove', onMove);
       viewport.removeEventListener('pointerleave', onLeave);

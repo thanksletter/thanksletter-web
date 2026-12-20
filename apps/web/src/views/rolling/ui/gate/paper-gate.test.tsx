@@ -48,4 +48,15 @@ describe('PaperGate', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('비밀번호를 여러 번 잘못 입력했습니다.');
   });
+
+  it('보는 중에 볼 수 없게 되면 작성하던 내용을 남기고 목록으로 안내한다', () => {
+    saveUser('가람', 7);
+    rolling.navigation.gate = { kind: 'removed', owner: null, draft: '쓰던 글' };
+
+    render(<PaperGate />);
+
+    expect(screen.getByText('쓰던 글')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '내용 복사' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '내 롤링 페이퍼 목록 보기' })).toBeInTheDocument();
+  });
 });
