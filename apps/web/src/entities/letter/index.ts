@@ -26,6 +26,7 @@ export {
   type NoteReportReason,
   noteSeqOf,
   removeReceivedNotes,
+  removeSentNotes,
   reportReceivedNote,
   restoreTrashNotes,
 } from './api/note-commands';

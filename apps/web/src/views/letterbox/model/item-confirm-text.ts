@@ -13,6 +13,17 @@ export function itemConfirmText(item: ItemPending): ConfirmText {
       danger: true,
     };
   }
+  if (action === 'removeSent') {
+    return {
+      title: '편지를 휴지통으로 보낼까요?',
+      body: [
+        '휴지통에서 다시 되돌릴 수 있어요.',
+        `내 편지함에서만 삭제되고, ${letter.to.name} 님의 편지함에는 그대로 남아요.`,
+      ],
+      action: '보내기',
+      danger: true,
+    };
+  }
   if (action === 'read') {
     return {
       title: '읽음으로 표시할까요?',

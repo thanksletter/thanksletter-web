@@ -20,6 +20,7 @@ export function useRestoreLetter() {
     await Promise.all([
       client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'trash') }),
       client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'received') }),
+      client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'sent') }),
     ]);
     toast.show('편지를 편지함으로 되돌렸어요.');
   };
