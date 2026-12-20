@@ -21,6 +21,16 @@ describe('server-friend', () => {
     });
   });
 
+  it('프로필 사진 주소가 있으면 친구와 받은 요청에 담는다', () => {
+    const profileImageUrl = 'https://photo/13';
+
+    expect(toFriend({ friendSeq: 1, userSeq: 13, nickname: '지민', profileImageUrl }).photo).toBe(
+      profileImageUrl,
+    );
+    expect(toRequest({ ...SUMMARY, profileImageUrl }).photo).toBe(profileImageUrl);
+    expect(toRequest({ ...SUMMARY, profileImageUrl: null }).photo).toBeUndefined();
+  });
+
   it('받은 요청은 요청 번호를 아이디로 사용한다', () => {
     const request = toRequest(SUMMARY);
 

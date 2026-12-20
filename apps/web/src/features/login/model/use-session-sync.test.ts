@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncFriends } from '@/entities/friend';
@@ -31,6 +33,7 @@ vi.mock('@/entities/user', () => ({
   fetchMe: vi.fn(),
   hasLoginPending: vi.fn(),
   isSignedIn: vi.fn(),
+  myProfileQuery: () => ({ queryKey: ['profile'], queryFn: fetchMe }),
   takeLoginPending: vi.fn(),
   takeReturnTo: vi.fn(),
 }));
@@ -47,9 +50,15 @@ const PROFILE = {
   termsAgreed: true,
 };
 
+let client: QueryClient;
+
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client }, children);
+
 describe('useSessionSync', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    client = new QueryClient();
     vi.mocked(isSignedIn).mockReturnValue(false);
     vi.mocked(hasLoginPending).mockReturnValue(true);
     vi.mocked(takeLoginPending).mockReturnValue(true);
@@ -60,7 +69,7 @@ describe('useSessionSync', () => {
   it('로그인을 마친 사용자가 약관에 동의하지 않았으면 로그인 상태를 지우고 약관 동의 화면으로 이동한다.', async () => {
     vi.mocked(fetchMe).mockResolvedValue({ ...PROFILE, termsAgreed: false });
 
-    renderHook(() => useSessionSync());
+    renderHook(() => useSessionSync(), { wrapper });
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith(routes.loginTerms));
     expect(clearUser).toHaveBeenCalled();
@@ -70,10 +79,11 @@ describe('useSessionSync', () => {
   it('로그인을 마친 사용자가 약관에 동의했으면 로그인 상태를 저장하고 첫 화면으로 이동한다.', async () => {
     vi.mocked(fetchMe).mockResolvedValue(PROFILE);
 
-    renderHook(() => useSessionSync());
+    renderHook(() => useSessionSync(), { wrapper });
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith(routes.home));
     expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq, PROFILE.uid);
+    expect(client.getQueryData(['profile'])).toEqual(PROFILE);
   });
 
   it('로그인한 사용자의 친구 목록을 동기화하고 새로 맺어진 친구를 알린다.', async () => {
@@ -82,7 +92,7 @@ describe('useSessionSync', () => {
       { id: '12', name: '나래', uid: '12', tone: 1, sub: '' },
     ]);
 
-    renderHook(() => useSessionSync());
+    renderHook(() => useSessionSync(), { wrapper });
 
     await waitFor(() => expect(show).toHaveBeenCalledWith('나래 님과 친구가 됐어요.'));
     expect(syncFriends).toHaveBeenCalledWith(PROFILE.userSeq);
@@ -91,7 +101,7 @@ describe('useSessionSync', () => {
   it('새로 맺어진 친구가 없으면 알리지 않는다.', async () => {
     vi.mocked(fetchMe).mockResolvedValue(PROFILE);
 
-    renderHook(() => useSessionSync());
+    renderHook(() => useSessionSync(), { wrapper });
 
     await waitFor(() => expect(syncFriends).toHaveBeenCalledWith(PROFILE.userSeq));
     expect(show).not.toHaveBeenCalled();
