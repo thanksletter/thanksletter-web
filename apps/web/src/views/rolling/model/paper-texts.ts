@@ -76,10 +76,17 @@ export function gateText({ kind, owner, join }: GateState): GateText {
   };
 }
 
-export const blockText = (group: boolean) =>
-  group
-    ? '이 사람의 포스트잇이 나에게만 보이지 않아요. 이 사람은 계속 포스트잇을 붙일 수 있고, 다른 멤버에게는 그대로 보여요. 내 정보의 차단 관리에서 해제할 수 있어요.'
-    : '이 사람의 포스트잇이 내 롤링 페이퍼에서 모두 사라지고, 앞으로 내 롤링 페이퍼에 붙일 수 없어요. 내 정보의 차단 관리에서 해제할 수 있어요.';
+const UNBLOCK_GUIDE = '내 정보의 차단 관리에서 해제할 수 있어요.';
+
+export function blockText({ group, owner }: { group: boolean; owner: boolean }) {
+  if (!group) {
+    return `이 사람의 포스트잇이 내 롤링 페이퍼에서 모두 사라지고, 앞으로 내 롤링 페이퍼에 붙일 수 없어요. ${UNBLOCK_GUIDE}`;
+  }
+  if (owner) {
+    return `이 사람의 포스트잇이 나에게만 보이지 않아요. 이 사람은 계속 포스트잇을 붙일 수 있고, 다른 멤버에게는 그대로 보여요. ${UNBLOCK_GUIDE}`;
+  }
+  return `이 사람은 앞으로 내 롤링 페이퍼에 포스트잇을 붙일 수 없어요. 이 함께 쓰기에는 계속 포스트잇을 붙일 수 있어요. ${UNBLOCK_GUIDE}`;
+}
 
 export function welcomeText(owner: PaperOwner | null, mine: boolean) {
   if (mine) {

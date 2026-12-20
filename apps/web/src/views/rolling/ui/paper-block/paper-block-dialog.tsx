@@ -11,7 +11,7 @@ export function PaperBlockDialog() {
       name={actions.detail?.author ?? '지민'}
       onClose={() => dialogs.closeDialog('block')}
       onConfirm={actions.confirmBlock}
-      body={blockText(state.access.group !== null)}
+      body={blockText({ group: state.access.group !== null, owner: state.access.owner })}
       titleId="paper-block-title"
     />
   );
