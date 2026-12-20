@@ -252,6 +252,13 @@ describe('웹 쪽지 흐름', () => {
     expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
   });
 
+  it('편지 쓰기에 들어오면 받는 사람 단계 전에 친구 목록을 조회한다', async () => {
+    renderPage(<WritePage />, routes.write);
+
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/api/friends', expect.anything()));
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
   it('친구 목록을 불러오는 동안 검색창은 쓸 수 있고 목록 자리에 스켈레톤을 보여 준다', async () => {
     const friends = deferredResponse();
     const originalGet = mocks.get.getMockImplementation();
