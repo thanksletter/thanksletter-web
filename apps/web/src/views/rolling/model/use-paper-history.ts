@@ -40,6 +40,7 @@ export function usePaperHistory({ screens, route, menus, dialogs }: HistoryDeps)
     dialogs.closeDialog('members');
     dialogs.closeDialog('group');
     dialogs.closeDialog('background');
+    dialogs.closeDialog('reissue');
   }
 
   const onPopState = useEffectEvent(() => {

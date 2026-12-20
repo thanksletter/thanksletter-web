@@ -10,6 +10,7 @@ import {
   toStoredPaper,
 } from '../model/stored-paper';
 import {
+  fetchLinkOpen,
   fetchPaper,
   fetchPaperList,
   fetchPaperMembers,
@@ -26,6 +27,7 @@ export const paperKeys = {
   list: () => [...paperKeys.all, 'list'] as const,
   detail: (key: string) => [...paperKeys.all, 'detail', key] as const,
   invites: () => [...paperKeys.all, 'invites'] as const,
+  shareLink: (shareToken: string) => [...paperKeys.all, 'share-link', shareToken] as const,
   members: (paperId: string) => [...paperKeys.all, 'members', paperId] as const,
 };
 
@@ -57,6 +59,13 @@ export const paperMembersQuery = (paperId: string) =>
 
 export const inviteListQuery = () =>
   queryOptions({ queryKey: paperKeys.invites(), queryFn: fetchReceivedInvites });
+
+export const shareLinkQuery = (shareToken: string) =>
+  queryOptions({
+    queryKey: paperKeys.shareLink(shareToken),
+    queryFn: () => fetchLinkOpen(shareToken),
+    staleTime: 0,
+  });
 
 export const paperQuery = (key: string) =>
   queryOptions({
