@@ -17,6 +17,7 @@ import { AppShell, Topbar } from '@/widgets/app-shell';
 import { useClientReady } from '../model/use-client-ready';
 import { WRITE_TEXT } from '../model/write-text';
 import { LoadFailure } from './load-failure';
+import { NewWriteScreen } from './new-write-screen';
 import { WriteScreen } from './write-screen';
 import { WriteSkeleton } from './write-skeleton/write-skeleton';
 
@@ -46,7 +47,8 @@ function WriteSession({ userSeq }: { userSeq: number }) {
     router.replace(routes.write);
   };
 
-  if (!draftId || round > 0) return <WriteScreen key={round} onRestart={restart} />;
+  if (round > 0) return <WriteScreen key={round} onRestart={restart} />;
+  if (!draftId) return <NewWriteScreen onRestart={restart} />;
 
   return (
     <AsyncBoundary
