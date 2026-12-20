@@ -30,6 +30,7 @@ export function InviteCard({ invite, title, body }: InviteCardProps) {
       <InviteAskActions
         signedIn={invite.signedIn}
         pending={invite.pending}
+        loginHref={invite.loginHref}
         onAccept={invite.accept}
         onLogin={invite.login}
       />
