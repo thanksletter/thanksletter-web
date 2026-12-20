@@ -38,6 +38,7 @@ vi.mock('./sign-in', () => ({ signIn: vi.fn() }));
 
 const PROFILE = {
   userSeq: 1,
+  uid: '00A1B2',
   nickname: '지민',
   profileImageUrl: null,
   friendListPublic: true,
@@ -71,7 +72,7 @@ describe('useSessionSync', () => {
     renderHook(() => useSessionSync());
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith(routes.home));
-    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq);
+    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq, PROFILE.uid);
   });
 
   it('로그인한 사용자의 친구 목록을 동기화하고 새로 맺어진 친구를 알린다.', async () => {
