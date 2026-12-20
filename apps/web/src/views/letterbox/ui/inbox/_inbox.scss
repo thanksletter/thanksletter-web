@@ -117,8 +117,8 @@
 }
 
 .inboxItemMenu {
-  top: calc(100% - 12px);
-  right: 12px;
+  position: fixed;
+  z-index: 20;
 }
 
 .inboxItem {

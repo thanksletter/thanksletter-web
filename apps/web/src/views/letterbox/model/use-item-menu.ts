@@ -44,8 +44,13 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     const click = (event: globalThis.MouseEvent) => onDocumentClick(event);
     const keyDown = (event: KeyboardEvent) => onKeyDown(event);
     document.addEventListener('click', click);
+    const dismiss = () => setOpenCode(null);
     document.addEventListener('keydown', keyDown);
+    window.addEventListener('scroll', dismiss, true);
+    window.addEventListener('resize', dismiss);
     return () => {
+      window.removeEventListener('scroll', dismiss, true);
+      window.removeEventListener('resize', dismiss);
       document.removeEventListener('click', click);
       document.removeEventListener('keydown', keyDown);
     };
