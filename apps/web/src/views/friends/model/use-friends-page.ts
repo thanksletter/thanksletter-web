@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-import { syncFriends } from '@/entities/friend';
+import { newFriendsMessage, syncFriends } from '@/entities/friend';
+import { readUserSeq } from '@/entities/user';
 import { useAnswerRequest } from '@/features/answer-friend-request';
 import { useMemoEditor } from '@/features/edit-friend-memo';
 import { useUnfriend } from '@/features/unfriend';
@@ -16,10 +17,15 @@ import { useRequestsView } from './use-requests-view';
 
 export function useFriendsPage() {
   const data = useFriends();
-  useEffect(() => {
-    void syncFriends().catch(() => undefined);
-  }, []);
   const [notice, setNotice] = useState('');
+  useEffect(() => {
+    void syncFriends(readUserSeq())
+      .then((joined) => {
+        const message = newFriendsMessage(joined);
+        if (message) setNotice(message);
+      })
+      .catch(() => undefined);
+  }, []);
   const [unfriendOpen, setUnfriendOpen] = useState(false);
   const requestsView = useRequestsView();
   const actions = useAnswerRequest({

@@ -5,7 +5,7 @@ import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { syncFriends } from '@/entities/friend';
+import { newFriendsMessage, syncFriends } from '@/entities/friend';
 import {
   clearUser,
   fetchMe,
@@ -54,7 +54,12 @@ export function useSessionSync() {
           return;
         }
         signIn(profile.nickname, false, profile.userSeq);
-        void syncFriends().catch(() => undefined);
+        void syncFriends(profile.userSeq)
+          .then((joined) => {
+            const message = newFriendsMessage(joined);
+            if (active && message) toast.show(message);
+          })
+          .catch(() => undefined);
         if (!takeLoginPending()) return;
         router.replace(takeReturnTo() ?? routes.home);
       })

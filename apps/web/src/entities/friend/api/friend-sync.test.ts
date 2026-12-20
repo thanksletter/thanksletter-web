@@ -32,7 +32,7 @@ describe('syncFriends', () => {
 
     vi.mocked(issueFriendInvitation).mockResolvedValue({ token: 'token', shortUrl: 'https://s/1' });
 
-    await syncFriends();
+    await expect(syncFriends()).resolves.toEqual([]);
 
     const saved = vi.mocked(saveFriends).mock.calls[0][0];
     expect(saved).toMatchObject({ invite: 'token', memo: 'keep' });

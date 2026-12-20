@@ -14,6 +14,7 @@ export {
 } from './api/friend-api';
 export { friendKeys, inviterQuery, noteRecipientsQuery } from './api/friend-queries';
 export { syncFriends } from './api/friend-sync';
+export { newFriendsMessage } from './api/known-friends';
 export {
   findUserByUid,
   normalizeUid,
