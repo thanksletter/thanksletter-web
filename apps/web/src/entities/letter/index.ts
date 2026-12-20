@@ -1,5 +1,6 @@
 export {
   clearDraft,
+  clearDraftRequest,
   collectReceived,
   handOffDraft,
   isMine,
@@ -7,7 +8,9 @@ export {
   keepReceived,
   preview,
   readDraft,
+  readDraftRequest,
   readLetter,
+  requestDraft,
   saveDraft,
 } from './api/demo-letters';
 export { isClosed, markOpened, OUTBOX, STATUS, type StatusBadge } from './api/demo-outbox';

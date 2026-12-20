@@ -5,13 +5,17 @@ import { type Draft, type Letter, type LetterPerson } from '../model/letter';
 import { OUTBOX } from './demo-outbox';
 
 const DRAFT_KEY = 'thanksletter.demo.draft';
+const REQUEST_KEY = 'thanksletter.demo.draft-request';
 const RECEIVED_KEY = 'thanksletter.demo.received';
 const DRAFT_KEEP_MS = 90 * 24 * 60 * 60 * 1000;
 
-function draftKey() {
+function userKey(name: string) {
   const userSeq = readUserSeq();
-  return userSeq === undefined ? null : `${DRAFT_KEY}.${userSeq}`;
+  return userSeq === undefined ? null : `${name}.${userSeq}`;
 }
+
+const draftKey = () => userKey(DRAFT_KEY);
+const requestKey = () => userKey(REQUEST_KEY);
 
 const isExpired = (draft: Draft) => Date.now() - (draft.savedAt ?? 0) > DRAFT_KEEP_MS;
 
@@ -30,13 +34,32 @@ export function saveDraft(draft: Draft) {
 
 export const handOffDraft = (draft: Draft) => saveDraft({ ...draft, handoff: true });
 
-export function clearDraft() {
+function removeItem(key: string | null) {
   try {
-    const key = draftKey();
     if (key) localStorage.removeItem(key);
   } catch {
     return;
   }
+}
+
+export const clearDraftRequest = () => removeItem(requestKey());
+
+export function clearDraft() {
+  removeItem(draftKey());
+  clearDraftRequest();
+}
+
+const hasContent = (draft: Draft | null) => Boolean(draft?.body?.trim() || draft?.photos?.length);
+
+export function requestDraft(draft: Draft) {
+  const key = requestKey();
+  if (key && hasContent(readDraft())) writeJSON(key, draft);
+  else handOffDraft(draft);
+}
+
+export function readDraftRequest() {
+  const key = requestKey();
+  return key && hasContent(readDraft()) ? readJSON<Draft | null>(key, () => null) : null;
 }
 
 export function readLetter(code?: string | null): Letter | null {
