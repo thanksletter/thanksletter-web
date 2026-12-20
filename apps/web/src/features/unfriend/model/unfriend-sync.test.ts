@@ -92,6 +92,7 @@ describe('친구 해제를 되돌릴 수 있는 동안의 동기화', () => {
     expire();
     await vi.waitFor(() => expect(http.delete).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve));
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1);
 
     await syncFriends(3);
 
