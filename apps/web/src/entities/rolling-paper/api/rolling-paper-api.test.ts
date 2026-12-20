@@ -107,7 +107,9 @@ describe('롤링 페이퍼 참여 요청 API', () => {
   it('참여 요청을 거절하면 거절 경로로 요청한다', async () => {
     await answerInvite(7, false);
 
-    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/invitations/7/decline');
+    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/invitations/7/decline', {
+      keepalive: true,
+    });
   });
 });
 

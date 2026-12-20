@@ -1,5 +1,5 @@
 import { readErrorMessage } from '@thanksletter/api';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
 import { useSaveNote } from '@/features/write-note';
@@ -8,6 +8,7 @@ import { type NoteSize, type NoteStyle, WELCOME_KEY } from './constants';
 import { draftStart } from './draft-start';
 import { editorBox, type EditorPoint, nudgeEditor, showEditor } from './editor-camera';
 import { useEditorBar } from './editor-keyboard';
+import { clearNoteDraft, readNoteDraft, saveNoteDraft } from './note-draft';
 import { type PaperCamera } from './paper-camera';
 import { readFlag } from './paper-texts';
 import { type DraftBox, useEditorDraft } from './use-editor-draft';
@@ -37,6 +38,33 @@ export function useNoteEditor(
     onSettle: (box) => setSession((current) => (current ? { ...current, ...box } : current)),
   });
 
+  const paperId = state.stored?.paperId;
+
+  useEffect(() => {
+    if (!session || !paperId) return;
+    if (!text.trim()) {
+      clearNoteDraft();
+      return;
+    }
+    const { x, y, width, height, tilt, editing } = session;
+    const box = { x, y, width, height };
+    saveNoteDraft(paperId, { noteId: editing?.id ?? null, box, tilt, text, color, style, size });
+  }, [session, paperId, text, color, style, size]);
+
+  function restore() {
+    const saved = session || !paperId ? null : readNoteDraft(paperId);
+    if (!saved) return;
+    const editing = state.notes.find((note) => note.id === saved.noteId) ?? null;
+    draft.reset(saved.box);
+    setSession({ ...saved.box, key: Date.now(), editing, tilt: saved.tilt });
+    state.setWelcome(false);
+    setText(saved.text);
+    setColor(saved.color);
+    setStyle(saved.style);
+    setSize(saved.size);
+    showEditor(camera, draft.draft.current, null, editorBox(camera), space());
+  }
+
   function open(
     point: EditorPoint,
     note: RollingNote | null = null,
@@ -55,6 +83,7 @@ export function useNoteEditor(
   }
 
   function end() {
+    if (session) clearNoteDraft();
     draft.stop();
     syncBar(false);
     setSession(null);
@@ -107,6 +136,7 @@ export function useNoteEditor(
     startDrag: draft.startDrag,
     startResize: draft.startResize,
     open,
+    restore,
     close,
     save: () => void save(),
   };

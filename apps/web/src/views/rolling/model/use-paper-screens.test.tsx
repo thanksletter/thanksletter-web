@@ -14,6 +14,7 @@ import { usePaperScreens } from './use-paper-screens';
 
 vi.mock('@thanksletter/api', () => ({
   readErrorMessage: (error: Error) => error.message,
+  readErrorStatus: (error: Error) => Number(error.message) || null,
 }));
 vi.mock('@/entities/friend', () => ({ toneOf: (userSeq: number) => userSeq % 6 }));
 vi.mock('@/entities/rolling-paper', () => ({
@@ -94,13 +95,40 @@ describe('usePaperScreens 공유 링크 참여', () => {
   });
 
   it('이미 멤버인데 열지 못하면 확인할 수 없는 화면을 보여 준다', async () => {
-    vi.mocked(loadPaper).mockRejectedValue(new Error('500'));
+    vi.mocked(loadPaper).mockRejectedValue(new Error('403'));
     vi.mocked(fetchSharePreview).mockResolvedValue({ ...PREVIEW, member: true });
     const { result } = setup();
 
     await act(() => result.current.loadPaper('link:token'));
 
     expect(result.current.gate?.kind).toBe('invalid');
+  });
+
+  it.each(['500', '429', 'offline'])(
+    '일시적인 오류(%s)로 열지 못하면 다시 시도할 수 있다',
+    async (reason) => {
+      vi.mocked(loadPaper).mockRejectedValueOnce(new Error(reason));
+      const { result, deps } = setup();
+
+      await act(() => result.current.loadPaper('link:token'));
+
+      expect(fetchSharePreview).not.toHaveBeenCalled();
+      expect(result.current.gate?.kind).toBe('failed');
+      vi.mocked(loadPaper).mockResolvedValue(STORED as Awaited<ReturnType<typeof loadPaper>>);
+      await act(() => result.current.retryPaper());
+      expect(result.current.gate).toBeNull();
+      expect(deps.state.openPaper).toHaveBeenCalledWith('paper00001');
+    },
+  );
+
+  it('미리보기가 일시적인 오류로 실패하면 다시 시도할 수 있다', async () => {
+    vi.mocked(loadPaper).mockRejectedValue(new Error('403'));
+    vi.mocked(fetchSharePreview).mockRejectedValue(new Error('503'));
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    expect(result.current.gate?.kind).toBe('failed');
   });
 
   it('공유 링크가 아닌 롤링 페이퍼를 열지 못하면 미리보기 없이 확인할 수 없는 화면을 보여 준다', async () => {

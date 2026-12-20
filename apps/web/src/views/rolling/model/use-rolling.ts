@@ -51,7 +51,10 @@ export function useRolling() {
   });
   const presence = usePaperPresence({ state, paperCursors });
 
-  const fitNow = useEffectEvent(() => cameraApi.fit(state.notes));
+  const fitNow = useEffectEvent(() => {
+    cameraApi.fit(state.notes);
+    if (navigation.gate === null) editor.restore();
+  });
   useLayoutEffect(() => {
     if (state.fitToken) fitNow();
   }, [state.fitToken]);

@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { currentLayer, pushLayer } from './history-layer';
+import { currentLayer, dropLayer, pushLayer } from './history-layer';
 import type { InitialState } from './initial-state';
 import type { Step } from './types';
 
 export function useComposerSteps(init: InitialState) {
-  const [step, setStepState] = useState<Step>(init.step);
-  const [preview, setPreview] = useState(false);
+  const [restored] = useState(() => (init.body.trim() ? currentLayer() : undefined));
+  const [step, setStepState] = useState<Step>(restored === 'recipient' ? 'recipient' : init.step);
+  const [preview, setPreview] = useState(restored === 'preview');
+
+  useEffect(() => {
+    if (!restored && currentLayer()) dropLayer();
+  }, [restored]);
 
   function setStep(next: Step) {
     setStepState(next);

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { readErrorMessage } from '@thanksletter/api';
+import { readErrorMessage, readErrorStatus } from '@thanksletter/api';
 import { useRef, useState } from 'react';
 
 import { toneOf } from '@/entities/friend';
@@ -22,6 +22,13 @@ import type { PaperMenus } from './use-paper-menus';
 import type { PaperState } from './use-paper-state';
 
 export type PaperView = 'hub' | 'paper';
+
+const TEMPORARY_STATUSES = [408, 429];
+
+function isTemporary(error: unknown) {
+  const status = readErrorStatus(error);
+  return status === null || status >= 500 || TEMPORARY_STATUSES.includes(status);
+}
 
 type ScreenDeps = {
   state: PaperState;
@@ -69,23 +76,34 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     });
   }
 
+  function showFailedGate(key: string, mode: UrlMode) {
+    showGate('failed');
+    setGate({ kind: 'failed', owner: null, retry: { key, mode } });
+  }
+
   async function findJoinPreview(key: string) {
     const shareToken = linkTokenOf(key);
     if (!shareToken) return null;
-    const preview = await fetchSharePreview(shareToken).catch(() => null);
-    return preview && !preview.member ? { shareToken, preview } : null;
+    const preview = await fetchSharePreview(shareToken);
+    return !preview.member ? { shareToken, preview } : null;
   }
 
   async function loadPaper(key: string, mode: UrlMode = 'replace') {
     editor.close();
     state.select(null);
     const request = ++requestRef.current;
-    const loaded = await loadStoredPaper(queryClient, key).catch(() => null);
+    let failed = false;
+    const checkFailure = (error: unknown) => {
+      failed = isTemporary(error);
+      return null;
+    };
+    const loaded = await loadStoredPaper(queryClient, key).catch(checkFailure);
     if (request !== requestRef.current) return;
     if (!loaded) {
-      const joinable = await findJoinPreview(key);
+      const joinable = failed ? null : await findJoinPreview(key).catch(checkFailure);
       if (request !== requestRef.current) return;
-      if (joinable) showJoinGate(joinable.shareToken, joinable.preview);
+      if (failed) showFailedGate(key, mode);
+      else if (joinable) showJoinGate(joinable.shareToken, joinable.preview);
       else showGate('invalid');
       return;
     }
@@ -155,7 +173,12 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     }
   }
 
-  return { view, gate, routedSearchRef, showGate, loadPaper, showHub, joinPaper };
+  async function retryPaper() {
+    const target = gate?.retry;
+    if (target) await loadPaper(target.key, target.mode);
+  }
+
+  return { view, gate, routedSearchRef, showGate, loadPaper, showHub, joinPaper, retryPaper };
 }
 
 export type PaperScreens = ReturnType<typeof usePaperScreens>;
