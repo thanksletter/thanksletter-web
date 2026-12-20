@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_BG, type StoredPaper } from '@/entities/rolling-paper';
+import { DEFAULT_BG, type ListedPaper } from '@/entities/rolling-paper';
 
 import { RollingContext } from '../../model/rolling-context';
 import type { Rolling } from '../../model/use-rolling';
@@ -17,11 +17,9 @@ vi.mock('@/entities/rolling-paper', async (original) => ({
 
 const loadPaper = vi.fn();
 
-const paper = (key: string, name: string): StoredPaper => ({
+const paper = (key: string, name: string): ListedPaper => ({
   key,
   paperId: key,
-  linkToken: null,
-  shareToken: null,
   kind: 'group',
   name,
   desc: '',

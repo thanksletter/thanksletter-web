@@ -70,6 +70,7 @@ export {
   groupOf,
   linkKey,
   linkTokenOf,
+  type ListedPaper,
   MINE,
   replaceNote,
   type StoredPaper,

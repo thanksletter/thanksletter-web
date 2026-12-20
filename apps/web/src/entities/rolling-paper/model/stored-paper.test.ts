@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PaperDetailResponse } from './server-paper';
-import { linkKey, MINE, toStoredPaper } from './stored-paper';
+import type { PaperDetailResponse, PaperSummaryResponse } from './server-paper';
+import { linkKey, MINE, toListedPaper, toStoredPaper } from './stored-paper';
 
 const detail = (change: Partial<PaperDetailResponse>): PaperDetailResponse => ({
   rollingPaperId: 'paper00001',
@@ -76,18 +76,65 @@ describe('toStoredPaper', () => {
     expect(paper.name).toBe('내 롤링 페이퍼');
   });
 
-  it('닉네임이 없는 다른 사람의 나에게 받기는 응답의 제목을 이름으로 저장한다', () => {
-    const paper = toStoredPaper(
-      detail({ paperType: 'PERSONAL', owner: false, title: '내 롤링 페이퍼' }),
-      'token',
-    );
+  it.each([undefined, ''])(
+    '주인 닉네임이 %o이면 내 롤링 페이퍼로 표시하지 않는다',
+    (ownerNickname) => {
+      const paper = toStoredPaper(
+        detail({
+          paperType: 'PERSONAL',
+          owner: false,
+          title: '내 롤링 페이퍼',
+          ownerNickname,
+        }),
+        'token',
+      );
 
-    expect(paper.name).toBe('내 롤링 페이퍼');
-  });
+      expect(paper.name).toBe('탈퇴한 사용자의 롤링 페이퍼');
+    },
+  );
 
   it('닉네임이 있는 함께 쓰기는 응답의 제목을 이름으로 저장한다', () => {
     const paper = toStoredPaper(detail({ paperType: 'GROUP', ownerNickname: '가람' }));
 
     expect(paper.name).toBe('개발팀');
+  });
+});
+
+describe('toListedPaper', () => {
+  const summary: PaperSummaryResponse = {
+    rollingPaperSeq: 1,
+    rollingPaperId: 'paper00001',
+    paperType: 'PERSONAL',
+    title: '내 롤링 페이퍼',
+    description: '고마워요',
+    backgroundColor: 'MINT',
+    backgroundPattern: 'GRID',
+    owner: true,
+    ownerNickname: '가람',
+    postIts: [{ postItId: 'note000001', authorName: '나래', colorCode: 'PINK' }],
+  };
+
+  it('목록 응답만으로 카드에 필요한 값을 만든다', () => {
+    expect(toListedPaper(summary)).toEqual({
+      key: MINE,
+      paperId: 'paper00001',
+      kind: 'mine',
+      name: '내 롤링 페이퍼',
+      desc: '고마워요',
+      background: { paint: 'mint', pattern: 'grid' },
+      owner: true,
+      notes: [{ id: 'note000001', author: '나래', color: 'pink' }],
+    });
+  });
+
+  it('다른 사람의 나에게 받기는 내 롤링 페이퍼와 구분한다', () => {
+    const paper = toListedPaper({ ...summary, owner: false, ownerNickname: '' });
+
+    expect(paper).toMatchObject({
+      key: 'paper00001',
+      kind: 'shared',
+      name: '탈퇴한 사용자의 롤링 페이퍼',
+      owner: false,
+    });
   });
 });

@@ -4,12 +4,12 @@ import { useMemo, useReducer, useRef, useState } from 'react';
 import {
   cachedPaper,
   DEFAULT_BG,
+  type ListedPaper,
   MINE,
   paperListQuery,
   paperQuery,
   readSeen,
   type RollingNote,
-  type StoredPaper,
 } from '@/entities/rolling-paper';
 import { readUser } from '@/entities/user';
 import { markNotesSeen } from '@/features/read-rolling-paper';
@@ -20,7 +20,7 @@ import { useNoteSelection } from './use-note-selection';
 import { usePaperOverlays } from './use-paper-overlays';
 
 const NO_NOTES: RollingNote[] = [];
-const NO_PAPERS: StoredPaper[] = [];
+const NO_PAPERS: ListedPaper[] = [];
 
 export function usePaperState(ready: boolean) {
   const queryClient = useQueryClient();

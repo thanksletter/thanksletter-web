@@ -29,6 +29,10 @@ describe('HubCardGrid', () => {
     show(false);
     expect(screen.getByText('롤링 페이퍼를 불러오는 중이에요.')).toBeTruthy();
     expect(screen.queryByText('내가 만든 롤링 페이퍼가 없어요.')).toBeNull();
+    expect(screen.getAllByRole('tab').map((tab) => tab.querySelector('span')?.hidden)).toEqual([
+      true,
+      true,
+    ]);
   });
 
   it('목록을 불러오지 못하면 실패 문구를 표시한다', () => {
