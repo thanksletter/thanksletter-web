@@ -17,7 +17,6 @@ export function usePlaceNote() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: noteMutationKey,
-    scope: { id: 'place-note' },
     mutationFn: ({ before, note }: PlaceInput) => placeNote(before, note),
     onMutate: ({ paperKey, note }) => setPaperNotes(queryClient, paperKey, replaceNote(note)),
     onError: (_error, { paperKey, before }) =>
