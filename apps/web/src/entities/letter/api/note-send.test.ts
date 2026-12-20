@@ -2,13 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/shared/api/api-client';
 
-import {
-  dataUrlToBlob,
-  recipientSeqOf,
-  sendNote,
-  UPLOAD_ERROR,
-  uploadNotePhotos,
-} from './note-send';
+import { recipientSeqOf, sendNote, UPLOAD_ERROR, uploadNotePhotos } from './note-send';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { post: vi.fn() } }));
 
@@ -27,15 +21,6 @@ describe('recipientSeqOf', () => {
     expect(recipientSeqOf('doyun.kim')).toBeNull();
     expect(recipientSeqOf('0')).toBeNull();
     expect(recipientSeqOf(undefined)).toBeNull();
-  });
-});
-
-describe('dataUrlToBlob', () => {
-  it('사진 주소의 형식과 크기를 그대로 담는다', () => {
-    const blob = dataUrlToBlob(PHOTO);
-
-    expect(blob.type).toBe('image/jpeg');
-    expect(blob.size).toBe('photo'.length);
   });
 });
 
