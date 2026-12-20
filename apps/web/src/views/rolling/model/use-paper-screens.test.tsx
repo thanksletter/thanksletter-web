@@ -54,7 +54,7 @@ const STORED = { key: 'paper00001', linkToken: null };
 function setup() {
   const deps = {
     state: { select: vi.fn(), openPaper: vi.fn(), updatePaper: vi.fn(), setTitle: vi.fn() },
-    editor: { close: vi.fn() },
+    editor: { close: vi.fn(), session: null as object | null, text: '' },
     menus: { closeAll: vi.fn(), setPaperMenu: vi.fn() },
     notify: vi.fn(),
   };
@@ -341,5 +341,20 @@ describe('usePaperScreens 다른 사람의 롤링 페이퍼 참여', () => {
     await act(() => result.current.loadPaper('mine'));
 
     expect(result.current.gate).toBeNull();
+  });
+});
+
+describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
+  it('저장한 내용을 지우고 작성하던 내용과 함께 안내 화면을 보여 준다', () => {
+    const { result, deps } = setup();
+    deps.editor.session = {};
+    deps.editor.text = ' 쓰던 글 ';
+
+    act(() => result.current.closePaper('paper00001'));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+    expect(deps.editor.close).toHaveBeenCalled();
+    expect(deps.menus.closeAll).toHaveBeenCalled();
+    expect(result.current.gate).toEqual({ kind: 'removed', owner: null, draft: '쓰던 글' });
   });
 });

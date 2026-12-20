@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
+import { HTTPError } from '@thanksletter/api';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,7 +75,9 @@ const noteSaving = { promise: Promise.resolve() };
 function setup(group = true, active = true) {
   const viewport = document.createElement('div');
   const syncNotes = vi.fn();
+  const onAccessLost = vi.fn();
   const deps = {
+    onAccessLost,
     cameraApi: {
       camera: { toPaper: (x: number, y: number) => ({ x: x * 2 - camera.offset, y: y * 2 }) },
       getViewport: () => viewport,
@@ -100,7 +103,7 @@ function setup(group = true, active = true) {
     }),
     { wrapper },
   );
-  return { ...rendered, viewport, syncNotes };
+  return { ...rendered, viewport, syncNotes, onAccessLost };
 }
 
 describe('usePaperCursors', () => {
@@ -445,5 +448,83 @@ describe('usePaperCursors', () => {
 
     expect(socket.sent).toContainEqual({ type: 'bye' });
     expect(socket.readyState).toBe(3);
+  });
+});
+
+describe('usePaperCursors 권한 확인', () => {
+  const failed = (status: number) =>
+    new HTTPError(new Response(null, { status }), new Request('http://localhost'), {} as never);
+
+  beforeEach(() => {
+    FakeSocket.instances = [];
+    user.signedIn = true;
+    vi.mocked(refreshPaper).mockReset();
+    vi.stubGlobal('WebSocket', FakeSocket);
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  async function reject() {
+    const rendered = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+    await act(async () => {
+      socket.dispatchEvent(new CloseEvent('close', { code: 1008 }));
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+    return rendered;
+  }
+
+  it.each([403, 404])('조회가 거절되면(%s) 볼 수 없게 됐다고 알린다', async (status) => {
+    vi.mocked(refreshPaper).mockRejectedValue(failed(status));
+
+    const { onAccessLost } = await reject();
+
+    expect(onAccessLost).toHaveBeenCalledExactlyOnceWith('rp1');
+    expect(FakeSocket.instances).toHaveLength(1);
+  });
+
+  it('조회에 성공하면 화면을 유지하고 다시 연결한다', async () => {
+    vi.mocked(refreshPaper).mockResolvedValue({ key: 'rp1' } as never);
+
+    const { onAccessLost, syncNotes } = await reject();
+
+    expect(onAccessLost).not.toHaveBeenCalled();
+    expect(syncNotes).toHaveBeenCalledWith('rp1');
+    expect(FakeSocket.instances).toHaveLength(2);
+  });
+
+  it('일시적인 오류면 화면을 유지하고 다시 확인한다', async () => {
+    vi.mocked(refreshPaper).mockRejectedValueOnce(failed(503)).mockRejectedValueOnce(failed(403));
+
+    const { onAccessLost } = await reject();
+    expect(onAccessLost).not.toHaveBeenCalled();
+
+    await act(() => vi.advanceTimersByTimeAsync(5_000));
+    expect(onAccessLost).toHaveBeenCalledOnce();
+  });
+
+  it('로그인이 만료됐으면 권한이 없어졌다고 알리지 않는다', async () => {
+    vi.mocked(refreshPaper).mockRejectedValue(failed(401));
+
+    const { onAccessLost } = await reject();
+
+    expect(onAccessLost).not.toHaveBeenCalled();
+    expect(FakeSocket.instances).toHaveLength(1);
+  });
+
+  it('확인하는 동안 화면을 떠나면 알리지 않는다', async () => {
+    let fail = (_error: Error) => {};
+    vi.mocked(refreshPaper).mockReturnValue(new Promise((_, rejectPaper) => (fail = rejectPaper)));
+    const { onAccessLost, unmount } = await reject();
+
+    unmount();
+    await act(() => Promise.resolve(fail(failed(403))));
+
+    expect(onAccessLost).not.toHaveBeenCalled();
   });
 });
