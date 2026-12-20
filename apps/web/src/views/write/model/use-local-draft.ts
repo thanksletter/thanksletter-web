@@ -14,17 +14,19 @@ function revertDraft(draft: Draft, fromServer: boolean) {
 export function useLocalDraft(draft: Draft, changed: boolean, fromServer: boolean) {
   const latest = useRef({ draft, changed });
   const [userSeq] = useState(readUserSeq);
+  const edited = useRef(false);
   const active = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useLayoutEffect(() => {
     latest.current = { draft, changed };
+    if (changed) edited.current = true;
   });
 
   const write = useCallback(() => {
     if (!active.current || userSeq !== readUserSeq()) return;
     if (latest.current.changed) saveDraft(latest.current.draft);
-    else revertDraft(latest.current.draft, fromServer);
+    else if (edited.current) revertDraft(latest.current.draft, fromServer);
   }, [userSeq, fromServer]);
 
   useEffect(() => {

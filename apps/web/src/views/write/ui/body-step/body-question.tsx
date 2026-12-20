@@ -21,9 +21,9 @@ export function BodyQuestion() {
           placeholder="그날 어떤 일이 고마웠는지 적어 보세요"
           value={body}
           onChange={(event) => {
-            const { value } = event.target;
+            const { value, selectionEnd } = event.target;
             const composing = (event.nativeEvent as InputEvent).isComposing;
-            changeBody(composing ? value : clampBody(value));
+            changeBody(composing ? value : clampBody(value, selectionEnd));
           }}
         />
         <BodyCount length={textLength(body)} />
