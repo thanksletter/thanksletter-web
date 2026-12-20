@@ -386,7 +386,6 @@
 @media (hover: hover) {
   .siteNavBell:hover,
   .siteNotifyReadAll:not(:disabled):hover,
-  .siteNotifyItem:hover,
   .siteNotifyMore:not(:disabled):hover {
     background: var(--background-subtle);
   }

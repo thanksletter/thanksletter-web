@@ -16,18 +16,23 @@ export type HttpOptions = {
   refresh?: RefreshOptions;
 };
 
+type ReissueResult = 'reissued' | 'expired' | 'unavailable';
+
 function createRefreshHook(
   { path, skipPrefix, onExpired }: RefreshOptions,
   baseUrl: string | undefined,
   fetchImpl: Options['fetch'],
 ): AfterResponseHook {
-  let pending: Promise<boolean> | null = null;
+  let pending: Promise<ReissueResult> | null = null;
 
   const reissue = () => {
     pending ??= ky
       .post(path, { baseUrl, fetch: fetchImpl, retry: 0, throwHttpErrors: false })
-      .then((response) => response.ok)
-      .catch(() => false)
+      .then(({ ok, status }): ReissueResult => {
+        if (ok) return 'reissued';
+        return status === UNAUTHORIZED ? 'expired' : 'unavailable';
+      })
+      .catch((): ReissueResult => 'unavailable')
       .finally(() => {
         pending = null;
       });
@@ -37,8 +42,10 @@ function createRefreshHook(
   return async ({ request, response, retryCount }) => {
     if (response.status !== UNAUTHORIZED) return;
     if (new URL(request.url).pathname.startsWith(skipPrefix)) return;
-    if (retryCount === 0 && (await reissue())) {
-      return ky.retry({ code: 'TOKEN_REFRESHED', delay: 0 });
+    if (retryCount === 0) {
+      const result = await reissue();
+      if (result === 'reissued') return ky.retry({ code: 'TOKEN_REFRESHED', delay: 0 });
+      if (result === 'unavailable') return;
     }
     onExpired();
   };

@@ -46,6 +46,9 @@ export function useNotifications(open: boolean) {
       onReconnect: () => {
         void queryClient.invalidateQueries({ queryKey: notificationKeys.user(userId) });
       },
+      onConnectFailed: () => {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(userId) });
+      },
     });
     channel.open();
     return () => channel.close();

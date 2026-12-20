@@ -13,10 +13,14 @@ function revertDraft(draft: Draft, fromServer: boolean) {
 
 const storedDraft = () => JSON.stringify(readDraft());
 
+const continuedDraft = (draft: Draft, changed: boolean) =>
+  changed && readDraft()?.draftId === draft.draftId ? storedDraft() : null;
+
 export function useLocalDraft(draft: Draft, changed: boolean, fromServer: boolean) {
   const latest = useRef({ draft, changed });
   const [userSeq] = useState(readUserSeq);
-  const saved = useRef<string | null>(null);
+  const [continued] = useState(() => continuedDraft(draft, changed));
+  const saved = useRef(continued);
   const active = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -27,8 +31,7 @@ export function useLocalDraft(draft: Draft, changed: boolean, fromServer: boolea
   const write = useCallback(() => {
     if (!active.current || userSeq !== readUserSeq()) return;
     if (latest.current.changed) {
-      saveDraft(latest.current.draft);
-      saved.current = storedDraft();
+      if (saveDraft(latest.current.draft)) saved.current = storedDraft();
       return;
     }
     if (saved.current === null) return;
