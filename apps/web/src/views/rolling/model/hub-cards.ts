@@ -1,6 +1,6 @@
 import { type ListedPaper, type PaperBg, readSeen } from '@/entities/rolling-paper';
 
-import { blockedNames, type PaperEntry, paperList } from './paper-access';
+import { type PaperEntry, paperList } from './paper-access';
 
 export type HubCardData = {
   entry: PaperEntry;
@@ -11,21 +11,20 @@ export type HubCardData = {
   dots: { id: string; color: string }[];
 };
 
-export function hubCards(papers: ListedPaper[], userName: string): HubCardData[] {
-  const blocked = blockedNames();
+export function hubCards(papers: ListedPaper[]): HubCardData[] {
   const seen = new Set(readSeen());
   const entries = paperList(papers);
   return papers.flatMap((stored, index) => {
     const entry = entries[index];
     if (!entry) return [];
-    const notes = stored.notes.filter((note) => !(stored.owner && blocked.has(note.author)));
+    const { notes } = stored;
     return {
       entry,
       made: stored.owner,
       desc: stored.desc,
       fresh:
         stored.kind === 'mine'
-          ? notes.filter((note) => !seen.has(note.id) && note.author !== userName).length
+          ? notes.filter((note) => !seen.has(note.id) && !note.mine).length
           : 0,
       background: stored.background,
       dots: notes.slice(0, 4).map((note) => ({ id: note.id, color: note.color })),

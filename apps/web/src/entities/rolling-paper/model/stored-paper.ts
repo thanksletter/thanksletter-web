@@ -31,7 +31,7 @@ export type StoredPaper = PaperInfo & {
 };
 
 export type ListedPaper = PaperInfo & {
-  notes: Pick<RollingNote, 'id' | 'author' | 'color'>[];
+  notes: Pick<RollingNote, 'id' | 'author' | 'mine' | 'color'>[];
 };
 
 type PaperInfoResponse = Omit<PaperDetailResponse, 'shareToken' | 'postIts'>;
@@ -80,6 +80,7 @@ export const toListedPaper = (summary: PaperSummaryResponse): ListedPaper => ({
   notes: summary.postIts.map((postIt) => ({
     id: postIt.postItId,
     author: postIt.authorName,
+    mine: postIt.mine,
     color: postIt.colorCode.toLowerCase(),
   })),
 });

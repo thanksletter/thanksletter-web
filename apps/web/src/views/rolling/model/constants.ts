@@ -19,15 +19,6 @@ export const MIN_HEIGHT = 120;
 export const MAX_HEIGHT = 560;
 export const TEXT_LIMIT = 300;
 
-export const AUTHOR_TONES = new Map<string, number>([
-  ['지민', 2],
-  ['도윤 팀장', 3],
-  ['수아', 3],
-  ['민준', 6],
-  ['하준', 1],
-  ['엄마', 6],
-]);
-
 export const PATTERN_OPTIONS: { pattern: PaperPattern; label: string }[] = [
   { pattern: 'dots', label: '점' },
   { pattern: 'grid', label: '모눈' },

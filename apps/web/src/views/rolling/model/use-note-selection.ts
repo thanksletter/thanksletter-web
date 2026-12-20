@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
-import { readUser } from '@/entities/user';
 
 export function useNoteSelection() {
   const [selected, setSelected] = useState<string | null>(null);
@@ -9,7 +8,7 @@ export function useNoteSelection() {
 
   function select(note: RollingNote | null) {
     setSelected(note?.id ?? null);
-    setSelectBar(Boolean(note && note.author === readUser().name));
+    setSelectBar(Boolean(note?.mine));
   }
 
   return { selected, selectBar, setSelectBar, select };

@@ -1,33 +1,45 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { readErrorMessage } from '@thanksletter/api';
 import { useState } from 'react';
 
-import { requestAuthor } from '@/features/send-friend-request';
+import { friendKeys } from '@/entities/friend';
+import type { RollingNote } from '@/entities/rolling-paper';
+import { readUserSeq } from '@/entities/user';
+import { requestMember } from '@/features/send-friend-request';
 import { useWriteTo } from '@/features/start-writing';
 
-import { AUTHOR_TONES } from './constants';
 import { type ProfileView, profileView } from './people';
 import type { Dialogs } from './use-dialogs';
-import type { PaperState } from './use-paper-state';
 
-type ProfileDeps = { state: PaperState; dialogs: Dialogs; notify: (text: string) => void };
+type ProfileDeps = { dialogs: Dialogs; notify: (text: string) => void };
 
-export function useAuthorProfile({ state, dialogs, notify }: ProfileDeps) {
+export function useAuthorProfile({ dialogs, notify }: ProfileDeps) {
   const writeTo = useWriteTo();
+  const queryClient = useQueryClient();
   const [profile, setProfile] = useState<ProfileView | null>(null);
+  const request = useMutation({
+    mutationFn: requestMember,
+    onSuccess: (message) => {
+      notify(message);
+      void queryClient.invalidateQueries({ queryKey: friendKeys.noteRecipients(readUserSeq()) });
+    },
+    onError: (error) => notify(readErrorMessage(error)),
+  });
 
-  function openProfile(name: string) {
-    setProfile(profileView(name, state.userName));
+  function openProfile(note: RollingNote) {
+    setProfile(profileView(note));
     dialogs.openDialog('profile');
   }
 
   function profileAction() {
-    if (!profile?.action) return;
-    if (profile.action.mode === 'write' && profile.friend) {
-      writeTo({ name: profile.name, uid: profile.friend.uid, tone: profile.friend.tone });
+    if (!profile?.action || profile.uid === null) return;
+    const { uid, name, tone } = profile;
+    if (profile.action.mode === 'write') {
+      writeTo({ name, uid, tone });
       return;
     }
-    const message = requestAuthor(profile.name, AUTHOR_TONES.get(profile.name) ?? 8);
     dialogs.closeDialog('profile');
-    notify(message);
+    if (!request.isPending) request.mutate({ uid, name, tone });
   }
 
   return { profile, openProfile, profileAction };

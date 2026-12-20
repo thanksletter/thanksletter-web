@@ -15,7 +15,7 @@ export function startGesture(
   const found = findNoteOf(state.notes, node);
   const note = found ? { ...found } : null;
   const handle = target.closest('[data-handle]')?.getAttribute('data-handle');
-  const own = Boolean(note && note.author === state.userName);
+  const own = Boolean(note?.mine);
   const movable = own || Boolean(note && state.access.mine);
   let type: 'drag' | 'pan' | 'resize' | 'rotate' = movable ? 'drag' : 'pan';
   if (handle && note && state.selected === note.id) {

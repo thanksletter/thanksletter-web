@@ -20,7 +20,7 @@ type NoteActionDeps = {
 export function useNoteActions({ state, dialogs, navigation, notify }: NoteActionDeps) {
   const { remove, recolor } = useNoteEdits({ state, dialogs, notify });
   const [detail, setDetail] = useState<RollingNote | null>(null);
-  const { profile, openProfile, profileAction } = useAuthorProfile({ state, dialogs, notify });
+  const { profile, openProfile, profileAction } = useAuthorProfile({ dialogs, notify });
   const report = useNoteReport({ state, dialogs, detail, notify });
 
   function openDetail(note: RollingNote) {
@@ -29,7 +29,7 @@ export function useNoteActions({ state, dialogs, navigation, notify }: NoteActio
   }
 
   function openAuthorPaper() {
-    const friend = authorFriend(detail?.author, state.owner);
+    const friend = authorFriend(detail, state.owner);
     if (!friend) return;
     dialogs.closeDialog('note');
     navigation.loadPaper(friend.id, 'push');
@@ -42,11 +42,10 @@ export function useNoteActions({ state, dialogs, navigation, notify }: NoteActio
       return;
     }
     if (target.closest('[data-author-link]')) {
-      openProfile(note.author);
+      openProfile(note);
       return;
     }
-    const own = note.author === state.userName;
-    if ((own || state.access.mine) && state.selected !== note.id) {
+    if ((note.mine || state.access.mine) && state.selected !== note.id) {
       state.select(note);
       return;
     }

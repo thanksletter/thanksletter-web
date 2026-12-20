@@ -1,11 +1,15 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 
-import { reportPostIt, type ReportReason, type RollingNote } from '@/entities/rolling-paper';
+import {
+  reportPostIt,
+  type ReportReason,
+  type RollingNote,
+  setPaperNotes,
+} from '@/entities/rolling-paper';
 import { blockNoteAuthor } from '@/features/block-user';
 import { useReport } from '@/features/report';
 
-import { visibleNotes } from './paper-access';
 import type { Dialogs } from './use-dialogs';
 import type { PaperState } from './use-paper-state';
 
@@ -17,10 +21,16 @@ type ReportDeps = {
 };
 
 export function useNoteReport({ state, dialogs, detail, notify }: ReportDeps) {
+  const queryClient = useQueryClient();
   const report = useReport();
   const sendReport = useMutation({
     mutationFn: ({ note, reason }: { note: RollingNote; reason: ReportReason }) =>
       reportPostIt(note.id, reason),
+  });
+
+  const block = useMutation({
+    mutationFn: ({ userSeq, name }: { userSeq: number; name: string }) =>
+      blockNoteAuthor(userSeq, name),
   });
 
   function openReport() {
@@ -43,13 +53,23 @@ export function useNoteReport({ state, dialogs, detail, notify }: ReportDeps) {
     notify(report.submit());
   }
 
-  function confirmBlock() {
-    if (!detail) return;
-    const message = blockNoteAuthor(detail.author);
-    state.refresh();
+  async function confirmBlock() {
+    const userSeq = detail?.authorUserSeq;
+    if (!detail || typeof userSeq !== 'number' || block.isPending) return;
+    const { owner } = state;
+    let message: string;
+    try {
+      message = await block.mutateAsync({ userSeq, name: detail.author });
+    } catch (error) {
+      notify(readErrorMessage(error));
+      return;
+    }
+    setPaperNotes(queryClient, owner, (notes) =>
+      notes.filter((note) => note.authorUserSeq !== userSeq),
+    );
     dialogs.closeDialog('block');
     state.select(null);
-    state.syncOverlays(visibleNotes(state.paper, state.access.owner));
+    state.syncNotes(owner);
     notify(message);
   }
 
@@ -59,6 +79,6 @@ export function useNoteReport({ state, dialogs, detail, notify }: ReportDeps) {
     openReport,
     confirmReport: () => void confirmReport(),
     openBlock: () => dialogs.openDialog('block'),
-    confirmBlock,
+    confirmBlock: () => void confirmBlock(),
   };
 }
