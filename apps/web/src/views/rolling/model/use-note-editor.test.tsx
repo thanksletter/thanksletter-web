@@ -157,4 +157,16 @@ describe('useNoteEditor 저장', () => {
 
     expect(mutateAsync).toHaveBeenCalledTimes(1);
   });
+
+  it('저장하는 동안에는 포스트잇을 옮기거나 크기를 변경할 수 없다', () => {
+    vi.mocked(useSaveNote).mockReturnValue({
+      mutateAsync,
+      isPending: true,
+    } as unknown as ReturnType<typeof useSaveNote>);
+
+    const { result } = mount();
+
+    expect(result.current.startDrag).toBeUndefined();
+    expect(result.current.startResize).toBeUndefined();
+  });
 });
