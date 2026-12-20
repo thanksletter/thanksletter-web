@@ -19,9 +19,21 @@ export {
   issueFriendInvitation,
   sendFriendRequest,
 } from './api/friend-api';
-export { friendKeys, inviterQuery, noteRecipientsQuery } from './api/friend-queries';
+export {
+  friendKeys,
+  invitationQuery,
+  inviterQuery,
+  noteRecipientsQuery,
+} from './api/friend-queries';
 export { syncFriends } from './api/friend-sync';
-export { newFriendsMessage } from './api/known-friends';
+export { newFriendsMessage, rememberFriend } from './api/known-friends';
+export {
+  friendChange,
+  holdChange,
+  requestChange,
+  settleChange,
+  undoChange,
+} from './api/pending-changes';
 export { findUserByUid, normalizeUid, UID_PATTERN, type UidMatch } from './api/uid-search';
 export { inviteLink } from './lib/invite-link';
 export { type Friend, type FriendRequest, type FriendsState, type Member } from './model/friend';

@@ -43,7 +43,7 @@ export function useFriendsPage() {
   const memo = useMemoEditor(() => setNotice('설명을 저장했어요.'));
   const menu = useFriendMenu();
   const detail = useRequestDetail();
-  const add = useFriendAdd(data?.invite ?? null);
+  const add = useFriendAdd();
 
   const api: FriendsApi = {
     menu,
@@ -57,6 +57,7 @@ export function useFriendsPage() {
       memo.start(friend);
     },
     onOpenRequest: detail.show,
+    isAnswering: actions.busy,
     onAccept: actions.accept,
     onReject: actions.reject,
   };

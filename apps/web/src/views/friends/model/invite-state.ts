@@ -3,7 +3,7 @@ import { toneOf } from '@/entities/friend';
 
 export type Inviter = { name: string; tone: number; uid: string; own: boolean; friend: boolean };
 
-export type InviteState = 'ask' | 'done' | 'friend' | 'own' | 'invalid';
+export type InviteState = 'ask' | 'done' | 'friend' | 'own' | 'invalid' | 'failed';
 
 export type InviteView = { state: InviteState; title: string; body: string };
 
@@ -28,6 +28,12 @@ export const invalidView: InviteView = {
   state: 'invalid',
   title: '더 이상 사용할 수 없는 초대 링크예요',
   body: '초대한 사람에게 새 링크를 받아 주세요.',
+};
+
+export const failedView: InviteView = {
+  state: 'failed',
+  title: '초대 링크를 확인하지 못했어요',
+  body: '연결 상태를 확인한 뒤 다시 시도해 주세요.',
 };
 
 export const signedOutView: InviteView = {

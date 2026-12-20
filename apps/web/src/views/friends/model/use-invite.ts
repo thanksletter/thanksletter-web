@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { readErrorMessage } from '@thanksletter/api';
+import { readErrorMessage, readErrorStatus } from '@thanksletter/api';
 import { useSearchParams } from 'next/navigation';
 
 import { inviterQuery } from '@/entities/friend';
@@ -13,6 +13,7 @@ import { writeTo } from '@/features/start-writing';
 
 import {
   doneView,
+  failedView,
   invalidView,
   type InviteView,
   inviteView,
@@ -20,6 +21,10 @@ import {
   signedOutView,
   toInviter,
 } from './invite-state';
+
+const INVALID_STATUSES = [400, 404];
+
+const isInvalid = (error: unknown) => INVALID_STATUSES.includes(readErrorStatus(error) ?? 0);
 
 export function useInvite() {
   const params = useSearchParams();
@@ -35,9 +40,11 @@ export function useInvite() {
   const ready = session !== null && (!signedIn || !validCode || !inviterResult.isPending);
 
   const readView = (): InviteView => {
-    if (!validCode || inviterResult.isError) return invalidView;
-    if (!signedIn || !inviter) return signedOutView;
-    if (result) return doneView(inviter, result, preview);
+    if (!validCode) return invalidView;
+    if (!signedIn) return signedOutView;
+    if (inviter && result) return doneView(inviter, result, preview);
+    if (inviterResult.isError && isInvalid(inviterResult.error)) return invalidView;
+    if (!inviter) return failedView;
     const view = inviteView(inviter, preview);
     return error ? { ...view, body: readErrorMessage(error) } : view;
   };
@@ -55,6 +62,7 @@ export function useInvite() {
     signedIn,
     pending,
     accept,
+    retry: () => void inviterResult.refetch(),
     write,
     login: () => returnAfterLogin(location.href),
     copy,

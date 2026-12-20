@@ -30,7 +30,8 @@ export function useTapListeners({ cameraApi, state, editor, actions, tappedNote 
     const target = event.target as Element;
     if (
       tappedNote.current ||
-      target.closest("[data-id], [data-ref='zoom'], [data-ref='welcome']")
+      (editor.session && editor.text.trim()) ||
+      target.closest("[data-id], [data-ref='editor-note'], [data-ref='zoom'], [data-ref='welcome']")
     ) {
       return;
     }

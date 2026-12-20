@@ -37,11 +37,13 @@ export function HubCard({ card, dragging, onPrepare, onOpen, onRemove }: HubCard
       <span className={styles.paperCardBadge} hidden={card.fresh === 0}>
         새 {card.fresh}
       </span>
-      <RemoveMark
-        className={styles.paperCardRemove}
-        handle="hub-remove"
-        label={card.made ? '롤링 페이퍼 삭제' : '롤링 페이퍼에서 나가기'}
-      />
+      {movable && (
+        <RemoveMark
+          className={styles.paperCardRemove}
+          handle="hub-remove"
+          label={card.made ? '롤링 페이퍼 삭제' : '롤링 페이퍼에서 나가기'}
+        />
+      )}
     </button>
   );
 }

@@ -23,7 +23,9 @@ export function FriendAddDialog({ add }: FriendAddDialogProps) {
           <FriendAddHead onClose={add.close} />
           <InviteLinkBox
             invite={invite}
-            code={add.code ?? ''}
+            code={add.code}
+            failed={add.inviteFailed}
+            onRetry={add.retryInvite}
             labelClassName={styles.friendAddLabel}
           />
           <UidSearchForm search={uidSearch} labelClassName={styles.friendAddLabel} />

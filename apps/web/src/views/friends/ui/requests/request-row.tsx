@@ -27,6 +27,7 @@ export function RequestRow({ request }: RequestRowProps) {
         <PersonBody name={request.name} sub={requestSub(request)} />
       </button>
       <RequestActions
+        busy={api.isAnswering(request.id)}
         onAccept={() => api.onAccept(request)}
         onReject={() => api.onReject(request)}
       />
