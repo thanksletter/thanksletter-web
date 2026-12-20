@@ -11,15 +11,21 @@ export type RemoteCursor = {
   x: number | null;
   y: number | null;
   seenAt: number;
+  movedAt: number;
 };
 
 export type RemoteCursors = ReadonlyMap<number, RemoteCursor>;
 
+export type TabCursors = ReadonlyMap<string, RemoteCursor>;
+
 export const NO_CURSORS: RemoteCursors = new Map();
+
+export const NO_TAB_CURSORS: TabCursors = new Map();
 
 export const CURSOR_STALE_MS = 30_000;
 
 const MAX_NAME_LENGTH = 20;
+const MAX_TAB_LENGTH = 16;
 
 type Identity = { name: string; shape: CursorShape; tone: number };
 
@@ -65,19 +71,25 @@ function cursorFields(payload: unknown, userSeq: number): CursorFields | null {
   return { type, ...identity, x: x as number, y: y as number };
 }
 
-export function applyCursorMessage(cursors: RemoteCursors, message: CursorMessage, now: number) {
+function tabKeyOf({ userSeq, payload }: CursorMessage) {
+  const { tab } = payload as Record<string, unknown>;
+  return typeof tab === 'string' ? `${userSeq}:${tab.slice(0, MAX_TAB_LENGTH)}` : String(userSeq);
+}
+
+export function applyCursorMessage(cursors: TabCursors, message: CursorMessage, now: number) {
   const fields = cursorFields(message.payload, message.userSeq);
   if (fields === null) return cursors;
   const { userSeq } = message;
-  const current = cursors.get(userSeq);
+  const key = tabKeyOf(message);
+  const current = cursors.get(key);
   const next = new Map(cursors);
   if (fields.type === 'bye') {
-    if (!next.delete(userSeq)) return cursors;
+    if (!next.delete(key)) return cursors;
     return next;
   }
   if (fields.type === 'leave') {
     if (!current) return cursors;
-    next.set(userSeq, { ...current, x: null, y: null, seenAt: now });
+    next.set(key, { ...current, x: null, y: null, seenAt: now });
     return next;
   }
   const identity = { name: fields.name, shape: fields.shape, tone: fields.tone };
@@ -85,15 +97,32 @@ export function applyCursorMessage(cursors: RemoteCursors, message: CursorMessag
     fields.x === undefined || fields.y === undefined
       ? { x: current?.x ?? null, y: current?.y ?? null }
       : { x: fields.x, y: fields.y };
-  next.set(userSeq, { userSeq, ...identity, ...point, seenAt: now });
+  const moved = point.x !== current?.x || point.y !== current.y;
+  const movedAt = moved ? now : current.movedAt;
+  next.set(key, { userSeq, ...identity, ...point, seenAt: now, movedAt });
   return next;
 }
 
-export const visibleCursors = (cursors: RemoteCursors) =>
-  [...cursors.values()].filter((cursor) => cursor.x !== null && cursor.y !== null);
+const isVisible = (cursor: RemoteCursor) => cursor.x !== null && cursor.y !== null;
 
-export function pruneCursors(cursors: RemoteCursors, now: number) {
-  const alive = [...cursors.values()].filter((cursor) => now - cursor.seenAt < CURSOR_STALE_MS);
+function isPreferred(cursor: RemoteCursor, other: RemoteCursor) {
+  if (isVisible(cursor) !== isVisible(other)) return isVisible(cursor);
+  return cursor.movedAt > other.movedAt;
+}
+
+export function cursorsByMember(cursors: TabCursors): RemoteCursors {
+  const members = new Map<number, RemoteCursor>();
+  for (const cursor of cursors.values()) {
+    const other = members.get(cursor.userSeq);
+    if (!other || isPreferred(cursor, other)) members.set(cursor.userSeq, cursor);
+  }
+  return members;
+}
+
+export const visibleCursors = (cursors: RemoteCursors) => [...cursors.values()].filter(isVisible);
+
+export function pruneCursors(cursors: TabCursors, now: number): TabCursors {
+  const alive = [...cursors].filter(([, cursor]) => now - cursor.seenAt < CURSOR_STALE_MS);
   if (alive.length === cursors.size) return cursors;
-  return new Map(alive.map((cursor) => [cursor.userSeq, cursor] as const));
+  return new Map(alive);
 }

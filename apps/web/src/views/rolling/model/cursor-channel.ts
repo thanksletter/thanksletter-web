@@ -3,6 +3,7 @@ export type CursorMessage = { userSeq: number; payload: unknown };
 type CursorChannelHandlers = {
   onMessage: (message: CursorMessage) => void;
   onOpen: () => void;
+  onConnectFailed: () => void;
 };
 
 type SocketFactory = (url: string) => WebSocket;
@@ -11,7 +12,7 @@ const NORMAL_CLOSURE = 1000;
 const POLICY_VIOLATION = 1008;
 const BASE_DELAY = 500;
 const MAX_DELAY = 10_000;
-const MAX_ATTEMPTS = 8;
+const MAX_DELAY_ATTEMPT = Math.ceil(Math.log2(MAX_DELAY / BASE_DELAY));
 
 export const cursorChannelUrl = (origin: string, paperId: string) =>
   `${origin.replace(/^http/, 'ws')}/api/rolling-papers/${encodeURIComponent(paperId)}/cursors`;
@@ -65,7 +66,9 @@ export class CursorChannel {
   private connect() {
     const socket = this.create(this.url);
     this.socket = socket;
+    let opened = false;
     socket.addEventListener('open', () => {
+      opened = true;
       this.handlers.onOpen();
       this.attempt = 0;
     });
@@ -77,14 +80,14 @@ export class CursorChannel {
       if (this.socket !== socket) return;
       this.socket = null;
       if (this.stopped || event.code === POLICY_VIOLATION) return;
+      if (!opened) this.handlers.onConnectFailed();
       this.retry();
     });
   }
 
   private retry() {
-    if (this.attempt >= MAX_ATTEMPTS) return;
     const delay = reconnectDelay(this.attempt, this.random);
-    this.attempt += 1;
+    this.attempt = Math.min(this.attempt + 1, MAX_DELAY_ATTEMPT);
     this.retryTimer = setTimeout(() => this.connect(), delay);
   }
 }

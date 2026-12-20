@@ -13,11 +13,13 @@ vi.mock('@/entities/rolling-paper', async (importOriginal) => ({
   refreshPaper: vi.fn(() => Promise.resolve(null)),
 }));
 const user = { signedIn: true };
+const readProfile = vi.fn(() => Promise.resolve({}));
 
 vi.mock('@/entities/user', () => ({
   isSignedIn: () => user.signedIn,
   readUser: () => ({ name: '민준' }),
   readUserSeq: () => 1,
+  myProfileQuery: () => ({ queryKey: ['me'], queryFn: () => readProfile(), staleTime: 60_000 }),
 }));
 
 class FakeSocket extends EventTarget {
@@ -25,6 +27,7 @@ class FakeSocket extends EventTarget {
   static instances: FakeSocket[] = [];
   readyState = 0;
   sent: unknown[] = [];
+  tabs = new Set<unknown>();
 
   constructor(readonly url: string) {
     super();
@@ -32,7 +35,9 @@ class FakeSocket extends EventTarget {
   }
 
   send(data: string) {
-    this.sent.push(JSON.parse(data));
+    const { tab, ...payload } = JSON.parse(data) as Record<string, unknown>;
+    if (payload.type !== 'notes') this.tabs.add(tab);
+    this.sent.push(payload);
   }
 
   close() {
@@ -42,6 +47,11 @@ class FakeSocket extends EventTarget {
   open() {
     this.readyState = FakeSocket.OPEN;
     this.dispatchEvent(new Event('open'));
+  }
+
+  drop() {
+    this.readyState = 3;
+    this.dispatchEvent(new CloseEvent('close', { code: 1006 }));
   }
 
   receive(message: unknown) {
@@ -272,6 +282,45 @@ describe('usePaperCursors', () => {
     );
 
     expect(result.current.paperCursors.cursors.get(7)?.name).toBe('서연');
+  });
+
+  it('연결마다 같은 탭 번호를 함께 보낸다', () => {
+    const { viewport } = setup();
+    const socket = FakeSocket.instances[0];
+    act(() => socket.open());
+
+    viewport.dispatchEvent(pointer('pointermove', 'mouse'));
+    viewport.dispatchEvent(pointer('pointerleave', 'mouse'));
+
+    expect(socket.sent).toHaveLength(3);
+    expect([...socket.tabs]).toEqual([expect.any(String)]);
+  });
+
+  it('연결에 실패할 때마다 로그인 상태를 새로 확인하고 다시 연결한다', async () => {
+    setup();
+    readProfile.mockClear();
+
+    act(() => FakeSocket.instances[0].drop());
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    act(() => FakeSocket.instances[1].drop());
+    await act(() => vi.advanceTimersByTimeAsync(1_000));
+
+    expect(readProfile).toHaveBeenCalledTimes(2);
+    expect(FakeSocket.instances).toHaveLength(3);
+  });
+
+  it('오래 소식이 없는 멤버의 커서를 지운다', async () => {
+    const { result } = setup();
+    act(() =>
+      FakeSocket.instances[0].receive({
+        userSeq: 7,
+        payload: { type: 'cursor', x: 1, y: 2, name: '서연' },
+      }),
+    );
+
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+
+    expect(result.current.paperCursors.cursors.size).toBe(0);
   });
 
   it('포스트잇 변경 알림을 받으면 잠시 뒤 페이퍼를 다시 조회한다', async () => {
