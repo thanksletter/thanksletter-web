@@ -2,6 +2,7 @@ import { type Draft, newDraftId, type NoteDraft, readDraft } from '@/entities/le
 import { readUser } from '@/entities/user';
 
 import { contentOf, type LetterContent } from './letter-change';
+import { signOf } from './text-limit';
 import type { Recipient, Step } from './types';
 
 export type InitialState = {
@@ -36,7 +37,7 @@ export function readInitialState(serverDraft?: NoteDraft | null): InitialState {
     step: 'body',
     chosen,
     body: draft?.body ?? '',
-    sign: draft?.sign || user.name,
+    sign: signOf(draft?.sign, user.name),
     photos: draft?.photos ?? [],
     photoFileIds: draft?.photoFileIds,
     base,
