@@ -1,9 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { noteKeys } from '@/entities/letter';
 import { paperQuery, type RollingNote, type StoredPaper } from '@/entities/rolling-paper';
+import { readUserId } from '@/entities/user';
 import { blockNoteAuthor } from '@/features/block-user';
 
 import { useNoteReport } from './use-note-report';
@@ -19,6 +21,8 @@ function setup() {
   const client = new QueryClient();
   const { queryKey } = paperQuery('mine');
   client.setQueryData(queryKey, { key: 'mine', notes: NOTES } as StoredPaper);
+  const letters = noteKeys.box(readUserId(), 'received');
+  client.setQueryData(letters, ['편지']);
   const state = { owner: 'mine', select: vi.fn(), syncNotes: vi.fn() };
   const dialogs = { openDialog: vi.fn(), closeDialog: vi.fn() };
   const notify = vi.fn();
@@ -38,6 +42,9 @@ function setup() {
     confirm,
     dialogs,
     notify,
+    client,
+    lettersKey: letters,
+    letters: () => client.getQueryData(letters),
     ids: () => client.getQueryData(queryKey)?.notes.map((n) => n.id),
   };
 }
@@ -54,6 +61,36 @@ describe('useNoteReport 작성자 차단', () => {
     await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('차단했어요'));
     expect(blockNoteAuthor).toHaveBeenCalledWith(7, '가람');
     expect(ids()).toEqual(['b']);
+  });
+
+  it('차단하면 이전에 조회한 편지를 비우고 실패하면 유지한다', async () => {
+    vi.mocked(blockNoteAuthor).mockRejectedValueOnce(new Error('실패'));
+    const { confirm, notify, letters } = setup();
+
+    await confirm();
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+    expect(letters()).toEqual(['편지']);
+
+    vi.mocked(blockNoteAuthor).mockResolvedValueOnce('차단했어요');
+    await confirm();
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('차단했어요'));
+    expect(letters()).toBeUndefined();
+  });
+
+  it('편지함을 이미 열었으면 차단한 후 편지를 다시 조회한다', async () => {
+    vi.mocked(blockNoteAuthor).mockResolvedValueOnce('차단했어요');
+    const { confirm, client, lettersKey } = setup();
+    const observer = new QueryObserver(client, {
+      queryKey: lettersKey,
+      queryFn: () => Promise.resolve([]),
+      staleTime: Infinity,
+    });
+    const stop = observer.subscribe(() => undefined);
+
+    await confirm();
+
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toEqual([]));
+    stop();
   });
 
   it('차단에 실패하면 포스트잇과 확인 창을 유지한다', async () => {

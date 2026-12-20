@@ -40,11 +40,11 @@ const URL = 'wss://dev.thanksletter.com/api/rolling-papers/rp1/cursors';
 function setup() {
   const sockets: FakeSocket[] = [];
   const onMessage = vi.fn();
-  const onReconnect = vi.fn();
+  const onOpen = vi.fn();
   const onConnectFailed = vi.fn();
   const channel = new CursorChannel(
     URL,
-    { onMessage, onOpen: vi.fn(), onReconnect, onConnectFailed },
+    { onMessage, onOpen, onConnectFailed },
     () => {
       const socket = new FakeSocket();
       sockets.push(socket);
@@ -53,7 +53,7 @@ function setup() {
     () => 1,
   );
   channel.open();
-  return { channel, sockets, onMessage, onReconnect, onConnectFailed };
+  return { channel, sockets, onMessage, onOpen, onConnectFailed };
 }
 
 describe('cursorChannelUrl', () => {
@@ -127,7 +127,7 @@ describe('CursorChannel', () => {
   });
 
   it('연결이 끊기면 기다렸다가 다시 연결하고, 다시 연결되면 알린다', () => {
-    const { sockets, onReconnect } = setup();
+    const { sockets, onOpen } = setup();
     sockets[0].open();
 
     sockets[0].drop(1006);
@@ -135,7 +135,7 @@ describe('CursorChannel', () => {
     sockets[1].open();
 
     expect(sockets).toHaveLength(2);
-    expect(onReconnect).toHaveBeenCalledOnce();
+    expect(onOpen).toHaveBeenCalledTimes(2);
   });
 
   it('권한이 없어 종료되면 다시 연결하지 않는다', () => {

@@ -101,6 +101,53 @@ describe('롤링 페이퍼 조회', () => {
     expect(cachedPaper(queryClient, MINE)?.name).toBe('수정 후');
   });
 
+  it('포스트잇을 저장하는 중이면 저장이 끝난 뒤 조회해 저장한 위치와 다른 멤버의 변경을 반영한다', async () => {
+    const queryClient = new QueryClient();
+    await loadPaper(queryClient, MINE);
+    const postIt = {
+      postItId: 'note000001',
+      authorName: '가람',
+      authorUserSeq: 1,
+      mine: true,
+      content: '고마워',
+      colorCode: 'BLUE',
+      displayStyle: 'NOTE',
+      textSize: 'M',
+      positionX: 10,
+      positionY: 10,
+      width: 220,
+      height: 140,
+      rotation: 0,
+    };
+    const server = { ...summary('mine000001', true), shareToken: null, postIts: [postIt] };
+    vi.mocked(fetchPaper)
+      .mockClear()
+      .mockImplementation(() => Promise.resolve({ ...server }));
+    let finish = () => {};
+    const moving = queryClient
+      .getMutationCache()
+      .build(queryClient, {
+        mutationKey: noteMutationKey,
+        mutationFn: () => new Promise<void>((done) => (finish = done)),
+      })
+      .execute({ paperKey: MINE });
+
+    const refreshed = refreshPaper(queryClient, MINE);
+    await new Promise((done) => setTimeout(done));
+    server.postIts = [
+      { ...postIt, positionX: 500 },
+      { ...postIt, postItId: 'note000002' },
+    ];
+    finish();
+    await moving;
+    await refreshed;
+
+    expect(cachedPaper(queryClient, MINE)?.notes.map(({ id, x }) => [id, x])).toEqual([
+      ['note000001', 500],
+      ['note000002', 10],
+    ]);
+  });
+
   it('다른 롤링 페이퍼의 포스트잇을 저장하는 중에도 최신 내용을 반영한다', async () => {
     const queryClient = new QueryClient();
     await loadPaper(queryClient, MINE);

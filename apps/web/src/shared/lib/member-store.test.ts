@@ -14,8 +14,9 @@ function failOnce() {
     if (key.endsWith('.status')) throw new DOMException('한도 초과', 'QuotaExceededError');
     localStorage[key] = value;
   });
-  readStatus();
+  const shown = readStatus();
   spy.mockRestore();
+  return shown;
 }
 
 describe('기존 값 이전 실패', () => {
@@ -46,5 +47,11 @@ describe('기존 값 이전 실패', () => {
     expect(readStatus()).toBe('새 상태');
     expect(writeMemberValue('status', '다른 상태')).toBe(true);
     expect(readStatus()).toBe('다른 상태');
+  });
+
+  it('이전하지 못한 동안에도 기존 값을 표시한다', () => {
+    localStorage.setItem(LEGACY_STATUS, '"기존 상태"');
+
+    expect(failOnce()).toBe('기존 상태');
   });
 });

@@ -36,6 +36,7 @@ export function usePaperHistory({ screens, route, menus, dialogs }: HistoryDeps)
   const onMount = useEffectEvent(() => route('replace'));
   function closeLayers() {
     menus.closeAll();
+    dialogs.closeDialog('note');
     dialogs.closeDialog('members');
     dialogs.closeDialog('group');
     dialogs.closeDialog('background');

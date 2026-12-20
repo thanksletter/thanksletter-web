@@ -7,7 +7,6 @@ import {
   fetchReceivedLetter,
   receivedLetter,
   receivedQuery,
-  receivedSeqsFrom,
   unreadCountQuery,
 } from './received-notes';
 
@@ -75,27 +74,5 @@ describe('받은 쪽지 조회', () => {
       sign: detail.signature,
       photos: [detail.photos[0]?.url],
     });
-  });
-});
-
-describe('보낸 사람별 받은 쪽지 번호 조회', () => {
-  it('모든 쪽지를 끝까지 읽어 해당 보낸 사람의 쪽지 번호만 돌려준다.', async () => {
-    vi.mocked(http.get).mockClear();
-    respond(
-      Array.from({ length: 50 }, (_, i) => ({
-        ...summary,
-        noteSeq: 100 - i,
-        senderUserSeq: i % 2 === 0 ? 3 : 7,
-      })),
-    );
-    respond([{ ...summary, noteSeq: 40, senderUserSeq: 3 }]);
-
-    const seqs = await receivedSeqsFrom('3');
-
-    expect(seqs).toHaveLength(26);
-    expect(seqs).toContain(40);
-    expect(seqs).not.toContain(99);
-    const [, options] = vi.mocked(http.get).mock.calls.at(-1) ?? [];
-    expect(options).toMatchObject({ searchParams: { limit: 50, index: 51 } });
   });
 });

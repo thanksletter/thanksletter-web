@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { syncFriends } from '@/entities/friend';
+import { clearBlocked, clearFriends, syncFriends } from '@/entities/friend';
 import {
   clearUser,
   fetchMe,
@@ -12,7 +12,9 @@ import {
   takeLoginPending,
   takeReturnTo,
 } from '@/entities/user';
+import { notifySessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
+import { USER_KEY } from '@/shared/lib/session-user';
 
 import { signIn } from './sign-in';
 import { useSessionSync } from './use-session-sync';
@@ -24,6 +26,8 @@ const show = vi.fn();
 
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show, hide: vi.fn() }) }));
 vi.mock('@/entities/friend', () => ({
+  clearBlocked: vi.fn(),
+  clearFriends: vi.fn(),
   syncFriends: vi.fn(),
   newFriendsMessage: (friends: { name: string }[]) =>
     friends.length > 0 ? `${friends[0].name} 님과 친구가 됐어요.` : null,
@@ -103,6 +107,37 @@ describe('useSessionSync', () => {
 
     await waitFor(() => expect(show).toHaveBeenCalledWith('나래 님과 친구가 됐어요.'));
     expect(syncFriends).toHaveBeenCalledWith(PROFILE.userSeq);
+  });
+
+  it('프로필을 조회하는 동안 로그아웃하면 로그인 상태를 복원하지 않는다.', async () => {
+    localStorage.setItem(USER_KEY, JSON.stringify({ name: '민준', userSeq: PROFILE.userSeq }));
+    let finishLoading: (profile: typeof PROFILE) => void = () => undefined;
+    vi.mocked(isSignedIn).mockReturnValue(true);
+    vi.mocked(fetchMe).mockReturnValue(
+      new Promise((resolve) => {
+        finishLoading = resolve;
+      }),
+    );
+    renderHook(() => useSessionSync(), { wrapper });
+
+    localStorage.removeItem(USER_KEY);
+    finishLoading(PROFILE);
+    await waitFor(() => expect(client.getQueryData(['profile'])).toEqual(PROFILE));
+    await Promise.resolve();
+
+    expect(signIn).not.toHaveBeenCalled();
+    expect(syncFriends).not.toHaveBeenCalled();
+  });
+
+  it('세션이 만료되면 로그인 상태, 친구 정보, 차단 목록을 삭제한다.', () => {
+    vi.mocked(hasLoginPending).mockReturnValue(false);
+    renderHook(() => useSessionSync(), { wrapper });
+
+    notifySessionExpired();
+
+    expect(clearUser).toHaveBeenCalled();
+    expect(clearFriends).toHaveBeenCalled();
+    expect(clearBlocked).toHaveBeenCalled();
   });
 
   it('새로 맺어진 친구가 없으면 알리지 않는다.', async () => {

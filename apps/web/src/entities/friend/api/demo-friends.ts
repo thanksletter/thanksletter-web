@@ -22,6 +22,15 @@ export function saveFriends(state: FriendsState) {
   document.dispatchEvent(new CustomEvent(CHANGE));
 }
 
+export function clearFriends() {
+  try {
+    localStorage.removeItem(FRIENDS_KEY);
+  } catch {
+    return;
+  }
+  document.dispatchEvent(new CustomEvent(CHANGE));
+}
+
 export const onFriendsChange = (handler: () => void) => {
   document.addEventListener(CHANGE, handler);
   return () => document.removeEventListener(CHANGE, handler);

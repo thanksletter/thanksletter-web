@@ -44,10 +44,22 @@ export function claimLegacyValues() {
   }
 }
 
+export function isWaitingForOwner(key: string, userSeq = readUserSeq()) {
+  const claimed = localStorage.getItem(CLAIMED_KEY);
+  if (claimed === null || claimed === CLAIM_DONE || claimed === String(userSeq)) return false;
+  return Object.values<string>(MEMBER_LEGACY).includes(key);
+}
+
+const isClaiming = (userSeq: number) => localStorage.getItem(CLAIMED_KEY) === String(userSeq);
+
 export function readMemberValue<T>(name: MemberName, fallback: () => T): T {
   claimLegacyValues();
   const userSeq = readUserSeq();
-  return userSeq === undefined ? fallback() : readJSON(memberKey(name, userSeq), fallback);
+  if (userSeq === undefined) return fallback();
+  const legacy = name in MEMBER_LEGACY ? MEMBER_LEGACY[name as keyof typeof MEMBER_LEGACY] : null;
+  return readJSON(memberKey(name, userSeq), () =>
+    legacy && isClaiming(userSeq) ? readJSON(legacy, fallback) : fallback(),
+  );
 }
 
 export function writeMemberValue(name: MemberName, value: unknown) {
@@ -66,8 +78,7 @@ function removeKeys(findKeys: () => string[]) {
 
 export const clearMemberLists = () => removeKeys(() => [FRIENDS_KEY, BLOCKED_KEY]);
 
-export function clearMemberValues() {
-  const userSeq = readUserSeq();
+export function clearMemberValues(userSeq = readUserSeq()) {
   if (userSeq === undefined) return;
   const prefix = `${MEMBER_PREFIX}.${userSeq}.`;
   removeKeys(() => Object.keys(localStorage).filter((key) => key.startsWith(prefix)));

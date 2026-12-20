@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,6 +12,8 @@ import {
   unblock,
   unblockUser,
 } from '@/entities/friend';
+import { noteKeys } from '@/entities/letter';
+import { readUserId } from '@/entities/user';
 
 import { useBlocked } from './use-blocked';
 
@@ -29,6 +33,13 @@ const PERSON: BlockedPerson = { id: '11', name: '가람', uid: '11', date: '' };
 
 type ShowArgs = [string, string, () => void];
 
+function setup() {
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client }, children);
+  return { client, ...renderHook(() => useBlocked(), { wrapper }) };
+}
+
 describe('useBlocked', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -41,7 +52,7 @@ describe('useBlocked', () => {
   it('차단을 해제하면 목록에서 빼고 되돌리기로 다시 차단한다', async () => {
     vi.mocked(unblockUser).mockResolvedValue();
     vi.mocked(blockUser).mockResolvedValue();
-    const { result } = renderHook(() => useBlocked());
+    const { result } = setup();
 
     act(() => result.current.release(PERSON));
     await waitFor(() => expect(result.current.items).toEqual([]));
@@ -55,12 +66,23 @@ describe('useBlocked', () => {
 
   it('차단 해제가 실패하면 목록을 그대로 두고 오류를 알린다', async () => {
     vi.mocked(unblockUser).mockRejectedValue(new Error('실패'));
-    const { result } = renderHook(() => useBlocked());
+    const { result } = setup();
 
     act(() => result.current.release(PERSON));
 
     await waitFor(() => expect(show).toHaveBeenCalled());
     expect(unblock).not.toHaveBeenCalled();
     expect(result.current.items).toEqual([PERSON]);
+  });
+
+  it('차단을 해제하면 편지함을 다시 조회하게 한다', async () => {
+    vi.mocked(unblockUser).mockResolvedValue();
+    const { client, result } = setup();
+    const boxKey = noteKeys.box(readUserId(), 'received');
+    client.setQueryData(boxKey, []);
+
+    act(() => result.current.release(PERSON));
+
+    await waitFor(() => expect(client.getQueryState(boxKey)?.isInvalidated).toBe(true));
   });
 });

@@ -25,7 +25,7 @@ export function BlockedPage() {
           {ready && <BlockedList key={session?.userSeq} />}
         </section>
         <p className={styles.accountHint}>
-          차단한 사람의 편지는 받지 않아요. 차단을 해제하면 다시 받을 수 있어요.
+          차단한 회원과 주고받은 편지는 편지함에 보이지 않고, 차단을 해제하면 다시 보여요.
         </p>
       </div>
     </AppShell>

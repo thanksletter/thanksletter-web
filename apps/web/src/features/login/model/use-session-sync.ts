@@ -5,7 +5,7 @@ import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { newFriendsMessage, syncFriends } from '@/entities/friend';
+import { clearBlocked, clearFriends, newFriendsMessage, syncFriends } from '@/entities/friend';
 import {
   clearUser,
   hasLoginPending,
@@ -16,6 +16,7 @@ import {
 } from '@/entities/user';
 import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
+import { watchSession } from '@/shared/lib/session-user';
 
 import { loginErrorMessage } from './login-error';
 import { moveMemos, moveStatus } from './move-browser-values';
@@ -43,13 +44,18 @@ export function useSessionSync() {
       takeLoginPending();
       toast.show(loginErrorMessage(loginError));
     }
-    const stopListening = onSessionExpired(clearUser);
+    const stopListening = onSessionExpired(() => {
+      clearUser();
+      clearFriends();
+      clearBlocked();
+    });
+    const isSameSession = watchSession();
     if (!isSignedIn() && !hasLoginPending()) return stopListening;
     let active = true;
     client
       .fetchQuery(myProfileQuery())
       .then((profile) => {
-        if (!active) return;
+        if (!active || !isSameSession()) return;
         if (!profile.termsAgreed) {
           clearUser();
           takeLoginPending();
