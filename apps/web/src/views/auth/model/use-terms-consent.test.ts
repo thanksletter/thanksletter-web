@@ -35,6 +35,7 @@ const PROFILE = {
   uid: '00A1B2',
   nickname: '지민',
   profileImageUrl: null,
+  profileImageFileId: null,
   friendListPublic: true,
   invitationAutoFriend: true,
   termsAgreed: true,

@@ -3,6 +3,7 @@ export type UserProfile = {
   uid: string;
   nickname: string;
   profileImageUrl: string | null;
+  profileImageFileId: string | null;
   friendListPublic: boolean;
   invitationAutoFriend: boolean;
   termsAgreed: boolean;

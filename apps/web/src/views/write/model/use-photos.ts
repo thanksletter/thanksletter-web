@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { shrinkImage } from './shrink-image';
+import { shrinkImage } from '@/shared/lib/shrink-image';
+
 import type { Photo } from './types';
 
 export const MAX_PHOTOS = 3;
