@@ -23,7 +23,7 @@ export function RequestRow({ request }: RequestRowProps) {
         aria-label={`${request.name} 님 정보 보기`}
         onClick={() => api.onOpenRequest(request)}
       >
-        <PersonAvatar name={request.name} tone={request.tone} />
+        <PersonAvatar name={request.name} tone={request.tone} photo={request.photo} />
         <PersonBody name={request.name} sub={requestSub(request)} />
       </button>
       <RequestActions

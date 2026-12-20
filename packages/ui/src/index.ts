@@ -1,4 +1,5 @@
 export { Avatar, type AvatarTone } from './avatar';
+export { AvatarPhoto } from './avatar-photo';
 export { Badge, type BadgeTone } from './badge';
 export {
   Button,

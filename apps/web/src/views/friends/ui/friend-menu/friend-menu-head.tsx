@@ -15,7 +15,7 @@ export function FriendMenuHead({ friend }: FriendMenuHeadProps) {
   const memo = useFriendsApi().memoOf(friend.id);
   return (
     <div className={styles.peopleProfileHead}>
-      <PersonAvatar name={friend.name} tone={friend.tone} />
+      <PersonAvatar name={friend.name} tone={friend.tone} photo={friend.photo} />
       <PersonBody name={friend.name} sub={friendStatusText(friend) || friend.sub}>
         <span className={styles.peopleMemo} hidden={!memo}>
           {memo ? `설명: ${memo}` : ''}

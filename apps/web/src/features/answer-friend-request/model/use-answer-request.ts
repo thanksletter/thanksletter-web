@@ -59,6 +59,7 @@ export function useAnswerRequest({ notify, onRequestsEmpty }: AnswerRequestOptio
       name: target.name,
       uid: target.uid,
       tone: target.tone,
+      photo: target.photo,
       sub: '방금 친구가 됐어요',
     });
     saveRequests(next);

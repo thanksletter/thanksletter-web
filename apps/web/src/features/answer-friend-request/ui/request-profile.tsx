@@ -10,7 +10,12 @@ type RequestProfileProps = { request: FriendRequest };
 export function RequestProfile({ request }: RequestProfileProps) {
   return (
     <div className={styles.profile}>
-      <PersonAvatar name={request.name} tone={request.tone} className={styles.avatar} />
+      <PersonAvatar
+        name={request.name}
+        tone={request.tone}
+        photo={request.photo}
+        className={styles.avatar}
+      />
       <div className={styles.who}>
         <h2 className={cx(ui.sheetTitle, styles.name)} id="request-title">
           {request.name}
