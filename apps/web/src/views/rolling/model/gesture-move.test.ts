@@ -55,4 +55,25 @@ describe('moveGesture', () => {
     expect(after.opposite[0]).toBeCloseTo(before.opposite[0] ?? 0);
     expect(after.opposite[1]).toBeCloseTo(before.opposite[1] ?? 0);
   });
+
+  it('도화지 오른쪽 끝의 좁은 포스트잇은 높이만 바꿔도 위치를 유지한다', () => {
+    const note = { id: 'note', tilt: 0, x: 19840, y: 1000, width: 160, height: 140 } as RollingNote;
+    const gesture: PointerGesture = {
+      type: 'resize',
+      note,
+      node: null,
+      target: document.createElement('span'),
+      startX: 0,
+      startY: 0,
+      originX: 19840,
+      originY: 1000,
+      width: 160,
+      height: 140,
+      moved: true,
+    };
+
+    moveGesture(gesture, { clientX: 0, clientY: 30, shiftKey: false }, 0, 30, new PaperCamera());
+
+    expect(note).toMatchObject({ x: 19840, y: 1000, width: 160, height: 170 });
+  });
 });

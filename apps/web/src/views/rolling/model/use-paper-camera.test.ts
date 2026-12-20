@@ -46,4 +46,26 @@ describe('usePaperCamera', () => {
     expect((1280 + half) * scale + x).toBeLessThanOrEqual(800);
     expect((1280 + half) * scale + y).toBeLessThanOrEqual(600);
   });
+
+  it('본문이 길어 늘어난 포스트잇도 전체가 화면 안에 들어온다', () => {
+    const { result } = renderHook(() => usePaperCamera());
+    const viewport = document.createElement('div');
+    viewport.getBoundingClientRect = () => new DOMRect(0, 0, 800, 300);
+    const sheet = document.createElement('div');
+    const node = document.createElement('div');
+    node.dataset.id = 'note000001';
+    Object.defineProperty(node, 'offsetHeight', { value: 250 });
+    sheet.append(node);
+    act(() => {
+      result.current.bindViewport(viewport);
+      result.current.bindSheet(sheet);
+    });
+    result.current.camera.attach(viewport, sheet);
+    const note = { id: 'note000001', x: 1000, y: 1000, width: 220, height: 140, tilt: 0 };
+
+    act(() => result.current.fit([note as RollingNote]));
+
+    const { y, scale } = result.current.camera.view;
+    expect((1000 + 250) * scale + y).toBeLessThanOrEqual(300);
+  });
 });
