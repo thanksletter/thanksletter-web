@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { Friend } from '../model/friend';
-import { newFriendsMessage, takeNewFriends } from './known-friends';
+import { newFriendsMessage, rememberFriend, takeNewFriends } from './known-friends';
 
 const friend = (id: string, name: string): Friend => ({ id, name, uid: id, tone: 1, sub: '' });
 
@@ -27,6 +27,22 @@ describe('takeNewFriends', () => {
     takeNewFriends(1, [GARAM], []);
 
     expect(takeNewFriends(1, [GARAM, NARAE, DAON], [GARAM, DAON])).toEqual([NARAE]);
+  });
+
+  it('차단을 해제해 목록에 돌아온 기존 친구는 알리지 않는다', () => {
+    takeNewFriends(1, [GARAM, NARAE], []);
+    takeNewFriends(1, [GARAM], [GARAM]);
+    rememberFriend(1, NARAE.id);
+
+    expect(takeNewFriends(1, [GARAM, NARAE], [GARAM])).toEqual([]);
+  });
+
+  it('차단을 해제한 사람이 친구가 아니면 다음 동기화 뒤에는 기억하지 않는다', () => {
+    takeNewFriends(1, [GARAM], []);
+    rememberFriend(1, NARAE.id);
+    takeNewFriends(1, [GARAM], [GARAM]);
+
+    expect(takeNewFriends(1, [GARAM, NARAE], [GARAM])).toEqual([NARAE]);
   });
 
   it('사용자마다 따로 기억한다', () => {

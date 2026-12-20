@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { HTTPError } from '@thanksletter/api';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -29,6 +30,13 @@ vi.mock('@/entities/friend', () => ({
 vi.mock('@/features/login', () => ({ returnAfterLogin: vi.fn() }));
 vi.mock('@/features/share-invite', () => ({ useInviteCopy: () => ({}) }));
 vi.mock('@/features/start-writing', () => ({ writeTo: mocks.writeTo }));
+
+const httpError = (status: number) =>
+  new HTTPError(
+    new Response(null, { status }),
+    new Request('http://localhost/api/friends/invitations'),
+    {} as never,
+  );
 
 function renderInvite(search: string) {
   mocks.params = new URLSearchParams(search);
@@ -68,12 +76,25 @@ describe('친구 초대 페이지', () => {
     expect(mocks.fetchFriendInviter).not.toHaveBeenCalled();
   });
 
-  it('서버가 링크를 찾지 못하면 사용할 수 없는 링크로 보여 준다', async () => {
-    mocks.fetchFriendInviter.mockRejectedValue(new Error('not found'));
+  it.each([400, 404])('서버가 %i로 응답하면 사용할 수 없는 링크로 보여 준다', async (status) => {
+    mocks.fetchFriendInviter.mockRejectedValue(httpError(status));
 
     const { result } = renderInvite(`code=${CODE}`);
 
     await waitFor(() => expect(result.current.view?.state).toBe('invalid'));
+  });
+
+  it.each([
+    ['서버 오류', httpError(503)],
+    ['연결 오류', new TypeError('Failed to fetch')],
+  ])('%s로 조회하지 못하면 만료로 안내하지 않고 다시 시도한다', async (_name, error) => {
+    mocks.fetchFriendInviter.mockRejectedValueOnce(error);
+    const { result } = renderInvite(`code=${CODE}`);
+    await waitFor(() => expect(result.current.view?.state).toBe('failed'));
+
+    act(() => result.current.retry());
+
+    await waitFor(() => expect(result.current.view?.state).toBe('ask'));
   });
 
   it('친구 맺기를 누르면 서버에 수락을 요청하고 결과를 보여 준다', async () => {

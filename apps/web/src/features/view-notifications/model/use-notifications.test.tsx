@@ -53,7 +53,7 @@ vi.mock('@/entities/notification', async (importOriginal) => ({
       page.length >= 20 ? page.at(-1)?.notificationSeq : undefined,
   }),
 }));
-vi.mock('@/entities/user', () => ({ readUserSeq: () => 3 }));
+vi.mock('@/entities/user', () => ({ readUserSeq: () => 3, readUserId: () => 'u3' }));
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => mocks.toast }));
 vi.mock('./friend-added', () => ({ friendAddedMessage: mocks.friendAddedMessage }));
 

@@ -15,6 +15,10 @@ vi.mock('@/entities/friend', () => ({
   saveFriends: (next: FriendsState) => {
     store = structuredClone(next);
   },
+  holdChange: vi.fn(),
+  undoChange: vi.fn(),
+  settleChange: vi.fn(),
+  friendChange: (friendId: string) => `friend:${friendId}`,
 }));
 
 const friend = (id: string): Friend => ({ id, name: `친구${id}`, uid: id, tone: 1, sub: '' });
