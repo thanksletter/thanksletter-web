@@ -8,13 +8,13 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { block, blockUser } from '@/entities/friend';
 import { type Letter, noteKeys, receivedSeqsFrom, removeReceivedNotes } from '@/entities/letter';
 import { readUserId } from '@/entities/user';
-import { markLetterRead } from '@/features/read-letter';
+import { markLetterRead, markLetterUnread } from '@/features/read-letter';
 import { useMoveToTrash } from '@/features/trash-letter';
 import { today } from '@/shared/lib/date';
 
 import type { LetterKind } from './letterbox';
 
-export type ItemAction = 'remove' | 'removeSent' | 'read' | 'block';
+export type ItemAction = 'remove' | 'removeSent' | 'read' | 'unread' | 'block';
 
 export type ItemPending = { action: ItemAction; letter: Letter };
 
@@ -22,8 +22,6 @@ type ItemMenuDeps = {
   refresh: () => void;
   closeDetailOf: (kind: LetterKind, codes: string[]) => void;
 };
-
-export const UNREAD_NOT_READY = '안 읽음 처리는 아직 준비 중이에요.';
 
 export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
   const toast = useToast();
@@ -65,12 +63,8 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
       client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), 'trash') }),
     ]);
 
-  const choose = (action: ItemAction | 'unread', letter: Letter) => {
+  const choose = (action: ItemAction, letter: Letter) => {
     setOpenCode(null);
-    if (action === 'unread') {
-      toast.show(UNREAD_NOT_READY);
-      return;
-    }
     setPending({ action, letter });
   };
 
@@ -99,6 +93,12 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
       await markLetterRead(letter.code);
       await refreshBoxes();
       toast.show('편지를 읽음으로 표시했어요.');
+      return;
+    }
+    if (action === 'unread') {
+      await markLetterUnread(letter.code);
+      await refreshBoxes();
+      toast.show('편지를 안 읽음으로 표시했어요.');
       return;
     }
     const senderSeq = letter.from.uid;
