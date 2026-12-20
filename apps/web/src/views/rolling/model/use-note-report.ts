@@ -66,7 +66,7 @@ export function useNoteReport({ state, dialogs, detail, notify }: ReportDeps) {
       notify(readErrorMessage(error));
       return;
     }
-    queryClient.removeQueries({ queryKey: noteKeys.user(readUserId()) });
+    void queryClient.resetQueries({ queryKey: noteKeys.user(readUserId()) });
     setPaperNotes(queryClient, owner, (notes) =>
       notes.filter((note) => note.authorUserSeq !== userSeq),
     );
