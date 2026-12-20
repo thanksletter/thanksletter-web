@@ -21,3 +21,5 @@ export const routes = {
 } as const;
 
 export const SIGN_UP_REFERRER = 'signup';
+
+export const GUEST_NOTE_REPLY_PARAM = 'reply';

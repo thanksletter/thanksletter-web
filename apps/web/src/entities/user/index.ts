@@ -8,7 +8,7 @@ export {
   withdrawUser,
 } from './api/auth-api';
 export { clearAll } from './api/demo-clear-all';
-export { clearReturnTo, setReturnTo, takeReturnTo } from './api/demo-return-to';
+export { clearReturnTo, peekReturnTo, setReturnTo, takeReturnTo } from './api/demo-return-to';
 export {
   changeUserId,
   isTakenUserId,
