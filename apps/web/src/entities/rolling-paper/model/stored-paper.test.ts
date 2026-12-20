@@ -43,6 +43,12 @@ describe('toStoredPaper', () => {
     expect(paper).toMatchObject({ key: linkKey('token'), kind: 'shared', linkToken: 'token' });
   });
 
+  it('공유 링크 없이 받은 다른 사람의 나에게 받기는 롤링 페이퍼 아이디로 저장한다', () => {
+    const paper = toStoredPaper(detail({ paperType: 'PERSONAL', owner: false, shareToken: null }));
+
+    expect(paper).toMatchObject({ key: 'paper00001', kind: 'shared', linkToken: null });
+  });
+
   it('닉네임이 있는 다른 사람의 나에게 받기는 님의 롤링 페이퍼 이름으로 저장한다', () => {
     const paper = toStoredPaper(
       detail({

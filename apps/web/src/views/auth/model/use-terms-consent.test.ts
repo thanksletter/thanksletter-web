@@ -32,6 +32,7 @@ const GUEST_REPLY_RETURN = `${routes.guestNote}?token=abc&${GUEST_NOTE_REPLY_PAR
 
 const PROFILE = {
   userSeq: 1,
+  uid: '00A1B2',
   nickname: '지민',
   profileImageUrl: null,
   friendListPublic: true,
@@ -50,7 +51,7 @@ function mockPending(agreePending: boolean, cancelPending: boolean) {
 describe('useTermsConsent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(syncFriends).mockResolvedValue(undefined);
+    vi.mocked(syncFriends).mockResolvedValue([]);
     vi.stubGlobal('location', { ...window.location, replace: locationReplace });
     vi.mocked(peekReturnTo).mockReturnValue(null);
     mockPending(false, false);
@@ -62,7 +63,7 @@ describe('useTermsConsent', () => {
 
     await act(() => onAgreed());
 
-    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq);
+    expect(signIn).toHaveBeenCalledWith(PROFILE.nickname, false, PROFILE.userSeq, PROFILE.uid);
     expect(syncFriends).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith(routes.welcome);
   });
