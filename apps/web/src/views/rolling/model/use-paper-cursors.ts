@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { loadPaper } from '@/entities/rolling-paper';
-import { isSignedIn, readUser, readUserSeq } from '@/entities/user';
+import { isSignedIn, myProfileQuery, readUser, readUserSeq } from '@/entities/user';
 
 import { CursorChannel, cursorChannelUrl } from './cursor-channel';
 import { CursorSender } from './cursor-sender';
@@ -16,9 +16,12 @@ import { isNoteMutation, isNotesChanged, NOTE_RELOAD_DELAY, NOTES_CHANGED } from
 import {
   applyCursorMessage,
   asksHello,
+  cursorsByMember,
   NO_CURSORS,
+  NO_TAB_CURSORS,
   pruneCursors,
   type RemoteCursors,
+  type TabCursors,
 } from './remote-cursors';
 import type { PaperCameraApi } from './use-paper-camera';
 import type { PaperState } from './use-paper-state';
@@ -27,6 +30,8 @@ const PRUNE_INTERVAL = 5_000;
 const HELLO_INTERVAL = 10_000;
 const MOUSE = 'mouse';
 const TOUCH_LINGER = 2_000;
+
+const createTabId = () => Math.random().toString(36).slice(2, 12);
 
 type CursorDeps = { cameraApi: PaperCameraApi; state: PaperState; active: boolean };
 
@@ -52,9 +57,10 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     const viewport = getViewport();
     if (!paperId || !viewport) return;
     let reloadTimer: ReturnType<typeof setTimeout> | undefined;
-    let known: RemoteCursors = NO_CURSORS;
+    let known: TabCursors = NO_TAB_CURSORS;
+    const tab = createTabId();
     const sender = new CursorSender(
-      (payload) => channel.send(payload),
+      (payload) => channel.send({ ...payload, tab }),
       () => ({ name: readUser().name, ...styleRef.current }),
     );
     const channel = new CursorChannel(cursorChannelUrl(window.location.origin, paperId), {
@@ -66,10 +72,11 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
         }
         known = applyCursorMessage(known, message, Date.now());
         if (asksHello(message)) sender.hello();
-        setCursors(known);
+        setCursors(cursorsByMember(known));
       },
       onOpen: () => sender.hello(true),
       onReconnect: () => void reload(),
+      onConnectFailed: () => void queryClient.prefetchQuery({ ...myProfileQuery(), staleTime: 0 }),
     });
     senderRef.current = sender;
     const touches = new Set<number>();
@@ -124,8 +131,10 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     };
     const onHide = () => sender.bye();
     const pruneTimer = setInterval(() => {
-      known = pruneCursors(known, Date.now());
-      setCursors(known);
+      const alive = pruneCursors(known, Date.now());
+      if (alive === known) return;
+      known = alive;
+      setCursors(cursorsByMember(known));
     }, PRUNE_INTERVAL);
     const helloTimer = setInterval(() => sender.hello(), HELLO_INTERVAL);
     const stopNoteWatch = queryClient.getMutationCache().subscribe((event) => {

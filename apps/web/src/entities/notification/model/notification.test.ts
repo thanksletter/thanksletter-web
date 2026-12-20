@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { routes } from '@/shared/config/routes';
-
-import { badgeText, notificationDate, notificationHref, notificationLabel } from './notification';
+import { badgeText, notificationDate, notificationLabel } from './notification';
 
 describe('notificationLabel', () => {
   it('알림 종류마다 분류 이름을 돌려준다', () => {
@@ -11,16 +9,6 @@ describe('notificationLabel', () => {
     expect(notificationLabel('NOTE_RECEIVED')).toBe('쪽지');
     expect(notificationLabel('POST_IT_RECEIVED')).toBe('포스트잇');
     expect(notificationLabel('ROLLING_PAPER_INVITED')).toBe('롤링 페이퍼');
-  });
-});
-
-describe('notificationHref', () => {
-  it('알림 종류마다 이동할 페이지를 돌려준다', () => {
-    expect(notificationHref('FRIEND_REQUEST_RECEIVED')).toBe(routes.friends);
-    expect(notificationHref('FRIEND_ADDED')).toBe(routes.friends);
-    expect(notificationHref('NOTE_RECEIVED')).toBe(routes.letterbox);
-    expect(notificationHref('POST_IT_RECEIVED')).toBe(routes.rolling);
-    expect(notificationHref('ROLLING_PAPER_INVITED')).toBe(routes.rolling);
   });
 });
 

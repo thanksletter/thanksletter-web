@@ -3,6 +3,7 @@ import type { Notification } from '../model/notification';
 type NotificationChannelHandlers = {
   onNotification: (notification: Notification) => void;
   onReconnect: () => void;
+  onConnectFailed: () => void;
 };
 
 type SocketFactory = (url: string) => WebSocket;
@@ -45,7 +46,6 @@ export class NotificationChannel {
   private attempt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
   private stopped = false;
-  private opened = false;
 
   constructor(
     private readonly url: string,
@@ -70,9 +70,10 @@ export class NotificationChannel {
   private connect() {
     const socket = this.create(this.url);
     this.socket = socket;
+    let opened = false;
     socket.addEventListener('open', () => {
-      if (this.opened) this.handlers.onReconnect();
-      this.opened = true;
+      opened = true;
+      if (this.attempt > 0) this.handlers.onReconnect();
       this.attempt = 0;
     });
     socket.addEventListener('message', (event: MessageEvent) => {
@@ -83,6 +84,7 @@ export class NotificationChannel {
       if (this.socket !== socket) return;
       this.socket = null;
       if (this.stopped || event.code === POLICY_VIOLATION) return;
+      if (!opened) this.handlers.onConnectFailed();
       this.retry();
     });
   }

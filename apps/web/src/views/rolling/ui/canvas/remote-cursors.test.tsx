@@ -14,6 +14,7 @@ const CURSOR: RemoteCursor = {
   x: 10,
   y: 20,
   seenAt: 0,
+  movedAt: 0,
 };
 
 function renderWith(cursors: RemoteCursor[]) {
