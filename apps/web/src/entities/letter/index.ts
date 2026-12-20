@@ -60,6 +60,7 @@ export {
 export { fetchSentLetter, sentLetter, sentQuery } from './api/sent-notes';
 export { type TrashEntry, trashEntry, trashQuery } from './api/trash-notes';
 export { saveLetterImage } from './lib/letter-image';
+export { loadLetterPhotos } from './lib/letter-photo-load';
 export { type Draft, type Letter, type LetterPerson } from './model/letter';
 export { type LetterCardClasses, type LetterCardData, letterCardOf } from './model/letter-card';
 export { LetterCard } from './ui/letter-card';

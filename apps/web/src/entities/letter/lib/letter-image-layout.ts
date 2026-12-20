@@ -1,4 +1,10 @@
-export type LetterImage = { date: string; to: string; body: string; sign: string };
+export type LetterImage = {
+  date: string;
+  to: string;
+  body: string;
+  sign: string;
+  photos?: ImageBitmap[];
+};
 
 type TextBlock = {
   text: string;
@@ -9,11 +15,16 @@ type TextBlock = {
   soft?: boolean;
 };
 
+export type PhotoFrame = { left: number; top: number; width: number; height: number };
+
 export type LaidBlock = TextBlock & { font: string; lines: string[] };
 
 export const WIDTH = 720;
 export const PADDING = 56;
 export const SCALE = 2;
+const PHOTO_GAP = 12;
+const PHOTO_COLUMNS = 3;
+const PHOTO_MARGIN = 28;
 const FONT = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
 function wrapLines(context: CanvasRenderingContext2D, text: string, maxWidth: number) {
@@ -47,4 +58,19 @@ export function layout(context: CanvasRenderingContext2D, letter: LetterImage): 
     context.font = font;
     return { ...block, font, lines: wrapLines(context, block.text, maxWidth) };
   });
+}
+
+export function layoutPhotos(count: number): { frames: PhotoFrame[]; height: number } {
+  if (count === 0) return { frames: [], height: 0 };
+  const columns = Math.min(count, PHOTO_COLUMNS);
+  const width = (WIDTH - PADDING * 2 - PHOTO_GAP * (columns - 1)) / columns;
+  const height = count === 1 ? (width * 3) / 4 : width;
+  const frames = Array.from({ length: count }, (_, index) => ({
+    left: PADDING + (index % columns) * (width + PHOTO_GAP),
+    top: PHOTO_MARGIN + Math.floor(index / columns) * (height + PHOTO_GAP),
+    width,
+    height,
+  }));
+  const rows = Math.ceil(count / columns);
+  return { frames, height: PHOTO_MARGIN + rows * height + (rows - 1) * PHOTO_GAP };
 }
