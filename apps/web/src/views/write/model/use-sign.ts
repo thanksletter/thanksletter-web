@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function useSign(initial: string, userName: string, onChange: () => void) {
+export function useSign(initial: string, userName: string) {
   const [sign, setSign] = useState(initial);
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState('');
@@ -20,7 +20,6 @@ export function useSign(initial: string, userName: string, onChange: () => void)
   const apply = () => {
     setSign(value.trim() || userName);
     setEditing(false);
-    onChange();
   };
 
   const cancel = () => setEditing(false);

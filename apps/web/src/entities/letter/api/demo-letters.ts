@@ -25,17 +25,7 @@ export function readDraft() {
 
 export function saveDraft(draft: Draft) {
   const key = draftKey();
-  const revision = (readDraft()?.revision ?? 0) + 1;
-  if (key) writeJSON(key, { ...draft, revision, synced: false, savedAt: Date.now() });
-  return revision;
-}
-
-export function markDraftSynced(draftId: string, revision: number) {
-  const key = draftKey();
-  const saved = readDraft();
-  if (key && saved?.draftId === draftId && saved.revision === revision) {
-    writeJSON(key, { ...saved, synced: true });
-  }
+  if (key) writeJSON(key, { ...draft, savedAt: Date.now() });
 }
 
 export const handOffDraft = (draft: Draft) => saveDraft({ ...draft, handoff: true });

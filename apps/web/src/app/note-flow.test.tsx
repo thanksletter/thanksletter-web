@@ -170,6 +170,17 @@ async function writeBodyAndGoNext(body: string) {
   fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.next }));
 }
 
+const draftPutPath = '/api/notes/draft';
+const leaveDialog = 'dialog[aria-labelledby="leave-title"][open]';
+
+function clickBack() {
+  fireEvent.click(element('button[class*="appTopbarBack"]'));
+}
+
+async function typeBody(body: string) {
+  fireEvent.change(await screen.findByLabelText(/고마웠나요/), { target: { value: body } });
+}
+
 describe('웹 쪽지 흐름', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -600,5 +611,127 @@ describe('웹 쪽지 흐름', () => {
 
     await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith(draftPath));
     expect(await screen.findByText(DRAFTS_TEXT.emptyTitle)).toBeVisible();
+  });
+
+  it('아무것도 쓰지 않고 나가면 묻지 않고 바로 나간다', async () => {
+    renderPage(<WritePage />, routes.write);
+    await screen.findByLabelText(/고마웠나요/);
+
+    clickBack();
+
+    expect(mocks.router.replace).toHaveBeenCalledWith(routes.home);
+    expect(document.querySelector(leaveDialog)).toBeNull();
+    expect(mocks.put).not.toHaveBeenCalled();
+  });
+
+  it('쓴 내용이 있으면 나갈 때 임시 저장할지 묻는다', async () => {
+    renderPage(<WritePage />, routes.write);
+    await typeBody('쓰던 본문');
+
+    clickBack();
+
+    expect(element(leaveDialog)).toHaveTextContent(WRITE_TEXT.leaveTitle);
+    expect(mocks.router.replace).not.toHaveBeenCalled();
+  });
+
+  it('임시 저장을 고르면 저장을 요청한 뒤 나간다', async () => {
+    renderPage(<WritePage />, routes.write);
+    await typeBody('쓰던 본문');
+    clickBack();
+
+    fireEvent.click(
+      within(element(leaveDialog)).getByRole('button', { name: WRITE_TEXT.leaveSave }),
+    );
+
+    await waitFor(() => expect(mocks.router.replace).toHaveBeenCalledWith(routes.home));
+    expect(mocks.put).toHaveBeenCalledWith(draftPutPath, {
+      json: {
+        draftId: expect.any(String) as string,
+        recipientUserSeq: null,
+        content: '쓰던 본문',
+        signature: '테스트 작성자',
+        fileIds: [],
+      },
+    });
+  });
+
+  it('저장 안 함을 고르면 저장을 요청하지 않고 나간다', async () => {
+    renderPage(<WritePage />, routes.write);
+    await typeBody('쓰던 본문');
+    clickBack();
+
+    fireEvent.click(
+      within(element(leaveDialog)).getByRole('button', { name: WRITE_TEXT.leaveDiscard }),
+    );
+
+    expect(mocks.router.replace).toHaveBeenCalledWith(routes.home);
+    expect(mocks.put).not.toHaveBeenCalled();
+  });
+
+  it('임시 저장에 실패하면 나가지 않고 서버가 알려 준 문구를 보여 준다', async () => {
+    mocks.put.mockImplementation(() => {
+      throw new Error('임시 저장은 20개까지 할 수 있습니다.');
+    });
+    renderPage(<WritePage />, routes.write);
+    await typeBody('쓰던 본문');
+    clickBack();
+
+    fireEvent.click(
+      within(element(leaveDialog)).getByRole('button', { name: WRITE_TEXT.leaveSave }),
+    );
+
+    expect(await within(element(leaveDialog)).findByRole('alert')).toHaveTextContent(
+      '임시 저장은 20개까지 할 수 있습니다.',
+    );
+    expect(mocks.router.replace).not.toHaveBeenCalled();
+  });
+
+  it('이어 쓰는 임시 저장을 고치지 않았으면 묻지 않고 나간다', async () => {
+    draft = serverDraft;
+    renderPage(<WritePage />, continuePath);
+    await screen.findByDisplayValue(serverDraft.content);
+
+    clickBack();
+
+    expect(mocks.router.replace).toHaveBeenCalledWith(routes.home);
+    expect(document.querySelector(leaveDialog)).toBeNull();
+    expect(mocks.put).not.toHaveBeenCalled();
+  });
+
+  it('이어 쓰는 임시 저장을 고치고 임시 저장하면 같은 번호로 덮어쓴다', async () => {
+    draft = serverDraft;
+    renderPage(<WritePage />, continuePath);
+    await screen.findByDisplayValue(serverDraft.content);
+    await typeBody('고친 본문');
+    clickBack();
+
+    fireEvent.click(
+      within(element(leaveDialog)).getByRole('button', { name: WRITE_TEXT.leaveSave }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.put).toHaveBeenCalledWith(draftPutPath, {
+        json: expect.objectContaining({
+          draftId: serverDraft.draftId,
+          content: '고친 본문',
+        }) as object,
+      }),
+    );
+  });
+
+  it('이어 쓰는 임시 저장을 고치고 저장 안 함을 고르면 저장된 임시 저장을 그대로 둔다', async () => {
+    draft = serverDraft;
+    renderPage(<WritePage />, continuePath);
+    await screen.findByDisplayValue(serverDraft.content);
+    await typeBody('고친 본문');
+    clickBack();
+
+    fireEvent.click(
+      within(element(leaveDialog)).getByRole('button', { name: WRITE_TEXT.leaveDiscard }),
+    );
+
+    expect(mocks.router.replace).toHaveBeenCalledWith(routes.home);
+    expect(mocks.put).not.toHaveBeenCalled();
+    expect(mocks.remove).not.toHaveBeenCalled();
   });
 });
