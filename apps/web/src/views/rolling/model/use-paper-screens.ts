@@ -13,8 +13,9 @@ import {
   type PaperOwner,
   type SharePreviewResponse,
 } from '@/entities/rolling-paper';
+import { isSignedIn } from '@/entities/user';
 
-import type { GateKind, GateState } from './paper-texts';
+import { type GateKind, type GateState, readFlag, visitFlagKey, writeFlag } from './paper-texts';
 import { normalizeSearch, ROUTE_PARAMS, type UrlMode, writeHistory } from './paper-url';
 import type { NoteEditor } from './use-note-editor';
 import type { PaperMenus } from './use-paper-menus';
@@ -88,7 +89,23 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       else showGate('invalid');
       return;
     }
-    setGate(null);
+    const askVisit =
+      loaded.kind === 'shared' && isSignedIn() && !readFlag(visitFlagKey(loaded.paperId));
+    setGate(
+      askVisit
+        ? {
+            kind: 'join',
+            owner: null,
+            join: {
+              visitPaperId: loaded.paperId,
+              shareToken: loaded.linkToken ?? '',
+              title: loaded.name,
+              memberCount: 0,
+              passwordRequired: false,
+            },
+          }
+        : null,
+    );
     state.openPaper(loaded.key);
     menus.closeAll();
     setView('paper');
@@ -119,6 +136,12 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
   async function joinPaper(password: string) {
     const target = gate?.join;
     if (!target) return;
+    if (target.visitPaperId) {
+      writeFlag(visitFlagKey(target.visitPaperId));
+      setGate(null);
+      notify(`${target.title}에 참여했어요.`);
+      return;
+    }
     try {
       const paperId = await joinSharedPaper(
         target.shareToken,
