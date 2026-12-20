@@ -1,5 +1,6 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { isUnauthorized } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
@@ -8,9 +9,9 @@ import { useEffect } from 'react';
 import { newFriendsMessage, syncFriends } from '@/entities/friend';
 import {
   clearUser,
-  fetchMe,
   hasLoginPending,
   isSignedIn,
+  myProfileQuery,
   takeLoginPending,
   takeReturnTo,
 } from '@/entities/user';
@@ -34,6 +35,7 @@ function takeLoginError() {
 export function useSessionSync() {
   const router = useRouter();
   const toast = useToast();
+  const client = useQueryClient();
 
   useEffect(() => {
     const loginError = takeLoginError();
@@ -44,7 +46,8 @@ export function useSessionSync() {
     const stopListening = onSessionExpired(clearUser);
     if (!isSignedIn() && !hasLoginPending()) return stopListening;
     let active = true;
-    fetchMe()
+    client
+      .fetchQuery(myProfileQuery())
       .then((profile) => {
         if (!active) return;
         if (!profile.termsAgreed) {
@@ -54,6 +57,7 @@ export function useSessionSync() {
           return;
         }
         signIn(profile.nickname, false, profile.userSeq, profile.uid);
+        client.setQueryData(myProfileQuery().queryKey, profile);
         void syncFriends(profile.userSeq)
           .then((joined) => {
             const message = newFriendsMessage(joined);
@@ -70,5 +74,5 @@ export function useSessionSync() {
       active = false;
       stopListening();
     };
-  }, [router, toast]);
+  }, [router, toast, client]);
 }
