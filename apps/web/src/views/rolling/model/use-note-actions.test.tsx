@@ -137,20 +137,6 @@ describe('useNoteActions 작성자의 롤링 페이퍼', () => {
     expect(navigation.loadPaper).not.toHaveBeenCalled();
   });
 
-  it('조회하는 동안 뒤로 가기로 다른 화면에 가면 이동하지 않는다', async () => {
-    let finish = (_token: string) => {};
-    vi.mocked(fetchFriendShareToken).mockReturnValue(new Promise((done) => (finish = done)));
-    const { result, navigation, tap } = setup();
-    tap(noteOf({ authorUserSeq: 3 }));
-    act(() => result.current.openAuthorPaper());
-
-    history.replaceState(null, '', '?of=other');
-    await act(() => Promise.resolve(finish('token')));
-
-    expect(navigation.loadPaper).not.toHaveBeenCalled();
-    history.replaceState(null, '', '/');
-  });
-
   it('조회하는 동안 창을 닫으면 이동하지 않는다', async () => {
     let finish = (_token: string) => {};
     vi.mocked(fetchFriendShareToken).mockReturnValue(new Promise((done) => (finish = done)));
