@@ -5,10 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RollingNote } from '@/entities/rolling-paper';
 import { saveUser } from '@/entities/user';
+import { useSaveNote } from '@/features/write-note';
 
 import type { PaperCamera } from './paper-camera';
 import { useNoteEditor } from './use-note-editor';
 import type { PaperState } from './use-paper-state';
+
+const mutateAsync = vi.fn();
+vi.mock('@/features/write-note', () => ({ useSaveNote: vi.fn() }));
 
 const camera = {
   rect: () => new DOMRect(0, 0, 800, 600),
@@ -28,6 +32,8 @@ function mount(paperId = 'paper', notes: RollingNote[] = []) {
     notes,
     setSelectBar: vi.fn(),
     setWelcome: vi.fn(),
+    syncNotes: vi.fn(),
+    select: vi.fn(),
   } as unknown as PaperState;
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -41,6 +47,14 @@ function refresh(paperId = 'paper', notes: RollingNote[] = []) {
   act(() => next.result.current.restore());
   return next.result.current;
 }
+
+beforeEach(() => {
+  mutateAsync.mockReset();
+  vi.mocked(useSaveNote).mockReturnValue({
+    mutateAsync,
+    isPending: false,
+  } as unknown as ReturnType<typeof useSaveNote>);
+});
 
 describe('useNoteEditor 새로고침', () => {
   beforeEach(() => {
@@ -96,5 +110,51 @@ describe('useNoteEditor 새로고침', () => {
     expect(refresh('other').session).toBeNull();
     saveUser('나래', 2);
     expect(refresh().session).toBeNull();
+  });
+});
+
+describe('useNoteEditor 저장', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    saveUser('가람', 1);
+  });
+
+  async function write() {
+    const { result } = mount();
+    act(() => result.current.open({ x: 500, y: 400 }));
+    act(() => result.current.setText('쓰던 글'));
+    await act(async () => {
+      result.current.save();
+      await Promise.resolve();
+    });
+    return result;
+  }
+
+  it('저장에 실패하면 작성 화면과 글을 유지하고 새로고침해도 복원한다', async () => {
+    mutateAsync.mockRejectedValueOnce(new Error('실패'));
+
+    const result = await write();
+
+    expect(result.current.session).not.toBeNull();
+    expect(result.current.text).toBe('쓰던 글');
+    expect(refresh().text).toBe('쓰던 글');
+  });
+
+  it('저장에 성공하면 작성 화면을 닫고 초안을 삭제한다', async () => {
+    mutateAsync.mockResolvedValueOnce({ note: NOTE, message: '저장' });
+
+    const result = await write();
+
+    expect(result.current.session).toBeNull();
+    expect(refresh().session).toBeNull();
+  });
+
+  it('저장하는 동안 다시 누르면 한 번만 요청한다', async () => {
+    mutateAsync.mockReturnValueOnce(new Promise(() => undefined));
+    const result = await write();
+
+    act(() => result.current.save());
+
+    expect(mutateAsync).toHaveBeenCalledTimes(1);
   });
 });
