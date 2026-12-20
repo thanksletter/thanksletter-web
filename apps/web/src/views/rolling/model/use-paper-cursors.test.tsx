@@ -103,7 +103,7 @@ function setup(group = true, active = true) {
     }),
     { wrapper },
   );
-  return { ...rendered, viewport, syncNotes, onAccessLost };
+  return { ...rendered, viewport, syncNotes, onAccessLost, deps };
 }
 
 describe('usePaperCursors', () => {
@@ -484,7 +484,7 @@ describe('usePaperCursors 권한 확인', () => {
 
     const { onAccessLost } = await reject();
 
-    expect(onAccessLost).toHaveBeenCalledExactlyOnceWith('rp1');
+    expect(onAccessLost).toHaveBeenCalledExactlyOnceWith(['rp1']);
     expect(FakeSocket.instances).toHaveLength(1);
   });
 
@@ -540,7 +540,7 @@ describe('usePaperCursors 권한 확인', () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    expect(onAccessLost).toHaveBeenCalledExactlyOnceWith('rp1');
+    expect(onAccessLost).toHaveBeenCalledExactlyOnceWith(['rp1']);
   });
 
   it('연결에 실패한 뒤 조회에 성공하면 포스트잇을 화면에 맞춘다', async () => {
@@ -553,5 +553,17 @@ describe('usePaperCursors 권한 확인', () => {
     });
 
     expect(syncNotes).toHaveBeenCalledWith('rp1');
+  });
+
+  it('확인하는 동안 같은 롤링 페이퍼를 다른 주소로 다시 열면 이전 주소만 알린다', async () => {
+    let fail = (_error: Error) => {};
+    vi.mocked(refreshPaper).mockReturnValue(new Promise((_, rejectPaper) => (fail = rejectPaper)));
+    const { onAccessLost, deps, rerender } = await reject();
+
+    deps.state.stored = { key: 'link:new', paperId: 'rp1' };
+    rerender();
+    await act(() => Promise.resolve(fail(failed(404))));
+
+    expect(onAccessLost).toHaveBeenCalledExactlyOnceWith(['rp1']);
   });
 });

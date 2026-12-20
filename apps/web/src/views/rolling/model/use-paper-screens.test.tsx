@@ -356,7 +356,7 @@ describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
     deps.editor.session = {};
     deps.editor.text = ' 쓰던 글 ';
 
-    act(() => result.current.closePaper('paper00001'));
+    act(() => result.current.closePaper(['paper00001']));
 
     expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
     expect(deps.editor.close).toHaveBeenCalled();
@@ -373,7 +373,7 @@ describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
       moving = result.current.loadPaper('paper00002');
     });
 
-    act(() => result.current.closePaper('paper00001'));
+    act(() => result.current.closePaper(['paper00001']));
     expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
 
     finish({ key: 'paper00002', linkToken: null } as never);
@@ -386,9 +386,18 @@ describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
     const { result, deps } = setup();
     deps.state.isShown.mockReturnValue(false);
 
-    act(() => result.current.closePaper('paper00001'));
+    act(() => result.current.closePaper(['paper00001']));
 
     expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
     expect(result.current.gate).toBeNull();
+  });
+
+  it('공유 링크로 연 롤링 페이퍼는 링크와 롤링 페이퍼의 저장한 내용을 모두 지운다', () => {
+    const { result } = setup();
+
+    act(() => result.current.closePaper(['link:token', 'paper00001']));
+
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'link:token');
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
   });
 });
