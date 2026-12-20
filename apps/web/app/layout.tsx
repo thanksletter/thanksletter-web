@@ -7,34 +7,26 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import { EntryGuard, NavigationMarker, QueryProvider, SessionSync } from '@/app';
-
-const SITE_NAME = 'Thanks Letter';
-const DESCRIPTION = '고마운 마음을, 늦지 않게 전해요. 감사 편지와 롤링 페이퍼를 함께 써 보세요.';
-const SHARE_IMAGE = {
-  url: '/og-image.png',
-  width: 1200,
-  height: 630,
-  alt: 'Thanks Letter, 고마운 마음을 늦지 않게 전해요',
-};
+import { SITE_DESCRIPTION, SITE_NAME, SITE_SHARE_IMAGE, SITE_URL } from '@/shared/config/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.thanksletter.com'),
+  metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   icons: { apple: '/apple-touch-icon.png' },
   openGraph: {
     type: 'website',
     locale: 'ko_KR',
     siteName: SITE_NAME,
     title: SITE_NAME,
-    description: DESCRIPTION,
-    images: [SHARE_IMAGE],
+    description: SITE_DESCRIPTION,
+    images: [SITE_SHARE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: SITE_NAME,
-    description: DESCRIPTION,
-    images: [SHARE_IMAGE],
+    description: SITE_DESCRIPTION,
+    images: [SITE_SHARE_IMAGE],
   },
 };
 
