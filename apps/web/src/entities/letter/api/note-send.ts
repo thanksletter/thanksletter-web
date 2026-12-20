@@ -53,7 +53,8 @@ async function issueUploads(blobs: Blob[]) {
       const blob = blobs[index];
       const response = await fetch(upload.uploadUrl, {
         method: 'PUT',
-        headers: { 'Content-Type': blob?.type ?? '' },
+        // 서버가 덮어쓰기 금지를 위해 이 헤더를 서명에 포함하므로 반드시 동일하게 보내야 한다.
+        headers: { 'Content-Type': blob?.type ?? '', 'If-None-Match': '*' },
         body: blob,
       });
       if (!response.ok) throw new Error(UPLOAD_ERROR);
