@@ -3,7 +3,7 @@ import { type Payload, readData } from '@thanksletter/api';
 import { http } from '@/shared/api/api-client';
 
 import type { TermsCode } from '../model/terms';
-import type { UserProfile } from '../model/user-profile';
+import type { NotificationSettingType, UserProfile } from '../model/user-profile';
 
 type AuthorizationUrl = { authorizationUrl: string };
 
@@ -30,6 +30,10 @@ export async function cancelSignUp() {
 
 export async function updateNickname(nickname: string) {
   await http.put('/api/users/settings/nickname', { json: { nickname } });
+}
+
+export async function updateNotification(type: NotificationSettingType, enabled: boolean) {
+  await http.put('/api/users/settings/notification', { json: { type, enabled } });
 }
 
 export async function withdrawUser() {
