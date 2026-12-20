@@ -33,9 +33,10 @@ function rotatedTilt(node: HTMLElement, point: MovePoint) {
   return point.shiftKey ? Math.round(tilt / SNAP_DEGREES) * SNAP_DEGREES : Math.round(tilt);
 }
 
-function shownHeightAfter({ shownHeight, height: before }: PointerGesture, height: number) {
-  if (shownHeight === undefined || shownHeight === before) return height;
-  return shownHeight < before ? shownHeight : Math.max(height, shownHeight);
+function shownHeights({ note, shownHeight, height: saved }: PointerGesture, height: number) {
+  const before = shownHeight ?? saved;
+  if (note?.style === 'text') return { before, after: before };
+  return { before, after: before > saved ? Math.max(height, before) : height };
 }
 
 function resizedBox(current: PointerGesture, tilt: number, deltaX: number, deltaY: number) {
@@ -45,8 +46,8 @@ function resizedBox(current: PointerGesture, tilt: number, deltaX: number, delta
   const width = clamp(current.width + deltaX * cos + deltaY * sin, MIN_WIDTH, MAX_WIDTH);
   const height = clamp(current.height + deltaY * cos - deltaX * sin, MIN_HEIGHT, MAX_HEIGHT);
   const halfWidth = (width - current.width) / 2;
-  const halfHeight =
-    (shownHeightAfter(current, height) - (current.shownHeight ?? current.height)) / 2;
+  const shown = shownHeights(current, height);
+  const halfHeight = (shown.after - shown.before) / 2;
   return {
     width,
     height,
@@ -58,7 +59,7 @@ function resizedBox(current: PointerGesture, tilt: number, deltaX: number, delta
     y: clamp(
       current.originY + halfWidth * sin + halfHeight * cos - halfHeight,
       0,
-      PAPER_SIZE.height - height,
+      PAPER_SIZE.height - shown.after,
     ),
   };
 }
