@@ -203,7 +203,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
   function closePaper(key: string) {
     const draft = editor.session ? editor.text.trim() : '';
     forgetPaper(queryClient, key);
-    if (loadingRef.current === requestRef.current) return;
+    if (!state.isShown(key) || loadingRef.current === requestRef.current) return;
     showGate('removed');
     setGate({ kind: 'removed', owner: null, draft });
     menus.closeAll();

@@ -93,8 +93,11 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
         channel.resume();
       }
     };
-    const checkLost = async () => {
-      if ((await confirmAccess()) === 'lost' && !left) loseAccess();
+    const recheckPaper = async () => {
+      const access = await confirmAccess();
+      if (left) return;
+      if (access === 'lost') loseAccess();
+      else if (access === 'open') syncPaper();
     };
     let reloadTimer: ReturnType<typeof setTimeout> | undefined;
     let reloadWaiting = false;
@@ -140,7 +143,7 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
       },
       onConnectFailed: () => {
         void queryClient.prefetchQuery({ ...myProfileQuery(), staleTime: 0 });
-        void checkLost();
+        void recheckPaper();
       },
     });
     senderRef.current = sender;

@@ -62,6 +62,8 @@ export function usePaperState(ready: boolean) {
     if (mine) markNotesSeen(visible.map((note) => note.id));
   }
 
+  const isShown = (key: string) => ownerRef.current === key;
+
   function syncNotes(key: string) {
     if (ownerRef.current !== key) return;
     const current = cachedPaper(queryClient, key);
@@ -127,6 +129,7 @@ export function usePaperState(ready: boolean) {
     requestFit: () => setFitToken((token) => token + 1),
     loadId,
     refresh,
+    isShown,
     syncNotes,
     openPaper,
     updatePaper,
