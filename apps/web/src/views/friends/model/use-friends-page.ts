@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { newFriendsMessage, syncFriends } from '@/entities/friend';
+import { hasSavedFriends, newFriendsMessage, syncFriends } from '@/entities/friend';
 import { readUserSeq } from '@/entities/user';
 import { useAnswerRequest } from '@/features/answer-friend-request';
 import { useMemoEditor } from '@/features/edit-friend-memo';
@@ -22,6 +22,7 @@ export function useFriendsPage() {
   const load = useCallback(() => {
     void syncFriends(readUserSeq())
       .then((joined) => {
+        if (!hasSavedFriends()) setFailed(true);
         const message = newFriendsMessage(joined);
         if (message) setNotice(message);
       })

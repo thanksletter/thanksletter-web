@@ -12,7 +12,6 @@ export function HubSkeleton() {
           <div key={index} className={styles.paperCard}>
             <Skeleton className={styles.paperCardPreview} height={110} />
             <Skeleton width="60%" height={20} />
-            <Skeleton width="40%" height={16} />
           </div>
         ))}
       </div>
