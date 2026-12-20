@@ -35,10 +35,16 @@ export async function inviteMember(group: RollingGroup, memberId: string, name: 
 
 const NOT_FOUND = 404;
 
+const isHandledInvite = (error: unknown) => readErrorStatus(error) === CONFLICT;
+
 export async function cancelMemberInvite(groupId: string, memberId: string, name: string) {
   try {
     await cancelInvitation(groupId, memberId);
   } catch (error) {
+    if (isHandledInvite(error)) {
+      cancelInvite(groupId, memberId);
+      return `${name} 님이 이미 응답한 초대예요. 참여하지 않았다면 다시 초대할 수 있어요.`;
+    }
     if (readErrorStatus(error) !== NOT_FOUND) throw error;
   }
   cancelInvite(groupId, memberId);
