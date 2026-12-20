@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+
+import { privacy } from './privacy';
+import { terms } from './terms';
+
+const article = (title: string) =>
+  JSON.stringify(
+    terms.chapters
+      .flatMap((chapter) => chapter.articles ?? [])
+      .find((item) => item.title.startsWith(title)),
+  );
+
+const retention = JSON.stringify(
+  privacy.chapters.find((chapter) => chapter.title.startsWith('3. 보유 기간')),
+);
+
+describe('게시물 보관 기간 안내', () => {
+  it('이용약관과 개인정보 처리방침의 편지와 링크 보관 기간이 같다', () => {
+    expect(article('제12조')).toContain('보낸 편지 기록은 발송 후 3년');
+    expect(article('제12조')).toContain('비회원에게 보낸 편지의 링크는 발송 후 30일');
+    expect(retention).toContain('["보낸 편지 기록","발송 후 3년","서비스 정책"]');
+    expect(retention).toContain('["비회원에게 보낸 편지의 링크","발송 후 30일","서비스 정책"]');
+  });
+
+  it.each([
+    ['이용약관 제23조', article('제23조')],
+    ['개인정보 처리방침', retention],
+  ])('%s에 탈퇴 후 남는 편지, 링크, 롤링 페이퍼를 적는다', (_, text) => {
+    expect(text).toContain('탈퇴한 사용자');
+    expect(text).toContain('비회원에게 보낸 편지의 링크');
+    expect(text).toContain('회원이 만든 롤링 페이퍼');
+    expect(text).not.toContain('탈퇴한 회원');
+  });
+});
