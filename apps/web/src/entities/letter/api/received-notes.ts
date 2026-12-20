@@ -1,9 +1,11 @@
+import { queryOptions } from '@tanstack/react-query';
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
 import { pageParams, readAllPages } from '@/shared/api/read-all-pages';
 
 import type { Letter } from '../model/letter';
+import { noteKeys } from './note-keys';
 import { DELETED_USER, noteDate, notePages } from './note-paging';
 
 type ReceivedNote = {
@@ -32,6 +34,15 @@ const baseLetter = (note: ReceivedNote) => ({
 });
 
 export const receivedQuery = (userId: string) => notePages<Summary>(userId, 'received');
+
+export const unreadCountQuery = (userId: string) =>
+  queryOptions({
+    queryKey: noteKeys.unreadCount(userId),
+    queryFn: async ({ signal }) => {
+      const response = http.get('/api/notes/received/unread/count', { signal });
+      return readData(await response.json<Payload<{ unreadCount: number }>>()).unreadCount;
+    },
+  });
 
 export const receivedLetter = (note: Summary): Letter => ({
   ...baseLetter(note),
