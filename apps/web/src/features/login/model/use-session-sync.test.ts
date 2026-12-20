@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { HTTPError } from '@thanksletter/api';
 import { createElement, type ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clearBlocked, clearFriends, syncFriends } from '@/entities/friend';
 import {
@@ -143,5 +144,69 @@ describe('useSessionSync', () => {
 
     await waitFor(() => expect(syncFriends).toHaveBeenCalledWith(PROFILE.userSeq));
     expect(show).not.toHaveBeenCalled();
+  });
+
+  describe('카카오 로그인을 취소하고 돌아온 경우', () => {
+    const unauthorized = () =>
+      new HTTPError(
+        new Response(null, { status: 401 }),
+        new Request('http://localhost/api/users/me'),
+        {} as never,
+      );
+
+    beforeEach(() => {
+      vi.mocked(fetchMe).mockReset();
+      vi.mocked(takeReturnTo).mockReturnValue('/friends/invite?code=abc');
+      client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    });
+    afterEach(() => history.replaceState(null, '', '/'));
+
+    const signedOut = () => {
+      notifySessionExpired();
+      return Promise.reject(unauthorized());
+    };
+
+    it('서버가 취소 값을 보내지 않아도 진행 중 표시를 지우고 보던 화면으로 돌아간다.', async () => {
+      vi.mocked(fetchMe).mockImplementation(signedOut);
+
+      renderHook(() => useSessionSync(), { wrapper });
+
+      await waitFor(() => expect(replace).toHaveBeenCalledWith('/friends/invite?code=abc'));
+      expect(takeLoginPending).toHaveBeenCalled();
+      expect(show).not.toHaveBeenCalled();
+    });
+
+    it('로그인 후 실행하려던 동작은 다시 실행하지 않는다.', async () => {
+      vi.mocked(takeReturnTo).mockReturnValue('/letter?code=r2Hm&action=keep#top');
+      vi.mocked(fetchMe).mockImplementation(signedOut);
+
+      renderHook(() => useSessionSync(), { wrapper });
+
+      await waitFor(() => expect(replace).toHaveBeenCalledWith('/letter?code=r2Hm#top'));
+    });
+
+    it('로그인 화면으로 직접 돌아왔으면 표시만 지우고 이동하지 않는다.', async () => {
+      history.replaceState(null, '', '/login');
+      vi.mocked(fetchMe).mockImplementation(signedOut);
+
+      renderHook(() => useSessionSync(), { wrapper });
+
+      await waitFor(() => expect(takeLoginPending).toHaveBeenCalled());
+      expect(replace).not.toHaveBeenCalled();
+      expect(takeReturnTo).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['서버에 연결하지 못한 경우', () => Promise.reject(new TypeError('Failed to fetch'))],
+      ['토큰을 다시 발급하지 못한 경우', () => Promise.reject(unauthorized())],
+    ])('%s 진행 중 표시를 유지한다.', async (_, fail) => {
+      vi.mocked(fetchMe).mockImplementation(fail);
+
+      renderHook(() => useSessionSync(), { wrapper });
+
+      await waitFor(() => expect(client.getQueryState(['profile'])?.status).toBe('error'));
+      expect(takeLoginPending).not.toHaveBeenCalled();
+      expect(replace).not.toHaveBeenCalled();
+    });
   });
 });
