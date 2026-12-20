@@ -18,6 +18,7 @@ export type GateState = {
   kind: GateKind;
   owner: PaperOwner | null;
   join?: JoinTarget;
+  error?: string;
   retry?: RetryTarget;
 };
 
@@ -74,6 +75,11 @@ export function gateText({ kind, owner, join }: GateState): GateText {
     body: '로그인하면 포스트잇을 붙일 수 있어요.',
   };
 }
+
+export const blockText = (group: boolean) =>
+  group
+    ? '이 사람의 포스트잇이 나에게만 보이지 않아요. 이 사람은 계속 포스트잇을 붙일 수 있고, 다른 멤버에게는 그대로 보여요. 내 정보의 차단 관리에서 해제할 수 있어요.'
+    : '이 사람의 포스트잇이 내 롤링 페이퍼에서 모두 사라지고, 앞으로 내 롤링 페이퍼에 붙일 수 없어요. 내 정보의 차단 관리에서 해제할 수 있어요.';
 
 export function welcomeText(owner: PaperOwner | null, mine: boolean) {
   if (mine) {

@@ -1,4 +1,4 @@
-import { Button, LineField } from '@thanksletter/ui';
+import { Button, LineField, ui } from '@thanksletter/ui';
 import { type FormEvent, useState } from 'react';
 
 import { useRollingContext } from '../../model/rolling-context';
@@ -11,6 +11,7 @@ export function GateJoinForm() {
   const join = navigation.gate?.kind === 'join' ? navigation.gate.join : undefined;
   const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
+  const error = navigation.gate?.error ?? '';
   const needsPassword = Boolean(join?.passwordRequired);
   const ready = !needsPassword || PASSWORD_PATTERN.test(password);
 
@@ -33,10 +34,16 @@ export function GateJoinForm() {
         maxLength={4}
         autoComplete="off"
         placeholder="숫자 4자리"
+        state={error === '' ? undefined : 'error'}
+        aria-invalid={error === '' ? undefined : true}
+        aria-describedby="join-error"
         fieldHidden={!needsPassword}
         value={password}
         onValueChange={setPassword}
       />
+      <p className={ui.fieldError} id="join-error" role="alert" hidden={error === ''}>
+        {error}
+      </p>
       <Button type="submit" block disabled={!ready || pending}>
         참여하기
       </Button>

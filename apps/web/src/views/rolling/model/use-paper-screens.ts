@@ -197,7 +197,9 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       notify(`${target.title}에 참여했어요.`);
       await loadPaper(paperId);
     } catch (error) {
-      notify(readErrorMessage(error));
+      setGate((current) =>
+        current?.join === target ? { ...current, error: readErrorMessage(error) } : current,
+      );
     }
   }
 
