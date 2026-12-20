@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 import { http } from '@/shared/api/api-client';
 
+import { forgetUploadedPhotos } from './note-send';
+
 const GUEST_NOTES = '/api/guest-notes';
 
 export const GUEST_PASSWORD_RULE = '4자 이상 20자 이하, 공백 없이 입력해 주세요.';
@@ -28,5 +30,9 @@ export type SendGuestNoteInput = {
 export type SentGuestNote = { guestNoteSeq: number; linkToken: string; expiresAt: string };
 
 export async function sendGuestNote(input: SendGuestNoteInput) {
-  return readData(await http.post(GUEST_NOTES, { json: input }).json<Payload<SentGuestNote>>());
+  const data = readData(
+    await http.post(GUEST_NOTES, { json: input }).json<Payload<SentGuestNote>>(),
+  );
+  forgetUploadedPhotos(input.fileIds);
+  return data;
 }

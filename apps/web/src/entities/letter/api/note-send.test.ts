@@ -120,4 +120,21 @@ describe('sendNote', () => {
     await expect(sendNote(input)).resolves.toBe(31);
     expect(http.post).toHaveBeenCalledWith('/api/notes', { json: input });
   });
+
+  it('보낸 쪽지에 쓴 사진을 다음 쪽지에 첨부하면 새로 올린다', async () => {
+    vi.mocked(http.post).mockReset();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+    const sent = photoOf('sent');
+    respond([{ fileId: 'file-3', objectKey: 'key', uploadUrl: 'https://upload/3', expiresAt: '' }]);
+    respond({ noteSeq: 32 });
+    respond([{ fileId: 'file-4', objectKey: 'key', uploadUrl: 'https://upload/4', expiresAt: '' }]);
+
+    const first = await uploadNotePhotos([sent]);
+    await sendNote({ recipientUserSeq: 4, content: 'content', signature: 'sign', fileIds: first });
+    const second = await uploadNotePhotos([sent]);
+
+    expect(first).toEqual(['file-3']);
+    expect(second).toEqual(['file-4']);
+    vi.unstubAllGlobals();
+  });
 });
