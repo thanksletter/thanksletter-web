@@ -1,5 +1,6 @@
 import {
   isMemoSavedHere,
+  isMemoUnsent,
   readBrowserMemo,
   readFriends,
   saveMemo,
@@ -58,7 +59,7 @@ export async function moveMemos(userSeq: number) {
   for (const { id, memo } of readFriends().friends) {
     const saved = readBrowserMemo(id);
     if (memo === undefined || !saved) continue;
-    if (memo !== null) {
+    if (memo !== null && !isMemoUnsent(id)) {
       saveMemo(id, '');
       continue;
     }

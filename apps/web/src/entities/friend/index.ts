@@ -11,6 +11,7 @@ export {
 } from './api/demo-friends';
 export {
   isMemoSavedHere,
+  isMemoUnsent,
   type MemoSnapshot,
   readBrowserMemo,
   readMemo,

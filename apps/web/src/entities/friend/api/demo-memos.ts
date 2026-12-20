@@ -39,11 +39,21 @@ const readMemos = () => readMemberValue<Record<string, string>>('friend-memo', (
 
 export const readBrowserMemo = (id: string) => readMemos()[id] ?? '';
 
+const readUnsent = () => readMemberValue<string[]>('unsent-memo', () => []);
+
+export const isMemoUnsent = (id: string) => readUnsent().includes(id);
+
+function markUnsent(id: string, unsent: boolean) {
+  const others = readUnsent().filter((item) => item !== id);
+  writeMemberValue('unsent-memo', unsent ? [...others, id] : others);
+}
+
 export function saveMemo(id: string, text: string) {
   const memos = readMemos();
   if (text) memos[id] = text;
   else delete memos[id];
   writeMemberValue('friend-memo', memos);
+  if (!hasServerFields() || !text) markUnsent(id, !hasServerFields() && Boolean(text));
 }
 
 export function readMemo(id: string) {
