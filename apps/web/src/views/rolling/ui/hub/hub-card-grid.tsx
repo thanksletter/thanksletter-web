@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { hubCards, type HubTabKey, hubTabs } from '../../model/hub-cards';
 import { readHubTab, writeHubTab } from '../../model/hub-tab';
 import { useRollingContext } from '../../model/rolling-context';
+import { useHubDrag } from '../../model/use-hub-drag';
 import styles from '../rolling.module.scss';
 import { HubCard } from './hub-card';
 import { HubSkeleton } from './hub-skeleton';
@@ -22,6 +23,9 @@ export function HubCardGrid() {
   const cards = hubOpen ? hubCards(state.papers, state.userName) : [];
   const tabs = hubTabs(cards);
   const current = tabs.find((tab) => tab.key === selected) ?? tabs[0];
+  const keys = current.cards.map((card) => card.entry.key);
+  const { order, dragging, gridRef, handlers } = useHubDrag(keys, state.reorderPapers);
+  const byKey = new Map(current.cards.map((card) => [card.entry.key, card]));
   const loading = hubOpen && !state.papersReady && !state.papersFailed;
 
   useEffect(() => {
@@ -57,16 +61,26 @@ export function HubCardGrid() {
           {state.papersReady ? EMPTY_TEXT[current.key] : FAILED_TEXT}
         </p>
         {loading && <HubSkeleton />}
-        <div className={styles.paperHubGrid}>
-          {current.cards.map((card) => (
-            <HubCard
-              key={card.entry.key}
-              card={card}
-              onPrepare={() => navigation.prepare(card.entry.key)}
-              onOpen={() => navigation.loadPaper(card.entry.key, 'push')}
-              onRemove={() => hub.deletePaper(card.entry)}
-            />
-          ))}
+        <div
+          className={styles.paperHubGrid}
+          ref={gridRef}
+          data-sorting={dragging ? '' : undefined}
+          {...handlers}
+        >
+          {order.flatMap((key) => {
+            const card = byKey.get(key);
+            if (!card) return [];
+            return (
+              <HubCard
+                key={key}
+                card={card}
+                dragging={dragging === key}
+                onPrepare={() => navigation.prepare(key)}
+                onOpen={() => navigation.loadPaper(key, 'push')}
+                onRemove={() => hub.deletePaper(card.entry)}
+              />
+            );
+          })}
         </div>
       </div>
     </>

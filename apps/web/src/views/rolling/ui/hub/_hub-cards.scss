@@ -146,3 +146,20 @@
   font-weight: 700;
   color: var(--white);
 }
+
+.paperCard[data-movable] {
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.paperHubGrid[data-sorting] {
+  cursor: grabbing;
+}
+
+.paperCard[data-dragging] {
+  z-index: 1;
+  box-shadow: 0 12px 28px color-mix(in sRGB, var(--ink) 18%, transparent);
+  opacity: 0.85;
+  transform: scale(1.03);
+}

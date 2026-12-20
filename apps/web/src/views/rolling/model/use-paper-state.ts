@@ -8,14 +8,17 @@ import {
   MINE,
   paperListQuery,
   paperQuery,
+  readPaperOrder,
   readSeen,
   type RollingNote,
+  savePaperOrder,
 } from '@/entities/rolling-paper';
 import { readUser } from '@/entities/user';
 import { markNotesSeen } from '@/features/read-rolling-paper';
 
 import { freshNoteIds } from './fresh-notes';
 import { EMPTY_ACCESS, paperAccess, paperTitle, visibleNotes } from './paper-access';
+import { mergeOrder, sortPapers } from './paper-order';
 import { useNoteSelection } from './use-note-selection';
 import { usePaperOverlays } from './use-paper-overlays';
 
@@ -27,7 +30,12 @@ export function usePaperState(ready: boolean) {
   const [owner, setOwner] = useState(MINE);
   const { data: stored = null } = useQuery({ ...paperQuery(owner), enabled: false });
   const list = useQuery({ ...paperListQuery(), enabled: false });
-  const papers = list.data ?? NO_PAPERS;
+  const loaded = list.data ?? NO_PAPERS;
+  const [order, setOrder] = useState<string[] | null>(null);
+  const papers = useMemo(
+    () => (ready ? sortPapers(loaded, order ?? readPaperOrder()) : loaded),
+    [ready, loaded, order],
+  );
   const selection = useNoteSelection();
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const [title, setTitle] = useState<string | null>(null);
@@ -55,6 +63,15 @@ export function usePaperState(ready: boolean) {
     if (ownerRef.current !== key) return;
     const current = cachedPaper(queryClient, key);
     if (current) syncOverlays(visibleNotes(current.notes, current.owner));
+  }
+
+  function reorderPapers(keys: string[]) {
+    const next = mergeOrder(
+      papers.map((item) => item.key),
+      keys,
+    );
+    setOrder(next);
+    savePaperOrder(next);
   }
 
   function openPaper(key: string) {
@@ -111,6 +128,7 @@ export function usePaperState(ready: boolean) {
     syncNotes,
     openPaper,
     updatePaper,
+    reorderPapers,
   };
 }
 
