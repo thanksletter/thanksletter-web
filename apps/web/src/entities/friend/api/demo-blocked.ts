@@ -1,25 +1,23 @@
-import { readJSON, writeJSON } from '@/shared/lib/store';
+import { readCachedValue, writeCachedValue } from '@/shared/lib/member-store';
 
 export type BlockedPerson = { id: string; name: string; date: string; uid?: string };
 
-const BLOCKED_KEY = 'thanksletter.demo.blocked';
-
 export function readBlocked() {
-  return readJSON<BlockedPerson[]>(BLOCKED_KEY, () => [], Array.isArray);
+  return readCachedValue<BlockedPerson[]>('blocked', () => [], Array.isArray);
 }
 
 export function saveBlocked(people: BlockedPerson[]) {
-  writeJSON(BLOCKED_KEY, people);
+  writeCachedValue('blocked', people);
 }
 
 export function block(person: BlockedPerson) {
   const next = [person, ...readBlocked().filter((item) => item.id !== person.id)];
-  writeJSON(BLOCKED_KEY, next);
+  writeCachedValue('blocked', next);
   return next;
 }
 
 export function unblock(id: string) {
   const next = readBlocked().filter((item) => item.id !== id);
-  writeJSON(BLOCKED_KEY, next);
+  writeCachedValue('blocked', next);
   return next;
 }
