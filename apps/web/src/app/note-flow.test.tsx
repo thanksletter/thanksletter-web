@@ -361,6 +361,7 @@ describe('웹 쪽지 흐름', () => {
         signature: '테스트 작성자',
         password: 'pass1234',
         fileIds: [],
+        draftId: expect.any(String) as unknown,
       },
     });
     expect(sentPayload()).toBeUndefined();
