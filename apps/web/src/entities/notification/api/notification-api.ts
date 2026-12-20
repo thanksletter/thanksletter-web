@@ -26,7 +26,7 @@ export const notificationPages = (userId: string) =>
       );
     },
     getNextPageParam: (page) =>
-      page.length === NOTIFICATION_LIMIT ? page.at(-1)?.notificationSeq : undefined,
+      page.length >= NOTIFICATION_LIMIT ? page.at(-1)?.notificationSeq : undefined,
   });
 
 export const unreadCountQuery = (userId: string) =>

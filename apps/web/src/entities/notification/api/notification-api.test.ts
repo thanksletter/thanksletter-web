@@ -48,6 +48,16 @@ describe('notificationPages', () => {
     expect(result.pages.flat()).toHaveLength(NOTIFICATION_LIMIT + 1);
   });
 
+  it('새 알림이 첫 페이지에 추가되어도 다음 페이지를 이어서 조회한다', () => {
+    const page = Array.from({ length: NOTIFICATION_LIMIT + 1 }, (_, index) =>
+      notification(41 - index),
+    );
+
+    expect(notificationPages('user-1').getNextPageParam?.(page as never, [], undefined, [])).toBe(
+      21,
+    );
+  });
+
   it('한 페이지보다 적게 오면 다음 페이지가 없다', () => {
     const options = notificationPages('user-1');
 
