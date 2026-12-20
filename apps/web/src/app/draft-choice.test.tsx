@@ -9,6 +9,7 @@ import { saveUser } from '@/entities/user';
 import { useReplyLetter } from '@/features/reply-letter';
 import { useStartWriting, useWriteTo } from '@/features/start-writing';
 import { routes } from '@/shared/config/routes';
+import { DraftsPage } from '@/views/drafts';
 import { WritePage } from '@/views/write';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
@@ -58,6 +59,7 @@ describe('쓰던 편지가 남아 있을 때의 새 편지 작성', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    history.replaceState(null, '', routes.home);
     saveUser('작성자', 1);
     HTMLDialogElement.prototype.showModal = function showModal() {
       this.open = true;
@@ -66,7 +68,10 @@ describe('쓰던 편지가 남아 있을 때의 새 편지 작성', () => {
       this.open = false;
     };
   });
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
 
   it.each([
     ['편지 작성', startNew],
@@ -116,6 +121,59 @@ describe('쓰던 편지가 남아 있을 때의 새 편지 작성', () => {
 
     expect(readDraft()).toMatchObject(writing);
     expect(router.replace).toHaveBeenCalledWith(routes.home);
+  });
+
+  it('빈 임시 저장 목록에서 편지 쓰기를 눌러도 이어 쓸지 묻는다', async () => {
+    saveDraft(writing);
+    const drafts = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ToastProvider>
+          <DraftsPage />
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: '편지 쓰기' }));
+    drafts.unmount();
+    openWritePage();
+
+    expect(question()).toBeInTheDocument();
+  });
+
+  it('작성 화면에서 편지 쓰기를 누르면 다음에 열 때 묻지 않는다', async () => {
+    saveDraft(writing);
+    const page = openWritePage();
+    startNew();
+    page.unmount();
+    openWritePage();
+
+    expect(await bodyField()).toHaveValue(writing.body);
+    expect(question()).toBeNull();
+  });
+
+  it('선택하는 동안 다른 탭에서 편지가 바뀌면 삭제하지 않고 다시 묻는다', () => {
+    saveDraft(writing);
+    reply();
+    openWritePage();
+    const other = { ...writing, draftId: 'other-draft', recipient: { name: '서연', uid: '9' } };
+    saveDraft(other);
+
+    choose('새로 쓰기');
+
+    expect(readDraft()).toMatchObject(other);
+    expect(question()).toHaveTextContent('서연');
+  });
+
+  it('저장 공간이 부족해도 이어 쓸지 묻고 답장 대상을 유지한다', async () => {
+    saveDraft(writing);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    reply();
+    openWritePage();
+
+    choose('새로 쓰기');
+
+    expect(await screen.findByLabelText('도윤에게 어떤 점이 고마웠나요?')).toHaveValue('');
   });
 
   it('사진만 첨부한 초안도 이어 쓸지 묻는다', () => {
