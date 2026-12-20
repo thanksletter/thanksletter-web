@@ -9,7 +9,11 @@ const FIT_MARGIN = 60;
 const MAX_FIT = 1.1;
 const MOBILE_WIDTH = 600;
 
-function boundsOf({ x, y, tilt, width = NOTE_WIDTH, height = NOTE_HEIGHT }: RollingNote) {
+function boundsOf(
+  { x, y, tilt, width = NOTE_WIDTH, height: minHeight = NOTE_HEIGHT }: RollingNote,
+  rendered = 0,
+) {
+  const height = Math.max(minHeight, rendered);
   const radian = ((tilt ?? 0) * Math.PI) / 180;
   const cos = Math.abs(Math.cos(radian));
   const sin = Math.abs(Math.sin(radian));
@@ -50,7 +54,9 @@ export function usePaperCamera() {
       camera.centerOn(PAPER_SIZE.width / 2, PAPER_SIZE.height / 2, 1);
       return;
     }
-    const bounds = notes.map(boundsOf);
+    const rendered = (id: string) =>
+      sheetRef.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.offsetHeight;
+    const bounds = notes.map((note) => boundsOf(note, rendered(note.id)));
     const left = Math.min(...bounds.map((bound) => bound.left)) - FIT_MARGIN;
     const top = Math.min(...bounds.map((bound) => bound.top)) - FIT_MARGIN;
     const right = Math.max(...bounds.map((bound) => bound.right)) + FIT_MARGIN;

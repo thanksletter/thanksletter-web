@@ -44,8 +44,16 @@ function resizedBox(current: PointerGesture, tilt: number, deltaX: number, delta
   return {
     width,
     height,
-    x: clampX(current.originX + halfWidth * cos - halfHeight * sin - halfWidth),
-    y: clampY(current.originY + halfWidth * sin + halfHeight * cos - halfHeight),
+    x: clamp(
+      current.originX + halfWidth * cos - halfHeight * sin - halfWidth,
+      0,
+      PAPER_SIZE.width - width,
+    ),
+    y: clamp(
+      current.originY + halfWidth * sin + halfHeight * cos - halfHeight,
+      0,
+      PAPER_SIZE.height - height,
+    ),
   };
 }
 
