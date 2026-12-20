@@ -21,6 +21,14 @@ export function itemConfirmText(item: ItemPending): ConfirmText {
       danger: false,
     };
   }
+  if (action === 'unread') {
+    return {
+      title: '안 읽음으로 표시할까요?',
+      body: [`${name} 님이 보낸 편지를 읽지 않은 편지로 표시해요.`],
+      action: '안 읽음 처리',
+      danger: false,
+    };
+  }
   return {
     title: `${name} 님을 차단할까요?`,
     body: [

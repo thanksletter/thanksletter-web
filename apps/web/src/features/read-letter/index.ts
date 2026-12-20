@@ -1,1 +1,1 @@
-export { markLetterOpened, markLetterRead } from './model/read-letter';
+export { markLetterOpened, markLetterRead, markLetterUnread } from './model/read-letter';
