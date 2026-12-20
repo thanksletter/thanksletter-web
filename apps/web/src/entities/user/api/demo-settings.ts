@@ -5,6 +5,7 @@ export type NotifySettings = { paper: boolean; friend: boolean; letter: boolean 
 export type NotifyKey = keyof NotifySettings;
 
 const NOTIFY_KEY = 'thanksletter.demo.notify';
+const NOTIFY_MUTED_KEY = 'thanksletter.demo.notifyMuted';
 const STATUS_KEY = 'thanksletter.demo.status';
 const USER_ID_KEY = 'thanksletter.demo.userId';
 const USER_ID_CHANGED_KEY = 'thanksletter.demo.userIdChangedAt';
@@ -29,6 +30,12 @@ export const readNotify = (): NotifySettings => ({
 
 export function saveNotify(key: NotifyKey, enabled: boolean) {
   writeJSON(NOTIFY_KEY, { ...readNotify(), [key]: enabled });
+}
+
+export const readNotifyMuted = () => readJSON<boolean>(NOTIFY_MUTED_KEY, () => false);
+
+export function saveNotifyMuted(muted: boolean) {
+  writeJSON(NOTIFY_MUTED_KEY, muted);
 }
 
 export const readStatus = () => readJSON<string>(STATUS_KEY, () => '');

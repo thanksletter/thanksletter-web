@@ -8,13 +8,15 @@ import { useSuspensionGuard } from '../../model/use-suspension-guard';
 import { AboutLink } from './about-link';
 import { HeaderLogo } from './header-logo';
 import { LoginLink } from './login-link';
+import { NotifyMuteButton } from './notify-mute-button';
 import { ProfileMenu } from './profile-menu/profile-menu';
 
 type SiteHeaderProps = {
   hideLogin?: boolean;
+  showNotifyMute?: boolean;
 };
 
-export function SiteHeader({ hideLogin }: SiteHeaderProps) {
+export function SiteHeader({ hideLogin, showNotifyMute }: SiteHeaderProps) {
   const session = useDemoSession();
   useSuspensionGuard(session?.suspended ?? false);
 
@@ -27,6 +29,7 @@ export function SiteHeader({ hideLogin }: SiteHeaderProps) {
         </div>
         <nav className={ui.siteNav} aria-label="주요 메뉴">
           {session && !session.signedIn && !hideLogin && <LoginLink />}
+          {session?.signedIn && showNotifyMute && <NotifyMuteButton />}
           {session?.signedIn && <ProfileMenu name={session.name} suspended={session.suspended} />}
         </nav>
       </div>

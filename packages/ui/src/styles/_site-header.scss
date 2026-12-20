@@ -91,6 +91,34 @@
   color: var(--blue);
 }
 
+.siteNavBell {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  transition: background 0.15s;
+}
+
+.siteNavBell:hover {
+  background: var(--background-subtle);
+}
+
+.siteNavBell:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.siteNavBell[aria-pressed='true'] {
+  color: var(--ink-4);
+}
+
+.siteNavBellIcon {
+  width: 20px;
+  height: 20px;
+}
+
 .siteNavLink[hidden] {
   display: none;
 }
