@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readFriends, saveFriends, sendFriendRequest } from '@/entities/friend';
+import { clearUser, saveUser } from '@/entities/user';
 
 import { requestMember } from './request-member';
 
@@ -16,6 +17,8 @@ const STATE = { friends: [], sent: [], invite: '', requests: [{ uid: '9' }] };
 describe('requestMember', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    saveUser('가람', 1);
     vi.mocked(readFriends).mockReturnValue(STATE as unknown as ReturnType<typeof readFriends>);
   });
 
@@ -46,4 +49,19 @@ describe('requestMember', () => {
     await expect(requestMember(TARGET)).rejects.toThrow('실패');
     expect(saveFriends).not.toHaveBeenCalled();
   });
+
+  it.each(['FRIEND', 'REQUESTED'] as const)(
+    '응답이 %s로 오기 전에 회원이 바뀌면 새 회원의 친구 상태를 변경하지 않는다',
+    async (result) => {
+      vi.mocked(sendFriendRequest).mockImplementation(() => {
+        clearUser();
+        saveUser('나래', 2);
+        return Promise.resolve(result);
+      });
+
+      await requestMember(TARGET);
+
+      expect(saveFriends).not.toHaveBeenCalled();
+    },
+  );
 });
