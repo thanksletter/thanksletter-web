@@ -62,9 +62,9 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
   const { camera, getViewport } = cameraApi;
 
   const reload = useEffectEvent(async () => {
-    if (!paperKey) return;
+    if (!paperKey) return null;
     await refreshPaper(queryClient, paperKey);
-    state.syncNotes(paperKey);
+    return paperKey;
   });
 
   const confirmAccess = useEffectEvent(async () => {
@@ -115,7 +115,10 @@ export function usePaperCursors({ cameraApi, state, active, onAccessLost }: Curs
     let closed = false;
     const tryReload = () =>
       reload().then(
-        () => true,
+        (key) => {
+          if (key && !closed) syncPaper(key);
+          return true;
+        },
         () => false,
       );
     const reloadNotes = async () => {
