@@ -56,10 +56,18 @@ export function usePaperState(ready: boolean) {
   const notes = ready ? paper : NO_NOTES;
   const userName = ready ? readUser().name : '';
 
+  function markArrived(visible: RollingNote[], mine: boolean) {
+    const added = freshNoteIds(visible, mine, new Set(readSeen()));
+    if (added.size > 0) setFresh((current) => new Set([...current, ...added]));
+    if (mine) markNotesSeen(visible.map((note) => note.id));
+  }
+
   function syncNotes(key: string) {
     if (ownerRef.current !== key) return;
     const current = cachedPaper(queryClient, key);
-    if (current) syncOverlays(current.notes);
+    if (!current) return;
+    markArrived(current.notes, paperAccess(current).mine);
+    syncOverlays(current.notes);
   }
 
   function reorderPapers(keys: string[]) {
@@ -92,9 +100,7 @@ export function usePaperState(ready: boolean) {
     const updated = cachedPaper(queryClient, key);
     const { mine } = paperAccess(updated);
     const visible = updated?.notes ?? NO_NOTES;
-    const added = freshNoteIds(visible, mine, new Set(readSeen()));
-    if (added.size > 0) setFresh((current) => new Set([...current, ...added]));
-    if (mine) markNotesSeen(visible.map((note) => note.id));
+    markArrived(visible, mine);
     setTitle(paperTitle(updated));
     syncOverlays(visible);
     setRefitToken((token) => token + 1);

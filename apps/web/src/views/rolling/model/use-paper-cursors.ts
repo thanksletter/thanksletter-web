@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { noteMutationKey, refreshPaper } from '@/entities/rolling-paper';
 import { isSignedIn, myProfileQuery, readUser, readUserSeq } from '@/entities/user';
 
+import { checkAccess } from './check-access';
 import { CursorChannel, cursorChannelUrl } from './cursor-channel';
 import { CursorSender } from './cursor-sender';
 import {
@@ -37,12 +38,18 @@ const PRUNE_INTERVAL = 5_000;
 const HELLO_INTERVAL = 10_000;
 const MOUSE = 'mouse';
 const TOUCH_LINGER = 2_000;
+const RECHECK_DELAY = 3_000;
 
 const createTabId = () => Math.random().toString(36).slice(2, 12);
 
-type CursorDeps = { cameraApi: PaperCameraApi; state: PaperState; active: boolean };
+type CursorDeps = {
+  cameraApi: PaperCameraApi;
+  state: PaperState;
+  active: boolean;
+  onAccessLost: (paperKey: string) => void;
+};
 
-export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
+export function usePaperCursors({ cameraApi, state, active, onAccessLost }: CursorDeps) {
   const queryClient = useQueryClient();
   const [cursors, setCursors] = useState<RemoteCursors>(NO_CURSORS);
   const [style, setStyleState] = useState<CursorStyle>(() =>
@@ -60,9 +67,32 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     state.syncNotes(paperKey);
   });
 
+  const confirmAccess = useEffectEvent(() =>
+    paperKey ? checkAccess(queryClient, paperKey) : Promise.resolve('signed-out' as const),
+  );
+  const syncPaper = useEffectEvent(() => {
+    if (paperKey) state.syncNotes(paperKey);
+  });
+  const loseAccess = useEffectEvent(() => {
+    if (paperKey) onAccessLost(paperKey);
+  });
+
   useEffect(() => {
     const viewport = getViewport();
     if (!paperId || !viewport) return;
+    let left = false;
+    let recheckTimer: ReturnType<typeof setTimeout> | undefined;
+    const confirm = async () => {
+      const access = await confirmAccess();
+      if (left) return;
+      if (access === 'lost') loseAccess();
+      else if (access === 'unknown') {
+        recheckTimer = setTimeout(() => void confirm(), RECHECK_DELAY);
+      } else if (access === 'open') {
+        syncPaper();
+        channel.resume();
+      }
+    };
     let reloadTimer: ReturnType<typeof setTimeout> | undefined;
     let reloadWaiting = false;
     const isSavingNote = () => queryClient.isMutating({ mutationKey: noteMutationKey }) > 0;
@@ -91,6 +121,7 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
       () => ({ name: readUser().name, ...styleRef.current }),
     );
     const channel = new CursorChannel(cursorChannelUrl(window.location.origin, paperId), {
+      onRejected: () => void confirm(),
       onMessage: (message) => {
         if (isNotesChanged(message.payload)) {
           queueReload();
@@ -180,6 +211,8 @@ export function usePaperCursors({ cameraApi, state, active }: CursorDeps) {
     window.addEventListener('pagehide', onHide);
     channel.open();
     return () => {
+      left = true;
+      clearTimeout(recheckTimer);
       viewport.removeEventListener('pointerdown', onDown);
       viewport.removeEventListener('pointermove', onMove);
       viewport.removeEventListener('pointerleave', onLeave);
