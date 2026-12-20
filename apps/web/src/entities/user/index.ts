@@ -4,6 +4,8 @@ export {
   fetchMe,
   logoutSession,
   requestLoginUrl,
+  updateFriendListVisibility,
+  updateInvitationAutoFriend,
   updateNickname,
   updateNotification,
   withdrawUser,

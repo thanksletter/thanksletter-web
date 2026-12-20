@@ -36,6 +36,14 @@ export async function updateNotification(type: NotificationSettingType, enabled:
   await http.put('/api/users/settings/notification', { json: { type, enabled } });
 }
 
+export async function updateFriendListVisibility(friendListPublic: boolean) {
+  await http.put('/api/users/settings/friend-list-visibility', { json: { friendListPublic } });
+}
+
+export async function updateInvitationAutoFriend(invitationAutoFriend: boolean) {
+  await http.put('/api/users/settings/invitation-auto-friend', { json: { invitationAutoFriend } });
+}
+
 export async function withdrawUser() {
   await http.delete('/api/users/me');
 }
