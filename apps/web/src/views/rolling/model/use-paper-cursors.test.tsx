@@ -323,6 +323,18 @@ describe('usePaperCursors', () => {
     expect(result.current.paperCursors.cursors.size).toBe(0);
   });
 
+  it('포스트잇 저장이 일부만 실패해도 다른 사용자에게 변경을 알린다', async () => {
+    noteSaving.promise = Promise.reject(new Error('크기 저장 실패'));
+    const { result } = setup();
+    act(() => FakeSocket.instances[0].open());
+
+    await act(async () => {
+      await result.current.noteMutation.mutateAsync().catch(() => undefined);
+    });
+
+    expect(FakeSocket.instances[0].sent).toContainEqual({ type: 'notes' });
+  });
+
   it('포스트잇 변경 알림을 받으면 잠시 뒤 페이퍼를 다시 조회한다', async () => {
     const { syncNotes } = setup();
 
