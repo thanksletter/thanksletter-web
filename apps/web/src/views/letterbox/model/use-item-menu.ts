@@ -3,7 +3,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
-import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { block, blockUser } from '@/entities/friend';
@@ -14,20 +13,17 @@ import {
   receivedSeqsFrom,
   removeReceivedNotes,
 } from '@/entities/letter';
-import { readUser, readUserId, readUserSeq } from '@/entities/user';
+import { readUser, readUserId } from '@/entities/user';
 import { markLetterRead } from '@/features/read-letter';
-import { continueDraft, deleteDraft } from '@/features/save-draft';
 import { useSaveLetterImage } from '@/features/save-letter-image';
 import { useMoveToTrash } from '@/features/trash-letter';
-import { routes } from '@/shared/config/routes';
 import { today } from '@/shared/lib/date';
 
-import type { DraftItem, LetterKind } from './letterbox';
+import type { LetterKind } from './letterbox';
 
 export type ItemAction = 'remove' | 'read' | 'block';
 
-export type ItemPending =
-  { action: ItemAction; letter: Letter } | { action: 'discard'; draft: DraftItem };
+export type ItemPending = { action: ItemAction; letter: Letter };
 
 type ItemMenuDeps = {
   refresh: () => void;
@@ -39,7 +35,6 @@ export const UNREAD_NOT_READY = '안 읽음 처리는 아직 준비 중이에요
 export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
   const toast = useToast();
   const client = useQueryClient();
-  const router = useRouter();
   const moveToTrash = useMoveToTrash(refresh);
   const saveImage = useSaveLetterImage();
   const [openCode, setOpenCode] = useState<string | null>(null);
@@ -86,16 +81,6 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     setPending({ action, letter });
   };
 
-  const chooseDraft = (action: 'continue' | 'discard', draft: DraftItem) => {
-    setOpenCode(null);
-    if (action === 'discard') {
-      setPending({ action, draft });
-      return;
-    }
-    continueDraft(draft);
-    router.push(routes.write);
-  };
-
   const saveSent = async (letter: Letter) => {
     setOpenCode(null);
     try {
@@ -104,13 +89,6 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     } catch (error) {
       toast.show(readErrorMessage(error));
     }
-  };
-
-  const discard = async (draft: DraftItem) => {
-    await deleteDraft(draft.draftId);
-    await client.invalidateQueries({ queryKey: noteKeys.draft(String(readUserSeq())) });
-    closeDetailOf('draft', [draft.code]);
-    toast.show('임시 저장한 편지를 삭제했어요.');
   };
 
   const blockSender = async (letter: Letter, senderSeq: string) => {
@@ -125,10 +103,6 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
   };
 
   const run = async (item: ItemPending) => {
-    if (item.action === 'discard') {
-      await discard(item.draft);
-      return;
-    }
     const { action, letter } = item;
     if (action === 'remove') {
       await moveToTrash(letter.code, () => closeDetailOf('received', [letter.code]));
@@ -164,7 +138,6 @@ export function useItemMenu({ refresh, closeDetailOf }: ItemMenuDeps) {
     wrapRef,
     open: (code: string) => setOpenCode(code),
     choose,
-    chooseDraft,
     saveSent: (letter: Letter) => void saveSent(letter),
     pending,
     busy,

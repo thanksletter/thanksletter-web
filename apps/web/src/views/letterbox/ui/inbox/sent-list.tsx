@@ -5,7 +5,6 @@ import { classNames as cx } from '@thanksletter/utils';
 import { useLetterboxContext } from '../../model/letterbox-context';
 import { useLoadMore } from '../../model/use-load-more';
 import styles from '../letterbox.module.scss';
-import { DraftGroup } from './draft-group';
 import { InboxLabel } from './inbox-label';
 import { InboxSearch } from './inbox-search';
 import { SearchEmpty } from './search-empty';
@@ -22,13 +21,6 @@ export function SentList() {
         value={sent.search}
         hidden={sent.total === 0}
         onChange={sent.setSearch}
-      />
-      <InboxLabel hidden={sent.drafts.length === 0}>임시 저장</InboxLabel>
-      <DraftGroup
-        drafts={sent.drafts}
-        currentCode={currentCode}
-        anchor={itemMenu}
-        onOpen={(code) => navigation.open({ kind: 'draft', code })}
       />
       <InboxLabel hidden={sent.sent.length === 0}>보낸 기록</InboxLabel>
       <SentGroup

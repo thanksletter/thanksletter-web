@@ -3,10 +3,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { DEFAULT_ERROR_MESSAGE } from '@thanksletter/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { draftQuery, handOffDraft, type NoteDraft, saveDraft } from '@/entities/letter';
+import { handOffDraft } from '@/entities/letter';
 import { saveUser } from '@/entities/user';
 import { GUEST_NOTE_TEXT } from '@/features/send-letter';
-import { routes } from '@/shared/config/routes';
+import { DRAFT_PARAM, routes } from '@/shared/config/routes';
+import { DRAFTS_TEXT, DraftsPage } from '@/views/drafts';
 import { LetterboxPage, TrashPage } from '@/views/letterbox';
 import { WRITE_TEXT, WritePage } from '@/views/write';
 
@@ -75,6 +76,19 @@ const serverDraft = {
   photos: [photo],
   savedAt: date,
 };
+const draftEntry: {
+  draftId: string;
+  recipientUserSeq: number | null;
+  recipientNickname: string | null;
+  preview: string;
+  savedAt: string;
+} = {
+  draftId: serverDraft.draftId,
+  recipientUserSeq: friend.userSeq,
+  recipientNickname: friend.nickname,
+  preview: '저장한 본문 일부',
+  savedAt: date,
+};
 const trashItem = { ...received, trashedAt: date, permanentDeleteAt: '2027-01-04T11:00:00Z' };
 const sent = {
   noteSeq: 25,
@@ -89,6 +103,9 @@ const response = (data: unknown) => ({
 });
 
 let draft: typeof serverDraft | null;
+let drafts: (typeof draftEntry)[];
+const draftPath = `/api/notes/drafts/${serverDraft.draftId}`;
+const continuePath = `${routes.write}?${DRAFT_PARAM}=${serverDraft.draftId}`;
 let inbox: (typeof received)[];
 let trash: (typeof trashItem)[];
 const upload = vi.fn();
@@ -114,13 +131,13 @@ function failDraftFetchOnce() {
   const originalGet = mocks.get.getMockImplementation();
   let failures = 0;
   mocks.get.mockImplementation((path: string) => {
-    if (path === '/api/notes/draft' && failures++ === 0) throw new Error('offline');
+    if (path === draftPath && failures++ === 0) throw new Error('offline');
     return originalGet?.(path);
   });
 }
 
 function draftFetchCount() {
-  return mocks.get.mock.calls.filter(([path]) => path === '/api/notes/draft').length;
+  return mocks.get.mock.calls.filter(([path]) => path === draftPath).length;
 }
 
 function element(selector: string, parent: ParentNode = document) {
@@ -160,14 +177,17 @@ describe('웹 쪽지 흐름', () => {
     saveUser('테스트 작성자', 3);
     vi.stubGlobal('fetch', upload);
     draft = null;
+    drafts = [draftEntry];
     inbox = [received];
     trash = [];
     mocks.get.mockImplementation((path: string) => {
       switch (path) {
         case '/api/friends':
           return response([friend]);
-        case '/api/notes/draft':
+        case draftPath:
           return response(draft);
+        case '/api/notes/drafts':
+          return response(drafts);
         case '/api/notes/received':
           return response(inbox);
         case '/api/notes/sent':
@@ -241,9 +261,9 @@ describe('웹 쪽지 흐름', () => {
   it('임시 저장을 불러오는 동안 스켈레톤 상태를 보여 주고 불러오면 서버 본문을 보여 준다', async () => {
     const pendingDraft = deferredResponse();
     mocks.get.mockImplementation((path: string) =>
-      path === '/api/notes/draft' ? pendingDraft.request : undefined,
+      path === draftPath ? pendingDraft.request : undefined,
     );
-    renderPage(<WritePage />, routes.write);
+    renderPage(<WritePage />, continuePath);
 
     expect(await screen.findByRole('status')).toHaveTextContent(WRITE_TEXT.draftLoading);
     expect(screen.queryByLabelText(/고마웠나요/)).toBeNull();
@@ -253,19 +273,10 @@ describe('웹 쪽지 흐름', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('임시 저장 조회가 실패해도 이 기기에 저장된 임시 저장이 있으면 그 본문으로 연다', async () => {
-    saveDraft({ recipient: null, body: '이 기기에 저장한 본문' });
-    failDraftFetchOnce();
-    renderPage(<WritePage />, routes.write);
-
-    expect(await screen.findByDisplayValue('이 기기에 저장한 본문')).toBeVisible();
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('임시 저장 조회가 실패하고 이 기기에 저장된 임시 저장도 없으면 다시 시도로 불러온다', async () => {
+  it('임시 저장 조회가 실패하면 다시 시도로 불러온다', async () => {
     draft = serverDraft;
     failDraftFetchOnce();
-    renderPage(<WritePage />, routes.write);
+    renderPage(<WritePage />, continuePath);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(WRITE_TEXT.draftFailed);
     fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.retry }));
@@ -281,21 +292,12 @@ describe('웹 쪽지 흐름', () => {
     expect(draftFetchCount()).toBe(0);
   });
 
-  it('편지함이 캐시해 둔 예전 임시 저장 대신 이번에 조회한 임시 저장을 쓴다', async () => {
+  it('임시 저장을 고르지 않고 열면 새 편지로 시작하고 임시 저장을 조회하지 않는다', async () => {
     draft = serverDraft;
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const cached: NoteDraft = {
-      draftId: 'old-draft',
-      recipient: null,
-      body: '예전 본문',
-      removeOn: '',
-    };
-    client.setQueryData(draftQuery('3').queryKey, cached);
-    renderPage(<WritePage />, routes.write, client);
+    renderPage(<WritePage />, routes.write);
 
-    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
-    expect(screen.queryByDisplayValue('예전 본문')).toBeNull();
-    expect(draftFetchCount()).toBe(1);
+    expect(await screen.findByLabelText(/고마웠나요/)).toHaveValue('');
+    expect(draftFetchCount()).toBe(0);
   });
 
   it('서버에서 선택한 친구의 사용자 번호로 쪽지를 보낸다', async () => {
@@ -374,7 +376,7 @@ describe('웹 쪽지 흐름', () => {
 
   it('받는 사람이 정해져 있으면 작성 완료에서 받는 사람 단계 없이 보내기 확인 창이 열린다', async () => {
     draft = serverDraft;
-    renderPage(<WritePage />, routes.write);
+    renderPage(<WritePage />, continuePath);
 
     await screen.findByDisplayValue(serverDraft.content);
     fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.done }));
@@ -408,7 +410,7 @@ describe('웹 쪽지 흐름', () => {
 
   it('직접 연 작성 화면에서 임시 저장 사진을 재업로드 없이 보낸다', async () => {
     draft = serverDraft;
-    renderPage(<WritePage />, routes.write);
+    renderPage(<WritePage />, continuePath);
 
     await screen.findByDisplayValue(serverDraft.content);
     sendComposer();
@@ -553,5 +555,50 @@ describe('웹 쪽지 흐름', () => {
     fireEvent.click(lastButton(element('dialog[data-name="purge"][open]')));
     await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith('/api/notes/trash/all'));
     await waitFor(() => expect(screen.queryByText(trashItem.preview)).not.toBeInTheDocument());
+  });
+
+  it('임시 저장 목록에 받는 사람과 미리 보기와 삭제 예정일을 보여 주고 누르면 이어 쓴다', async () => {
+    renderPage(<DraftsPage />, routes.drafts);
+
+    const link = await screen.findByRole('link', {
+      name: DRAFTS_TEXT.continueLabel(friend.nickname),
+    });
+
+    expect(link).toHaveTextContent(draftEntry.preview);
+    expect(link).toHaveTextContent(
+      DRAFTS_TEXT.removeOn(new Date('2027-03-05T11:00:00Z').toLocaleDateString('ko-KR')),
+    );
+    expect(link).toHaveAttribute('href', continuePath);
+  });
+
+  it('받는 사람과 내용이 없는 임시 저장은 대신할 문구를 보여 준다', async () => {
+    drafts = [{ ...draftEntry, recipientUserSeq: null, recipientNickname: null, preview: '' }];
+    renderPage(<DraftsPage />, routes.drafts);
+
+    const link = await screen.findByRole('link', {
+      name: DRAFTS_TEXT.continueLabel(DRAFTS_TEXT.noRecipient),
+    });
+
+    expect(link).toHaveTextContent(DRAFTS_TEXT.noPreview);
+  });
+
+  it('임시 저장이 없으면 빈 상태를 보여 준다', async () => {
+    drafts = [];
+    renderPage(<DraftsPage />, routes.drafts);
+
+    expect(await screen.findByText(DRAFTS_TEXT.emptyTitle)).toBeVisible();
+  });
+
+  it('임시 저장 삭제는 확인한 뒤에만 요청하고 목록을 다시 불러온다', async () => {
+    renderPage(<DraftsPage />, routes.drafts);
+    fireEvent.click(
+      await screen.findByRole('button', { name: DRAFTS_TEXT.deleteLabel(friend.nickname) }),
+    );
+    expect(mocks.remove).not.toHaveBeenCalled();
+    drafts = [];
+    fireEvent.click(lastButton(element('dialog[data-name="delete-draft"][open]')));
+
+    await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith(draftPath));
+    expect(await screen.findByText(DRAFTS_TEXT.emptyTitle)).toBeVisible();
   });
 });

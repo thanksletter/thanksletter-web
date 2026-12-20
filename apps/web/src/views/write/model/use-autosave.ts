@@ -1,6 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import type { Draft } from '@/entities/letter';
+import { type Draft, noteKeys } from '@/entities/letter';
 import { readUserSeq } from '@/entities/user';
 import { autosaveDraft } from '@/features/save-draft';
 
@@ -9,6 +10,7 @@ import type { SaveState } from './types';
 const SAVE_DELAY = 1000;
 
 export function useAutosave(draft: Draft) {
+  const client = useQueryClient();
   const [save, setSave] = useState<SaveState>('idle');
   const draftRef = useRef(draft);
   const [userSeq] = useState(readUserSeq);
@@ -23,8 +25,13 @@ export function useAutosave(draft: Draft) {
     if (!pending.current) return;
     clearTimeout(timer.current);
     pending.current = false;
-    if (userSeq === readUserSeq()) void autosaveDraft(draftRef.current).then(setSave);
-  }, [userSeq]);
+    if (userSeq !== readUserSeq()) return;
+    void autosaveDraft(draftRef.current).then((state) => {
+      setSave(state);
+      if (state === 'saved')
+        void client.invalidateQueries({ queryKey: noteKeys.drafts(String(userSeq)) });
+    });
+  }, [client, userSeq]);
 
   const markSaving = useCallback(() => {
     setSave('saving');

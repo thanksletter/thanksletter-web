@@ -3,14 +3,6 @@ import type { ItemPending } from './use-item-menu';
 type ConfirmText = { title: string; body: string[]; action: string; danger: boolean };
 
 export function itemConfirmText(item: ItemPending): ConfirmText {
-  if (item.action === 'discard') {
-    return {
-      title: '임시 저장한 편지를 삭제할까요?',
-      body: ['삭제한 임시 저장 편지는 되돌릴 수 없어요.'],
-      action: '삭제',
-      danger: true,
-    };
-  }
   const { action, letter } = item;
   const name = letter.from.name;
   if (action === 'remove') {

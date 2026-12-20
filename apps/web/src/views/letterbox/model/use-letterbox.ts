@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { fetchReceivedLetter, fetchSentLetter, noteKeys } from '@/entities/letter';
 import { readUser, readUserId } from '@/entities/user';
 
-import { findLetter, matches, normalize } from './letterbox';
+import { matches, normalize } from './letterbox';
 import { buildReaderView, type ReaderAlert } from './reader-view';
 import { useItemMenu } from './use-item-menu';
 import { type DialogName, useLetterActions } from './use-letter-actions';
@@ -20,9 +20,7 @@ function useLists(data: ReturnType<typeof useLetterboxData>['data']) {
   const query = normalize(search);
   const sentQuery = normalize(sentSearch);
   const shown = data.received.filter((letter) => matches(letter.from, letter.body, query));
-  const drafts = data.drafts.filter((draft) => matches(draft.recipient, draft.body, sentQuery));
   const sent = data.sent.filter((letter) => matches(letter.to, letter.body, sentQuery));
-  const sentTotal = data.drafts.length + data.sent.length;
   return {
     received: {
       search,
@@ -36,10 +34,9 @@ function useLists(data: ReturnType<typeof useLetterboxData>['data']) {
     sent: {
       search: sentSearch,
       setSearch: setSentSearch,
-      total: sentTotal,
-      drafts,
+      total: data.sent.length,
       sent,
-      noMatch: sentTotal > 0 && drafts.length + sent.length === 0,
+      noMatch: data.sent.length > 0 && sent.length === 0,
     },
     remaining: data.received.filter((letter) => letter.status === 'unread').length,
     trashCount: data.trashCount,
@@ -66,9 +63,8 @@ export function useLetterbox() {
     },
   });
   const selection = navigation.selection;
-  const detailSelection = selection && selection.kind !== 'draft' ? selection : null;
-  const detailKind = detailSelection?.kind ?? null;
-  const code = detailSelection?.code ?? '';
+  const detailKind = selection?.kind ?? null;
+  const code = selection?.code ?? '';
   const detail = useQuery({
     queryKey: noteKeys.detail(readUserId(), detailKind, code, userName),
     enabled: Boolean(code),
@@ -78,9 +74,7 @@ export function useLetterbox() {
         : fetchReceivedLetter(code, userName, signal),
     throwOnError: true,
   });
-  const current = code
-    ? (detail.data ?? null)
-    : findLetter(navigation.selection, data.sent, data.drafts);
+  const current = code ? (detail.data ?? null) : null;
   const actions = useLetterActions({
     current,
     selection: navigation.selection,

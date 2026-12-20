@@ -23,6 +23,7 @@ const draft = {
   photos: [url],
   photoFileIds: { [url]: 'file-1' },
   savedAt: 1,
+  removeOn: '2027. 3. 1.',
 };
 
 function deferred() {
@@ -43,7 +44,7 @@ describe('쪽지 작성 화면 새로고침 복원', () => {
   });
 
   it('서버 임시 저장의 내용과 사진 파일 번호를 복원한다', () => {
-    const { recipient: chosen, savedAt: _savedAt, ...fields } = draft;
+    const { recipient: chosen, savedAt: _savedAt, removeOn: _removeOn, ...fields } = draft;
     expect(readInitialState(draft)).toMatchObject({ ...fields, chosen, step: 'body' });
   });
 
@@ -54,7 +55,7 @@ describe('쪽지 작성 화면 새로고침 복원', () => {
     });
   });
 
-  it('서버에서 불러온 내용보다 최근에 저장한 작업을 우선한다', () => {
+  it('같은 임시 저장을 이어 쓰다 서버에 반영하지 못한 기기 내용을 우선한다', () => {
     saveDraft({ ...draft, body: '최근에 편집한 내용', done: true });
 
     expect(readInitialState(draft)).toMatchObject({
@@ -62,6 +63,18 @@ describe('쪽지 작성 화면 새로고침 복원', () => {
       confirm: true,
       photoFileIds: draft.photoFileIds,
     });
+  });
+
+  it('다른 임시 저장의 기기 내용은 이어 쓰는 임시 저장에 쓰지 않는다', () => {
+    saveDraft({ ...draft, draftId: 'other-draft', body: '다른 임시 저장' });
+
+    expect(readInitialState(draft)).toMatchObject({ draftId: 'draft-1', body: draft.body });
+  });
+
+  it('임시 저장을 고르지 않으면 이 기기에 저장한 작성 중인 내용을 복원한다', () => {
+    saveDraft({ recipient: null, body: '작성 중인 내용', draftId: 'draft-2' });
+
+    expect(readInitialState()).toMatchObject({ draftId: 'draft-2', body: '작성 중인 내용' });
   });
 
   it('계정을 바꾸면 이전 계정의 기기 저장을 읽지 않는다', () => {
@@ -98,18 +111,17 @@ describe('쪽지 작성 화면 새로고침 복원', () => {
     expect(readInitialState(server)).toMatchObject({ body: '다른 기기에서 고친 내용' });
   });
 
-  it('서버 임시 저장을 불러오지 못하면 서버에 반영한 기기 저장을 복원한다', async () => {
+  it('서버에 반영한 기기 저장도 임시 저장을 고르지 않으면 새로고침 복원에 쓴다', async () => {
     await autosaveDraft({ ...draft, body: '이 기기에서 저장한 내용' });
 
     expect(readInitialState()).toMatchObject({ body: '이 기기에서 저장한 내용' });
-    expect(readInitialState(null)).toMatchObject({ body: '' });
   });
 
   it('90일이 지난 기기 저장은 복원하지 않고 지운다', () => {
     const expired = { ...draft, body: '오래된 내용', savedAt: Date.now() - 91 * DAY };
     localStorage.setItem(LOCAL_KEY, JSON.stringify(expired));
 
-    expect(readInitialState(null)).toMatchObject({ chosen: null, body: '' });
+    expect(readInitialState()).toMatchObject({ chosen: null, body: '' });
     expect(localStorage.getItem(LOCAL_KEY)).toBeNull();
   });
 });

@@ -1,0 +1,44 @@
+.draftsMain {
+  overflow-y: auto;
+}
+
+.drafts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 8px 20px 32px;
+}
+
+.draftsList .draftsItem {
+  align-items: center;
+  padding-inline: 0;
+}
+
+.draftsItem + .draftsItem {
+  border-top: 1px solid var(--line);
+}
+
+.draftsLink {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.draftsRemove {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.draftsDelete {
+  flex: none;
+}
+
+.draftsSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
