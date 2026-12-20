@@ -24,3 +24,10 @@
 .paperSwitchItem[aria-checked='true'] .paperSwitchCheck {
   visibility: visible;
 }
+
+.paperSwitchStatus {
+  margin: 0;
+  padding: 10px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
