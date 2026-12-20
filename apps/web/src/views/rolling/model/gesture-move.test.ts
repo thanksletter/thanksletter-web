@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+
+import type { RollingNote } from '@/entities/rolling-paper';
+
+import { moveGesture } from './gesture-move';
+import { PaperCamera } from './paper-camera';
+import type { PointerGesture } from './viewport-gesture';
+
+const BOX = { x: 1000, y: 1000, width: 200, height: 200 };
+
+function cornersOf(note: typeof BOX, tilt: number) {
+  const radian = (tilt * Math.PI) / 180;
+  const centerX = note.x + note.width / 2;
+  const centerY = note.y + note.height / 2;
+  const offsetX = (note.width * Math.cos(radian) - note.height * Math.sin(radian)) / 2;
+  const offsetY = (note.width * Math.sin(radian) + note.height * Math.cos(radian)) / 2;
+  return {
+    handle: [centerX + offsetX, centerY + offsetY],
+    opposite: [centerX - offsetX, centerY - offsetY],
+  };
+}
+
+function resize(tilt: number, deltaX: number, deltaY: number) {
+  const note = { id: 'note', tilt, ...BOX } as RollingNote & typeof BOX;
+  const gesture: PointerGesture = {
+    type: 'resize',
+    note,
+    node: null,
+    target: document.createElement('span'),
+    startX: 0,
+    startY: 0,
+    originX: BOX.x,
+    originY: BOX.y,
+    width: BOX.width,
+    height: BOX.height,
+    moved: true,
+  };
+  const point = { clientX: deltaX, clientY: deltaY, shiftKey: false };
+  moveGesture(gesture, point, deltaX, deltaY, new PaperCamera());
+  return note;
+}
+
+describe('moveGesture', () => {
+  it('회전하지 않은 포스트잇은 위치를 유지하고 크기만 변경한다', () => {
+    expect(resize(0, 40, 20)).toMatchObject({ x: 1000, y: 1000, width: 240, height: 220 });
+  });
+
+  it.each([30, 90, -135])('%i도 회전한 포스트잇의 손잡이가 포인터를 따라간다', (tilt) => {
+    const before = cornersOf(BOX, tilt);
+
+    const after = cornersOf(resize(tilt, 12, 30), tilt);
+
+    expect(after.handle[0]).toBeCloseTo((before.handle[0] ?? 0) + 12);
+    expect(after.handle[1]).toBeCloseTo((before.handle[1] ?? 0) + 30);
+    expect(after.opposite[0]).toBeCloseTo(before.opposite[0] ?? 0);
+    expect(after.opposite[1]).toBeCloseTo(before.opposite[1] ?? 0);
+  });
+});

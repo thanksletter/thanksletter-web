@@ -28,4 +28,22 @@ describe('usePaperCamera', () => {
 
     expect(result.current.camera.view).toEqual(moved);
   });
+
+  it('포스트잇을 확대하거나 회전해도 전체가 화면 안에 들어온다', () => {
+    const { result } = renderHook(() => usePaperCamera());
+    const viewport = document.createElement('div');
+    viewport.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
+    const { camera } = result.current;
+    camera.attach(viewport, document.createElement('div'));
+    const note = { id: 'note000001', x: 1000, y: 1000, width: 560, height: 560, tilt: 45 };
+
+    act(() => result.current.fit([note as RollingNote]));
+
+    const { x, y, scale } = camera.view;
+    const half = (560 * Math.SQRT2) / 2;
+    expect((1280 - half) * scale + x).toBeGreaterThanOrEqual(0);
+    expect((1280 - half) * scale + y).toBeGreaterThanOrEqual(0);
+    expect((1280 + half) * scale + x).toBeLessThanOrEqual(800);
+    expect((1280 + half) * scale + y).toBeLessThanOrEqual(600);
+  });
 });

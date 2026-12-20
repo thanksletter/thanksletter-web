@@ -83,7 +83,7 @@ describe('usePointerGestures', () => {
       gestures.onPointerDown(at(1, 100, handle('resize')));
       gestures.onPointerMove(at(1, 150));
     });
-    expect(node.style.getPropertyValue('--note-w')).toBe('270px');
+    expect(parseFloat(node.style.getPropertyValue('--note-w'))).toBeCloseTo(270, 0);
     act(() => gestures.onPointerDown(at(2, 300)));
 
     expect(node.style.getPropertyValue('--note-w')).toBe('220px');
