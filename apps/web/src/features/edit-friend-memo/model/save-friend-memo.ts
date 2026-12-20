@@ -1,28 +1,35 @@
 import {
   type Friend,
-  readBrowserMemo,
   readMemo,
   saveMemo,
   saveServerMemo,
   updateFriendMemo,
 } from '@/entities/friend';
-import { readUserSeq } from '@/entities/user';
+import { hasServerFields, readUserSeq } from '@/entities/user';
 
-export async function saveFriendMemo({ id, memo }: Friend, text: string) {
-  if (memo === undefined) {
+type PendingMemo = { latest: number; confirmed: string };
+
+const pending = new Map<string, PendingMemo>();
+
+export async function saveFriendMemo({ id }: Friend, text: string) {
+  if (!hasServerFields()) {
     saveMemo(id, text);
     return;
   }
   const userSeq = readUserSeq();
-  const previous = { memo: readMemo(id), browser: readBrowserMemo(id) };
+  const key = `${userSeq}:${id}`;
+  const entry = pending.get(key) ?? { latest: 0, confirmed: readMemo(id) };
+  const request = ++entry.latest;
+  pending.set(key, entry);
   saveServerMemo(id, text);
   try {
     await updateFriendMemo(id, text);
+    entry.confirmed = text;
   } catch (error) {
-    if (readUserSeq() === userSeq && readMemo(id) === text) {
-      saveServerMemo(id, previous.browser ? '' : previous.memo);
-      saveMemo(id, previous.browser);
-    }
+    const latest = entry.latest === request && readUserSeq() === userSeq;
+    if (latest) saveServerMemo(id, entry.confirmed);
     throw error;
+  } finally {
+    if (entry.latest === request) pending.delete(key);
   }
 }

@@ -67,13 +67,17 @@ export function useSessionSync() {
         client.setQueryData(queryKey, profile);
         void moveStatus(profile).then((statusMessage) => {
           if (statusMessage === null) return;
-          client.setQueryData(queryKey, (saved) => saved && { ...saved, statusMessage });
+          client.setQueryData(
+            queryKey,
+            (saved) =>
+              saved && (saved.statusMessage === null ? { ...saved, statusMessage } : saved),
+          );
         });
         void syncFriends(profile.userSeq)
           .then((joined) => {
             const message = newFriendsMessage(joined);
             if (active && message) toast.show(message);
-            return moveMemos();
+            return moveMemos(profile.userSeq);
           })
           .catch(() => undefined);
         if (!takeLoginPending()) return;

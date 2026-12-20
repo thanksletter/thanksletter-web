@@ -1,4 +1,5 @@
 import {
+  isMemoSavedHere,
   readBrowserMemo,
   readFriends,
   saveMemo,
@@ -6,9 +7,13 @@ import {
   updateFriendMemo,
 } from '@/entities/friend';
 import {
+  hasServerFields,
+  markServerFields,
   readBrowserStatus,
+  readServerStatus,
   readUserSeq,
   saveServerStatus,
+  saveStatus,
   updateStatusMessage,
   type UserProfile,
 } from '@/entities/user';
@@ -17,10 +22,14 @@ export async function moveStatus({
   userSeq,
   statusMessage,
 }: Pick<UserProfile, 'userSeq' | 'statusMessage'>) {
-  if (statusMessage === undefined || readUserSeq() !== userSeq) return null;
+  if (readUserSeq() !== userSeq) return null;
+  markServerFields(statusMessage !== undefined);
+  if (statusMessage === undefined) return null;
+  saveServerStatus(statusMessage ?? '');
   const saved = readBrowserStatus();
-  if (statusMessage !== null || !saved) {
-    saveServerStatus(statusMessage ?? '');
+  if (!saved) return null;
+  if (statusMessage !== null) {
+    saveStatus('');
     return null;
   }
   try {
@@ -29,12 +38,14 @@ export async function moveStatus({
     return null;
   }
   if (readUserSeq() !== userSeq) return null;
+  saveStatus('');
+  if (readServerStatus() !== '') return null;
   saveServerStatus(saved);
   return saved;
 }
 
-export async function moveMemos() {
-  const userSeq = readUserSeq();
+export async function moveMemos(userSeq: number) {
+  if (readUserSeq() !== userSeq || !hasServerFields()) return;
   for (const { id, memo } of readFriends().friends) {
     const saved = readBrowserMemo(id);
     if (memo === undefined || !saved) continue;
@@ -47,6 +58,8 @@ export async function moveMemos() {
       () => false,
     );
     if (readUserSeq() !== userSeq) return;
-    if (moved) saveServerMemo(id, saved);
+    if (!moved) continue;
+    if (isMemoSavedHere(id)) saveMemo(id, '');
+    else saveServerMemo(id, saved);
   }
 }

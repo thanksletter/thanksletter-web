@@ -9,7 +9,13 @@ export {
   readFriends,
   saveFriends,
 } from './api/demo-friends';
-export { readBrowserMemo, readMemo, saveMemo, saveServerMemo } from './api/demo-memos';
+export {
+  isMemoSavedHere,
+  readBrowserMemo,
+  readMemo,
+  saveMemo,
+  saveServerMemo,
+} from './api/demo-memos';
 export { checkRequestById, findMemberById, friendStatus, sendRequest } from './api/demo-requests';
 export {
   acceptFriendInvitation,
