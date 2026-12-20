@@ -44,6 +44,12 @@ export function claimLegacyValues() {
   }
 }
 
+export function isWaitingForOwner(key: string) {
+  const claimed = localStorage.getItem(CLAIMED_KEY);
+  if (claimed === null || claimed === CLAIM_DONE || claimed === String(readUserSeq())) return false;
+  return Object.values<string>(MEMBER_LEGACY).includes(key);
+}
+
 export function readMemberValue<T>(name: MemberName, fallback: () => T): T {
   claimLegacyValues();
   const userSeq = readUserSeq();
