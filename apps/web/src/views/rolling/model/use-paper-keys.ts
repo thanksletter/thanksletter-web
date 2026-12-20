@@ -14,13 +14,14 @@ type KeyDeps = {
   editor: NoteEditor;
   menus: PaperMenus;
   actions: NoteActions;
+  locked?: boolean;
 };
 
 const ZOOM_KEYS: Record<string, number> = { '=': ZOOM_STEP, '+': ZOOM_STEP, '-': 1 / ZOOM_STEP };
 const OPEN_DIALOG = 'dialog[open]';
 const TYPING = 'input, textarea, [contenteditable]';
 
-export function usePaperKeys({ cameraApi, state, editor, menus, actions }: KeyDeps) {
+export function usePaperKeys({ cameraApi, state, editor, menus, actions, locked }: KeyDeps) {
   const { camera, fit, getViewport } = cameraApi;
 
   function zoomKeys(event: KeyboardEvent) {
@@ -49,7 +50,7 @@ export function usePaperKeys({ cameraApi, state, editor, menus, actions }: KeyDe
 
   function writeOnCanvas(event: KeyboardEvent) {
     const viewport = getViewport();
-    if (!viewport || event.target !== viewport || editor.session || !state.stored) return false;
+    if (!viewport || event.target !== viewport || editor.session || locked) return false;
     if (event.key !== 'Enter' && event.key !== ' ') return false;
     event.preventDefault();
     const rect = camera.rect();

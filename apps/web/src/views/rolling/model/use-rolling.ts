@@ -43,7 +43,7 @@ export function useRolling() {
   const share = useShareLink(state.access, notify);
   const hub = useHubActions(navigation);
   const [wide, setWide] = useState(false);
-  usePaperKeys({ cameraApi, state, editor, menus, actions });
+  usePaperKeys({ cameraApi, state, editor, menus, actions, locked: navigation.gate !== null });
   const paperCursors = usePaperCursors({
     cameraApi,
     state,
