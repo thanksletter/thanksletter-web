@@ -1,1 +1,1 @@
-export { useNotify } from './model/use-notify';
+export { type NotifyKey, useNotify } from './model/use-notify';

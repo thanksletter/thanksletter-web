@@ -16,6 +16,7 @@ type KeyDeps = {
 };
 
 const ZOOM_KEYS: Record<string, number> = { '=': ZOOM_STEP, '+': ZOOM_STEP, '-': 1 / ZOOM_STEP };
+const OPEN_DIALOG = 'dialog[open]';
 const TYPING = 'input, textarea, [contenteditable]';
 
 export function usePaperKeys({ cameraApi, state, editor, menus, actions }: KeyDeps) {
@@ -59,6 +60,7 @@ export function usePaperKeys({ cameraApi, state, editor, menus, actions }: KeyDe
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (document.querySelector(OPEN_DIALOG)) return;
     if (event.metaKey || event.ctrlKey) {
       zoomKeys(event);
       return;

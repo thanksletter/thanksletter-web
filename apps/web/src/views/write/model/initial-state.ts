@@ -14,6 +14,7 @@ export type InitialState = {
   photos: string[];
   photoFileIds?: Record<string, string>;
   base: LetterContent;
+  fromServer: boolean;
 };
 
 function pickDraft(serverDraft: NoteDraft | null | undefined): Draft | null {
@@ -39,5 +40,6 @@ export function readInitialState(serverDraft?: NoteDraft | null): InitialState {
     photos: draft?.photos ?? [],
     photoFileIds: draft?.photoFileIds,
     base,
+    fromServer: Boolean(serverDraft),
   };
 }

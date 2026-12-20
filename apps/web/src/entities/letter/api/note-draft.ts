@@ -7,7 +7,7 @@ import { readUserSeq } from '@/shared/lib/session-user';
 import type { Draft } from '../model/letter';
 import { noteKeys } from './note-keys';
 import { DELETED_USER, noteDate } from './note-paging';
-import { recipientSeqOf, uploadNotePhotos } from './note-send';
+import { forgetUploadedPhotos, recipientSeqOf, uploadNotePhotos } from './note-send';
 
 const DRAFT = '/api/notes/draft';
 const DRAFTS = '/api/notes/drafts';
@@ -111,6 +111,7 @@ export async function saveNoteDraft(draft: DraftInput) {
       fileIds,
     },
   });
+  forgetUploadedPhotos(fileIds);
 }
 
 export async function clearNoteDraft(draftId: string) {

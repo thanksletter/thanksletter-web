@@ -1,10 +1,5 @@
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
-export type NotifySettings = { paper: boolean; friend: boolean; letter: boolean };
-
-export type NotifyKey = keyof NotifySettings;
-
-const NOTIFY_KEY = 'thanksletter.demo.notify';
 const STATUS_KEY = 'thanksletter.demo.status';
 const USER_ID_KEY = 'thanksletter.demo.userId';
 const USER_ID_CHANGED_KEY = 'thanksletter.demo.userIdChangedAt';
@@ -18,18 +13,8 @@ export const USER_ID_MAX = 20;
 export const USER_ID_PATTERN = /^.{2,20}$/u;
 
 export const normalizeUserId = (value: string) => value.trim();
-const DEFAULT_NOTIFY: NotifySettings = { paper: true, friend: true, letter: true };
 
 export const JOINED = '2026년 11월 가입';
-
-export const readNotify = (): NotifySettings => ({
-  ...DEFAULT_NOTIFY,
-  ...readJSON<Partial<NotifySettings>>(NOTIFY_KEY, () => ({})),
-});
-
-export function saveNotify(key: NotifyKey, enabled: boolean) {
-  writeJSON(NOTIFY_KEY, { ...readNotify(), [key]: enabled });
-}
 
 export const readStatus = () => readJSON<string>(STATUS_KEY, () => '');
 

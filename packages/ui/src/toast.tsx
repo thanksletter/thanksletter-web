@@ -14,6 +14,7 @@ import {
 import { type ToastState, ToastView } from './toast-view';
 
 const SHOW_MS = 5000;
+const ACTION_SHOW_MS = 10_000;
 
 type ToastApi = {
   show: (text: string, actionLabel?: string, onAction?: () => void, onExpire?: () => void) => void;
@@ -49,7 +50,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
       settle();
       expire.current = onExpire;
       setToast({ text, actionLabel, onAction, key: Date.now() });
-      timer.current = setTimeout(hide, SHOW_MS);
+      timer.current = setTimeout(hide, onAction ? ACTION_SHOW_MS : SHOW_MS);
     },
     [hide, settle],
   );

@@ -7,11 +7,11 @@ type EditorTextProps = { limit: number };
 
 export function EditorText({ limit }: EditorTextProps) {
   const { editor } = useRollingContext();
-  const { focusText, bindText } = editor;
+  const { focusText, bindText, saving } = editor;
 
   useEffect(() => {
-    focusText();
-  }, [focusText]);
+    if (!saving) focusText();
+  }, [focusText, saving]);
 
   return (
     <textarea

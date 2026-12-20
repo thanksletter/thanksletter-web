@@ -22,11 +22,13 @@ RUN --mount=type=cache,id=next,target=/repo/apps/web/.next/cache \
 
 FROM node:24-alpine AS runner
 ARG APP_VERSION=local
+ARG THANKSLETTER_API_URL
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 ENV APP_VERSION=$APP_VERSION
+ENV THANKSLETTER_API_URL=${THANKSLETTER_API_URL:-http://127.0.0.1:8090}
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
