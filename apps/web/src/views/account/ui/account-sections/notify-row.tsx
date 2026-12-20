@@ -6,10 +6,11 @@ import styles from '../account.module.scss';
 type NotifyRowProps = {
   row: NotifyRowData;
   checked: boolean;
+  disabled: boolean;
   onChange: (enabled: boolean) => void;
 };
 
-export function NotifyRow({ row, checked, onChange }: NotifyRowProps) {
+export function NotifyRow({ row, checked, disabled, onChange }: NotifyRowProps) {
   const labelId = `notify-${row.key}-label`;
   const subId = `notify-${row.key}-sub`;
   return (
@@ -25,6 +26,7 @@ export function NotifyRow({ row, checked, onChange }: NotifyRowProps) {
       <Switch
         className={styles.accountSwitch}
         checked={checked}
+        disabled={disabled}
         onCheckedChange={onChange}
         aria-labelledby={labelId}
         aria-describedby={subId}

@@ -47,6 +47,9 @@ const PROFILE = {
   profileImageFileId: null,
   friendListPublic: true,
   invitationAutoFriend: true,
+  noteNotification: true,
+  friendRequestNotification: true,
+  postItNotification: true,
   termsAgreed: true,
 };
 
