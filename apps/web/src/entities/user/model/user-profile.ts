@@ -13,5 +13,6 @@ export type UserProfile = {
   friendRequestNotification: boolean;
   postItNotification: boolean;
   termsAgreed: boolean;
+  statusMessage?: string | null;
   joinedAt?: string | null;
 };

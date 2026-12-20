@@ -8,7 +8,7 @@ export {
   readFriends,
   saveFriends,
 } from './api/demo-friends';
-export { readMemo, saveMemo } from './api/demo-memos';
+export { readBrowserMemo, readMemo, saveMemo, saveServerMemo } from './api/demo-memos';
 export { checkRequestById, findMemberById, friendStatus, sendRequest } from './api/demo-requests';
 export {
   acceptFriendInvitation,
@@ -17,6 +17,7 @@ export {
   deleteFriend,
   issueFriendInvitation,
   sendFriendRequest,
+  updateFriendMemo,
 } from './api/friend-api';
 export { friendKeys, inviterQuery, noteRecipientsQuery } from './api/friend-queries';
 export { syncFriends } from './api/friend-sync';

@@ -18,6 +18,7 @@ import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
 
 import { loginErrorMessage } from './login-error';
+import { moveMemos, moveStatus } from './move-browser-values';
 import { signIn } from './sign-in';
 
 const LOGIN_ERROR_PARAM = 'loginError';
@@ -56,11 +57,17 @@ export function useSessionSync() {
           return;
         }
         signIn(profile.nickname, false, profile.userSeq, profile.uid);
-        client.setQueryData(myProfileQuery().queryKey, profile);
+        const { queryKey } = myProfileQuery();
+        client.setQueryData(queryKey, profile);
+        void moveStatus(profile).then((statusMessage) => {
+          if (statusMessage === null) return;
+          client.setQueryData(queryKey, (saved) => saved && { ...saved, statusMessage });
+        });
         void syncFriends(profile.userSeq)
           .then((joined) => {
             const message = newFriendsMessage(joined);
             if (active && message) toast.show(message);
+            return moveMemos();
           })
           .catch(() => undefined);
         if (!takeLoginPending()) return;

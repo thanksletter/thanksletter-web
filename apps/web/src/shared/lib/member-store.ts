@@ -16,7 +16,7 @@ const CACHED_LEGACY = {
 } as const;
 
 type MemberName = keyof typeof MEMBER_LEGACY;
-type CachedName = keyof typeof CACHED_LEGACY;
+type CachedName = keyof typeof CACHED_LEGACY | 'server-status';
 
 const memberKey = (name: string, userSeq: number) => `${MEMBER_PREFIX}.${userSeq}.${name}`;
 

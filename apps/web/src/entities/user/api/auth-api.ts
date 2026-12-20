@@ -32,6 +32,10 @@ export async function updateNickname(nickname: string) {
   await http.put('/api/users/settings/nickname', { json: { nickname } });
 }
 
+export async function updateStatusMessage(statusMessage: string) {
+  await http.put('/api/users/settings/status-message', { json: { statusMessage } });
+}
+
 export async function updateNotification(type: NotificationSettingType, enabled: boolean) {
   await http.put('/api/users/settings/notification', { json: { type, enabled } });
 }

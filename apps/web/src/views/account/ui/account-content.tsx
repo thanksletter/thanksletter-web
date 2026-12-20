@@ -1,5 +1,5 @@
 import { readUid } from '@/entities/user';
-import { useProfile } from '@/features/edit-profile';
+import { useProfile, useStatus } from '@/features/edit-profile';
 import { useLogout } from '@/features/logout';
 
 import type { AccountDialogName } from '../model/account-dialog';
@@ -17,6 +17,7 @@ import { AccountStats } from './account-stats/account-stats';
 export function AccountContent() {
   const dialog = useDialog<AccountDialogName>();
   const profile = useProfile();
+  const status = useStatus();
   const { logout } = useLogout();
   const uid = readUid();
   return (
@@ -24,7 +25,7 @@ export function AccountContent() {
       <AccountProfile
         name={profile.name}
         uid={uid}
-        status={profile.status}
+        status={status.status}
         onEditName={() => dialog.open('name')}
         onEditStatus={() => dialog.open('status')}
       />
@@ -37,6 +38,7 @@ export function AccountContent() {
       <AccountDialogs
         dialog={dialog}
         profile={profile}
+        status={status}
         onLogout={() => {
           dialog.close();
           logout();

@@ -6,6 +6,7 @@ export {
   requestLoginUrl,
   updateNickname,
   updateNotification,
+  updateStatusMessage,
   withdrawUser,
 } from './api/auth-api';
 export { clearAll } from './api/demo-clear-all';
@@ -15,8 +16,10 @@ export {
   isTakenUserId,
   nextUserIdChange,
   normalizeUserId,
+  readBrowserStatus,
   readStatus,
   readUserId,
+  saveServerStatus,
   saveStatus,
   USER_ID_COOLDOWN_DAYS,
   USER_ID_PATTERN,

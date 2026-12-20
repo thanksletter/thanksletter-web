@@ -6,6 +6,7 @@ export type Friend = {
   photo?: string;
   sub: string;
   status?: string;
+  memo?: string | null;
 };
 
 export type FriendRequest = {
