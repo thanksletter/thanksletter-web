@@ -76,4 +76,33 @@ describe('moveGesture', () => {
 
     expect(note).toMatchObject({ x: 19840, y: 1000, width: 160, height: 170 });
   });
+
+  it('본문 때문에 늘어난 회전 포스트잇은 보이는 높이가 그대로면 위치를 유지한다', () => {
+    const note = {
+      id: 'note',
+      tilt: 180,
+      x: 1000,
+      y: 1000,
+      width: 220,
+      height: 140,
+    } as RollingNote;
+    const gesture: PointerGesture = {
+      type: 'resize',
+      note,
+      node: null,
+      target: document.createElement('span'),
+      startX: 0,
+      startY: 0,
+      originX: 1000,
+      originY: 1000,
+      width: 220,
+      height: 140,
+      shownHeight: 300,
+      moved: true,
+    };
+
+    moveGesture(gesture, { clientX: 0, clientY: -40, shiftKey: false }, 0, -40, new PaperCamera());
+
+    expect(note).toMatchObject({ x: 1000, y: 1000, height: 180 });
+  });
 });
