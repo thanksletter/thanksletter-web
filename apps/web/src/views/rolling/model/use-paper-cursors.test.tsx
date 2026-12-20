@@ -527,4 +527,19 @@ describe('usePaperCursors 권한 확인', () => {
 
     expect(onAccessLost).not.toHaveBeenCalled();
   });
+
+  it('다시 연결하기 전에 권한이 없어져 연결이 거절되면 알린다', async () => {
+    vi.mocked(refreshPaper)
+      .mockResolvedValueOnce({ key: 'rp1' } as never)
+      .mockRejectedValueOnce(failed(403));
+    const { onAccessLost } = await reject();
+    expect(FakeSocket.instances).toHaveLength(2);
+
+    await act(async () => {
+      FakeSocket.instances[1].dispatchEvent(new CloseEvent('close', { code: 1006 }));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(onAccessLost).toHaveBeenCalledExactlyOnceWith('rp1');
+  });
 });

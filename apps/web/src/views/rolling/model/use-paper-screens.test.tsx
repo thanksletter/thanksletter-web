@@ -357,4 +357,22 @@ describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
     expect(deps.menus.closeAll).toHaveBeenCalled();
     expect(result.current.gate).toEqual({ kind: 'removed', owner: null, draft: '쓰던 글' });
   });
+
+  it('다른 롤링 페이퍼로 이동하는 중이면 이동을 취소하지 않는다', async () => {
+    let finish = (_paper: never) => {};
+    vi.mocked(loadPaper).mockReturnValue(new Promise((done) => (finish = done)));
+    const { result } = setup();
+    let moving = Promise.resolve();
+    act(() => {
+      moving = result.current.loadPaper('paper00002');
+    });
+
+    act(() => result.current.closePaper('paper00001'));
+    expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+
+    finish({ key: 'paper00002', linkToken: null } as never);
+    await act(() => moving);
+    expect(result.current.gate).toBeNull();
+    expect(result.current.view).toBe('paper');
+  });
 });
