@@ -3,7 +3,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { myProfileQuery, readStatus, saveUser } from '@/entities/user';
+import {
+  hasServerFields,
+  myProfileQuery,
+  readStatus,
+  saveStatus as saveBrowserStatus,
+  saveUser,
+} from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 
 import { useStatus } from './use-status';
@@ -67,24 +73,43 @@ describe('useStatus', () => {
     expect(result.current.status).toBe('새 상태');
   });
 
-  it('먼저 보낸 저장이 늦게 실패해도 나중에 성공한 상태 메시지를 유지한다', async () => {
+  it('저장하는 동안 다시 저장하면 안내하고 먼저 보낸 저장 결과를 따른다', async () => {
     const { result } = await setup('서버 상태');
     let failFirst: (error: Error) => void = () => undefined;
-    vi.mocked(http.put)
-      .mockImplementationOnce(() => new Promise((_, reject) => (failFirst = reject)) as never)
-      .mockResolvedValueOnce(undefined as never);
+    vi.mocked(http.put).mockImplementationOnce(
+      () => new Promise((_, reject) => (failFirst = reject)) as never,
+    );
 
     let first: Promise<boolean> = Promise.resolve(true);
     act(() => {
       first = result.current.saveStatus('첫 상태');
     });
     await waitFor(() => expect(http.put).toHaveBeenCalledOnce());
-    await act(async () => expect(await result.current.saveStatus('두 번째 상태')).toBe(true));
+    await act(async () => expect(await result.current.saveStatus('두 번째 상태')).toBe(false));
+    expect(show).toHaveBeenCalledWith('저장하고 있어요. 잠시 후 다시 시도해 주세요.');
     await act(async () => {
       failFirst(new Error('실패'));
       await first;
     });
 
-    expect(result.current.status).toBe('두 번째 상태');
+    expect(http.put).toHaveBeenCalledOnce();
+    await waitFor(() => expect(result.current.status).toBe('서버 상태'));
+  });
+
+  it('내 정보에 상태 메시지 항목이 있으면 서버 저장을 지원하는 것으로 기록한다', async () => {
+    await setup(null);
+
+    expect(hasServerFields()).toBe(true);
+  });
+
+  it('옮기지 못한 브라우저 상태 메시지가 있어도 삭제하면 다시 표시하지 않는다', async () => {
+    saveBrowserStatus('브라우저 상태');
+    const { result } = await setup(null);
+    expect(result.current.status).toBe('브라우저 상태');
+
+    await act(async () => expect(await result.current.saveStatus('')).toBe(true));
+
+    expect(result.current.status).toBe('');
+    expect(readStatus()).toBe('');
   });
 });

@@ -111,4 +111,26 @@ describe('useMemoEditor', () => {
     await waitFor(() => expect(show).toHaveBeenCalled());
     expect(readMemo('11')).toBe('서버 메모');
   });
+
+  it('서버에 옮기지 못한 브라우저 메모는 저장에 실패해도 남긴다', async () => {
+    saveMemo('11', '브라우저 메모');
+    vi.mocked(http.put).mockRejectedValue(new Error('실패'));
+
+    edit(friendOf(null), '새 메모');
+
+    await waitFor(() => expect(show).toHaveBeenCalled());
+    expect(readMemo('11')).toBe('브라우저 메모');
+  });
+
+  it('저장하는 동안 다시 저장하면 안내하고 요청을 보내지 않는다', async () => {
+    vi.mocked(http.put).mockReturnValue(new Promise(() => undefined) as never);
+
+    edit(friendOf('이전 메모'), '첫 메모');
+    edit(friendOf('첫 메모'), '두 번째 메모');
+
+    await waitFor(() =>
+      expect(show).toHaveBeenCalledWith('저장하고 있어요. 잠시 후 다시 시도해 주세요.'),
+    );
+    expect(http.put).toHaveBeenCalledOnce();
+  });
 });

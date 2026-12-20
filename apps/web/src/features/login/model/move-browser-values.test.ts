@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readFriends, readMemo, saveFriends, saveMemo, saveServerMemo } from '@/entities/friend';
+import { readFriends, readMemo, saveFriends, saveMemo } from '@/entities/friend';
 import {
   markServerFields,
   readStatus,
-  saveServerStatus,
   saveStatus,
   saveUser,
+  STATUS_LOCK,
   type UserProfile,
 } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
+import { withSaveLock } from '@/shared/lib/save-lock';
 
 import { moveMemos, moveStatus } from './move-browser-values';
 
@@ -148,37 +149,38 @@ describe('브라우저에 남은 값 이전', () => {
   });
 
   it('이전 서버로 돌아가면 브라우저에 저장한 상태 메시지를 표시한다', async () => {
+    markServerFields(true);
     await moveStatus(profileOf('서버 상태'));
-    await moveStatus(profileOf());
+    markServerFields(false);
 
     saveStatus('브라우저 상태');
 
     expect(readStatus()).toBe('브라우저 상태');
   });
 
-  it('옮기는 동안 사용자가 저장한 상태 메시지를 이전 값으로 덮어쓰지 않는다', async () => {
+  it('사용자가 상태 메시지를 저장하는 동안에는 브라우저 값을 옮기지 않는다', async () => {
     saveStatus('브라우저 상태');
-    vi.mocked(http.put).mockImplementationOnce(() => {
-      saveServerStatus('새 상태');
-      return Promise.resolve() as never;
-    });
+    let finish: () => void = () => undefined;
+    const saving = withSaveLock(STATUS_LOCK, () => new Promise<void>((done) => (finish = done)));
 
     await expect(moveStatus(profileOf(null))).resolves.toBeNull();
+    finish();
+    await saving;
 
-    expect(readStatus()).toBe('새 상태');
+    expect(http.put).not.toHaveBeenCalled();
   });
 
-  it('옮기는 동안 사용자가 저장한 메모를 이전 값으로 덮어쓰지 않는다', async () => {
+  it('사용자가 메모를 저장하는 동안에는 브라우저 메모를 옮기지 않는다', async () => {
     saveMemo('11', '브라우저 메모');
     saveFriendWith(null);
-    vi.mocked(http.put).mockImplementationOnce(() => {
-      saveServerMemo('11', '새 메모');
-      return Promise.resolve() as never;
-    });
+    let finish: () => void = () => undefined;
+    const saving = withSaveLock('memo:1:11', () => new Promise<void>((done) => (finish = done)));
 
     await moveMemos(1);
+    finish();
+    await saving;
 
-    expect(readMemo('11')).toBe('새 메모');
+    expect(http.put).not.toHaveBeenCalled();
   });
 
   it('다른 회원으로 바뀐 뒤에는 이전 회원의 목록으로 메모를 옮기지 않는다', async () => {
