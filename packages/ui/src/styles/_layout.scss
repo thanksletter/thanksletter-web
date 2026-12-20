@@ -74,17 +74,18 @@
   }
 
   .siteHeader:has(+ .appTopbar) .siteHeaderInner {
-    justify-content: center;
-    width: 52px;
+    justify-content: flex-end;
+    width: auto;
+    padding: 0 10px;
   }
 
   .siteHeader:has(+ .appTopbar) .siteHeaderStart,
-  .siteHeader:has(+ .appTopbar) .siteNav > :not(.siteProfile) {
+  .siteHeader:has(+ .appTopbar) .siteNav > :not(.siteProfile, .siteNotify) {
     display: none;
   }
 
   .siteHeader:has(+ .appTopbar) .siteProfile {
-    margin-left: 0;
+    margin-left: 4px;
   }
 
   .siteHeader:has(.siteProfile:not([hidden])) + .appTopbar:has(.appTopbarAction:not(:empty)) {
@@ -94,6 +95,21 @@
   .siteHeader:has(.siteProfile:not([hidden])) + .appTopbar .appTopbarAction:not(:empty) {
     justify-self: end;
     margin-right: 62px;
+  }
+
+  .siteHeader:has(.siteProfile:not([hidden])):has(.siteNotify) + .appTopbar {
+    grid-template-columns: 92px 1fr 92px;
+  }
+
+  .siteHeader:has(.siteProfile:not([hidden])):has(.siteNotify)
+    + .appTopbar:has(.appTopbarAction:not(:empty)) {
+    grid-template-columns: 152px 1fr 152px;
+  }
+
+  .siteHeader:has(.siteProfile:not([hidden])):has(.siteNotify)
+    + .appTopbar
+    .appTopbarAction:not(:empty) {
+    margin-right: 96px;
   }
 }
 
