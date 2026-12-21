@@ -13,7 +13,7 @@ const MEMBER_LEGACY = {
   'friend-memo': 'thanksletter.demo.friend-memo',
 } as const;
 
-type MemberName = keyof typeof MEMBER_LEGACY | 'saved-memo';
+type MemberName = keyof typeof MEMBER_LEGACY | 'saved-memo' | 'unsent-memo';
 
 const memberKey = (name: string, userSeq: number) => `${MEMBER_PREFIX}.${userSeq}.${name}`;
 

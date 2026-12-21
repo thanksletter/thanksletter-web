@@ -12,6 +12,8 @@ export type MemoSnapshot = {
   showing: string | undefined;
 };
 
+const KEEP_SAVED = 60_000;
+
 const showing = new Map<string, string>();
 const arrived = new Map<string, string | null | undefined>();
 const syncing: number[] = [];
@@ -44,11 +46,23 @@ const readMemos = () => readMemberValue<Record<string, string>>('friend-memo', (
 
 export const readBrowserMemo = (id: string) => readMemos()[id] ?? '';
 
+const readUnsent = () => readMemberValue<string[]>('unsent-memo', () => []);
+
+export const isMemoUnsent = (id: string) => readUnsent().includes(id);
+
 export function dropBrowserMemo(id: string) {
   const memos = readMemos();
-  if (!(id in memos)) return;
-  delete memos[id];
-  writeMemberValue('friend-memo', memos);
+  if (id in memos) {
+    delete memos[id];
+    writeMemberValue('friend-memo', memos);
+  }
+  const unsent = readUnsent();
+  if (unsent.includes(id)) {
+    writeMemberValue(
+      'unsent-memo',
+      unsent.filter((item) => item !== id),
+    );
+  }
 }
 
 export function readMemo(id: string) {
@@ -69,9 +83,15 @@ export function showMemo(id: string, text: string) {
 
 export function restoreMemo(id: string, snapshot: MemoSnapshot) {
   const key = showingKey(id);
+  const current = readSaved()[id];
   const synced = arrived.has(key);
   const memo = synced ? arrived.get(key) : snapshot.memo;
   arrived.delete(key);
+  if (current && current.at !== snapshot.saved?.at) {
+    setShowing(id, undefined);
+    setListMemo(id, current.text || null);
+    return;
+  }
   setShowing(id, snapshot.showing);
   if (!synced) writeSaved(id, snapshot.saved);
   setListMemo(id, snapshot.showing ?? memo);
@@ -97,7 +117,7 @@ export function finishMemoSync(startedAt: number) {
 }
 
 export function keepSavedMemos(friends: Friend[], startedAt: number) {
-  const oldest = Math.min(startedAt, ...syncing);
+  const oldest = Math.min(startedAt, ...syncing, Date.now() - KEEP_SAVED);
   const saved = readSaved();
   writeMemberValue(
     'saved-memo',
