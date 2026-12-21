@@ -5,7 +5,7 @@ import { syncFriends } from '@/entities/friend';
 import { clearReturnTo, fetchMe, markLoginPending, peekReturnTo } from '@/entities/user';
 import { useAgreeTerms } from '@/features/agree-terms';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
-import { signIn } from '@/features/login';
+import { moveMemos, moveStatus, signIn } from '@/features/login';
 import { GUEST_NOTE_REPLY_PARAM, routes } from '@/shared/config/routes';
 
 import { useTermsConsent } from './use-terms-consent';
@@ -24,7 +24,11 @@ vi.mock('@/entities/user', () => ({
   markLoginPending: vi.fn(),
   peekReturnTo: vi.fn(),
 }));
-vi.mock('@/features/login', () => ({ signIn: vi.fn() }));
+vi.mock('@/features/login', () => ({
+  moveMemos: vi.fn(),
+  moveStatus: vi.fn(),
+  signIn: vi.fn(),
+}));
 vi.mock('@/features/agree-terms', () => ({ useAgreeTerms: vi.fn() }));
 vi.mock('@/features/cancel-sign-up', () => ({ useCancelSignUp: vi.fn() }));
 
@@ -174,5 +178,16 @@ describe('useTermsConsent', () => {
     renderHook(() => useTermsConsent());
 
     expect(history.state).toEqual({ fromSite: true });
+  });
+
+  it('동의한 뒤 서비스에 들어가면 브라우저에 남은 상태 메시지와 메모를 옮긴다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue({ ...PROFILE, statusMessage: null });
+    vi.mocked(moveStatus).mockResolvedValue(null);
+    renderHook(() => useTermsConsent());
+
+    await act(() => onAgreed());
+
+    expect(moveStatus).toHaveBeenCalledWith({ ...PROFILE, statusMessage: null });
+    await waitFor(() => expect(moveMemos).toHaveBeenCalledWith(PROFILE.userSeq));
   });
 });
