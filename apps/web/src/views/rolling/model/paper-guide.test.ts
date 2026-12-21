@@ -5,7 +5,7 @@ import { saveUser, type UserProfile } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 
 import { COACH_KEY, WELCOME_KEY } from './constants';
-import { isGuideSeen, markGuideSeen, showsCoachAfterWelcome, syncGuideSeen } from './paper-guide';
+import { closeWelcomeGuide, isGuideSeen, markGuideSeen, syncGuideSeen } from './paper-guide';
 import { readFlag, writeFlag } from './paper-texts';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { put: vi.fn() } }));
@@ -84,12 +84,17 @@ describe('paper-guide', () => {
   });
 
   it('환영 안내를 닫으면 포스트잇 붙이기 안내를 확인하지 않았고 내 포스트잇이 없을 때만 이어서 보여 준다', () => {
-    const mine = [{ mine: true }] as RollingNote[];
-    const others = [{ mine: false }] as RollingNote[];
+    const close = (profile: UserProfile, notes: RollingNote[]) => {
+      const state = { profile, notes, setWelcome: vi.fn(), setCoach: vi.fn() };
+      closeWelcomeGuide(state);
+      expect(state.setWelcome).toHaveBeenCalledWith(false);
+      return state.setCoach.mock.calls.length > 0;
+    };
 
-    expect(showsCoachAfterWelcome(profileOf(6), [])).toBe(true);
-    expect(showsCoachAfterWelcome(profileOf(6), others)).toBe(true);
-    expect(showsCoachAfterWelcome(profileOf(6), mine)).toBe(false);
-    expect(showsCoachAfterWelcome(profileOf(6, { paperCoachSeen: true }), [])).toBe(false);
+    expect(close(profileOf(6), [])).toBe(true);
+    expect(close(profileOf(6), [{ mine: false }] as RollingNote[])).toBe(true);
+    expect(close(profileOf(6), [{ mine: true }] as RollingNote[])).toBe(false);
+    expect(close(profileOf(6, { paperCoachSeen: true }), [])).toBe(false);
+    expect(isGuideSeen('WELCOME', profileOf(6))).toBe(true);
   });
 });
