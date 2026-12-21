@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { cachedSenderOf } from '@/entities/letter';
 import { readUser, readUserId } from '@/entities/user';
@@ -124,6 +124,10 @@ export function useLetterbox() {
   useEffect(() => {
     if (blockedSender) closeDetail();
   }, [blockedSender, closeDetail]);
+  const opened = useRef({ selection, current });
+  useEffect(() => {
+    opened.current = { selection, current };
+  }, [selection, current]);
   const reported = current !== null && actions.reported.includes(current.code);
   const reportedOpen = reported && alert !== null;
   useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
@@ -137,11 +141,12 @@ export function useLetterbox() {
       }
     },
     closeDetailFrom: (senderSeq) => {
-      if (selection?.kind !== 'received') return;
-      const sender = current?.from.uid ?? cachedSenderOf(client, readUserId(), selection.code);
+      const latest = opened.current;
+      if (latest.selection?.kind !== 'received') return;
+      const { code } = latest.selection;
+      const sender = latest.current?.from.uid ?? cachedSenderOf(client, readUserId(), code);
       if (sender === senderSeq) navigation.closeDetail();
       if (sender !== undefined) return;
-      const { code } = selection;
       setBlockedFrom((previous) => ({
         code,
         senders: previous?.code === code ? [...previous.senders, senderSeq] : [senderSeq],
