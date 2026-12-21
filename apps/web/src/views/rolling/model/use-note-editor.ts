@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { type RollingNote } from '@/entities/rolling-paper';
 import { useSaveNote } from '@/features/write-note';
 
-import { type NoteSize, type NoteStyle, WELCOME_KEY } from './constants';
+import { type NoteSize, type NoteStyle } from './constants';
 import { draftStart } from './draft-start';
 import { editorBox, type EditorPoint, nudgeEditor, showEditor } from './editor-camera';
 import { useEditorBar } from './editor-keyboard';
 import { clearNoteDraft, readNoteDraft, saveNoteDraft } from './note-draft';
 import { type PaperCamera } from './paper-camera';
-import { readFlag } from './paper-texts';
+import { isGuideSeen } from './paper-guide';
 import { type DraftBox, useEditorDraft } from './use-editor-draft';
 import { useEditorRefs } from './use-editor-refs';
 import { useNoteFields } from './use-note-fields';
@@ -100,7 +100,7 @@ export function useNoteEditor(
 
   function close() {
     end();
-    state.setWelcome(state.notes.length === 0 && !readFlag(WELCOME_KEY));
+    state.setWelcome(state.notes.length === 0 && !isGuideSeen('WELCOME', state.profile));
   }
 
   async function save() {
