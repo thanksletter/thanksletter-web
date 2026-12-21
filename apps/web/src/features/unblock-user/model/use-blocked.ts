@@ -13,8 +13,10 @@ import {
   unblock,
   unblockUser,
 } from '@/entities/friend';
-import { noteKeys } from '@/entities/letter';
+import { type NoteBox, noteKeys, refreshNoteBoxes } from '@/entities/letter';
 import { readUserId, readUserSeq } from '@/entities/user';
+
+const NOTE_BOXES: NoteBox[] = ['received', 'sent', 'trash'];
 
 export function useBlocked() {
   const toast = useToast();
@@ -28,7 +30,12 @@ export function useBlocked() {
   const send = async (call: () => Promise<void>) => {
     try {
       await call();
-      void client.invalidateQueries({ queryKey: noteKeys.user(readUserId()) });
+      const userId = readUserId();
+      void refreshNoteBoxes(client, userId, NOTE_BOXES);
+      void client.invalidateQueries({
+        queryKey: noteKeys.user(userId),
+        predicate: ({ queryKey }) => !NOTE_BOXES.includes(queryKey[2] as NoteBox),
+      });
       return true;
     } catch (error) {
       toast.show(readErrorMessage(error));

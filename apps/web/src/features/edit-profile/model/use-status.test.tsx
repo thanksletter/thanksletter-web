@@ -4,11 +4,11 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  hasServerFields,
   myProfileQuery,
-  readStatus,
+  readBrowserStatus,
   saveStatus as saveBrowserStatus,
   saveUser,
+  useMyStatus,
 } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 
@@ -26,9 +26,9 @@ async function setup(statusMessage?: string | null) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const hook = renderHook(() => useStatus(), { wrapper });
+  const hook = renderHook(() => ({ ...useStatus(), myStatus: useMyStatus() }), { wrapper });
   await waitFor(() => expect(client.getQueryData(myProfileQuery().queryKey)).toBeDefined());
-  return hook;
+  return Object.assign(hook, { client });
 }
 
 describe('useStatus', () => {
@@ -50,8 +50,8 @@ describe('useStatus', () => {
     expect(http.put).toHaveBeenCalledWith('/api/users/settings/status-message', {
       json: { statusMessage: '새 상태' },
     });
-    expect(result.current.status).toBe('새 상태');
-    expect(readStatus()).toBe('새 상태');
+    await waitFor(() => expect(result.current.status).toBe('새 상태'));
+    expect(result.current.myStatus).toBe('새 상태');
   });
 
   it('저장에 실패하면 안내하고 이전 상태 메시지로 되돌린다', async () => {
@@ -62,15 +62,6 @@ describe('useStatus', () => {
 
     expect(show).toHaveBeenCalled();
     expect(result.current.status).toBe('서버 상태');
-  });
-
-  it('상태 메시지를 지원하지 않는 이전 서버에서는 브라우저에 저장한다', async () => {
-    const { result } = await setup();
-
-    await act(async () => expect(await result.current.saveStatus('새 상태')).toBe(true));
-
-    expect(http.put).not.toHaveBeenCalled();
-    expect(result.current.status).toBe('새 상태');
   });
 
   it('저장하는 동안 다시 저장하면 안내하고 먼저 보낸 저장 결과를 따른다', async () => {
@@ -96,26 +87,83 @@ describe('useStatus', () => {
     await waitFor(() => expect(result.current.status).toBe('서버 상태'));
   });
 
-  it('내 정보에 상태 메시지 항목이 있으면 서버 저장을 지원하는 것으로 기록한다', async () => {
-    await setup(null);
-
-    expect(hasServerFields()).toBe(true);
-  });
-
-  it('옮기지 못한 브라우저 상태 메시지가 있어도 삭제하면 다시 표시하지 않는다', async () => {
+  it('저장에 성공하면 옮기지 못한 브라우저 상태 메시지를 지운다', async () => {
     saveBrowserStatus('브라우저 상태');
     const { result } = await setup(null);
-    expect(result.current.status).toBe('브라우저 상태');
-
-    await act(async () => expect(await result.current.saveStatus('')).toBe(true));
-
     expect(result.current.status).toBe('');
-    expect(readStatus()).toBe('');
+
+    await act(async () => expect(await result.current.saveStatus('새 상태')).toBe(true));
+
+    expect(readBrowserStatus()).toBe('');
   });
 
-  it('내 정보를 다시 조회하면 다른 화면의 상태 메시지도 새 값으로 바꾼다', async () => {
-    await setup('다른 기기에서 바꾼 상태');
+  it('저장 전에 시작한 내 정보 조회가 늦게 끝나도 다른 화면에 저장한 상태 메시지를 표시한다', async () => {
+    const { result, client } = await setup('서버 상태');
+    let arrive: () => void = () => undefined;
+    vi.mocked(http.get).mockReturnValue({
+      json: () =>
+        new Promise((done) => {
+          arrive = () =>
+            done({ code: 200, message: '', data: { userSeq: 1, statusMessage: '서버 상태' } });
+        }),
+    } as never);
+    act(() => {
+      void client.refetchQueries({ queryKey: myProfileQuery().queryKey });
+    });
 
-    expect(readStatus()).toBe('다른 기기에서 바꾼 상태');
+    await act(async () => expect(await result.current.saveStatus('새 상태')).toBe(true));
+    act(() => arrive());
+
+    await waitFor(() => expect(result.current.status).toBe('새 상태'));
+    expect(result.current.myStatus).toBe('새 상태');
+  });
+
+  it('저장하는 동안 시작한 내 정보 조회가 저장 뒤에 도착해도 저장한 상태 메시지를 표시한다', async () => {
+    const { result, client } = await setup('서버 상태');
+    let finishSave: () => void = () => undefined;
+    vi.mocked(http.put).mockReturnValueOnce(
+      new Promise<void>((done) => (finishSave = done)) as never,
+    );
+    let arrive: () => void = () => undefined;
+    let saving: Promise<boolean> = Promise.resolve(true);
+    act(() => {
+      saving = result.current.saveStatus('새 상태');
+    });
+    await waitFor(() => expect(http.put).toHaveBeenCalled());
+    vi.mocked(http.get).mockReturnValue({
+      json: () =>
+        new Promise((done) => {
+          arrive = () =>
+            done({ code: 200, message: '', data: { userSeq: 1, statusMessage: '서버 상태' } });
+        }),
+    } as never);
+    act(() => {
+      void client.refetchQueries({ queryKey: myProfileQuery().queryKey });
+    });
+
+    await act(async () => {
+      finishSave();
+      await saving;
+    });
+    act(() => arrive());
+
+    await waitFor(() => expect(result.current.status).toBe('새 상태'));
+    await new Promise((done) => setTimeout(done, 10));
+    expect(result.current.status).toBe('새 상태');
+  });
+
+  it('내 정보를 받기 전에는 저장하지 않고 안내한다', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    vi.mocked(http.get).mockReturnValueOnce({ json: () => new Promise(() => undefined) } as never);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useStatus(), { wrapper });
+
+    await act(async () => expect(await result.current.saveStatus('새 상태')).toBe(false));
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(show).toHaveBeenCalled();
+    expect(client.isFetching({ queryKey: myProfileQuery().queryKey })).toBe(1);
   });
 });

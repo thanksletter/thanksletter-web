@@ -43,7 +43,7 @@ export {
   type NoteDraft,
   saveNoteDraft,
 } from './api/note-draft';
-export { noteKeys } from './api/note-keys';
+export { type NoteBox, noteKeys } from './api/note-keys';
 export { DELETED_USER } from './api/note-paging';
 export {
   RECIPIENT_ERROR,

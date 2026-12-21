@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { friendKeys } from '@/entities/friend';
 import type { RollingNote } from '@/entities/rolling-paper';
-import { readUserSeq } from '@/entities/user';
+import { readUserSeq, useMyStatus } from '@/entities/user';
 import { requestMember } from '@/features/send-friend-request';
 import { useWriteTo } from '@/features/start-writing';
 
@@ -16,7 +16,9 @@ type ProfileDeps = { dialogs: Dialogs; notify: (text: string) => void };
 export function useAuthorProfile({ dialogs, notify }: ProfileDeps) {
   const writeTo = useWriteTo();
   const queryClient = useQueryClient();
-  const [profile, setProfile] = useState<ProfileView | null>(null);
+  const myStatus = useMyStatus();
+  const [note, setNote] = useState<RollingNote | null>(null);
+  const profile: ProfileView | null = note && profileView(note, myStatus);
   const request = useMutation({
     mutationFn: requestMember,
     onSuccess: (message) => {
@@ -26,8 +28,8 @@ export function useAuthorProfile({ dialogs, notify }: ProfileDeps) {
     onError: (error) => notify(readErrorMessage(error)),
   });
 
-  function openProfile(note: RollingNote) {
-    setProfile(profileView(note));
+  function openProfile(target: RollingNote) {
+    setNote(target);
     dialogs.openDialog('profile');
   }
 

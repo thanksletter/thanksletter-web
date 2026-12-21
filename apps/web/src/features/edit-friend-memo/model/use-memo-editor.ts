@@ -4,7 +4,7 @@ import { readErrorMessage } from '@thanksletter/api';
 import { useToast } from '@thanksletter/ui/toast';
 import { useCallback, useEffect, useState } from 'react';
 
-import { type Friend, readMemo } from '@/entities/friend';
+import { type Friend, readMemo, useFriendMemo } from '@/entities/friend';
 import { SaveBusyError } from '@/shared/lib/save-lock';
 
 import { saveFriendMemo } from './save-friend-memo';
@@ -13,9 +13,11 @@ export function useMemoEditor(onSaved: () => void) {
   const toast = useToast();
   const [target, setTarget] = useState<Friend | null>(null);
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
+  const [draft, setText] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [input, bindInput] = useState<HTMLInputElement | null>(null);
+  const memo = useFriendMemo(target?.id ?? '');
+  const text = draft ?? memo;
 
   useEffect(() => {
     if (open) input?.focus();
@@ -23,7 +25,7 @@ export function useMemoEditor(onSaved: () => void) {
 
   const start = (friend: Friend) => {
     setTarget(friend);
-    setText(readMemo(friend.id));
+    setText(null);
     setOpen(true);
   };
 

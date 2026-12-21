@@ -89,4 +89,35 @@ describe('useBlocked', () => {
 
     await waitFor(() => expect(client.getQueryState(boxKey)?.isInvalidated).toBe(true));
   });
+
+  it('차단 해제를 되돌리면 진행 중인 검색을 취소하고 늦은 응답을 반영하지 않는다', async () => {
+    vi.mocked(unblockUser).mockResolvedValue();
+    vi.mocked(blockUser).mockResolvedValue();
+    const { client, result } = setup();
+    act(() => result.current.release(PERSON));
+    await waitFor(() => expect(show).toHaveBeenCalled());
+    const queryKey = [...noteKeys.box(readUserId(), 'received'), 'search', '가람'];
+    let signal: AbortSignal | undefined;
+    let finish: (value: unknown) => void = () => undefined;
+    void client
+      .fetchQuery({
+        queryKey,
+        queryFn: (context) => {
+          signal = context.signal;
+          return new Promise((done) => {
+            finish = done;
+          });
+        },
+      })
+      .catch(() => undefined);
+    const [, , undo] = show.mock.calls[0] as ShowArgs;
+
+    act(() => undo());
+    await waitFor(() => expect(result.current.items).toEqual([PERSON]));
+    finish(['차단 전 결과']);
+    await Promise.resolve();
+
+    expect(signal?.aborted).toBe(true);
+    expect(client.getQueryData(queryKey)).toBeUndefined();
+  });
 });

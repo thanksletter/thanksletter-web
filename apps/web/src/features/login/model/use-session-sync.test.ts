@@ -17,6 +17,8 @@ import { notifySessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
 import { USER_KEY } from '@/shared/lib/session-user';
 
+import type * as MoveBrowserValues from './move-browser-values';
+import { moveStatus } from './move-browser-values';
 import { signIn } from './sign-in';
 import { useSessionSync } from './use-session-sync';
 
@@ -42,9 +44,10 @@ vi.mock('@/entities/user', () => ({
   takeLoginPending: vi.fn(),
   takeReturnTo: vi.fn(),
 }));
-vi.mock('./move-browser-values', () => ({
+vi.mock('./move-browser-values', async (importOriginal) => ({
+  ...(await importOriginal<typeof MoveBrowserValues>()),
   moveMemos: vi.fn(),
-  moveStatus: () => Promise.resolve(null),
+  moveStatus: vi.fn(),
 }));
 vi.mock('./sign-in', () => ({ signIn: vi.fn() }));
 
@@ -76,6 +79,7 @@ describe('useSessionSync', () => {
     vi.mocked(takeLoginPending).mockReturnValue(true);
     vi.mocked(takeReturnTo).mockReturnValue(null);
     vi.mocked(syncFriends).mockResolvedValue([]);
+    vi.mocked(moveStatus).mockResolvedValue(null);
   });
 
   it('로그인을 마친 사용자가 약관에 동의하지 않았으면 로그인 상태를 지우고 약관 동의 화면으로 이동한다.', async () => {
@@ -141,6 +145,28 @@ describe('useSessionSync', () => {
     expect(clearBlocked).toHaveBeenCalled();
   });
 
+  it('브라우저 상태 메시지를 옮기는 동안 시작한 조회가 늦게 끝나도 옮긴 값을 표시한다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValueOnce({ ...PROFILE, statusMessage: null });
+    let moved: (value: string) => void = () => undefined;
+    vi.mocked(moveStatus).mockReturnValue(new Promise<string | null>((done) => (moved = done)));
+    renderHook(() => useSessionSync(), { wrapper });
+    await waitFor(() => expect(moveStatus).toHaveBeenCalled());
+    let arrive: () => void = () => undefined;
+    vi.mocked(fetchMe).mockReturnValueOnce(
+      new Promise((done) => (arrive = () => done({ ...PROFILE, statusMessage: null }))),
+    );
+    void client.refetchQueries({ queryKey: ['profile'] });
+
+    moved('브라우저 상태');
+    await new Promise((done) => setTimeout(done, 0));
+    arrive();
+    await new Promise((done) => setTimeout(done, 0));
+
+    expect(client.getQueryData<typeof PROFILE>(['profile'])).toMatchObject({
+      statusMessage: '브라우저 상태',
+    });
+  });
+
   it('새로 맺어진 친구가 없으면 알리지 않는다.', async () => {
     vi.mocked(fetchMe).mockResolvedValue(PROFILE);
 
@@ -198,6 +224,17 @@ describe('useSessionSync', () => {
       await waitFor(() => expect(takeLoginPending).toHaveBeenCalled());
       expect(replace).not.toHaveBeenCalled();
       expect(takeReturnTo).not.toHaveBeenCalled();
+    });
+
+    it('서버가 보낸 취소 값을 주소에서 지우고 보던 화면으로 돌아간다.', async () => {
+      history.replaceState(null, '', '/?loginCanceled=true');
+
+      renderHook(() => useSessionSync(), { wrapper });
+
+      await waitFor(() => expect(replace).toHaveBeenCalledWith('/friends/invite?code=abc'));
+      expect(takeLoginPending).toHaveBeenCalled();
+      expect(location.search).toBe('');
+      expect(fetchMe).not.toHaveBeenCalled();
     });
 
     it.each([

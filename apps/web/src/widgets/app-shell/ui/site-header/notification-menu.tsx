@@ -20,6 +20,7 @@ export function NotificationMenu() {
     hasMore,
     loadingMore,
     loadMore,
+    markRead,
     markAllRead,
   } = useNotifications(open);
 
@@ -58,7 +59,12 @@ export function NotificationMenu() {
               <ul className={ui.siteNotifyList}>
                 {notifications.map((notification) => (
                   <li className={ui.siteNotifyRow} key={notification.notificationSeq}>
-                    <div className={ui.siteNotifyItem} data-read={notification.read}>
+                    <button
+                      className={ui.siteNotifyItem}
+                      type="button"
+                      data-read={notification.read}
+                      onClick={() => void markRead(notification)}
+                    >
                       <span className={ui.siteNotifyLabel}>
                         {notificationLabel(notification.type)}
                         {!notification.read && (
@@ -69,7 +75,7 @@ export function NotificationMenu() {
                       <time className={ui.siteNotifyDate} dateTime={notification.createdAt}>
                         {notificationDate(notification.createdAt)}
                       </time>
-                    </div>
+                    </button>
                   </li>
                 ))}
               </ul>
