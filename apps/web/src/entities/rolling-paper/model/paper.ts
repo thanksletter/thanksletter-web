@@ -40,6 +40,10 @@ export type Papers = Record<string, Record<string, DemoNote[]>>;
 
 export const THIS_YEAR = 2026;
 
+export const NOTE_WIDTH = 220;
+
+export const NOTE_DEFAULT_HEIGHT = 140;
+
 export const PAPER_SIZE = { width: 20000, height: 14000 };
 
 export const DEFAULT_BG: PaperBg = { paint: 'sky', pattern: 'dots' };

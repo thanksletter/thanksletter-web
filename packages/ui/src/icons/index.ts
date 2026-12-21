@@ -11,6 +11,7 @@ export { CloseIcon } from './close-icon';
 export { CloseSmallIcon } from './close-small-icon';
 export { CopyIcon } from './copy-icon';
 export { CrownIcon } from './crown-icon';
+export { DownloadIcon } from './download-icon';
 export { ExpandIcon } from './expand-icon';
 export { GearIcon } from './gear-icon';
 export { HeartIcon } from './heart-icon';
