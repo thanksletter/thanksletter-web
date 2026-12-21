@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { RollingNote } from '@/entities/rolling-paper';
 import { saveUser, type UserProfile } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 
 import { COACH_KEY, WELCOME_KEY } from './constants';
-import { isGuideSeen, markGuideSeen, syncGuideSeen } from './paper-guide';
+import { isGuideSeen, markGuideSeen, showsCoachAfterWelcome, syncGuideSeen } from './paper-guide';
 import { readFlag, writeFlag } from './paper-texts';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { put: vi.fn() } }));
@@ -80,5 +81,15 @@ describe('paper-guide', () => {
     syncGuideSeen('COACH', profileOf(5));
 
     expect(guideRequests()).toHaveLength(0);
+  });
+
+  it('환영 안내를 닫으면 포스트잇 붙이기 안내를 확인하지 않았고 내 포스트잇이 없을 때만 이어서 보여 준다', () => {
+    const mine = [{ mine: true }] as RollingNote[];
+    const others = [{ mine: false }] as RollingNote[];
+
+    expect(showsCoachAfterWelcome(profileOf(6), [])).toBe(true);
+    expect(showsCoachAfterWelcome(profileOf(6), others)).toBe(true);
+    expect(showsCoachAfterWelcome(profileOf(6), mine)).toBe(false);
+    expect(showsCoachAfterWelcome(profileOf(6, { paperCoachSeen: true }), [])).toBe(false);
   });
 });
