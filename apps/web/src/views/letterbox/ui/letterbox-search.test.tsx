@@ -90,8 +90,8 @@ const searchesOf = (path: string) =>
 const SETTLED_MS = 350;
 const pending = () => ({ json: () => new Promise(() => undefined) });
 
-function renderLetterbox(search = '', staleTime = 60_000) {
-  history.replaceState(null, '', `${routes.letterbox}${search}`);
+function renderLetterbox(search = '', staleTime = 60_000, state: object | null = null) {
+  history.replaceState(state, '', `${routes.letterbox}${search}`);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime } },
   });
@@ -240,6 +240,17 @@ describe('편지함 검색', () => {
       await screen.findByText("이름과 편지 앞부분에서 '없는 말' 검색 결과가 없어요"),
     ).toBeInTheDocument();
   });
+  it('이전 서버가 보낸 편지 검색에 400을 응답하면 화면에 불러온 목록에서 찾는다', async () => {
+    searchResult = () => fail(400);
+    renderLetterbox('?tab=sent');
+    await type('보낸 편지 검색', '없는 말');
+
+    expect(
+      await screen.findByText("이름과 편지 앞부분에서 '없는 말' 검색 결과가 없어요"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('편지를 검색하지 못했어요')).not.toBeInTheDocument();
+  });
+
   it('이전에 성공한 검색을 다시 조회하다 실패하면 실패 안내와 다시 검색을 표시한다', async () => {
     searchResult = () => ok([]);
     renderLetterbox('', 0);
@@ -393,6 +404,44 @@ describe('편지함 검색', () => {
     resolveDetail({ code: 200, message: '', data: first });
 
     expect(await screen.findByText(first.content)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['다른 보낸 사람을 차단하면 편지를 계속 표시한다', 7, true],
+    ['같은 보낸 사람을 차단하면 본문이 도착한 뒤 편지를 닫는다', 9, false],
+  ])('목록에 없는 편지를 불러오는 중에 %s', async (_, senderUserSeq, shown) => {
+    const restored = note(81, senderUserSeq, '가람');
+    let resolveDetail: (value: unknown) => void = () => undefined;
+    const original = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path, options) =>
+      path === '/api/notes/81'
+        ? {
+            json: () =>
+              new Promise((done) => {
+                resolveDetail = done;
+              }),
+          }
+        : original?.(path, options),
+    );
+    mocks.post.mockImplementation(() => ok(null));
+    renderLetterbox('', 60_000, { tab: 'received', kind: 'received', code: '81', detail: false });
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/api/notes/81', expect.anything()));
+    await waitFor(() => expect(item(16)).toBeInTheDocument());
+
+    fireEvent.contextMenu(item(16) as Element);
+    fireEvent.click(screen.getByRole('menuitem', { name: '차단' }));
+    const dialog = document.querySelector('dialog[data-name="item-confirm"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: '차단' }));
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalled());
+    expect(history.state).toMatchObject({ code: '81' });
+    resolveDetail({ code: 200, message: '', data: restored });
+
+    if (shown) {
+      expect(await screen.findByText(restored.content)).toBeInTheDocument();
+    } else {
+      await waitFor(() => expect(history.state).not.toMatchObject({ code: '81' }));
+      expect(screen.queryByText(restored.content)).not.toBeInTheDocument();
+    }
   });
 
   it('휴지통으로 옮기기 전에 시작한 검색 응답이 늦게 와도 옮긴 편지를 표시하지 않는다', async () => {
