@@ -1,10 +1,28 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { readBlocked, readFriends, readMemo, saveFriends, saveMemo } from '@/entities/friend';
-import { clearAll, clearUser, readStatus, saveStatus, saveUser } from '@/entities/user';
+import {
+  readBlocked,
+  readBrowserMemo as readMemo,
+  readFriends,
+  saveFriends,
+} from '@/entities/friend';
+import {
+  clearAll,
+  clearUser,
+  readBrowserStatus as readStatus,
+  saveStatus,
+  saveUser,
+} from '@/entities/user';
+import { readMemberValue, writeMemberValue } from '@/shared/lib/member-store';
 
 const GARAM = { id: '11', name: '가람', uid: '11', tone: 1, sub: '' };
 const DAON = { id: '12', name: '다온', date: '', uid: '12' };
+
+const saveMemo = (id: string, text: string) =>
+  writeMemberValue('friend-memo', {
+    ...readMemberValue<Record<string, string>>('friend-memo', () => ({})),
+    [id]: text,
+  });
 
 const setLegacy = (key: string, value: unknown) =>
   localStorage.setItem(`thanksletter.demo.${key}`, JSON.stringify(value));

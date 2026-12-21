@@ -1,9 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type Friend, readMemo, saveFriends, saveMemo } from '@/entities/friend';
-import { markServerFields, saveUser } from '@/entities/user';
+import { type Friend, readBrowserMemo, readMemo, saveFriends } from '@/entities/friend';
+import { saveUser } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
+import { writeMemberValue } from '@/shared/lib/member-store';
 
 import { useMemoEditor } from './use-memo-editor';
 
@@ -37,7 +38,32 @@ describe('useMemoEditor', () => {
     vi.clearAllMocks();
     vi.mocked(http.put).mockResolvedValue(undefined as never);
     vi.mocked(http.delete).mockResolvedValue(undefined as never);
-    markServerFields(true);
+  });
+
+  it('서버 지원 여부 기록이 없어도 메모를 서버에 저장한다', async () => {
+    localStorage.clear();
+    saveUser('가람', 1);
+
+    const onSaved = edit(friendOf(null), '새 메모');
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(http.put).toHaveBeenCalledWith('/api/friends/11/memo', { json: { memo: '새 메모' } });
+  });
+
+  it('편집창을 연 뒤 메모가 도착하면 고치지 않고 저장해도 메모를 지우지 않는다', async () => {
+    saveFriends({ friends: [friendOf(null)], requests: [], sent: [], invite: '' });
+    const onSaved = vi.fn();
+    const hook = renderHook(() => useMemoEditor(onSaved));
+    act(() => hook.result.current.start(friendOf(null)));
+
+    act(() =>
+      saveFriends({ friends: [friendOf('서버 메모')], requests: [], sent: [], invite: '' }),
+    );
+    act(() => hook.result.current.save());
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(http.delete).not.toHaveBeenCalled();
+    expect(readMemo('11')).toBe('서버 메모');
   });
 
   it('친구 메모를 서버에 저장한다', async () => {
@@ -67,15 +93,6 @@ describe('useMemoEditor', () => {
     expect(onSaved).not.toHaveBeenCalled();
   });
 
-  it('메모를 지원하지 않는 이전 서버에서는 브라우저에 저장한다', async () => {
-    markServerFields(false);
-    const onSaved = edit(friendOf(), '새 메모');
-
-    await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(http.put).not.toHaveBeenCalled();
-    expect(readMemo('11')).toBe('새 메모');
-  });
-
   it('목록에 메모 값이 없는 새 친구의 메모도 서버에 저장한다', async () => {
     const onSaved = edit(friendOf(), '새 메모');
 
@@ -87,9 +104,11 @@ describe('useMemoEditor', () => {
     vi.mocked(http.put).mockRejectedValue(new Error('실패'));
 
     edit(friendOf('이전 메모'), '첫 메모');
-    edit(friendOf('첫 메모'), '두 번째 메모');
+    await waitFor(() => expect(show).toHaveBeenCalledOnce());
+    edit(friendOf(readMemo('11')), '두 번째 메모');
 
     await waitFor(() => expect(show).toHaveBeenCalledTimes(2));
+    expect(http.put).toHaveBeenCalledTimes(2);
     expect(readMemo('11')).toBe('이전 메모');
   });
 
@@ -103,7 +122,7 @@ describe('useMemoEditor', () => {
   });
 
   it('브라우저에 옮기지 못한 메모가 있어도 실패하면 서버 메모로 되돌린다', async () => {
-    saveMemo('11', '브라우저 메모');
+    writeMemberValue('friend-memo', { 11: '브라우저 메모' });
     vi.mocked(http.put).mockRejectedValue(new Error('실패'));
 
     edit(friendOf('서버 메모'), '새 메모');
@@ -113,13 +132,13 @@ describe('useMemoEditor', () => {
   });
 
   it('서버에 옮기지 못한 브라우저 메모는 저장에 실패해도 남긴다', async () => {
-    saveMemo('11', '브라우저 메모');
+    writeMemberValue('friend-memo', { 11: '브라우저 메모' });
     vi.mocked(http.put).mockRejectedValue(new Error('실패'));
 
     edit(friendOf(null), '새 메모');
 
     await waitFor(() => expect(show).toHaveBeenCalled());
-    expect(readMemo('11')).toBe('브라우저 메모');
+    expect(readBrowserMemo('11')).toBe('브라우저 메모');
   });
 
   it('저장하는 동안 다시 저장하면 안내하고 요청을 보내지 않는다', async () => {

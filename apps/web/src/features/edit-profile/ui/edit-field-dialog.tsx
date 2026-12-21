@@ -38,7 +38,8 @@ export function EditFieldDialog({
   onSave,
   onClose,
 }: EditFieldDialogProps) {
-  const [value, setValue] = useState(initial);
+  const [draft, setValue] = useState<string | null>(null);
+  const value = draft ?? initial;
   const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 

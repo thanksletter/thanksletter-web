@@ -1,6 +1,6 @@
 'use client';
 
-import { readMemo } from '@/entities/friend';
+import { useFriendMemo } from '@/entities/friend';
 import { type Letter, preview } from '@/entities/letter';
 
 import { itemKey } from '../../model/letterbox';
@@ -21,7 +21,7 @@ export function ReceivedItem({ letter, unread, current, onOpen }: ReceivedItemPr
   const { itemMenu } = useLetterboxContext();
   const key = itemKey('received', letter.code);
   const menuOpen = itemMenu.openCode === key;
-  const memo = letter.from.uid ? readMemo(letter.from.uid) : '';
+  const memo = useFriendMemo(letter.from.uid ?? '');
   const press = useLongPress(() => itemMenu.open(key), onOpen);
   return (
     <div className={styles.inboxItemWrap} ref={menuOpen ? itemMenu.wrapRef : undefined}>

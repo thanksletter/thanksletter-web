@@ -1,5 +1,4 @@
 import { readMemberValue, writeMemberValue } from '@/shared/lib/member-store';
-import { hasServerFields } from '@/shared/lib/server-fields';
 import { readJSON, writeJSON } from '@/shared/lib/store';
 
 const USER_ID_KEY = 'thanksletter.demo.userId';
@@ -18,15 +17,6 @@ export const normalizeUserId = (value: string) => value.trim();
 export const readBrowserStatus = () => readMemberValue<string>('status', () => '');
 
 export const STATUS_LOCK = 'status';
-
-export const readServerStatus = () => readMemberValue<string | null>('server-status', () => null);
-
-export const readStatus = () =>
-  (hasServerFields() ? readServerStatus() : null) ?? readBrowserStatus();
-
-export function saveServerStatus(text: string | null) {
-  writeMemberValue('server-status', text);
-}
 
 export function saveStatus(text: string) {
   writeMemberValue('status', text);

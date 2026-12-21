@@ -1,12 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { http } from '@/shared/api/api-client';
-import { markServerFields } from '@/shared/lib/server-fields';
 
 import { REQUIRED_TERMS_CODES } from '../model/terms';
-import { agreeTerms, cancelSignUp, fetchMe, updateNickname, updateNotification } from './auth-api';
-import { readStatus, saveServerStatus } from './demo-settings';
-import { saveUser } from './demo-user';
+import { agreeTerms, cancelSignUp, updateNickname, updateNotification } from './auth-api';
 
 vi.mock('@/shared/api/api-client', () => ({
   http: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
@@ -46,20 +43,5 @@ describe('auth-api', () => {
     await cancelSignUp();
 
     expect(http.delete).toHaveBeenCalledWith('/api/users/me/signup');
-  });
-
-  it('내 정보를 다시 조회하면 다른 화면이 읽는 상태 메시지도 새 값으로 바꾼다.', async () => {
-    localStorage.clear();
-    saveUser('가람', 1);
-    markServerFields(true);
-    saveServerStatus('이전 상태');
-    vi.mocked(http.get).mockReturnValue({
-      json: () =>
-        Promise.resolve({ code: 200, message: '', data: { userSeq: 1, statusMessage: '새 상태' } }),
-    } as never);
-
-    await fetchMe();
-
-    expect(readStatus()).toBe('새 상태');
   });
 });
