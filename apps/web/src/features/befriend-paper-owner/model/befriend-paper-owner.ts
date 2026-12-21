@@ -8,7 +8,7 @@ import { watchSession } from '@/shared/lib/session-user';
 
 const NOT_FOUND = 404;
 
-const requesting = new Set<string>();
+const requesting = new Map<string, Promise<BefriendResult>>();
 
 export type BefriendResult =
   { kind: 'added'; message: string } | { kind: 'unavailable' } | { kind: 'none' };
@@ -17,15 +17,27 @@ const NONE: BefriendResult = { kind: 'none' };
 
 export const forgetBefriendAttempts = () => requesting.clear();
 
-export async function befriendPaperOwner(
+export function befriendPaperOwner(
   queryClient: QueryClient,
   shareToken: string,
 ): Promise<BefriendResult> {
   const userSeq = readUserSeq();
-  if (userSeq === undefined) return NONE;
+  if (userSeq === undefined) return Promise.resolve(NONE);
   const attempt = `${userSeq}:${shareToken}`;
-  if (requesting.has(attempt)) return NONE;
-  requesting.add(attempt);
+  const running = requesting.get(attempt);
+  if (running) return running;
+  const request = requestBefriend(queryClient, shareToken, userSeq).finally(() =>
+    requesting.delete(attempt),
+  );
+  requesting.set(attempt, request);
+  return request;
+}
+
+async function requestBefriend(
+  queryClient: QueryClient,
+  shareToken: string,
+  userSeq: number,
+): Promise<BefriendResult> {
   const isSameSession = watchSession();
   try {
     const result = await befriendSharedPaperOwner(shareToken);
@@ -36,7 +48,5 @@ export async function befriendPaperOwner(
   } catch (error) {
     if (readErrorStatus(error) === NOT_FOUND && isSameSession()) return { kind: 'unavailable' };
     return NONE;
-  } finally {
-    requesting.delete(attempt);
   }
 }
