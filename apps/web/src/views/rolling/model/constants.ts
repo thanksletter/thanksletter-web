@@ -1,8 +1,8 @@
 import type { PaperPaint, PaperPattern } from '@/entities/rolling-paper';
 
-export const NOTE_WIDTH = 220;
+export { NOTE_DEFAULT_HEIGHT, NOTE_WIDTH } from '@/entities/rolling-paper';
+
 export const NOTE_HEIGHT = 200;
-export const NOTE_DEFAULT_HEIGHT = 140;
 export const TAP_DISTANCE = 6;
 export const ZOOM_STEP = 1.25;
 export const COACH_KEY = 'thanksletter.demo.paper-coach';

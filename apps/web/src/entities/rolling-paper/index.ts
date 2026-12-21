@@ -59,9 +59,13 @@ export {
   updatePaper,
   updatePostIt,
 } from './api/rolling-paper-api';
+export { savePaperImage } from './lib/paper-image';
+export type { PaperImage, PaperImageNote } from './lib/paper-image-layout';
 export { isSolo, type PaperOwner, type RollingGroup } from './model/group';
 export {
   DEFAULT_BG,
+  NOTE_DEFAULT_HEIGHT,
+  NOTE_WIDTH,
   PAPER_SIZE,
   type PaperBg,
   type PaperPaint,
