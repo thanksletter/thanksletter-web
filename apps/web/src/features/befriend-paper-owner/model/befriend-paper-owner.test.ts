@@ -128,6 +128,17 @@ describe('befriendPaperOwner', () => {
       expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
     });
 
+    it('다시 시도하기 전에 다른 회원으로 바뀌면 다시 요청하지 않는다', async () => {
+      vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(503));
+
+      const result = befriendPaperOwner(queryClient, TOKEN);
+      session.same = false;
+      await vi.advanceTimersByTimeAsync(RETRY_DELAY);
+
+      await expect(result).resolves.toEqual({ kind: 'none' });
+      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
+    });
+
     it('다시 시도해도 실패하면 조용히 넘어간다', async () => {
       vi.mocked(befriendSharedPaperOwner).mockRejectedValue(httpError(503));
 
@@ -181,6 +192,16 @@ describe('befriendPaperOwner', () => {
       vi.mocked(fetchSharePreview).mockResolvedValue(preview(true));
 
       await expect(befriendLinkOwner(queryClient, TOKEN)).resolves.toEqual(ADDED);
+    });
+
+    it('링크 종류를 확인하는 동안 다른 회원으로 바뀌면 친구를 맺지 않는다', async () => {
+      vi.mocked(fetchSharePreview).mockImplementation(() => {
+        session.same = false;
+        return Promise.reject(httpError(404));
+      });
+
+      await expect(befriendLinkOwner(queryClient, TOKEN)).resolves.toEqual({ kind: 'none' });
+      expect(befriendSharedPaperOwner).not.toHaveBeenCalled();
     });
 
     it('링크 종류를 확인하지 못하면 친구를 맺지 않는다', async () => {
