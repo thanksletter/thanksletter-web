@@ -28,10 +28,11 @@ const isRetryable = (error: unknown) => {
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
 
-const requestBefriend = (shareToken: string) =>
+const requestBefriend = (shareToken: string, isSameSession: () => boolean) =>
   befriendSharedPaperOwner(shareToken).catch(async (error: unknown) => {
     if (!isRetryable(error)) throw error;
     await wait();
+    if (!isSameSession()) throw error;
     return befriendSharedPaperOwner(shareToken);
   });
 
@@ -46,7 +47,7 @@ export async function befriendPaperOwner(
   requesting.add(attempt);
   const isSameSession = watchSession();
   try {
-    const result = await requestBefriend(shareToken);
+    const result = await requestBefriend(shareToken, isSameSession);
     if (!result.friendAdded || !isSameSession()) return NONE;
     await syncFriends(userSeq).catch(() => undefined);
     void queryClient.invalidateQueries({ queryKey: friendKeys.noteRecipients(userSeq) });
@@ -69,6 +70,7 @@ export async function befriendLinkOwner(
   queryClient: QueryClient,
   shareToken: string,
 ): Promise<BefriendResult> {
-  if (await isGroupLink(shareToken)) return NONE;
+  const isSameSession = watchSession();
+  if ((await isGroupLink(shareToken)) || !isSameSession()) return NONE;
   return befriendPaperOwner(queryClient, shareToken);
 }
