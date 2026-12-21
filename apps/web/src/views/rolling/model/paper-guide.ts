@@ -1,3 +1,4 @@
+import type { RollingNote } from '@/entities/rolling-paper';
 import {
   isSignedIn,
   type PaperGuide,
@@ -36,3 +37,6 @@ export function syncGuideSeen(guide: PaperGuide, profile: UserProfile) {
   if (seenOnServer(profile, guide)) writeFlag(KEYS[guide]);
   else if (readFlag(KEYS[guide])) sendSeen(guide, profile);
 }
+
+export const showsCoachAfterWelcome = (profile: UserProfile | undefined, notes: RollingNote[]) =>
+  !isGuideSeen('COACH', profile) && !notes.some((note) => note.mine);
