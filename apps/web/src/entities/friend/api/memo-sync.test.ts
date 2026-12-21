@@ -1,9 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { writeMemberValue } from '@/shared/lib/member-store';
 import { USER_KEY } from '@/shared/lib/session-user';
 
-import { saveFriends } from './demo-friends';
-import { readMemo, restoreMemo, saveServerMemo, showMemo, snapshotMemo } from './demo-memos';
+import { readFriends, saveFriends } from './demo-friends';
+import {
+  keepSavedMemos,
+  readMemo,
+  restoreMemo,
+  saveServerMemo,
+  showMemo,
+  snapshotMemo,
+} from './demo-memos';
 import {
   fetchFriends,
   fetchReceivedRequests,
@@ -104,5 +112,31 @@ describe('친구 메모와 친구 목록 동기화', () => {
     restoreMemo('11', before);
 
     expect(readMemo('11')).toBe('첫 메모');
+  });
+  it('다른 탭에서 저장에 성공한 메모는 이 탭의 저장이 실패해도 되돌리지 않는다', () => {
+    const before = snapshotMemo('11');
+    showMemo('11', '이 탭 메모');
+    writeMemberValue('saved-memo', { '11': { text: '다른 탭 메모', at: Date.now() } });
+
+    restoreMemo('11', before);
+
+    expect(readMemo('11')).toBe('다른 탭 메모');
+    expect(readFriends().friends[0]?.memo).toBe('다른 탭 메모');
+  });
+
+  it('다른 탭에서 저장한 메모는 이후 동기화가 끝나도 늦게 도착한 목록으로 덮지 않는다', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const firstStarted = Date.now();
+    vi.setSystemTime(firstStarted + 1_000);
+    writeMemberValue('saved-memo', { '11': { text: '다른 탭 메모', at: Date.now() } });
+    vi.setSystemTime(firstStarted + 5_000);
+
+    keepSavedMemos([], Date.now());
+    const friends = keepSavedMemos(
+      [{ id: '11', uid: '11', name: '나래', tone: 1, sub: '', memo: '이전 메모' }],
+      firstStarted,
+    );
+
+    expect(friends[0]?.memo).toBe('다른 탭 메모');
   });
 });

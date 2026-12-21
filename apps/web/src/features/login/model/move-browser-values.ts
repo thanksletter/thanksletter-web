@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import {
   dropBrowserMemo,
+  isMemoUnsent,
   readBrowserMemo,
   readFriends,
   readMemo,
@@ -59,12 +60,13 @@ export async function applyMovedStatus(client: QueryClient, statusMessage: strin
 export async function moveMemos(userSeq: number) {
   if (readUserSeq() !== userSeq) return;
   for (const { id } of readFriends().friends) {
-    if (!readBrowserMemo(id)) continue;
+    if (!readBrowserMemo(id) && !isMemoUnsent(id)) continue;
     await attempt(() =>
       withSaveLock(memoLockKey(userSeq, id), async () => {
         const saved = readBrowserMemo(id);
-        if (!saved) return;
-        if (readMemo(id)) {
+        const unsent = isMemoUnsent(id);
+        if (!saved && !unsent) return;
+        if (unsent ? readMemo(id) === saved : readMemo(id)) {
           dropBrowserMemo(id);
           return;
         }
