@@ -3,6 +3,7 @@ import { classNames as cx } from '@thanksletter/utils';
 import type { RollingNote } from '@/entities/rolling-paper';
 
 import { noteStyle } from '../../model/note-placement';
+import { useClippedText } from '../../model/use-clipped-text';
 import { RemoveMark } from '../common/remove-mark';
 import styles from '../rolling.module.scss';
 import { NoteHandle } from './note-handle';
@@ -28,6 +29,9 @@ export function PaperNote({
   fresh,
   hidden,
 }: PaperNoteProps) {
+  const { ref: textRef, clipped } = useClippedText<HTMLSpanElement>(
+    [note.text, note.size, note.style, note.width, note.height].join('|'),
+  );
   return (
     <button
       className={styles.paperNote}
@@ -44,7 +48,13 @@ export function PaperNote({
       data-selected={flag(selected)}
       data-fresh={flag(fresh)}
     >
-      <span className={styles.paperNoteText}>{note.text}</span>
+      <span
+        ref={textRef}
+        className={cx(styles.paperNoteText, styles.paperCanvasText)}
+        data-clipped={flag(clipped)}
+      >
+        {note.text}
+      </span>
       <span className={cx(styles.paperNoteAuthor, styles.authorLink)} data-author-link="">
         {note.author}
       </span>

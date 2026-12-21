@@ -2,3 +2,13 @@
   position: absolute;
   inset: 0;
 }
+
+.paperCanvasText {
+  display: block;
+  max-height: max(calc(var(--note-h, 140px) * 2 - 32px), 248px);
+  overflow: hidden;
+}
+
+.paperCanvasText[data-clipped] {
+  mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 48px), transparent);
+}
