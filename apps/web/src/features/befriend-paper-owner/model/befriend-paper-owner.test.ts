@@ -117,4 +117,16 @@ describe('befriendPaperOwner', () => {
 
     await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toEqual(ADDED);
   });
+
+  it('진행 중인 요청과 같은 링크를 다시 열면 같은 결과를 함께 받는다', async () => {
+    vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(404));
+
+    const results = await Promise.all([
+      befriendPaperOwner(queryClient, TOKEN),
+      befriendPaperOwner(queryClient, TOKEN),
+    ]);
+
+    expect(results).toEqual([{ kind: 'unavailable' }, { kind: 'unavailable' }]);
+    expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
+  });
 });
