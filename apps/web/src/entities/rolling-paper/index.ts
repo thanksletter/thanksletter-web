@@ -35,6 +35,7 @@ export {
 } from './api/paper-queries';
 export {
   answerInvite,
+  befriendSharedPaperOwner,
   cancelInvitation,
   createGroupPaper,
   createPersonalPaper,

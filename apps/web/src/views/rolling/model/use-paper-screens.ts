@@ -18,6 +18,7 @@ import {
   type StoredPaper,
 } from '@/entities/rolling-paper';
 import { isSignedIn } from '@/entities/user';
+import { befriendPaperOwner } from '@/features/befriend-paper-owner';
 
 import { isTemporary } from './paper-error';
 import { type GateKind, type GateState, readFlag, visitFlagKey, writeFlag } from './paper-texts';
@@ -94,6 +95,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     const cached = cachedPaper(queryClient, key);
     if (cached) {
       showPaper(cached, mode);
+      befriendOwner(linkTokenOf(key), cached.owner);
       await updateShownPaper(key, cached.key, request);
       return;
     }
@@ -115,6 +117,14 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     }
     loadingRef.current = null;
     showPaper(loaded, mode);
+    befriendOwner(linkTokenOf(key), loaded.owner);
+  }
+
+  function befriendOwner(shareToken: string | null, owner: boolean) {
+    if (!shareToken || owner || !isSignedIn()) return;
+    void befriendPaperOwner(queryClient, shareToken).then((message) => {
+      if (message) notify(message);
+    });
   }
 
   async function updateShownPaper(key: string, shownKey: string, request: number) {
@@ -193,6 +203,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       void loadPapers(queryClient).catch(() => null);
       notify(`${target.title}에 참여했어요.`);
       await loadPaper(paperId);
+      befriendOwner(target.shareToken, false);
     } catch (error) {
       setGate((current) =>
         current?.join === target ? { ...current, error: readErrorMessage(error) } : current,
