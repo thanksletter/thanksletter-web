@@ -35,7 +35,7 @@ vi.mock('@/entities/rolling-paper', () => ({
 const user = { signedIn: false };
 vi.mock('@/entities/user', () => ({ isSignedIn: () => user.signedIn }));
 vi.mock('@/features/befriend-paper-owner', () => ({
-  befriendPaperOwner: vi.fn(() => Promise.resolve(null)),
+  befriendPaperOwner: vi.fn(() => Promise.resolve({ kind: 'none' })),
 }));
 vi.mock('./paper-url', () => ({
   ROUTE_PARAMS: ['of', 'link'],
@@ -413,7 +413,10 @@ describe('usePaperScreens 공유 링크 주인과 친구 맺기', () => {
     user.signedIn = true;
     vi.mocked(loadPapers).mockResolvedValue([]);
     vi.mocked(loadPaper).mockResolvedValue(SHARED as never);
-    vi.mocked(befriendPaperOwner).mockResolvedValue('가람 님과 친구가 되었어요.');
+    vi.mocked(befriendPaperOwner).mockResolvedValue({
+      kind: 'added',
+      message: '가람 님과 친구가 되었어요.',
+    });
   });
 
   it('로그인한 사용자가 공유 링크를 열면 주인과 친구를 맺고 안내한다', async () => {
@@ -426,7 +429,7 @@ describe('usePaperScreens 공유 링크 주인과 친구 맺기', () => {
   });
 
   it('새로 친구가 되지 않았으면 안내하지 않는다', async () => {
-    vi.mocked(befriendPaperOwner).mockResolvedValue(null);
+    vi.mocked(befriendPaperOwner).mockResolvedValue({ kind: 'none' });
     const { result, deps } = setup();
 
     await act(() => result.current.loadPaper('link:token'));
@@ -516,5 +519,45 @@ describe('usePaperScreens 공유 링크 주인과 친구 맺기', () => {
     await act(() => result.current.joinPaper('1234'));
 
     expect(befriendPaperOwner).not.toHaveBeenCalled();
+  });
+
+  it('차단되었거나 친구를 삭제한 주인이라 친구 맺기가 막히면 안내 없이 확인할 수 없는 화면을 보여 준다', async () => {
+    vi.mocked(befriendPaperOwner).mockResolvedValue({ kind: 'unavailable' });
+    vi.mocked(refreshPaper).mockRejectedValue(new Error('404'));
+    vi.mocked(fetchSharePreview).mockRejectedValue(new Error('404'));
+    vi.mocked(loadPaper)
+      .mockResolvedValueOnce(SHARED as never)
+      .mockRejectedValue(new Error('404'));
+    const { result, deps } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    await waitFor(() => expect(result.current.gate?.kind).toBe('invalid'));
+    expect(refreshPaper).toHaveBeenCalled();
+    expect(forgetPaper).toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('친구 맺기 API가 없는 서버여서 막혀도 롤링 페이퍼를 다시 열 수 있으면 그대로 보여 준다', async () => {
+    vi.mocked(befriendPaperOwner).mockResolvedValue({ kind: 'unavailable' });
+    vi.mocked(refreshPaper).mockResolvedValue(SHARED as never);
+    const { result, deps } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    await waitFor(() => expect(refreshPaper).toHaveBeenCalled());
+    expect(result.current.gate?.kind).not.toBe('invalid');
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('다시 확인한 뒤에도 친구 맺기가 막히면 더 이상 다시 확인하지 않는다', async () => {
+    vi.mocked(befriendPaperOwner).mockResolvedValue({ kind: 'unavailable' });
+    vi.mocked(refreshPaper).mockRejectedValue(new Error('404'));
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    await waitFor(() => expect(befriendPaperOwner).toHaveBeenCalledTimes(2));
+    expect(refreshPaper).toHaveBeenCalledTimes(1);
   });
 });
