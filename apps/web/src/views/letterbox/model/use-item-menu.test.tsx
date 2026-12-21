@@ -17,6 +17,7 @@ vi.mock('@/entities/user', () => ({ readUserId: () => 'user' }));
 vi.mock('@/entities/friend', () => ({ block: vi.fn(), blockUser: vi.fn() }));
 vi.mock('@/entities/letter', () => ({
   noteKeys: { box: (userId: string, box: string) => ['notes', userId, box] },
+  refreshNoteBoxes: () => Promise.resolve(),
 }));
 vi.mock('@/features/read-letter', () => ({ markLetterRead: vi.fn(), markLetterUnread: vi.fn() }));
 vi.mock('@/features/trash-letter', () => ({

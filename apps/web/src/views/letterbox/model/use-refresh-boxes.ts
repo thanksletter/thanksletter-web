@@ -2,17 +2,14 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { noteKeys } from '@/entities/letter';
+import { noteKeys, refreshNoteBoxes } from '@/entities/letter';
 import { readUserId } from '@/entities/user';
 
 type Box = Parameters<typeof noteKeys.box>[1];
 
 export function useRefreshBoxes() {
   const client = useQueryClient();
-  return (...boxes: Box[]) =>
-    Promise.all(
-      boxes.map((box) => client.invalidateQueries({ queryKey: noteKeys.box(readUserId(), box) })),
-    );
+  return (...boxes: Box[]) => refreshNoteBoxes(client, readUserId(), boxes);
 }
 
 export function useExpireDetails() {

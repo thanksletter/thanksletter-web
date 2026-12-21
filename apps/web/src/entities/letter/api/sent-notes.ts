@@ -3,7 +3,7 @@ import { type Payload, readData } from '@thanksletter/api';
 import { http } from '@/shared/api/api-client';
 
 import type { Letter } from '../model/letter';
-import { DELETED_USER, noteDate, noteDateTime, notePages } from './note-paging';
+import { DELETED_USER, noteDate, noteDateTime, notePages, noteSearchPages } from './note-paging';
 
 type SentSummary = {
   noteSeq: number;
@@ -21,6 +21,9 @@ type SentDetail = Omit<SentSummary, 'preview'> & {
 };
 
 export const sentQuery = (userId: string) => notePages<SentSummary>(userId, 'sent');
+
+export const sentSearchQuery = (userId: string, keyword: string) =>
+  noteSearchPages<SentSummary>(userId, 'sent', keyword);
 
 export const sentLetter = (note: SentSummary, userName: string): Letter => ({
   code: String(note.noteSeq),

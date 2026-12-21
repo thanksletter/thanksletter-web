@@ -13,6 +13,8 @@ vi.mock('@thanksletter/api', () => ({ readErrorMessage: (error: Error) => error.
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => toast }));
 vi.mock('@/entities/user', () => ({ readUserId: () => 'user' }));
 vi.mock('@/entities/letter', () => ({
+  refreshNoteBoxes: (client: QueryClient, userId: string, boxes: string[]) =>
+    Promise.all(boxes.map((box) => client.invalidateQueries({ queryKey: ['notes', userId, box] }))),
   noteSeqOf: Number,
   noteKeys: {
     box: (userId: string, box: string) => ['notes', userId, box],

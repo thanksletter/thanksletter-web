@@ -23,6 +23,7 @@ export {
   type SendGuestNoteInput,
   type SentGuestNote,
 } from './api/guest-note-send';
+export { cachedSenderOf, refreshNoteBoxes } from './api/note-cache';
 export {
   deleteTrashNotes,
   emptyTrashNotes,
@@ -55,9 +56,10 @@ export {
   fetchReceivedLetter,
   receivedLetter,
   receivedQuery,
+  receivedSearchQuery,
   unreadCountQuery,
 } from './api/received-notes';
-export { fetchSentLetter, sentLetter, sentQuery } from './api/sent-notes';
+export { fetchSentLetter, sentLetter, sentQuery, sentSearchQuery } from './api/sent-notes';
 export { type TrashEntry, trashEntry, trashQuery } from './api/trash-notes';
 export { saveLetterImage } from './lib/letter-image';
 export { loadLetterPhotos } from './lib/letter-photo-load';
