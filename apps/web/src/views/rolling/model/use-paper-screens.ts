@@ -203,7 +203,8 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
       void loadPapers(queryClient).catch(() => null);
       notify(`${target.title}에 참여했어요.`);
       await loadPaper(paperId);
-      befriendOwner(target.shareToken, false);
+      const joined = cachedPaper(queryClient, paperId);
+      if (joined) befriendOwner(target.shareToken, joined.owner);
     } catch (error) {
       setGate((current) =>
         current?.join === target ? { ...current, error: readErrorMessage(error) } : current,
