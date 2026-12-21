@@ -217,6 +217,53 @@ describe('브라우저에 남은 친구 메모 이전', () => {
   });
 });
 
+describe('이전 버전에서 보내지 못한 친구 메모 이전', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    saveUser('가람', 1);
+    vi.mocked(http.put)
+      .mockReset()
+      .mockResolvedValue(undefined as never);
+    vi.mocked(http.delete)
+      .mockReset()
+      .mockResolvedValue(undefined as never);
+  });
+
+  it('보내지 못한 수정은 서버 메모가 있어도 옮긴다', async () => {
+    leaveMemo('11', '수정한 메모');
+    writeMemberValue('unsent-memo', ['11']);
+    saveFriendsWith(['11'], '서버 메모');
+
+    await moveMemos(1);
+
+    expect(http.put).toHaveBeenCalledWith(MEMO_PATH, { json: { memo: '수정한 메모' } });
+    expect(readMemo('11')).toBe('수정한 메모');
+    expect(readMemberValue('unsent-memo', () => [])).toEqual([]);
+  });
+
+  it('보내지 못한 삭제는 서버 메모도 삭제한다', async () => {
+    writeMemberValue('unsent-memo', ['11']);
+    saveFriendsWith(['11'], '서버 메모');
+
+    await moveMemos(1);
+
+    expect(http.delete).toHaveBeenCalledWith(MEMO_PATH);
+    expect(readMemo('11')).toBe('');
+    expect(readMemberValue('unsent-memo', () => [])).toEqual([]);
+  });
+
+  it('서버 메모와 같으면 보내지 않고 기록만 지운다', async () => {
+    leaveMemo('11', '서버 메모');
+    writeMemberValue('unsent-memo', ['11']);
+    saveFriendsWith(['11'], '서버 메모');
+
+    await moveMemos(1);
+
+    expect(http.put).not.toHaveBeenCalled();
+    expect(readMemberValue('unsent-memo', () => [])).toEqual([]);
+  });
+});
+
 describe('저장과 겹친 친구 메모 이전', () => {
   beforeEach(() => {
     localStorage.clear();
