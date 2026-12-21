@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readFriends } from '@/entities/friend';
 import { type PaperMemberResponse, sentInvites } from '@/entities/rolling-paper';
@@ -35,6 +35,8 @@ vi.mock('./people', () => ({
   personOf: (id: string) => ({ id, name: `친구${id}`, tone: 1 }),
 }));
 
+const clients: QueryClient[] = [];
+
 const GROUP = { id: 'paper00001', name: '개발팀', owner: 'mine', members: ['mine', '11'] };
 
 function setup() {
@@ -45,7 +47,8 @@ function setup() {
     navigation: { showHub: vi.fn() },
     notify: vi.fn(),
   };
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  clients.push(queryClient);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -68,6 +71,11 @@ describe('useMembers', () => {
     } as ReturnType<typeof readFriends>);
     vi.mocked(sentInvites).mockReturnValue(['13']);
     fetchMembers.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    cleanup();
+    clients.splice(0).forEach((client) => client.clear());
   });
 
   it('서버 멤버 목록으로 멤버를 보여 주고 이미 참여한 친구는 초대 목록에서 뺀다', async () => {
