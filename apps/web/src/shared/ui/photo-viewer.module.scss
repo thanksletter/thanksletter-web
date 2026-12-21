@@ -1,0 +1,68 @@
+.photoViewer {
+  position: fixed;
+  background: var(--scrim-photo);
+}
+
+.photoViewerImage {
+  width: min(calc(100vw - 32px), 1080px);
+  height: calc(100dvh - 140px);
+  object-fit: contain;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.photoViewerClose,
+.photoViewerPrev,
+.photoViewerNext {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--white);
+  background: var(--photo-control);
+  cursor: pointer;
+}
+
+.photoViewerClose {
+  top: calc(16px + env(safe-area-inset-top));
+  right: 16px;
+}
+
+.photoViewerPrev,
+.photoViewerNext {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.photoViewerPrev {
+  left: 16px;
+  rotate: 180deg;
+}
+
+.photoViewerNext {
+  right: 16px;
+}
+
+.photoViewerCount {
+  position: absolute;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 50%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--photo-caption);
+  translate: -50% 0;
+}
+
+.photoButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: zoom-in;
+}
