@@ -14,7 +14,7 @@ import { readUser, readUserId } from '@/entities/user';
 
 const SEARCH_DELAY_MS = 300;
 const KEYWORD_LIMIT = 50;
-const NOT_FOUND = 404;
+const UNSUPPORTED_STATUSES = [400, 404];
 
 export const keywordOf = (value: string) =>
   Array.from(value.trim()).slice(0, KEYWORD_LIMIT).join('');
@@ -41,8 +41,8 @@ export function useLetterSearch(receivedInput: string, sentInput: string) {
     ...sentSearchQuery(userId, sentKeyword),
     enabled: sentKeyword !== '' && !unsupported,
   });
-  const missing = [received.error, sent.error].some(
-    (error) => readErrorStatus(error) === NOT_FOUND,
+  const missing = [received.error, sent.error].some((error) =>
+    UNSUPPORTED_STATUSES.includes(readErrorStatus(error) ?? 0),
   );
   if (missing && !unsupported) setUnsupported(true);
   const userName = readUser().name;
