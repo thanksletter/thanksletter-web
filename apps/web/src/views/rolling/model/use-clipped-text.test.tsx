@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useClippedText } from './use-clipped-text';
@@ -40,5 +40,27 @@ describe('useClippedText', () => {
     rerender(<Text layout="긴 글" />);
 
     expect(container.querySelector('span')).toHaveAttribute('data-clipped');
+  });
+
+  it('숨겨져 있다가 표시되어 크기가 바뀌면 다시 잰다', () => {
+    let notify: () => void = () => undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          notify = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    measure(0, 0);
+    const { container } = render(<Text layout="긴 글" />);
+
+    measure(600, 248);
+    act(() => notify());
+
+    expect(container.querySelector('span')).toHaveAttribute('data-clipped');
+    vi.unstubAllGlobals();
   });
 });
