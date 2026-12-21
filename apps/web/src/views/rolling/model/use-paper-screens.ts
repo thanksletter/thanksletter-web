@@ -33,7 +33,7 @@ type ScreenDeps = {
   state: PaperState;
   editor: NoteEditor;
   menus: PaperMenus;
-  notify: (text: string) => void;
+  notify: (text: string, detail?: string) => void;
 };
 
 export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
@@ -120,10 +120,12 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     befriendOwner(linkTokenOf(key), loaded.owner);
   }
 
-  function befriendOwner(shareToken: string | null, owner: boolean) {
+  function befriendOwner(shareToken: string | null, owner: boolean, joined = '') {
     if (!shareToken || owner || !isSignedIn()) return;
     void befriendPaperOwner(queryClient, shareToken).then((message) => {
-      if (message) notify(message);
+      if (!message) return;
+      if (joined) notify(joined, message);
+      else notify(message);
     });
   }
 
@@ -201,10 +203,11 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
         target.passwordRequired ? password : null,
       );
       void loadPapers(queryClient).catch(() => null);
-      notify(`${target.title}에 참여했어요.`);
+      const joinedText = `${target.title}에 참여했어요.`;
+      notify(joinedText);
       await loadPaper(paperId);
       const joined = cachedPaper(queryClient, paperId);
-      if (joined) befriendOwner(target.shareToken, joined.owner);
+      if (joined) befriendOwner(target.shareToken, joined.owner, joinedText);
     } catch (error) {
       setGate((current) =>
         current?.join === target ? { ...current, error: readErrorMessage(error) } : current,

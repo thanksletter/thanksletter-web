@@ -21,7 +21,7 @@ export async function befriendPaperOwner(queryClient: QueryClient, shareToken: s
     if (!result.friendAdded || !isSameSession()) return null;
     await syncFriends(userSeq).catch(() => undefined);
     void queryClient.invalidateQueries({ queryKey: friendKeys.noteRecipients(userSeq) });
-    return `${result.ownerNickname} 님과 친구가 맺어졌어요.`;
+    return `${result.ownerNickname} 님과 친구가 되었어요.`;
   } catch {
     return null;
   } finally {
