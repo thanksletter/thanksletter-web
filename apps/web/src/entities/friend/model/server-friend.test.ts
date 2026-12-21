@@ -31,6 +31,18 @@ describe('server-friend', () => {
     expect(toRequest({ ...SUMMARY, profileImageUrl: null }).photo).toBeUndefined();
   });
 
+  it('친구 응답의 상태 메시지와 내 메모를 담는다', () => {
+    const friend = { friendSeq: 1, userSeq: 13, nickname: '지민' };
+
+    expect(toFriend({ ...friend, statusMessage: '새집 정리 중', memo: '대학 동기' })).toMatchObject(
+      {
+        status: '새집 정리 중',
+        memo: '대학 동기',
+      },
+    );
+    expect(toFriend({ ...friend, statusMessage: null, memo: null })).toMatchObject({ memo: null });
+  });
+
   it('받은 요청은 요청 번호를 아이디로 사용한다', () => {
     const request = toRequest(SUMMARY);
 

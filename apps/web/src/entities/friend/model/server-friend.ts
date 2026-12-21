@@ -5,6 +5,8 @@ export type FriendSummaryResponse = {
   userSeq: number;
   nickname: string;
   profileImageUrl?: string | null;
+  statusMessage?: string | null;
+  memo?: string | null;
 };
 
 export type FriendRequestSummaryResponse = {
@@ -33,6 +35,8 @@ export const toFriend = ({
   userSeq,
   nickname,
   profileImageUrl,
+  statusMessage,
+  memo,
 }: FriendSummaryResponse): Friend => ({
   id: String(userSeq),
   name: nickname,
@@ -40,6 +44,8 @@ export const toFriend = ({
   tone: toneOf(userSeq),
   photo: profileImageUrl ?? undefined,
   sub: '',
+  status: statusMessage ?? undefined,
+  memo,
 });
 
 export const toRequest = ({

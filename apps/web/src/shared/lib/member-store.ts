@@ -13,7 +13,7 @@ const MEMBER_LEGACY = {
   'friend-memo': 'thanksletter.demo.friend-memo',
 } as const;
 
-type MemberName = keyof typeof MEMBER_LEGACY;
+type MemberName = keyof typeof MEMBER_LEGACY | 'server-status' | 'saved-memo' | 'unsent-memo';
 
 const memberKey = (name: string, userSeq: number) => `${MEMBER_PREFIX}.${userSeq}.${name}`;
 
@@ -56,8 +56,9 @@ export function readMemberValue<T>(name: MemberName, fallback: () => T): T {
   claimLegacyValues();
   const userSeq = readUserSeq();
   if (userSeq === undefined) return fallback();
+  const legacy = name in MEMBER_LEGACY ? MEMBER_LEGACY[name as keyof typeof MEMBER_LEGACY] : null;
   return readJSON(memberKey(name, userSeq), () =>
-    isClaiming(userSeq) ? readJSON(MEMBER_LEGACY[name], fallback) : fallback(),
+    legacy && isClaiming(userSeq) ? readJSON(legacy, fallback) : fallback(),
   );
 }
 

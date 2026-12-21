@@ -42,6 +42,10 @@ vi.mock('@/entities/user', () => ({
   takeLoginPending: vi.fn(),
   takeReturnTo: vi.fn(),
 }));
+vi.mock('./move-browser-values', () => ({
+  moveMemos: vi.fn(),
+  moveStatus: () => Promise.resolve(null),
+}));
 vi.mock('./sign-in', () => ({ signIn: vi.fn() }));
 
 const PROFILE = {
