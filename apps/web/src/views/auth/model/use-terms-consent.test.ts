@@ -236,9 +236,31 @@ describe('useTermsConsent', () => {
 
     await act(() => onAgreed());
 
-    expect(befriendLinkOwner).toHaveBeenCalledWith(client, 'tok123');
     expect(replace).toHaveBeenCalledWith(routes.welcome);
     await waitFor(() => expect(show).toHaveBeenCalledWith('민서 님과 친구가 되었어요.'));
+    expect(befriendLinkOwner).toHaveBeenCalledWith(client, 'tok123');
+  });
+
+  it('처음 받은 친구 목록 동기화가 끝난 뒤에 링크 주인과 친구를 맺는다.', async () => {
+    let finishSync: (friends: never[]) => void = () => undefined;
+    vi.mocked(syncFriends).mockReturnValue(
+      new Promise((resolve) => {
+        finishSync = resolve;
+      }),
+    );
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(`${routes.rolling}?link=tok123`);
+    renderHook(() => useTermsConsent(), { wrapper });
+
+    await act(() => onAgreed());
+    expect(befriendLinkOwner).not.toHaveBeenCalled();
+
+    await act(() => {
+      finishSync([]);
+      return Promise.resolve();
+    });
+
+    await waitFor(() => expect(befriendLinkOwner).toHaveBeenCalledWith(client, 'tok123'));
   });
 
   it('새로 친구가 되지 않았으면 안내하지 않는다.', async () => {
