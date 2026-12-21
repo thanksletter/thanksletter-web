@@ -137,6 +137,17 @@
   background: var(--line);
 }
 
+.inquiryPhotoButton {
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+  cursor: zoom-in;
+}
+
 .inquiryPhotoImage {
   width: 100%;
   height: 100%;
