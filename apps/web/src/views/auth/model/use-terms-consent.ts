@@ -1,6 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { useToast } from '@thanksletter/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
@@ -13,16 +14,19 @@ import {
   peekReturnTo,
 } from '@/entities/user';
 import { useAgreeTerms } from '@/features/agree-terms';
+import { befriendLinkOwner } from '@/features/befriend-paper-owner';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
 import { applyMovedStatus, moveMemos, moveStatus, signIn } from '@/features/login';
 import { routes } from '@/shared/config/routes';
 import { markFromSite } from '@/shared/lib/site-history';
 
 import { guestNoteReplyReturn } from './guest-note-reply-return';
+import { rollingLinkToken } from './rolling-link-token';
 
 export function useTermsConsent() {
   const router = useRouter();
   const client = useQueryClient();
+  const toast = useToast();
 
   useEffect(markFromSite, []);
 
@@ -34,7 +38,14 @@ export function useTermsConsent() {
     void syncFriends()
       .then(() => moveMemos(profile.userSeq))
       .catch(() => undefined);
-    const replyReturn = guestNoteReplyReturn(peekReturnTo());
+    const back = peekReturnTo();
+    const linkToken = rollingLinkToken(back);
+    if (linkToken) {
+      void befriendLinkOwner(client, linkToken).then((result) => {
+        if (result.kind === 'added') toast.show(result.message);
+      });
+    }
+    const replyReturn = guestNoteReplyReturn(back);
     if (replyReturn === null) {
       router.replace(routes.welcome);
       return;
