@@ -104,9 +104,11 @@ describe('useMemoEditor', () => {
     vi.mocked(http.put).mockRejectedValue(new Error('실패'));
 
     edit(friendOf('이전 메모'), '첫 메모');
-    edit(friendOf('첫 메모'), '두 번째 메모');
+    await waitFor(() => expect(show).toHaveBeenCalledOnce());
+    edit(friendOf(readMemo('11')), '두 번째 메모');
 
     await waitFor(() => expect(show).toHaveBeenCalledTimes(2));
+    expect(http.put).toHaveBeenCalledTimes(2);
     expect(readMemo('11')).toBe('이전 메모');
   });
 

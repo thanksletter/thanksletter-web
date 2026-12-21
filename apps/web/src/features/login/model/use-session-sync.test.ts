@@ -17,6 +17,7 @@ import { notifySessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
 import { USER_KEY } from '@/shared/lib/session-user';
 
+import type * as MoveBrowserValues from './move-browser-values';
 import { moveStatus } from './move-browser-values';
 import { signIn } from './sign-in';
 import { useSessionSync } from './use-session-sync';
@@ -43,7 +44,11 @@ vi.mock('@/entities/user', () => ({
   takeLoginPending: vi.fn(),
   takeReturnTo: vi.fn(),
 }));
-vi.mock('./move-browser-values', () => ({ moveMemos: vi.fn(), moveStatus: vi.fn() }));
+vi.mock('./move-browser-values', async (importOriginal) => ({
+  ...(await importOriginal<typeof MoveBrowserValues>()),
+  moveMemos: vi.fn(),
+  moveStatus: vi.fn(),
+}));
 vi.mock('./sign-in', () => ({ signIn: vi.fn() }));
 
 const PROFILE = {

@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,6 +11,7 @@ import {
   snapshotMemo,
 } from '@/entities/friend';
 import {
+  myProfileQuery,
   readBrowserStatus,
   saveStatus,
   saveUser,
@@ -20,7 +22,7 @@ import { http } from '@/shared/api/api-client';
 import { readMemberValue, writeMemberValue } from '@/shared/lib/member-store';
 import { withSaveLock } from '@/shared/lib/save-lock';
 
-import { moveMemos, moveStatus } from './move-browser-values';
+import { applyMovedStatus, moveMemos, moveStatus } from './move-browser-values';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { put: vi.fn(), delete: vi.fn() } }));
 
@@ -70,6 +72,17 @@ describe('브라우저에 남은 상태 메시지 이전', () => {
       json: { statusMessage: '브라우저 상태' },
     });
     expect(readBrowserStatus()).toBe('');
+  });
+
+  it('옮긴 상태 메시지를 내 정보 캐시에 반영한다', async () => {
+    saveStatus('브라우저 상태');
+    const client = new QueryClient();
+    const { queryKey } = myProfileQuery();
+    client.setQueryData(queryKey, profileOf(null));
+
+    await applyMovedStatus(client, await moveStatus(profileOf(null)));
+
+    expect(client.getQueryData(queryKey)?.statusMessage).toBe('브라우저 상태');
   });
 
   it('서버에 상태 메시지가 있으면 옮기지 않고 브라우저 값만 지운다', async () => {
