@@ -10,6 +10,7 @@ const NOT_FOUND = 404;
 const CONFLICT = 409;
 const SERVER_ERROR = 500;
 export const RETRY_DELAY = 1000;
+export const MAX_ATTEMPTS = 3;
 
 const requesting = new Set<string>();
 
@@ -28,12 +29,16 @@ const isRetryable = (error: unknown) => {
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
 
-const requestBefriend = (shareToken: string, isSameSession: () => boolean) =>
+const requestBefriend = (
+  shareToken: string,
+  isSameSession: () => boolean,
+  attempt = 1,
+): ReturnType<typeof befriendSharedPaperOwner> =>
   befriendSharedPaperOwner(shareToken).catch(async (error: unknown) => {
-    if (!isRetryable(error)) throw error;
+    if (attempt >= MAX_ATTEMPTS || !isRetryable(error)) throw error;
     await wait();
     if (!isSameSession()) throw error;
-    return befriendSharedPaperOwner(shareToken);
+    return requestBefriend(shareToken, isSameSession, attempt + 1);
   });
 
 export async function befriendPaperOwner(
