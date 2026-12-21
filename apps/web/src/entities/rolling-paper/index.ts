@@ -85,5 +85,6 @@ export {
   type ListedPaper,
   MINE,
   replaceNote,
+  shareTokenFrom,
   type StoredPaper,
 } from './model/stored-paper';

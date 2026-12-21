@@ -36,6 +36,10 @@ export type ListedPaper = PaperInfo & {
 
 type PaperInfoResponse = Omit<PaperDetailResponse, 'shareToken' | 'postIts'>;
 
+const SHARE_TOKEN = /^[A-Za-z0-9]{32}/;
+
+export const shareTokenFrom = (raw: string) => SHARE_TOKEN.exec(raw.trim())?.[0] ?? raw;
+
 export const linkKey = (shareToken: string) => `${LINK_PREFIX}${shareToken}`;
 
 export const linkTokenOf = (key: string) =>
