@@ -1,3 +1,5 @@
+import { canvasFont, wrapText } from '@/shared/lib/canvas-image';
+
 export type LetterImage = {
   date: string;
   to: string;
@@ -25,25 +27,6 @@ export const SCALE = 2;
 const PHOTO_GAP = 12;
 const PHOTO_COLUMNS = 3;
 const PHOTO_MARGIN = 28;
-const FONT = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-
-function wrapLines(context: CanvasRenderingContext2D, text: string, maxWidth: number) {
-  const lines: string[] = [];
-  text.split('\n').forEach((paragraph) => {
-    let line = '';
-    Array.from(paragraph.trim()).forEach((char) => {
-      const next = line + char;
-      if (line && context.measureText(next).width > maxWidth) {
-        lines.push(line.trimEnd());
-        line = char.trim() ? char : '';
-      } else {
-        line = next;
-      }
-    });
-    lines.push(line);
-  });
-  return lines;
-}
 
 export function layout(context: CanvasRenderingContext2D, letter: LetterImage): LaidBlock[] {
   const maxWidth = WIDTH - PADDING * 2;
@@ -54,9 +37,9 @@ export function layout(context: CanvasRenderingContext2D, letter: LetterImage): 
     { text: letter.sign, weight: 400, size: 26, lineHeight: 40, gap: 28 },
   ];
   return blocks.map((block) => {
-    const font = `${block.weight} ${block.size}px ${FONT}`;
+    const font = canvasFont(block.weight, block.size);
     context.font = font;
-    return { ...block, font, lines: wrapLines(context, block.text, maxWidth) };
+    return { ...block, font, lines: wrapText(context, block.text, maxWidth) };
   });
 }
 

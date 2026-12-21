@@ -14,9 +14,16 @@ export function PaperCoach() {
         if (event.target === event.currentTarget) closeCoach();
       }}
     >
-      <div className={styles.paperCoachCard} role="dialog" aria-labelledby="coach-title">
+      <div className={styles.paperCoachGuide} role="dialog" aria-labelledby="coach-title">
+        <div className={styles.paperCoachDemo} aria-hidden="true">
+          <span className={styles.paperCoachNote} />
+          <span className={styles.paperCoachRipple} />
+          <span className={styles.paperCoachRippleLate} />
+          <span className={styles.paperCoachFinger} />
+        </div>
         <p className={styles.paperCoachTitle} id="coach-title">
-          빈 곳을 두 번 눌러
+          빈 곳을 <span className={styles.paperCoachTouch}>두 번 톡톡 눌러</span>
+          <span className={styles.paperCoachMouse}>더블클릭해</span>
           <br />
           포스트잇을 붙여 보세요
         </p>

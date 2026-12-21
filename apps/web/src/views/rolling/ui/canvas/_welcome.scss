@@ -85,36 +85,205 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: color-mix(in sRGB, var(--ink) 45%, transparent);
+  background: color-mix(in sRGB, var(--ink) 62%, transparent);
+  animation: coach-fade 240ms ease-out;
 }
 
 .paperCoach[hidden] {
   display: none;
 }
 
-.paperCoachCard {
-  width: min(100%, 300px);
-  padding: 24px 20px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--white);
+.paperCoachGuide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 320px);
+  color: var(--white);
   text-align: center;
-  box-shadow: var(--shadow-card-hover);
+}
+
+.paperCoachDemo {
+  position: relative;
+  width: 160px;
+  height: 140px;
+  margin-bottom: 20px;
+  border: 1.5px dashed color-mix(in sRGB, var(--white) 45%, transparent);
+  border-radius: 10px;
+}
+
+.paperCoachNote {
+  position: absolute;
+  top: 34px;
+  left: 46px;
+  width: 68px;
+  height: 68px;
+  border-radius: 4px;
+  background: var(--note-yellow);
+  box-shadow: 0 6px 14px color-mix(in sRGB, var(--black) 25%, transparent);
+  opacity: 0;
+  scale: 0.6;
+  animation: coach-note 2.4s ease-out infinite;
+}
+
+.paperCoachRipple,
+.paperCoachRippleLate {
+  position: absolute;
+  top: 58px;
+  left: 68px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  opacity: 0;
+  animation: coach-ripple 2.4s ease-out infinite;
+}
+
+.paperCoachRippleLate {
+  animation-delay: 0.3s;
+}
+
+.paperCoachFinger {
+  position: absolute;
+  top: 60px;
+  left: 70px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 2px 8px color-mix(in sRGB, var(--black) 35%, transparent);
+  animation: coach-finger 2.4s ease-in-out infinite;
 }
 
 .paperCoachTitle {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
-  line-height: 1.45;
-  color: var(--ink);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.paperCoachMouse {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .paperCoachTouch {
+    display: none;
+  }
+
+  .paperCoachMouse {
+    display: inline;
+  }
 }
 
 .paperCoachBody {
   margin-top: 8px;
   font-size: 14px;
-  color: var(--ink-3);
+  color: color-mix(in sRGB, var(--white) 78%, transparent);
 }
 
 .paperCoachClose {
-  width: 100%;
-  margin-top: 18px;
+  min-width: 140px;
+  margin-top: 22px;
+}
+
+@keyframes coach-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes coach-finger {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 24px 30px;
+  }
+
+  12% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  18%,
+  30% {
+    scale: 0.8;
+  }
+
+  24%,
+  36% {
+    scale: 1;
+  }
+
+  50% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  62% {
+    opacity: 0;
+    translate: 24px 30px;
+  }
+}
+
+@keyframes coach-ripple {
+  0%,
+  16% {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  18% {
+    opacity: 0.9;
+    scale: 0.8;
+  }
+
+  34% {
+    opacity: 0;
+    scale: 2.2;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes coach-note {
+  0%,
+  38% {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  46% {
+    opacity: 1;
+    scale: 1.06;
+  }
+
+  52%,
+  84% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  96%,
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paperCoach,
+  .paperCoachFinger,
+  .paperCoachRipple,
+  .paperCoachRippleLate {
+    animation: none;
+  }
+
+  .paperCoachNote {
+    opacity: 1;
+    scale: 1;
+    animation: none;
+  }
 }

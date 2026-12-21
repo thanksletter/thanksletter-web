@@ -9,17 +9,17 @@ export function useDismiss(
 ) {
   useEffect(() => {
     if (!open) return;
-    const dismissOutside = (event: MouseEvent) => {
+    const dismissOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && rootRef.current?.contains(event.target)) return;
       onDismiss();
     };
     const dismissOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onDismiss();
     };
-    document.addEventListener('click', dismissOutside);
+    document.addEventListener('pointerdown', dismissOutside);
     document.addEventListener('keydown', dismissOnEscape);
     return () => {
-      document.removeEventListener('click', dismissOutside);
+      document.removeEventListener('pointerdown', dismissOutside);
       document.removeEventListener('keydown', dismissOnEscape);
     };
   }, [open, rootRef, onDismiss]);

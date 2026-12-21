@@ -1,6 +1,8 @@
+import type { RollingNote } from '@/entities/rolling-paper';
 import {
   isSignedIn,
   type PaperGuide,
+  readUserSeq,
   updatePaperGuideSeen,
   type UserProfile,
 } from '@/entities/user';
@@ -15,8 +17,13 @@ const sent = new Set<string>();
 export const seenOnServer = (profile: UserProfile | undefined, guide: PaperGuide) =>
   profile?.[FIELDS[guide]] === true;
 
+export function guideFlagKey(guide: PaperGuide) {
+  const userSeq = readUserSeq();
+  return userSeq === undefined ? KEYS[guide] : `${KEYS[guide]}.${userSeq}`;
+}
+
 export const isGuideSeen = (guide: PaperGuide, profile: UserProfile | undefined) =>
-  readFlag(KEYS[guide]) || seenOnServer(profile, guide);
+  readFlag(guideFlagKey(guide)) || seenOnServer(profile, guide);
 
 function sendSeen(guide: PaperGuide, profile?: UserProfile) {
   if (!isSignedIn() || seenOnServer(profile, guide)) return;
@@ -27,12 +34,29 @@ function sendSeen(guide: PaperGuide, profile?: UserProfile) {
 }
 
 export function markGuideSeen(guide: PaperGuide, profile?: UserProfile) {
-  writeFlag(KEYS[guide]);
+  writeFlag(guideFlagKey(guide));
   sendSeen(guide, profile);
 }
 
 export function syncGuideSeen(guide: PaperGuide, profile: UserProfile) {
-  if (profile[FIELDS[guide]] === undefined) return;
-  if (seenOnServer(profile, guide)) writeFlag(KEYS[guide]);
-  else if (readFlag(KEYS[guide])) sendSeen(guide, profile);
+  if (profile[FIELDS[guide]] === undefined || readUserSeq() !== profile.userSeq) return;
+  const key = guideFlagKey(guide);
+  if (seenOnServer(profile, guide)) writeFlag(key);
+  else if (readFlag(key)) sendSeen(guide, profile);
+}
+
+const showsCoachAfterWelcome = (profile: UserProfile | undefined, notes: RollingNote[]) =>
+  !isGuideSeen('COACH', profile) && !notes.some((note) => note.mine);
+
+interface WelcomeState {
+  profile: UserProfile | undefined;
+  notes: RollingNote[];
+  setWelcome: (on: boolean) => void;
+  setCoach: (on: boolean) => void;
+}
+
+export function closeWelcomeGuide(state: WelcomeState) {
+  markGuideSeen('WELCOME', state.profile);
+  state.setWelcome(false);
+  if (showsCoachAfterWelcome(state.profile, state.notes)) state.setCoach(true);
 }
