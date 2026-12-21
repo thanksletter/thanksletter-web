@@ -4,7 +4,7 @@ import { saveUser, type UserProfile } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 
 import { COACH_KEY, WELCOME_KEY } from './constants';
-import { isGuideSeen, markGuideSeen, syncGuideSeen } from './paper-guide';
+import { guideFlagKey, isGuideSeen, markGuideSeen, syncGuideSeen } from './paper-guide';
 import { readFlag, writeFlag } from './paper-texts';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { put: vi.fn() } }));
@@ -40,7 +40,8 @@ describe('paper-guide', () => {
     markGuideSeen('COACH', profile);
     markGuideSeen('COACH', profile);
 
-    expect(readFlag(COACH_KEY)).toBe(true);
+    expect(readFlag(`${COACH_KEY}.2`)).toBe(true);
+    expect(readFlag(COACH_KEY)).toBe(false);
     expect(guideRequests()).toEqual([
       ['/api/users/settings/paper-guide', { json: { guide: 'COACH' } }],
     ]);
@@ -58,13 +59,13 @@ describe('paper-guide', () => {
 
     syncGuideSeen('WELCOME', profileOf(3, { paperWelcomeSeen: true }));
 
-    expect(readFlag(WELCOME_KEY)).toBe(true);
+    expect(readFlag(guideFlagKey('WELCOME'))).toBe(true);
     expect(guideRequests()).toHaveLength(0);
   });
 
   it('브라우저에서만 확인한 안내는 계정에 저장한다', () => {
     saveUser('민준', 4);
-    writeFlag(WELCOME_KEY);
+    writeFlag(guideFlagKey('WELCOME'));
 
     syncGuideSeen('WELCOME', profileOf(4, { paperWelcomeSeen: false }));
 
@@ -75,10 +76,43 @@ describe('paper-guide', () => {
 
   it('서버가 확인 여부를 주지 않으면 계정에 저장하지 않는다', () => {
     saveUser('민준', 5);
-    writeFlag(COACH_KEY);
+    writeFlag(guideFlagKey('COACH'));
 
     syncGuideSeen('COACH', profileOf(5));
 
     expect(guideRequests()).toHaveLength(0);
+  });
+
+  it('다른 계정에서 확인한 안내는 현재 계정에 저장하지 않는다', () => {
+    saveUser('민준', 6);
+    syncGuideSeen('WELCOME', profileOf(6, { paperWelcomeSeen: true }));
+    markGuideSeen('COACH', profileOf(6, { paperCoachSeen: false }));
+    put.mockClear();
+    saveUser('서연', 7);
+
+    const profile = profileOf(7, { paperWelcomeSeen: false, paperCoachSeen: false });
+    syncGuideSeen('WELCOME', profile);
+    syncGuideSeen('COACH', profile);
+
+    expect(isGuideSeen('WELCOME', profile)).toBe(false);
+    expect(isGuideSeen('COACH', profile)).toBe(false);
+    expect(guideRequests()).toHaveLength(0);
+  });
+
+  it('로그인하지 않고 확인한 안내는 계정에 저장하지 않는다', () => {
+    markGuideSeen('WELCOME');
+    saveUser('민준', 8);
+
+    syncGuideSeen('WELCOME', profileOf(8, { paperWelcomeSeen: false }));
+
+    expect(guideRequests()).toHaveLength(0);
+  });
+
+  it('다른 계정의 정보로는 브라우저 기록을 맞추지 않는다', () => {
+    saveUser('민준', 9);
+
+    syncGuideSeen('WELCOME', profileOf(10, { paperWelcomeSeen: true }));
+
+    expect(readFlag(guideFlagKey('WELCOME'))).toBe(false);
   });
 });
