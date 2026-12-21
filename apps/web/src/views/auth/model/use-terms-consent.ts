@@ -18,6 +18,7 @@ import { befriendLinkOwner } from '@/features/befriend-paper-owner';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
 import { applyMovedStatus, moveMemos, moveStatus, signIn } from '@/features/login';
 import { routes } from '@/shared/config/routes';
+import { watchSession } from '@/shared/lib/session-user';
 import { markFromSite } from '@/shared/lib/site-history';
 
 import { guestNoteReplyReturn } from './guest-note-reply-return';
@@ -41,10 +42,11 @@ export function useTermsConsent() {
     const back = peekReturnTo();
     const linkToken = rollingLinkToken(back);
     if (linkToken) {
+      const isSameSession = watchSession();
       void synced
-        .then(() => befriendLinkOwner(client, linkToken))
+        .then(() => (isSameSession() ? befriendLinkOwner(client, linkToken) : null))
         .then((result) => {
-          if (result.kind === 'added') toast.show(result.message);
+          if (result?.kind === 'added') toast.show(result.message);
         });
     }
     const replyReturn = guestNoteReplyReturn(back);
