@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
 
-import { COACH_KEY, ZOOM_STEP } from './constants';
-import { writeFlag } from './paper-texts';
+import { ZOOM_STEP } from './constants';
+import { markGuideSeen } from './paper-guide';
 import type { NoteActions } from './use-note-actions';
 import type { NoteEditor } from './use-note-editor';
 import type { PaperCameraApi } from './use-paper-camera';
@@ -55,7 +55,7 @@ export function usePaperKeys({ cameraApi, state, editor, menus, actions, locked 
     event.preventDefault();
     const rect = camera.rect();
     const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-    writeFlag(COACH_KEY);
+    markGuideSeen('COACH', state.profile);
     state.setCoach(false);
     editor.open(camera.toPaper(center.x, center.y), null, center);
     return true;

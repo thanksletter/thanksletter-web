@@ -1,3 +1,5 @@
+export type PaperGuide = 'WELCOME' | 'COACH';
+
 export type NotificationSettingType =
   'POST_IT_RECEIVED' | 'FRIEND_REQUEST_RECEIVED' | 'NOTE_RECEIVED';
 
@@ -15,4 +17,6 @@ export type UserProfile = {
   termsAgreed: boolean;
   statusMessage?: string | null;
   joinedAt?: string | null;
+  paperWelcomeSeen?: boolean;
+  paperCoachSeen?: boolean;
 };

@@ -5,7 +5,7 @@ import { markServerFields } from '@/shared/lib/server-fields';
 import { readUserSeq } from '@/shared/lib/session-user';
 
 import type { TermsCode } from '../model/terms';
-import type { NotificationSettingType, UserProfile } from '../model/user-profile';
+import type { NotificationSettingType, PaperGuide, UserProfile } from '../model/user-profile';
 import { saveServerStatus } from './demo-settings';
 
 type AuthorizationUrl = { authorizationUrl: string };
@@ -54,6 +54,10 @@ export async function updateFriendListVisibility(friendListPublic: boolean) {
 
 export async function updateInvitationAutoFriend(invitationAutoFriend: boolean) {
   await http.put('/api/users/settings/invitation-auto-friend', { json: { invitationAutoFriend } });
+}
+
+export async function updatePaperGuideSeen(guide: PaperGuide) {
+  await http.put('/api/users/settings/paper-guide', { json: { guide } });
 }
 
 export async function withdrawUser() {

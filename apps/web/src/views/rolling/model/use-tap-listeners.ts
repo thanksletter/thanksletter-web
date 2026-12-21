@@ -1,7 +1,6 @@
 import { type RefObject, useEffect, useEffectEvent } from 'react';
 
-import { COACH_KEY } from './constants';
-import { writeFlag } from './paper-texts';
+import { markGuideSeen } from './paper-guide';
 import type { NoteActions } from './use-note-actions';
 import type { NoteEditor } from './use-note-editor';
 import type { PaperCameraApi } from './use-paper-camera';
@@ -35,7 +34,7 @@ export function useTapListeners({ cameraApi, state, editor, actions, tappedNote 
     ) {
       return;
     }
-    writeFlag(COACH_KEY);
+    markGuideSeen('COACH', state.profile);
     state.setCoach(false);
     const client = { x: event.clientX, y: event.clientY };
     editor.open(camera.toPaper(client.x, client.y), null, client);
