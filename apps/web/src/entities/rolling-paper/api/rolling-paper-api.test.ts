@@ -5,6 +5,7 @@ import { http } from '@/shared/api/api-client';
 
 import {
   answerInvite,
+  befriendSharedPaperOwner,
   createPersonalPaper,
   fetchLinkOpen,
   fetchPaperList,
@@ -138,6 +139,16 @@ describe('공유 링크 함께 쓰기 참여 API', () => {
 
     await expect(fetchSharePreview('token')).resolves.toEqual(preview);
     expect(http.get).toHaveBeenCalledWith('/api/rolling-papers/shared/token/preview');
+  });
+
+  it('공유 링크로 주인과 친구 맺기를 요청하고 결과를 돌려준다', async () => {
+    const result = { friendAdded: true, ownerNickname: '민서' };
+    vi.mocked(http.post).mockReturnValue({
+      json: () => Promise.resolve({ code: 200, message: '', data: result }),
+    } as unknown as ReturnType<typeof http.post>);
+
+    await expect(befriendSharedPaperOwner('token')).resolves.toEqual(result);
+    expect(http.post).toHaveBeenCalledWith('/api/rolling-papers/shared/token/friend');
   });
 
   it('비밀번호와 함께 참여를 요청하고 롤링 페이퍼 아이디를 돌려준다', async () => {

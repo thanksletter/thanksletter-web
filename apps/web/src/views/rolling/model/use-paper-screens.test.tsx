@@ -12,6 +12,7 @@ import {
   loadPapers,
   refreshPaper,
 } from '@/entities/rolling-paper';
+import { befriendPaperOwner } from '@/features/befriend-paper-owner';
 
 import { usePaperScreens } from './use-paper-screens';
 
@@ -33,6 +34,9 @@ vi.mock('@/entities/rolling-paper', () => ({
 }));
 const user = { signedIn: false };
 vi.mock('@/entities/user', () => ({ isSignedIn: () => user.signedIn }));
+vi.mock('@/features/befriend-paper-owner', () => ({
+  befriendPaperOwner: vi.fn(() => Promise.resolve(null)),
+}));
 vi.mock('./paper-url', () => ({
   ROUTE_PARAMS: ['of', 'link'],
   normalizeSearch: (search: string) => search,
@@ -399,5 +403,81 @@ describe('usePaperScreens 볼 수 없게 된 롤링 페이퍼', () => {
 
     expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'link:token');
     expect(forgetPaper).toHaveBeenCalledWith(expect.anything(), 'paper00001');
+  });
+});
+
+describe('usePaperScreens 공유 링크 주인과 친구 맺기', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    user.signedIn = true;
+    vi.mocked(loadPapers).mockResolvedValue([]);
+    vi.mocked(loadPaper).mockResolvedValue(SHARED as never);
+    vi.mocked(befriendPaperOwner).mockResolvedValue('가람 님과 친구가 맺어졌어요.');
+  });
+
+  it('로그인한 사용자가 공유 링크를 열면 주인과 친구를 맺고 안내한다', async () => {
+    const { result, deps } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    expect(befriendPaperOwner).toHaveBeenCalledWith(expect.anything(), 'token');
+    await waitFor(() => expect(deps.notify).toHaveBeenCalledWith('가람 님과 친구가 맺어졌어요.'));
+  });
+
+  it('새로 친구가 되지 않았으면 안내하지 않는다', async () => {
+    vi.mocked(befriendPaperOwner).mockResolvedValue(null);
+    const { result, deps } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    expect(befriendPaperOwner).toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('로그인하지 않았으면 친구 맺기를 요청하지 않는다', async () => {
+    user.signedIn = false;
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    expect(befriendPaperOwner).not.toHaveBeenCalled();
+  });
+
+  it('내 롤링 페이퍼의 공유 링크면 친구 맺기를 요청하지 않는다', async () => {
+    vi.mocked(loadPaper).mockResolvedValue({
+      ...SHARED,
+      key: 'mine',
+      kind: 'mine',
+      owner: true,
+    } as never);
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('link:token'));
+
+    expect(befriendPaperOwner).not.toHaveBeenCalled();
+  });
+
+  it('공유 링크가 아닌 주소로 열면 친구 맺기를 요청하지 않는다', async () => {
+    vi.mocked(loadPaper).mockResolvedValue(STORED as never);
+    const { result } = setup();
+
+    await act(() => result.current.loadPaper('paper00001'));
+
+    expect(befriendPaperOwner).not.toHaveBeenCalled();
+  });
+
+  it('공유 링크로 함께 쓰기에 참여하면 주인과 친구를 맺는다', async () => {
+    vi.mocked(loadPaper).mockRejectedValueOnce(new Error('403'));
+    vi.mocked(fetchSharePreview).mockResolvedValue(PREVIEW);
+    vi.mocked(joinSharedPaper).mockResolvedValue('paper00001');
+    const { result } = setup();
+    await act(() => result.current.loadPaper('link:token'));
+    expect(befriendPaperOwner).not.toHaveBeenCalled();
+    vi.mocked(loadPaper).mockResolvedValue(STORED as never);
+
+    await act(() => result.current.joinPaper('1234'));
+
+    expect(befriendPaperOwner).toHaveBeenCalledWith(expect.anything(), 'token');
   });
 });
