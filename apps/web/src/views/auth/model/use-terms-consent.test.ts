@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { syncFriends } from '@/entities/friend';
 import { clearReturnTo, fetchMe, markLoginPending, peekReturnTo } from '@/entities/user';
 import { useAgreeTerms } from '@/features/agree-terms';
+import { befriendLinkOwner } from '@/features/befriend-paper-owner';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
 import { applyMovedStatus, moveMemos, moveStatus, signIn } from '@/features/login';
 import { GUEST_NOTE_REPLY_PARAM, routes } from '@/shared/config/routes';
@@ -13,6 +14,7 @@ import { GUEST_NOTE_REPLY_PARAM, routes } from '@/shared/config/routes';
 import { useTermsConsent } from './use-terms-consent';
 
 const replace = vi.fn();
+const show = vi.fn();
 const agree = vi.fn();
 const cancel = vi.fn();
 const locationReplace = vi.fn();
@@ -34,6 +36,8 @@ vi.mock('@/features/login', () => ({
   signIn: vi.fn(),
 }));
 vi.mock('@/features/agree-terms', () => ({ useAgreeTerms: vi.fn() }));
+vi.mock('@/features/befriend-paper-owner', () => ({ befriendLinkOwner: vi.fn() }));
+vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show }) }));
 vi.mock('@/features/cancel-sign-up', () => ({ useCancelSignUp: vi.fn() }));
 
 const client = new QueryClient();
@@ -71,6 +75,7 @@ describe('useTermsConsent', () => {
     vi.mocked(moveStatus).mockResolvedValue(null);
     vi.stubGlobal('location', { ...window.location, replace: locationReplace });
     vi.mocked(peekReturnTo).mockReturnValue(null);
+    vi.mocked(befriendLinkOwner).mockResolvedValue({ kind: 'none' });
     mockPending(false, false);
   });
 
@@ -218,5 +223,46 @@ describe('useTermsConsent', () => {
 
     expect(moveStatus).toHaveBeenCalledWith({ ...PROFILE, statusMessage: null });
     await waitFor(() => expect(moveMemos).toHaveBeenCalledWith(PROFILE.userSeq));
+  });
+
+  it('롤링 페이퍼 링크로 가입하면 가입 완료 화면으로 가면서 링크 주인과 친구를 맺는다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(`${routes.rolling}?link=tok123`);
+    vi.mocked(befriendLinkOwner).mockResolvedValue({
+      kind: 'added',
+      message: '민서 님과 친구가 되었어요.',
+    });
+    renderHook(() => useTermsConsent(), { wrapper });
+
+    await act(() => onAgreed());
+
+    expect(befriendLinkOwner).toHaveBeenCalledWith(client, 'tok123');
+    expect(replace).toHaveBeenCalledWith(routes.welcome);
+    await waitFor(() => expect(show).toHaveBeenCalledWith('민서 님과 친구가 되었어요.'));
+  });
+
+  it('새로 친구가 되지 않았으면 안내하지 않는다.', async () => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(`${routes.rolling}?link=tok123`);
+    renderHook(() => useTermsConsent(), { wrapper });
+
+    await act(() => onAgreed());
+
+    await waitFor(() => expect(befriendLinkOwner).toHaveBeenCalled());
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['링크가 없는 롤링 페이퍼 주소', `${routes.rolling}?of=paper00001`],
+    ['다른 사이트 주소', `//evil.test${routes.rolling}?link=tok123`],
+    ['돌아올 주소 없음', null],
+  ])('%s면 친구를 맺지 않는다.', async (_, back) => {
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(back);
+    renderHook(() => useTermsConsent(), { wrapper });
+
+    await act(() => onAgreed());
+
+    expect(befriendLinkOwner).not.toHaveBeenCalled();
   });
 });
