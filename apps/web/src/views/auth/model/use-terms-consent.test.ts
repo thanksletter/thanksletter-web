@@ -14,6 +14,7 @@ import { GUEST_NOTE_REPLY_PARAM, routes } from '@/shared/config/routes';
 import { useTermsConsent } from './use-terms-consent';
 
 const replace = vi.fn();
+const session = { same: true };
 const show = vi.fn();
 const agree = vi.fn();
 const cancel = vi.fn();
@@ -36,6 +37,7 @@ vi.mock('@/features/login', () => ({
   signIn: vi.fn(),
 }));
 vi.mock('@/features/agree-terms', () => ({ useAgreeTerms: vi.fn() }));
+vi.mock('@/shared/lib/session-user', () => ({ watchSession: () => () => session.same }));
 vi.mock('@/features/befriend-paper-owner', () => ({ befriendLinkOwner: vi.fn() }));
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show }) }));
 vi.mock('@/features/cancel-sign-up', () => ({ useCancelSignUp: vi.fn() }));
@@ -76,6 +78,7 @@ describe('useTermsConsent', () => {
     vi.stubGlobal('location', { ...window.location, replace: locationReplace });
     vi.mocked(peekReturnTo).mockReturnValue(null);
     vi.mocked(befriendLinkOwner).mockResolvedValue({ kind: 'none' });
+    session.same = true;
     mockPending(false, false);
   });
 
@@ -284,6 +287,27 @@ describe('useTermsConsent', () => {
     renderHook(() => useTermsConsent(), { wrapper });
 
     await act(() => onAgreed());
+
+    expect(befriendLinkOwner).not.toHaveBeenCalled();
+  });
+
+  it('첫 동기화 중 다른 회원으로 바뀌면 친구를 맺지 않는다.', async () => {
+    let finishSync: (friends: never[]) => void = () => undefined;
+    vi.mocked(syncFriends).mockReturnValue(
+      new Promise((resolve) => {
+        finishSync = resolve;
+      }),
+    );
+    vi.mocked(fetchMe).mockResolvedValue(PROFILE);
+    vi.mocked(peekReturnTo).mockReturnValue(`${routes.rolling}?link=tok123`);
+    renderHook(() => useTermsConsent(), { wrapper });
+
+    await act(() => onAgreed());
+    session.same = false;
+    await act(() => {
+      finishSync([]);
+      return Promise.resolve();
+    });
 
     expect(befriendLinkOwner).not.toHaveBeenCalled();
   });
