@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { cachedSenderOf } from '@/entities/letter';
 import { readUser, readUserId } from '@/entities/user';
@@ -17,6 +17,8 @@ import { useLetterboxNavigation } from './use-letterbox-navigation';
 import { useMenus } from './use-menus';
 
 type LetterboxData = ReturnType<typeof useLetterboxData>;
+
+type BlockedSenders = { code: string; senders: string[] };
 
 type SearchStatus = { loading: boolean; failed: boolean; retry: () => void };
 
@@ -109,6 +111,16 @@ export function useLetterbox() {
     setDialog,
     setAlert,
   });
+  const [blockedFrom, setBlockedFrom] = useState<BlockedSenders | null>(null);
+  const blockedSender =
+    selection?.kind === 'received' &&
+    blockedFrom?.code === selection.code &&
+    current?.from.uid !== undefined &&
+    blockedFrom.senders.includes(current.from.uid);
+  const { closeDetail } = navigation;
+  useEffect(() => {
+    if (blockedSender) closeDetail();
+  }, [blockedSender, closeDetail]);
   const reported = current !== null && actions.reported.includes(current.code);
   const reportedOpen = reported && alert !== null;
   useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
@@ -124,11 +136,17 @@ export function useLetterbox() {
     closeDetailFrom: (senderSeq) => {
       if (selection?.kind !== 'received') return;
       const sender = current?.from.uid ?? cachedSenderOf(client, readUserId(), selection.code);
-      if (sender === undefined || sender === senderSeq) navigation.closeDetail();
+      if (sender === senderSeq) navigation.closeDetail();
+      if (sender !== undefined) return;
+      const { code } = selection;
+      setBlockedFrom((previous) => ({
+        code,
+        senders: previous?.code === code ? [...previous.senders, senderSeq] : [senderSeq],
+      }));
     },
   });
   const view = buildReaderView({
-    current: reported && !reportedOpen ? null : current,
+    current: blockedSender || (reported && !reportedOpen) ? null : current,
     selection: navigation.selection,
     alert,
     reported: actions.reported,
