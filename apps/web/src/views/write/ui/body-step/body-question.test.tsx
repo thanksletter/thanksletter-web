@@ -37,4 +37,15 @@ describe('BodyQuestion', () => {
 
     expect(changeBody).toHaveBeenLastCalledWith('가'.repeat(1000));
   });
+
+  it('본문 길이에 맞춰 입력란 높이를 늘린다', () => {
+    const scrollHeight = vi
+      .spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get')
+      .mockReturnValue(640);
+
+    const { field } = renderBody('줄\n'.repeat(30));
+
+    expect(field.style.height).toBe('640px');
+    scrollHeight.mockRestore();
+  });
 });
