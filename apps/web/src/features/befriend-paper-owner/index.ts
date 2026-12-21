@@ -1,1 +1,1 @@
-export { befriendPaperOwner } from './model/befriend-paper-owner';
+export { befriendPaperOwner, type BefriendResult } from './model/befriend-paper-owner';
