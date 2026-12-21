@@ -444,6 +444,40 @@ describe('편지함 검색', () => {
     }
   });
 
+  it('차단해서 닫힌 편지를 차단 해제 후 다시 열면 편지를 표시한다', async () => {
+    const restored = note(81, 9, '가람');
+    let resolveDetail: (value: unknown) => void = () => undefined;
+    searchResult = () => ok([restored]);
+    const original = mocks.get.getMockImplementation();
+    mocks.get.mockImplementation((path, options) =>
+      path === '/api/notes/81'
+        ? {
+            json: () =>
+              new Promise((done) => {
+                resolveDetail = done;
+              }),
+          }
+        : original?.(path, options),
+    );
+    mocks.post.mockImplementation(() => ok(null));
+    renderLetterbox('', 60_000, { tab: 'received', kind: 'received', code: '81', detail: false });
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/api/notes/81', expect.anything()));
+    await waitFor(() => expect(item(16)).toBeInTheDocument());
+    fireEvent.contextMenu(item(16) as Element);
+    fireEvent.click(screen.getByRole('menuitem', { name: '차단' }));
+    const dialog = document.querySelector('dialog[data-name="item-confirm"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: '차단' }));
+    await waitFor(() => expect(mocks.toast.show).toHaveBeenCalled());
+    resolveDetail({ code: 200, message: '', data: restored });
+    await waitFor(() => expect(history.state).not.toMatchObject({ code: '81' }));
+
+    await type('받은 편지 검색', '가람');
+    await waitFor(() => expect(item(81)).toBeInTheDocument());
+    fireEvent.click(item(81) as Element);
+
+    expect(await screen.findByText(restored.content)).toBeInTheDocument();
+  });
+
   it('휴지통으로 옮기기 전에 시작한 검색 응답이 늦게 와도 옮긴 편지를 표시하지 않는다', async () => {
     let resolveSearch: (value: unknown) => void = () => undefined;
     let moved = false;
