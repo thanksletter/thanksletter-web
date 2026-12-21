@@ -5,7 +5,7 @@ import { StateView, ui } from '@thanksletter/ui';
 import { AsyncBoundary } from '@thanksletter/ui/async-boundary';
 import { classNames as cx } from '@thanksletter/utils';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { noteRecipientsQuery } from '@/entities/friend';
@@ -40,7 +40,8 @@ function DraftFailure({ onRetry }: { onRetry: () => void }) {
 function WriteSession({ userSeq }: { userSeq: number }) {
   usePrefetchQuery(noteRecipientsQuery(userSeq));
   const router = useRouter();
-  const [draftId] = useState(() => new URLSearchParams(location.search).get(DRAFT_PARAM));
+  const params = useSearchParams();
+  const [draftId] = useState(() => params.get(DRAFT_PARAM));
   const [round, setRound] = useState(0);
   const restart = () => {
     setRound((value) => value + 1);

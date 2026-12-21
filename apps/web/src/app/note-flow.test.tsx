@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => {
     remove,
     router: { push: vi.fn(), replace: vi.fn() },
     toast: { show: vi.fn(), hide: vi.fn() },
+    routedSearch: null as string | null,
   };
 });
 
@@ -32,7 +33,7 @@ vi.mock('@/shared/api/api-client', () => ({
 vi.mock('next/navigation', () => ({
   useRouter: () => mocks.router,
   usePathname: () => location.pathname,
-  useSearchParams: () => new URLSearchParams(location.search),
+  useSearchParams: () => new URLSearchParams(mocks.routedSearch ?? location.search),
 }));
 vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => mocks.toast }));
 
@@ -187,6 +188,7 @@ describe('웹 쪽지 흐름', () => {
     localStorage.clear();
     saveUser('테스트 작성자', 3);
     vi.stubGlobal('fetch', upload);
+    mocks.routedSearch = null;
     draft = null;
     drafts = [draftEntry];
     inbox = [received];
@@ -300,6 +302,15 @@ describe('웹 쪽지 흐름', () => {
     fireEvent.click(screen.getByRole('button', { name: WRITE_TEXT.retry }));
 
     expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+  });
+
+  it('주소가 바뀌기 전에 화면을 그려도 라우터의 주소로 고른 임시 저장을 불러온다', async () => {
+    draft = serverDraft;
+    mocks.routedSearch = `${DRAFT_PARAM}=${serverDraft.draftId}`;
+    renderPage(<WritePage />, routes.drafts);
+
+    expect(await screen.findByDisplayValue(serverDraft.content)).toBeVisible();
+    expect(draftFetchCount()).toBe(1);
   });
 
   it('다른 화면에서 넘겨받은 임시 저장이면 서버 임시 저장을 조회하지 않는다', async () => {
