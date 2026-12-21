@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildShareMetadata, resolveShareMetadata, shareImagePath } from './share-metadata';
+import {
+  buildShareMetadata,
+  resolveShareMetadata,
+  shareImagePath,
+  shareImageVersion,
+} from './share-metadata';
 
 const BASE_URL = 'https://api.test';
 
@@ -37,7 +42,6 @@ describe('buildShareMetadata', () => {
       title: '하늘님이 친구 초대를 보냈어요',
       images: [
         {
-          url: '/og/share?kind=friend-invite&token=abc',
           width: 1200,
           height: 630,
           alt: '하늘님이 친구 초대를 보냈어요',
@@ -48,6 +52,9 @@ describe('buildShareMetadata', () => {
       card: 'summary_large_image',
       title: '하늘님이 친구 초대를 보냈어요',
     });
+    expect(JSON.stringify(metadata.openGraph)).toMatch(
+      /\/og\/share\?kind=friend-invite&token=abc&v=[0-9a-z]+"/,
+    );
   });
 
   it('롤링 페이퍼는 주인 닉네임과 롤링 페이퍼 제목을 넣는다.', () => {
@@ -82,6 +89,44 @@ describe('shareImagePath', () => {
     expect(shareImagePath('rolling-paper', 'a b&c')).toBe(
       '/og/share?kind=rolling-paper&token=a+b%26c',
     );
+  });
+
+  it('버전 값을 받으면 공유 이미지 주소에 함께 담는다.', () => {
+    expect(shareImagePath('rolling-paper', 'r1', 'abc')).toBe(
+      '/og/share?kind=rolling-paper&token=r1&v=abc',
+    );
+  });
+});
+
+describe('shareImageVersion', () => {
+  const preview = {
+    nickname: '바다',
+    profileImageUrl: 'https://image.test/profile/a.png?X-Amz-Signature=1',
+    paperTitle: '졸업 축하',
+  };
+
+  it('프로필 사진이 바뀌면 다른 버전 값을 만든다.', () => {
+    const changed = { ...preview, profileImageUrl: 'https://image.test/profile/b.png' };
+
+    expect(shareImageVersion(changed)).not.toBe(shareImageVersion(preview));
+  });
+
+  it('닉네임이나 롤링 페이퍼 제목이 바뀌면 다른 버전 값을 만든다.', () => {
+    expect(shareImageVersion({ ...preview, nickname: '하늘' })).not.toBe(
+      shareImageVersion(preview),
+    );
+    expect(shareImageVersion({ ...preview, paperTitle: '생일 축하' })).not.toBe(
+      shareImageVersion(preview),
+    );
+  });
+
+  it('사진 주소의 서명 값만 바뀌면 같은 버전 값을 만든다.', () => {
+    const resigned = {
+      ...preview,
+      profileImageUrl: 'https://image.test/profile/a.png?X-Amz-Signature=2',
+    };
+
+    expect(shareImageVersion(resigned)).toBe(shareImageVersion(preview));
   });
 });
 

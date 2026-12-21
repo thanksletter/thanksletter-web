@@ -36,8 +36,29 @@ export function shareText(kind: ShareKind, preview: SharePreview): ShareText {
   }
 }
 
-export function shareImagePath(kind: ShareKind, token: string): string {
+function imageAddress(profileImageUrl: string | null) {
+  if (!profileImageUrl) return '';
+  try {
+    const url = new URL(profileImageUrl);
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return profileImageUrl;
+  }
+}
+
+export function shareImageVersion({ nickname, profileImageUrl, paperTitle }: SharePreview) {
+  const source = [nickname, imageAddress(profileImageUrl), paperTitle ?? ''].join('\n');
+  let hash = 2166136261;
+  for (const char of source) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+export function shareImagePath(kind: ShareKind, token: string, version?: string): string {
   const query = new URLSearchParams({ kind, token });
+  if (version) query.set('v', version);
   return `${SHARE_IMAGE_PATH}?${query.toString()}`;
 }
 
@@ -48,7 +69,11 @@ export function buildShareMetadata(
   base: Metadata = {},
 ): Metadata {
   const { title, description } = shareText(kind, preview);
-  const image = { url: shareImagePath(kind, token), ...SHARE_IMAGE_SIZE, alt: title };
+  const image = {
+    url: shareImagePath(kind, token, shareImageVersion(preview)),
+    ...SHARE_IMAGE_SIZE,
+    alt: title,
+  };
   return {
     ...base,
     description,
