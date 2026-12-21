@@ -472,6 +472,6 @@
     right: 12px;
     left: 12px;
     width: auto;
-    max-height: calc(100dvh - 74px - env(safe-area-inset-bottom));
+    max-height: min(60dvh, calc(100dvh - 74px - env(safe-area-inset-bottom)));
   }
 }
