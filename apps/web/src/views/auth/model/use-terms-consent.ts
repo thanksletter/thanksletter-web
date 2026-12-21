@@ -35,15 +35,17 @@ export function useTermsConsent() {
     signIn(profile.nickname, false, profile.userSeq, profile.uid);
     client.setQueryData(myProfileQuery().queryKey, profile);
     void moveStatus(profile).then((statusMessage) => applyMovedStatus(client, statusMessage));
-    void syncFriends()
+    const synced = syncFriends()
       .then(() => moveMemos(profile.userSeq))
       .catch(() => undefined);
     const back = peekReturnTo();
     const linkToken = rollingLinkToken(back);
     if (linkToken) {
-      void befriendLinkOwner(client, linkToken).then((result) => {
-        if (result.kind === 'added') toast.show(result.message);
-      });
+      void synced
+        .then(() => befriendLinkOwner(client, linkToken))
+        .then((result) => {
+          if (result.kind === 'added') toast.show(result.message);
+        });
     }
     const replyReturn = guestNoteReplyReturn(back);
     if (replyReturn === null) {
