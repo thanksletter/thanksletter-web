@@ -16,6 +16,9 @@ vi.mock('@/entities/friend', () => ({
 }));
 vi.mock('@/entities/rolling-paper', () => ({ befriendSharedPaperOwner: vi.fn() }));
 vi.mock('@/entities/user', () => ({ readUserSeq: vi.fn() }));
+vi.mock('@/shared/lib/session-user', () => ({ watchSession: () => () => session.same }));
+
+const session = { same: true };
 
 const USER_SEQ = 7;
 const TOKEN = 'Ab3dE5gH7jK9mN1pQ3sT5vW7yZ9bC1dF';
@@ -28,6 +31,7 @@ describe('befriendPaperOwner', () => {
 
   beforeEach(() => {
     forgetBefriendAttempts();
+    session.same = true;
     queryClient = new QueryClient();
     vi.mocked(readUserSeq).mockReset().mockReturnValue(USER_SEQ);
     vi.mocked(syncFriends).mockReset().mockResolvedValue([]);
@@ -64,11 +68,11 @@ describe('befriendPaperOwner', () => {
     expect(befriendSharedPaperOwner).not.toHaveBeenCalled();
   });
 
-  it('같은 링크는 한 번만 요청한다', async () => {
+  it('같은 링크를 다시 열면 다시 요청한다', async () => {
     await befriendPaperOwner(queryClient, TOKEN);
     await befriendPaperOwner(queryClient, TOKEN);
 
-    expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
+    expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
   });
 
   it('동시에 열어도 한 번만 요청한다', async () => {
@@ -80,25 +84,27 @@ describe('befriendPaperOwner', () => {
     expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
   });
 
-  it.each([404, 405])(
-    '서버가 %i로 응답하면 조용히 넘어가고 다시 요청하지 않는다',
+  it.each([404, 405, 503])(
+    '서버가 %i로 응답하면 조용히 넘어가고 다음에 다시 요청한다',
     async (status) => {
-      vi.mocked(befriendSharedPaperOwner).mockRejectedValue(httpError(status));
+      vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(status));
 
       await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBeNull();
-      await befriendPaperOwner(queryClient, TOKEN);
-      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
+      await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBe(
+        '민서 님과 친구가 맺어졌어요.',
+      );
+      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
     },
   );
 
-  it('일시적으로 실패하면 조용히 넘어가고 다음에 다시 요청한다', async () => {
-    vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(503));
+  it('요청 중 다른 회원으로 바뀌면 친구 목록을 갱신하지 않고 안내하지 않는다', async () => {
+    vi.mocked(befriendSharedPaperOwner).mockImplementation(() => {
+      session.same = false;
+      return Promise.resolve({ friendAdded: true, ownerNickname: '민서' });
+    });
 
     await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBeNull();
-    await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBe(
-      '민서 님과 친구가 맺어졌어요.',
-    );
-    expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
+    expect(syncFriends).not.toHaveBeenCalled();
   });
 
   it('친구 목록 갱신이 실패해도 안내 문구를 돌려준다', async () => {
@@ -107,13 +113,5 @@ describe('befriendPaperOwner', () => {
     await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBe(
       '민서 님과 친구가 맺어졌어요.',
     );
-  });
-
-  it('다른 회원으로 로그인하면 같은 링크도 다시 요청한다', async () => {
-    await befriendPaperOwner(queryClient, TOKEN);
-    vi.mocked(readUserSeq).mockReturnValue(8);
-    await befriendPaperOwner(queryClient, TOKEN);
-
-    expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
   });
 });

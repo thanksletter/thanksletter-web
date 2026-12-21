@@ -475,9 +475,25 @@ describe('usePaperScreens 공유 링크 주인과 친구 맺기', () => {
     await act(() => result.current.loadPaper('link:token'));
     expect(befriendPaperOwner).not.toHaveBeenCalled();
     vi.mocked(loadPaper).mockResolvedValue(STORED as never);
+    vi.mocked(cachedPaper)
+      .mockReturnValueOnce(null)
+      .mockReturnValueOnce(STORED as never);
 
     await act(() => result.current.joinPaper('1234'));
 
     expect(befriendPaperOwner).toHaveBeenCalledWith(expect.anything(), 'token');
+  });
+
+  it('참여한 뒤 롤링 페이퍼를 열지 못하면 친구 맺기를 요청하지 않는다', async () => {
+    vi.mocked(loadPaper).mockRejectedValueOnce(new Error('403'));
+    vi.mocked(fetchSharePreview).mockResolvedValue(PREVIEW);
+    vi.mocked(joinSharedPaper).mockResolvedValue('paper00001');
+    const { result } = setup();
+    await act(() => result.current.loadPaper('link:token'));
+    vi.mocked(loadPaper).mockRejectedValueOnce(new Error('503'));
+
+    await act(() => result.current.joinPaper('1234'));
+
+    expect(befriendPaperOwner).not.toHaveBeenCalled();
   });
 });
