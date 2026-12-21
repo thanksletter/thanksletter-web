@@ -11,13 +11,10 @@ export {
 } from './api/demo-friends';
 export {
   dropBrowserMemo,
-  isMemoSavedHere,
-  isMemoUnsent,
   type MemoSnapshot,
   readBrowserMemo,
   readMemo,
   restoreMemo,
-  saveMemo,
   saveServerMemo,
   showMemo,
   snapshotMemo,
@@ -48,6 +45,7 @@ export {
   undoChange,
 } from './api/pending-changes';
 export { findUserByUid, normalizeUid, UID_PATTERN, type UidMatch } from './api/uid-search';
+export { useFriendMemo } from './api/use-friend-memo';
 export { inviteLink } from './lib/invite-link';
 export { type Friend, type FriendRequest, type FriendsState, type Member } from './model/friend';
 export { type FriendAddTarget, type FriendAddView, friendAddView } from './model/friend-add';

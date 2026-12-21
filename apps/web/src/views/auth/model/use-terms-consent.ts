@@ -7,7 +7,7 @@ import { syncFriends } from '@/entities/friend';
 import { clearReturnTo, fetchMe, markLoginPending, peekReturnTo } from '@/entities/user';
 import { useAgreeTerms } from '@/features/agree-terms';
 import { useCancelSignUp } from '@/features/cancel-sign-up';
-import { signIn } from '@/features/login';
+import { moveMemos, moveStatus, signIn } from '@/features/login';
 import { routes } from '@/shared/config/routes';
 import { markFromSite } from '@/shared/lib/site-history';
 
@@ -21,7 +21,10 @@ export function useTermsConsent() {
   const enterService = async () => {
     const profile = await fetchMe();
     signIn(profile.nickname, false, profile.userSeq, profile.uid);
-    void syncFriends().catch(() => undefined);
+    void moveStatus(profile);
+    void syncFriends()
+      .then(() => moveMemos(profile.userSeq))
+      .catch(() => undefined);
     const replyReturn = guestNoteReplyReturn(peekReturnTo());
     if (replyReturn === null) {
       router.replace(routes.welcome);
