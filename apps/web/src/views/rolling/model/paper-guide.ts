@@ -38,5 +38,18 @@ export function syncGuideSeen(guide: PaperGuide, profile: UserProfile) {
   else if (readFlag(KEYS[guide])) sendSeen(guide, profile);
 }
 
-export const showsCoachAfterWelcome = (profile: UserProfile | undefined, notes: RollingNote[]) =>
+const showsCoachAfterWelcome = (profile: UserProfile | undefined, notes: RollingNote[]) =>
   !isGuideSeen('COACH', profile) && !notes.some((note) => note.mine);
+
+interface WelcomeState {
+  profile: UserProfile | undefined;
+  notes: RollingNote[];
+  setWelcome: (on: boolean) => void;
+  setCoach: (on: boolean) => void;
+}
+
+export function closeWelcomeGuide(state: WelcomeState) {
+  markGuideSeen('WELCOME', state.profile);
+  state.setWelcome(false);
+  if (showsCoachAfterWelcome(state.profile, state.notes)) state.setCoach(true);
+}
