@@ -1,3 +1,5 @@
+import type { QueryClient } from '@tanstack/react-query';
+
 import {
   dropBrowserMemo,
   readBrowserMemo,
@@ -7,6 +9,7 @@ import {
   updateFriendMemo,
 } from '@/entities/friend';
 import {
+  myProfileQuery,
   readBrowserStatus,
   readUserSeq,
   saveStatus,
@@ -41,6 +44,16 @@ export async function moveStatus({
     saveStatus('');
     return saved;
   }).catch(() => null);
+}
+
+export async function applyMovedStatus(client: QueryClient, statusMessage: string | null) {
+  if (statusMessage === null) return;
+  const { queryKey } = myProfileQuery();
+  await client.cancelQueries({ queryKey });
+  client.setQueryData(
+    queryKey,
+    (saved) => saved && (saved.statusMessage === null ? { ...saved, statusMessage } : saved),
+  );
 }
 
 export async function moveMemos(userSeq: number) {

@@ -20,7 +20,7 @@ import { routes } from '@/shared/config/routes';
 import { watchSession } from '@/shared/lib/session-user';
 
 import { loginErrorMessage } from './login-error';
-import { moveMemos, moveStatus } from './move-browser-values';
+import { applyMovedStatus, moveMemos, moveStatus } from './move-browser-values';
 import { canceledReturn } from './return-after-login';
 import { signIn } from './sign-in';
 
@@ -76,15 +76,7 @@ export function useSessionSync() {
         signIn(profile.nickname, false, profile.userSeq, profile.uid);
         const { queryKey } = myProfileQuery();
         client.setQueryData(queryKey, profile);
-        void moveStatus(profile).then(async (statusMessage) => {
-          if (statusMessage === null) return;
-          await client.cancelQueries({ queryKey });
-          client.setQueryData(
-            queryKey,
-            (saved) =>
-              saved && (saved.statusMessage === null ? { ...saved, statusMessage } : saved),
-          );
-        });
+        void moveStatus(profile).then((statusMessage) => applyMovedStatus(client, statusMessage));
         void syncFriends(profile.userSeq)
           .then((joined) => {
             const message = newFriendsMessage(joined);
