@@ -24,6 +24,8 @@ export type LaidNote = {
   size: number;
   lineHeight: number;
   lines: string[];
+  textHeight: number;
+  clipped: boolean;
   pad: Padding;
 };
 
@@ -55,9 +57,11 @@ export function layoutNote(context: CanvasRenderingContext2D, note: PaperImageNo
   const font = canvasFont(400, size);
   context.font = font;
   const wrapped = wrapText(context, note.text, width - pad.side * 2);
-  const maxLines = Math.max(1, Math.floor(Math.max(boxHeight * 2 - 32, 248) / lineHeight));
-  const lines = wrapped.slice(0, maxLines);
-  const content = pad.top + lines.length * lineHeight + AUTHOR.gap + AUTHOR.lineHeight + pad.bottom;
+  const maxTextHeight = Math.max(boxHeight * 2 - 32, 248);
+  const textHeight = Math.min(wrapped.length * lineHeight, maxTextHeight);
+  const clipped = wrapped.length * lineHeight > maxTextHeight + 1;
+  const lines = wrapped.slice(0, Math.ceil(textHeight / lineHeight));
+  const content = pad.top + textHeight + AUTHOR.gap + AUTHOR.lineHeight + pad.bottom;
   const height = plain ? content : Math.max(boxHeight, content);
   return {
     note,
@@ -71,11 +75,13 @@ export function layoutNote(context: CanvasRenderingContext2D, note: PaperImageNo
     size,
     lineHeight,
     lines,
+    textHeight,
+    clipped,
     pad,
   };
 }
 
-export function paperBounds(notes: LaidNote[]): Bounds {
+export function paperBounds(notes: LaidNote[], minWidth = 0): Bounds {
   const edges = notes.map(({ width, height, centerX, centerY, angle }) => {
     const cos = Math.abs(Math.cos(angle));
     const sin = Math.abs(Math.sin(angle));
@@ -87,7 +93,7 @@ export function paperBounds(notes: LaidNote[]): Bounds {
   const top = Math.min(...edges.map((edge) => edge[1])) - MARGIN - HEADER;
   const right = Math.max(...edges.map((edge) => edge[2])) + MARGIN;
   const bottom = Math.max(...edges.map((edge) => edge[3])) + MARGIN;
-  return { left, top, width: right - left, height: bottom - top };
+  return { left, top, width: Math.max(right - left, minWidth), height: bottom - top };
 }
 
 export function imageScale({ width, height }: Bounds) {

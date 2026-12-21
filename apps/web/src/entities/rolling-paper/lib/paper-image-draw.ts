@@ -17,6 +17,7 @@ type Token = [name: string, fallback: string];
 type Paint = { fill: Token; ink: Token; alpha: number; wash?: [Token, Token, Token, number] };
 
 const UNIT = 28;
+const FADE = 48;
 const WASH_DEGREES = 160;
 
 const PAINTS: Record<PaperPaint, Paint> = {
@@ -150,9 +151,32 @@ function drawTitle(context: CanvasRenderingContext2D, title: string, area: Bound
   );
 }
 
+function transparent(color: string) {
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(color)?.[1];
+  if (!hex) return 'rgba(255, 255, 255, 0)';
+  const full = hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex;
+  const [red, green, blue] = [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16));
+  return `rgba(${red}, ${green}, ${blue}, 0)`;
+}
+
+function fadeText(
+  context: CanvasRenderingContext2D,
+  fill: string,
+  left: number,
+  bottom: number,
+  width: number,
+) {
+  const gradient = context.createLinearGradient(0, bottom - FADE, 0, bottom);
+  gradient.addColorStop(0, transparent(fill));
+  gradient.addColorStop(1, fill);
+  context.fillStyle = gradient;
+  context.fillRect(left, bottom - FADE, width, FADE);
+}
+
 function drawNote(context: CanvasRenderingContext2D, laid: LaidNote, scale: number) {
   const { note, plain, width, height, pad } = laid;
   const color = note.color ?? 'yellow';
+  const fill = token(NOTE_FILLS[color] ?? NOTE_FILLS.yellow);
   context.save();
   context.translate(laid.centerX, laid.centerY);
   context.rotate(laid.angle);
@@ -163,7 +187,7 @@ function drawNote(context: CanvasRenderingContext2D, laid: LaidNote, scale: numb
     context.shadowColor = 'rgba(25, 31, 40, 0.12)';
     context.shadowBlur = 20 * scale;
     context.shadowOffsetY = 8 * scale;
-    context.fillStyle = token(NOTE_FILLS[color] ?? NOTE_FILLS.yellow);
+    context.fillStyle = fill;
     context.beginPath();
     context.roundRect(left, top, width, height, 4);
     context.fill();
@@ -172,10 +196,17 @@ function drawNote(context: CanvasRenderingContext2D, laid: LaidNote, scale: numb
   context.font = laid.font;
   context.textAlign = 'left';
   context.fillStyle = token((plain && PLAIN_INKS[color]) || INK);
+  const textTop = top + pad.top;
+  context.save();
+  context.beginPath();
+  context.rect(left, textTop, width, laid.textHeight);
+  context.clip();
   laid.lines.forEach((line, index) => {
-    const lineTop = top + pad.top + index * laid.lineHeight;
+    const lineTop = textTop + index * laid.lineHeight;
     context.fillText(line, left + pad.side, lineTop + (laid.lineHeight - laid.size) / 2);
   });
+  context.restore();
+  if (laid.clipped && !plain) fadeText(context, fill, left, textTop + laid.textHeight, width);
   context.font = canvasFont(AUTHOR.weight, AUTHOR.size);
   context.textAlign = 'right';
   context.fillStyle = token(INK_SOFT);
@@ -193,7 +224,8 @@ export function drawPaperImage(paper: PaperImage) {
   const context = canvas.getContext('2d');
   if (!context || paper.notes.length === 0) return null;
   const notes = paper.notes.map((note) => layoutNote(context, note));
-  const area = paperBounds(notes);
+  context.font = canvasFont(TITLE.weight, TITLE.size);
+  const area = paperBounds(notes, context.measureText(paper.title).width + MARGIN * 2);
   const scale = imageScale(area);
   canvas.width = Math.round(area.width * scale);
   canvas.height = Math.round(area.height * scale);
