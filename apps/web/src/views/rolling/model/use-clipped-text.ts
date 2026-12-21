@@ -6,7 +6,13 @@ export function useClippedText<T extends HTMLElement>(layout: string) {
 
   useLayoutEffect(() => {
     const node = ref.current;
-    if (node) setClipped(node.scrollHeight > node.clientHeight + 1);
+    if (!node) return;
+    const measure = () => setClipped(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [layout]);
 
   return { ref, clipped };
