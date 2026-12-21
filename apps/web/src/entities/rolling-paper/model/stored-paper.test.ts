@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PaperDetailResponse, PaperSummaryResponse } from './server-paper';
-import { linkKey, MINE, toListedPaper, toStoredPaper } from './stored-paper';
+import { linkKey, MINE, shareTokenFrom, toListedPaper, toStoredPaper } from './stored-paper';
 
 const detail = (change: Partial<PaperDetailResponse>): PaperDetailResponse => ({
   rollingPaperId: 'paper00001',
@@ -136,5 +136,20 @@ describe('toListedPaper', () => {
       name: '탈퇴한 사용자의 롤링 페이퍼',
       owner: false,
     });
+  });
+});
+
+describe('shareTokenFrom', () => {
+  const token = 'hummINkJTGgG8tl8GtZ9lNOEVUD9XIcb';
+
+  it('공유 링크 뒤에 붙은 문자를 빼고 공유 토큰만 꺼낸다', () => {
+    expect(shareTokenFrom(`${token}?v=abc`)).toBe(token);
+    expect(shareTokenFrom(`${token}/`)).toBe(token);
+    expect(shareTokenFrom(` ${token} `)).toBe(token);
+  });
+
+  it('공유 토큰 형식이 아니면 받은 값을 그대로 돌려준다', () => {
+    expect(shareTokenFrom(token)).toBe(token);
+    expect(shareTokenFrom('short')).toBe('short');
   });
 });
