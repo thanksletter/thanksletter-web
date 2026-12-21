@@ -10,6 +10,7 @@ import {
   befriendLinkOwner,
   befriendPaperOwner,
   forgetBefriendAttempts,
+  MAX_ATTEMPTS,
   RETRY_DELAY,
 } from './befriend-paper-owner';
 
@@ -139,14 +140,26 @@ describe('befriendPaperOwner', () => {
       expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
     });
 
-    it('다시 시도해도 실패하면 조용히 넘어간다', async () => {
+    it('두 번 실패해도 세 번째 시도에서 성공하면 친구가 된다', async () => {
+      vi.mocked(befriendSharedPaperOwner)
+        .mockRejectedValueOnce(httpError(503))
+        .mockRejectedValueOnce(httpError(409));
+
+      const result = befriendPaperOwner(queryClient, TOKEN);
+      await vi.advanceTimersByTimeAsync(RETRY_DELAY * 2);
+
+      await expect(result).resolves.toEqual(ADDED);
+      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(MAX_ATTEMPTS);
+    });
+
+    it('최대 3번까지만 시도하고 모두 실패하면 조용히 넘어간다', async () => {
       vi.mocked(befriendSharedPaperOwner).mockRejectedValue(httpError(503));
 
       const result = befriendPaperOwner(queryClient, TOKEN);
-      await vi.advanceTimersByTimeAsync(RETRY_DELAY);
+      await vi.advanceTimersByTimeAsync(RETRY_DELAY * 5);
 
       await expect(result).resolves.toEqual({ kind: 'none' });
-      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
+      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(MAX_ATTEMPTS);
     });
   });
 
