@@ -44,7 +44,7 @@ describe('befriendPaperOwner', () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
 
     await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBe(
-      '민서 님과 친구가 맺어졌어요.',
+      '민서 님과 친구가 되었어요.',
     );
     expect(befriendSharedPaperOwner).toHaveBeenCalledWith(TOKEN);
     expect(syncFriends).toHaveBeenCalledWith(USER_SEQ);
@@ -91,7 +91,7 @@ describe('befriendPaperOwner', () => {
 
       await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBeNull();
       await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBe(
-        '민서 님과 친구가 맺어졌어요.',
+        '민서 님과 친구가 되었어요.',
       );
       expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
     },
@@ -111,7 +111,7 @@ describe('befriendPaperOwner', () => {
     vi.mocked(syncFriends).mockRejectedValue(new Error('network'));
 
     await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toBe(
-      '민서 님과 친구가 맺어졌어요.',
+      '민서 님과 친구가 되었어요.',
     );
   });
 });
