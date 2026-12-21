@@ -17,7 +17,6 @@ import {
 } from '@/entities/user';
 import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
-import { beginServerFieldsCheck } from '@/shared/lib/server-fields';
 import { watchSession } from '@/shared/lib/session-user';
 
 import { loginErrorMessage } from './login-error';
@@ -26,14 +25,15 @@ import { canceledReturn } from './return-after-login';
 import { signIn } from './sign-in';
 
 const LOGIN_ERROR_PARAM = 'loginError';
+const LOGIN_CANCELED_PARAM = 'loginCanceled';
 
-function takeLoginError() {
+function takeParam(name: string) {
   const url = new URL(location.href);
-  const code = url.searchParams.get(LOGIN_ERROR_PARAM);
-  if (code === null) return null;
-  url.searchParams.delete(LOGIN_ERROR_PARAM);
+  const value = url.searchParams.get(name);
+  if (value === null) return null;
+  url.searchParams.delete(name);
   history.replaceState(history.state, '', url.pathname + url.search + url.hash);
-  return code;
+  return value;
 }
 
 export function useSessionSync() {
@@ -42,7 +42,7 @@ export function useSessionSync() {
   const client = useQueryClient();
 
   useEffect(() => {
-    const loginError = takeLoginError();
+    const loginError = takeParam(LOGIN_ERROR_PARAM);
     if (loginError !== null) {
       takeLoginPending();
       toast.show(loginErrorMessage(loginError));
@@ -53,13 +53,16 @@ export function useSessionSync() {
       clearBlocked();
     });
     const isSameSession = watchSession();
+    if (takeParam(LOGIN_CANCELED_PARAM) !== null) {
+      if (takeLoginPending()) router.replace(canceledReturn(takeReturnTo()));
+      if (!isSignedIn()) return stopListening;
+    }
     if (!isSignedIn() && !hasLoginPending()) return stopListening;
     let active = true;
     let signedOut = false;
     const stopWatchingExpiry = onSessionExpired(() => {
       signedOut = true;
     });
-    beginServerFieldsCheck();
     client
       .fetchQuery(myProfileQuery())
       .then((profile) => {
@@ -73,8 +76,9 @@ export function useSessionSync() {
         signIn(profile.nickname, false, profile.userSeq, profile.uid);
         const { queryKey } = myProfileQuery();
         client.setQueryData(queryKey, profile);
-        void moveStatus(profile).then((statusMessage) => {
+        void moveStatus(profile).then(async (statusMessage) => {
           if (statusMessage === null) return;
+          await client.cancelQueries({ queryKey });
           client.setQueryData(
             queryKey,
             (saved) =>
