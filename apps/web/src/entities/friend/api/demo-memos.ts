@@ -1,30 +1,35 @@
 import { readMemberValue, writeMemberValue } from '@/shared/lib/member-store';
-import { hasServerFields, isServerFieldsChecked } from '@/shared/lib/server-fields';
+import { readUserSeq } from '@/shared/lib/session-user';
 
+import type { Friend } from '../model/friend';
 import { readFriends, saveFriends } from './demo-friends';
 
 type SavedMemo = { text: string; at: number };
 
-export type MemoSnapshot = { memo: string | null | undefined; saved: SavedMemo | undefined };
+export type MemoSnapshot = {
+  memo: string | null | undefined;
+  saved: SavedMemo | undefined;
+  showing: string | undefined;
+};
 
-const KEEP_SAVED = 60_000;
+const showing = new Map<string, string>();
+const arrived = new Map<string, string | null | undefined>();
+const syncing: number[] = [];
+
+const showingKey = (id: string) => `${readUserSeq()}:${id}`;
 
 const readSaved = () => readMemberValue<Record<string, SavedMemo>>('saved-memo', () => ({}));
 
 function writeSaved(id: string, saved: SavedMemo | undefined) {
-  const now = Date.now();
-  const kept = Object.entries(readSaved()).filter(
-    ([key, item]) => key !== id && now - item.at < KEEP_SAVED,
-  );
-  writeMemberValue('saved-memo', {
-    ...Object.fromEntries(kept),
-    ...(saved ? { [id]: saved } : {}),
-  });
+  const all = { ...readSaved() };
+  if (saved) all[id] = saved;
+  else delete all[id];
+  writeMemberValue('saved-memo', all);
 }
 
-function savedMemo(id: string) {
-  const saved = readSaved()[id];
-  return saved && Date.now() - saved.at < KEEP_SAVED ? saved : undefined;
+function setShowing(id: string, text: string | undefined) {
+  if (text === undefined) showing.delete(showingKey(id));
+  else showing.set(showingKey(id), text);
 }
 
 function setListMemo(id: string, memo: string | null | undefined) {
@@ -39,62 +44,71 @@ const readMemos = () => readMemberValue<Record<string, string>>('friend-memo', (
 
 export const readBrowserMemo = (id: string) => readMemos()[id] ?? '';
 
-const readUnsent = () => readMemberValue<string[]>('unsent-memo', () => []);
-
-export const isMemoUnsent = (id: string) => readUnsent().includes(id);
-
-function markUnsent(id: string, unsent: boolean) {
-  const others = readUnsent().filter((item) => item !== id);
-  writeMemberValue('unsent-memo', unsent ? [...others, id] : others);
-}
-
-function writeBrowserMemo(id: string, text: string) {
-  const memos = readMemos();
-  const before = memos[id] ?? '';
-  if (text) memos[id] = text;
-  else delete memos[id];
-  writeMemberValue('friend-memo', memos);
-  return before;
-}
-
-export function saveMemo(id: string, text: string) {
-  const before = writeBrowserMemo(id, text);
-  if (!isServerFieldsChecked()) {
-    if (text || before) markUnsent(id, true);
-  } else if (!text) markUnsent(id, false);
-}
-
 export function dropBrowserMemo(id: string) {
-  writeBrowserMemo(id, '');
-  markUnsent(id, false);
+  const memos = readMemos();
+  if (!(id in memos)) return;
+  delete memos[id];
+  writeMemberValue('friend-memo', memos);
 }
 
 export function readMemo(id: string) {
-  if (!hasServerFields()) return readBrowserMemo(id);
-  const saved = savedMemo(id);
-  if (saved) return saved.text;
-  const friend = readFriends().friends.find((item) => item.id === id);
-  return friend?.memo ?? readBrowserMemo(id);
+  const text = showing.get(showingKey(id)) ?? readSaved()[id]?.text;
+  if (text !== undefined) return text;
+  return readFriends().friends.find((item) => item.id === id)?.memo ?? '';
 }
-
-export const isMemoSavedHere = (id: string) => savedMemo(id) !== undefined;
 
 export function snapshotMemo(id: string): MemoSnapshot {
   const friend = readFriends().friends.find((item) => item.id === id);
-  return { memo: friend?.memo, saved: savedMemo(id) };
+  return { memo: friend?.memo, saved: readSaved()[id], showing: showing.get(showingKey(id)) };
 }
 
 export function showMemo(id: string, text: string) {
+  setShowing(id, text);
+  setListMemo(id, text || null);
+}
+
+export function restoreMemo(id: string, snapshot: MemoSnapshot) {
+  const key = showingKey(id);
+  const synced = arrived.has(key);
+  const memo = synced ? arrived.get(key) : snapshot.memo;
+  arrived.delete(key);
+  setShowing(id, snapshot.showing);
+  if (!synced) writeSaved(id, snapshot.saved);
+  setListMemo(id, snapshot.showing ?? memo);
+}
+
+export function saveServerMemo(id: string, text: string) {
+  arrived.delete(showingKey(id));
+  dropBrowserMemo(id);
+  setShowing(id, undefined);
   writeSaved(id, { text, at: Date.now() });
   setListMemo(id, text || null);
 }
 
-export function restoreMemo(id: string, { memo, saved }: MemoSnapshot) {
-  writeSaved(id, saved);
-  setListMemo(id, memo);
+export function startMemoSync() {
+  const startedAt = Date.now();
+  syncing.push(startedAt);
+  return startedAt;
 }
 
-export function saveServerMemo(id: string, text: string) {
-  dropBrowserMemo(id);
-  showMemo(id, text);
+export function finishMemoSync(startedAt: number) {
+  const index = syncing.indexOf(startedAt);
+  if (index >= 0) syncing.splice(index, 1);
+}
+
+export function keepSavedMemos(friends: Friend[], startedAt: number) {
+  const oldest = Math.min(startedAt, ...syncing);
+  const saved = readSaved();
+  writeMemberValue(
+    'saved-memo',
+    Object.fromEntries(Object.entries(saved).filter(([, item]) => item.at >= oldest)),
+  );
+  return friends.map((friend) => {
+    const key = showingKey(friend.id);
+    const item = saved[friend.id];
+    const kept = item && item.at >= startedAt ? item.text || null : friend.memo;
+    if (showing.has(key)) arrived.set(key, kept);
+    const text = showing.get(key) ?? (item && item.at >= startedAt ? item.text : undefined);
+    return text === undefined ? friend : { ...friend, memo: text || null };
+  });
 }

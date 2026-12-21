@@ -1,9 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { notificationDate } from '@/entities/notification';
 import { readUserId } from '@/entities/user';
+import { PhotoViewer } from '@/shared/ui/photo-viewer';
 
 import { inquiryDetailQuery } from '../api/inquiry-api';
 import styles from './inquiry.module.scss';
@@ -12,6 +14,7 @@ type InquiryRowDetailProps = { inquirySeq: number; panelId: string };
 
 export function InquiryRowDetail({ inquirySeq, panelId }: InquiryRowDetailProps) {
   const { data, isError } = useQuery(inquiryDetailQuery(readUserId(), inquirySeq));
+  const [viewing, setViewing] = useState<number | null>(null);
   return (
     <div className={styles.inquiryItemBody} id={panelId}>
       {!data && (
@@ -24,11 +27,23 @@ export function InquiryRowDetail({ inquirySeq, panelId }: InquiryRowDetailProps)
           <p className={styles.inquiryItemContent}>{data.content}</p>
           {data.photos.length > 0 && (
             <div className={styles.inquiryPhotos}>
-              {data.photos.map((photo) => (
-                <div key={photo.fileId} className={styles.inquiryPhoto}>
+              {data.photos.map((photo, index) => (
+                <button
+                  key={photo.fileId}
+                  type="button"
+                  className={styles.inquiryPhotoButton}
+                  aria-label={`첨부한 사진 ${index + 1} 크게 보기`}
+                  onClick={() => setViewing(index)}
+                >
                   <img className={styles.inquiryPhotoImage} src={photo.url} alt="첨부한 사진" />
-                </div>
+                </button>
               ))}
+              <PhotoViewer
+                photos={data.photos.map((photo) => photo.url)}
+                index={viewing}
+                onMove={setViewing}
+                onClose={() => setViewing(null)}
+              />
             </div>
           )}
           {data.answer ? (

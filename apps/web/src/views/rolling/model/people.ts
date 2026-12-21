@@ -1,6 +1,5 @@
 import { findPerson, friendStatusText, readFriends, toneOf } from '@/entities/friend';
 import type { RollingNote } from '@/entities/rolling-paper';
-import { readStatus } from '@/entities/user';
 
 export type Person = { id: string; name: string; tone: number };
 
@@ -12,8 +11,8 @@ export function personOf(id: string, userName: string): Person {
     : { id, name: '알 수 없음', tone: 8 };
 }
 
-export function statusOf(id: string) {
-  if (id === 'mine') return readStatus();
+export function statusOf(id: string, myStatus: string) {
+  if (id === 'mine') return myStatus;
   return friendStatusText(findPerson(id));
 }
 
@@ -38,7 +37,10 @@ export type ProfileView = {
   action: { label: string; mode: 'write' | 'request' | 'none'; disabled: boolean } | null;
 };
 
-export function profileView({ author, authorUserSeq, mine }: RollingNote): ProfileView {
+export function profileView(
+  { author, authorUserSeq, mine }: RollingNote,
+  myStatus = '',
+): ProfileView {
   const uid = authorUserSeq === null ? null : String(authorUserSeq);
   const base = {
     uid,
@@ -46,7 +48,7 @@ export function profileView({ author, authorUserSeq, mine }: RollingNote): Profi
     title: mine ? `${author} (나)` : author,
     tone: authorUserSeq === null ? UNKNOWN_TONE : toneOf(authorUserSeq),
   };
-  if (mine) return { ...base, status: readStatus() || '내 포스트잇이에요', action: null };
+  if (mine) return { ...base, status: myStatus || '내 포스트잇이에요', action: null };
   if (uid === null) return { ...base, status: 'Thanks Letter 사용자', action: null };
   const { friends, sent } = readFriends();
   const friend = friends.find((item) => item.uid === uid);

@@ -1,18 +1,17 @@
+import type { QueryClient } from '@tanstack/react-query';
+
 import {
   dropBrowserMemo,
-  isMemoSavedHere,
-  isMemoUnsent,
   readBrowserMemo,
   readFriends,
+  readMemo,
   saveServerMemo,
   updateFriendMemo,
 } from '@/entities/friend';
 import {
-  hasServerFields,
+  myProfileQuery,
   readBrowserStatus,
-  readServerStatus,
   readUserSeq,
-  saveServerStatus,
   saveStatus,
   STATUS_LOCK,
   updateStatusMessage,
@@ -32,41 +31,43 @@ export async function moveStatus({
   userSeq,
   statusMessage,
 }: Pick<UserProfile, 'userSeq' | 'statusMessage'>) {
-  if (readUserSeq() !== userSeq || statusMessage === undefined) return null;
-  saveServerStatus(statusMessage);
-  const saved = readBrowserStatus();
-  if (!saved) return null;
-  if (statusMessage !== null) {
+  if (readUserSeq() !== userSeq || !readBrowserStatus()) return null;
+  if (statusMessage) {
     saveStatus('');
     return null;
   }
-  let moved: string | null = null;
-  await attempt(() =>
-    withSaveLock(STATUS_LOCK, async () => {
-      if (readServerStatus() !== null) return;
-      await updateStatusMessage(saved);
-      if (readUserSeq() !== userSeq) return;
-      saveStatus('');
-      saveServerStatus(saved);
-      moved = saved;
-    }),
+  return withSaveLock(STATUS_LOCK, async () => {
+    const saved = readBrowserStatus();
+    if (!saved) return null;
+    await updateStatusMessage(saved);
+    if (readUserSeq() !== userSeq) return null;
+    saveStatus('');
+    return saved;
+  }).catch(() => null);
+}
+
+export async function applyMovedStatus(client: QueryClient, statusMessage: string | null) {
+  if (statusMessage === null) return;
+  const { queryKey } = myProfileQuery();
+  await client.cancelQueries({ queryKey });
+  client.setQueryData(
+    queryKey,
+    (saved) => saved && (saved.statusMessage === null ? { ...saved, statusMessage } : saved),
   );
-  return moved;
 }
 
 export async function moveMemos(userSeq: number) {
-  if (readUserSeq() !== userSeq || !hasServerFields()) return;
-  for (const { id, memo } of readFriends().friends) {
-    const saved = readBrowserMemo(id);
-    const unsent = isMemoUnsent(id);
-    if (memo === undefined || (!saved && !unsent)) continue;
-    if ((memo !== null && !unsent) || (memo === null && !saved)) {
-      dropBrowserMemo(id);
-      continue;
-    }
+  if (readUserSeq() !== userSeq) return;
+  for (const { id } of readFriends().friends) {
+    if (!readBrowserMemo(id)) continue;
     await attempt(() =>
       withSaveLock(memoLockKey(userSeq, id), async () => {
-        if (isMemoSavedHere(id)) return;
+        const saved = readBrowserMemo(id);
+        if (!saved) return;
+        if (readMemo(id)) {
+          dropBrowserMemo(id);
+          return;
+        }
         await updateFriendMemo(id, saved);
         if (readUserSeq() === userSeq) saveServerMemo(id, saved);
       }),

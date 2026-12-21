@@ -1,3 +1,4 @@
+import { useMyStatus } from '@/entities/user';
 import { MembersDialog } from '@/features/manage-paper-members';
 
 import { memberItems } from '../../model/member-items';
@@ -13,7 +14,8 @@ const CLASSES = {
 
 export function PaperMembersDialog() {
   const { dialogs, members, state } = useRollingContext();
-  const items = memberItems(members, state.userName);
+  const myStatus = useMyStatus();
+  const items = memberItems(members, state.userName, myStatus);
   return (
     <MembersDialog
       open={dialogs.dialog === 'members'}

@@ -4,6 +4,7 @@ import { displayName, type Person, personOf, statusOf } from './people';
 import type { Members } from './use-members';
 
 function memberItem(
+  myStatus: string,
   person: Person,
   maker: boolean,
   actionLabel: string,
@@ -14,20 +15,21 @@ function memberItem(
     avatarName: person.name,
     name: displayName(person),
     tone: person.tone,
-    sub: statusOf(person.id),
+    sub: statusOf(person.id, myStatus),
     maker,
     actionLabel,
     onAction,
   };
 }
 
-export function memberItems(members: Members, userName: string) {
+export function memberItems(members: Members, userName: string, myStatus = '') {
   const { manage } = members;
   return {
     members: members.roster.map((member) => {
       const known = personOf(member.id, userName);
       const person = member.id === 'mine' ? known : { ...known, name: member.name };
       return memberItem(
+        myStatus,
         person,
         member.owner,
         '내보내기',
@@ -37,6 +39,7 @@ export function memberItems(members: Members, userName: string) {
     invitable: members.invitable.map((friend) => {
       const invited = members.pending.includes(friend.id);
       const item = memberItem(
+        myStatus,
         personOf(friend.id, userName),
         false,
         invited ? '초대 취소' : '초대',

@@ -1,12 +1,9 @@
 import { type Payload, readData } from '@thanksletter/api';
 
 import { http } from '@/shared/api/api-client';
-import { markServerFields } from '@/shared/lib/server-fields';
-import { readUserSeq } from '@/shared/lib/session-user';
 
 import type { TermsCode } from '../model/terms';
-import type { NotificationSettingType, UserProfile } from '../model/user-profile';
-import { saveServerStatus } from './demo-settings';
+import type { NotificationSettingType, PaperGuide, UserProfile } from '../model/user-profile';
 
 type AuthorizationUrl = { authorizationUrl: string };
 
@@ -16,12 +13,7 @@ export async function requestLoginUrl() {
 }
 
 export async function fetchMe() {
-  const profile = readData(await http.get('/api/users/me').json<Payload<UserProfile>>());
-  markServerFields(profile.statusMessage !== undefined);
-  if (profile.statusMessage !== undefined && readUserSeq() === profile.userSeq) {
-    saveServerStatus(profile.statusMessage);
-  }
-  return profile;
+  return readData(await http.get('/api/users/me').json<Payload<UserProfile>>());
 }
 
 export async function logoutSession() {
@@ -54,6 +46,10 @@ export async function updateFriendListVisibility(friendListPublic: boolean) {
 
 export async function updateInvitationAutoFriend(invitationAutoFriend: boolean) {
   await http.put('/api/users/settings/invitation-auto-friend', { json: { invitationAutoFriend } });
+}
+
+export async function updatePaperGuideSeen(guide: PaperGuide) {
+  await http.put('/api/users/settings/paper-guide', { json: { guide } });
 }
 
 export async function withdrawUser() {

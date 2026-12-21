@@ -1,19 +1,37 @@
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 
 import { type RollingNote } from '@/entities/rolling-paper';
+import { isSignedIn, myProfileQuery } from '@/entities/user';
 
-import { COACH_KEY, WELCOME_KEY } from './constants';
-import { readFlag } from './paper-texts';
+import { isGuideSeen, seenOnServer, syncGuideSeen } from './paper-guide';
 
 export function usePaperOverlays() {
   const [welcome, setWelcome] = useState(false);
   const [coach, setCoach] = useState(false);
+  const { data: profile } = useQuery({ ...myProfileQuery(), enabled: isSignedIn() });
+  const profileRef = useRef(profile);
+
+  useEffect(() => {
+    profileRef.current = profile;
+    if (!profile) return;
+    syncGuideSeen('WELCOME', profile);
+    syncGuideSeen('COACH', profile);
+  }, [profile]);
 
   function syncOverlays(next: RollingNote[]) {
-    const welcomeOn = next.length === 0 && !readFlag(WELCOME_KEY);
+    const current = profileRef.current;
+    const welcomeOn = next.length === 0 && !isGuideSeen('WELCOME', current);
     setWelcome(welcomeOn);
-    setCoach(!readFlag(COACH_KEY) && !welcomeOn && !next.some((note) => note.mine));
+    setCoach(!isGuideSeen('COACH', current) && !welcomeOn && !next.some((note) => note.mine));
   }
 
-  return { welcome, setWelcome, coach, setCoach, syncOverlays };
+  return {
+    welcome: welcome && !seenOnServer(profile, 'WELCOME'),
+    setWelcome,
+    coach: coach && !seenOnServer(profile, 'COACH'),
+    setCoach,
+    syncOverlays,
+    profile,
+  };
 }

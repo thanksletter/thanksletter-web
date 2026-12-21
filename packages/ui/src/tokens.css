@@ -28,6 +28,9 @@
   --amber-soft: #fff6e0;
   --amber-strong: #9a5f00;
   --scrim: rgb(0 0 0 / 40%);
+  --scrim-photo: rgb(0 0 0 / 92%);
+  --photo-control: rgb(255 255 255 / 14%);
+  --photo-caption: rgb(255 255 255 / 80%);
   --shadow-header: 0 1px 0 rgb(0 0 0 / 5%);
   --shadow-floating: 0 4px 14px rgb(25 31 40 / 10%);
   --shadow-card: 0 0 0 1px var(--line), 0 6px 18px rgb(25 31 40 / 5%);

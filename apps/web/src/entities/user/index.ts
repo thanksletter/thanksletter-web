@@ -8,6 +8,7 @@ export {
   updateInvitationAutoFriend,
   updateNickname,
   updateNotification,
+  updatePaperGuideSeen,
   updateStatusMessage,
   withdrawUser,
 } from './api/auth-api';
@@ -19,10 +20,7 @@ export {
   nextUserIdChange,
   normalizeUserId,
   readBrowserStatus,
-  readServerStatus,
-  readStatus,
   readUserId,
-  saveServerStatus,
   saveStatus,
   STATUS_LOCK,
   USER_ID_COOLDOWN_DAYS,
@@ -41,6 +39,6 @@ export { fetchMyStats, myStatsQuery } from './api/stats-api';
 export { demoSuspension, type Suspension } from './model/suspension';
 export { REQUIRED_TERMS_CODES, type TermsCode } from './model/terms';
 export { useDemoSession } from './model/use-demo-session';
-export type { NotificationSettingType, UserProfile } from './model/user-profile';
+export { useMyStatus } from './model/use-my-status';
+export type { NotificationSettingType, PaperGuide, UserProfile } from './model/user-profile';
 export type { UserStats } from './model/user-stats';
-export { hasServerFields, markServerFields } from '@/shared/lib/server-fields';

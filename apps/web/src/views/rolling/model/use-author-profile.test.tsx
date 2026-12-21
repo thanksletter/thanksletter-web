@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readFriends, saveFriends } from '@/entities/friend';
 import type { RollingNote } from '@/entities/rolling-paper';
+import { myProfileQuery, saveUser } from '@/entities/user';
 import { requestMember } from '@/features/send-friend-request';
 
 import { useAuthorProfile } from './use-author-profile';
@@ -13,21 +14,28 @@ const writeTo = vi.hoisted(() => vi.fn());
 
 vi.mock('@/features/send-friend-request', () => ({ requestMember: vi.fn() }));
 vi.mock('@/features/start-writing', () => ({ useWriteTo: () => writeTo }));
+vi.mock('@/shared/api/api-client', () => ({
+  http: { get: () => ({ json: () => new Promise(() => undefined) }) },
+}));
 
 const noteOf = (change: Partial<RollingNote>) =>
   ({ id: 'note', author: '가람', authorUserSeq: 7, mine: false, ...change }) as RollingNote;
 
-function setup(note: RollingNote) {
+function setup(note: RollingNote, client = new QueryClient()) {
   const dialogs = { openDialog: vi.fn(), closeDialog: vi.fn() };
   const notify = vi.fn();
-  const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const deps = { dialogs, notify } as unknown as Parameters<typeof useAuthorProfile>[0];
   const { result } = renderHook(() => useAuthorProfile(deps), { wrapper });
   act(() => result.current.openProfile(note));
-  return { act: () => act(() => result.current.profileAction()), dialogs, notify };
+  return {
+    act: () => act(() => result.current.profileAction()),
+    dialogs,
+    notify,
+    view: () => result.current.profile,
+  };
 }
 
 describe('useAuthorProfile', () => {
@@ -73,5 +81,21 @@ describe('useAuthorProfile', () => {
 
     expect(writeTo).not.toHaveBeenCalled();
     expect(requestMember).not.toHaveBeenCalled();
+  });
+
+  it('내 포스트잇 프로필을 연 뒤 내 상태 메시지가 도착하면 표시한다', async () => {
+    saveUser('가람', 1);
+    const client = new QueryClient();
+    const profile = setup(noteOf({ mine: true }), client);
+    expect(profile.view()?.status).toBe('내 포스트잇이에요');
+
+    act(() => {
+      client.setQueryData(myProfileQuery().queryKey, {
+        userSeq: 1,
+        statusMessage: '서버 상태',
+      } as never);
+    });
+
+    await vi.waitFor(() => expect(profile.view()?.status).toBe('서버 상태'));
   });
 });

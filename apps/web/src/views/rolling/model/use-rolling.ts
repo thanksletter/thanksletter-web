@@ -2,8 +2,7 @@ import { useEffectEvent, useLayoutEffect, useState } from 'react';
 
 import { useShareLinkSettings } from '@/features/manage-share-link';
 
-import { COACH_KEY, WELCOME_KEY } from './constants';
-import { writeFlag } from './paper-texts';
+import { markGuideSeen } from './paper-guide';
 import { useCreateForm } from './use-create-form';
 import { useDialogs } from './use-dialogs';
 import { useHubActions } from './use-hub-actions';
@@ -97,11 +96,11 @@ export function useRolling() {
       state.requestFit();
     },
     closeWelcome: () => {
-      writeFlag(WELCOME_KEY);
+      markGuideSeen('WELCOME', state.profile);
       state.setWelcome(false);
     },
     closeCoach: () => {
-      writeFlag(COACH_KEY);
+      markGuideSeen('COACH', state.profile);
       state.setCoach(false);
     },
   };

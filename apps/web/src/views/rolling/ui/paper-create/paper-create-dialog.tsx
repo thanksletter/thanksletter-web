@@ -1,3 +1,4 @@
+import { useMyStatus } from '@/entities/user';
 import { CreateDialog } from '@/features/create-rolling-paper';
 
 import { statusOf } from '../../model/people';
@@ -18,12 +19,13 @@ const CLASSES = {
 
 export function PaperCreateDialog() {
   const { dialogs, createForm } = useRollingContext();
+  const myStatus = useMyStatus();
   return (
     <CreateDialog
       open={dialogs.dialog === 'group'}
       onClose={() => dialogs.closeDialog('group')}
       form={createForm}
-      statusOf={statusOf}
+      statusOf={(id: string) => statusOf(id, myStatus)}
       pickers={PICKERS}
       classes={CLASSES}
     />
