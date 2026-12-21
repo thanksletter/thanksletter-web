@@ -1,27 +1,12 @@
+import { canvasFont, downloadCanvas, loadCanvasFonts } from '@/shared/lib/canvas-image';
+
 import { drawLetterImage } from './letter-image-draw';
 import { type LetterImage } from './letter-image-layout';
 
-export function saveLetterImage(letter: LetterImage, fileName: string) {
-  return new Promise<void>((resolve, reject) => {
-    const canvas = drawLetterImage(letter);
-    if (!canvas) {
-      reject(new Error('image'));
-      return;
-    }
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        reject(new Error('image'));
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      resolve();
-    }, 'image/png');
-  });
+export async function saveLetterImage(letter: LetterImage, fileName: string) {
+  const text = [letter.date, letter.to, letter.body, letter.sign].join('');
+  await loadCanvasFonts([canvasFont(400, 26), canvasFont(700, 30)], text);
+  const canvas = drawLetterImage(letter);
+  if (!canvas) throw new Error('image');
+  await downloadCanvas(canvas, fileName);
 }

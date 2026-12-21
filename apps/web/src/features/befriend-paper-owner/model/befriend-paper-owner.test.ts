@@ -1,12 +1,17 @@
 import { QueryClient } from '@tanstack/react-query';
 import { HTTPError } from '@thanksletter/api';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { friendKeys, syncFriends } from '@/entities/friend';
-import { befriendSharedPaperOwner } from '@/entities/rolling-paper';
+import { befriendSharedPaperOwner, fetchSharePreview } from '@/entities/rolling-paper';
 import { readUserSeq } from '@/entities/user';
 
-import { befriendPaperOwner, forgetBefriendAttempts } from './befriend-paper-owner';
+import {
+  befriendLinkOwner,
+  befriendPaperOwner,
+  forgetBefriendAttempts,
+  RETRY_DELAY,
+} from './befriend-paper-owner';
 
 vi.mock('@/entities/friend', () => ({
   friendKeys: {
@@ -14,7 +19,10 @@ vi.mock('@/entities/friend', () => ({
   },
   syncFriends: vi.fn(),
 }));
-vi.mock('@/entities/rolling-paper', () => ({ befriendSharedPaperOwner: vi.fn() }));
+vi.mock('@/entities/rolling-paper', () => ({
+  befriendSharedPaperOwner: vi.fn(),
+  fetchSharePreview: vi.fn(),
+}));
 vi.mock('@/entities/user', () => ({ readUserSeq: vi.fn() }));
 vi.mock('@/shared/lib/session-user', () => ({ watchSession: () => () => session.same }));
 
@@ -24,6 +32,16 @@ const USER_SEQ = 7;
 const TOKEN = 'Ab3dE5gH7jK9mN1pQ3sT5vW7yZ9bC1dF';
 
 const ADDED = { kind: 'added', message: '민서 님과 친구가 되었어요.' };
+
+const preview = (member: boolean) => ({
+  rollingPaperId: 'paper00001',
+  title: '우리 팀',
+  ownerUserSeq: 3,
+  ownerNickname: '민서',
+  memberCount: 2,
+  member,
+  passwordRequired: false,
+});
 
 const httpError = (status: number) =>
   new HTTPError(new Response(null, { status }), new Request('http://localhost'), {} as never);
@@ -84,16 +102,53 @@ describe('befriendPaperOwner', () => {
     expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
   });
 
-  it.each([405, 503])(
-    '서버가 %i로 응답하면 조용히 넘어가고 다음에 다시 요청한다',
-    async (status) => {
-      vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(status));
+  it('서버가 405로 응답하면 다시 시도하지 않고 다음에 다시 요청한다', async () => {
+    vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(405));
 
-      await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toEqual({ kind: 'none' });
-      await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toEqual(ADDED);
+    await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toEqual({ kind: 'none' });
+    expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
+    await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toEqual(ADDED);
+  });
+
+  describe('일시적인 실패', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it.each([
+      ['409', httpError(409)],
+      ['503', httpError(503)],
+      ['네트워크 오류', new TypeError('Failed to fetch')],
+    ])('%s로 실패하면 잠시 후 한 번 더 시도한다', async (_, error) => {
+      vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(error);
+
+      const result = befriendPaperOwner(queryClient, TOKEN);
+      await vi.advanceTimersByTimeAsync(RETRY_DELAY);
+
+      await expect(result).resolves.toEqual(ADDED);
       expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
-    },
-  );
+    });
+
+    it('다시 시도하기 전에 다른 회원으로 바뀌면 다시 요청하지 않는다', async () => {
+      vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(503));
+
+      const result = befriendPaperOwner(queryClient, TOKEN);
+      session.same = false;
+      await vi.advanceTimersByTimeAsync(RETRY_DELAY);
+
+      await expect(result).resolves.toEqual({ kind: 'none' });
+      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(1);
+    });
+
+    it('다시 시도해도 실패하면 조용히 넘어간다', async () => {
+      vi.mocked(befriendSharedPaperOwner).mockRejectedValue(httpError(503));
+
+      const result = befriendPaperOwner(queryClient, TOKEN);
+      await vi.advanceTimersByTimeAsync(RETRY_DELAY);
+
+      await expect(result).resolves.toEqual({ kind: 'none' });
+      expect(befriendSharedPaperOwner).toHaveBeenCalledTimes(2);
+    });
+  });
 
   it('서버가 404로 응답하면 롤링 페이퍼를 다시 확인하도록 알린다', async () => {
     vi.mocked(befriendSharedPaperOwner).mockRejectedValueOnce(httpError(404));
@@ -116,5 +171,44 @@ describe('befriendPaperOwner', () => {
     vi.mocked(syncFriends).mockRejectedValue(new Error('network'));
 
     await expect(befriendPaperOwner(queryClient, TOKEN)).resolves.toEqual(ADDED);
+  });
+
+  describe('befriendLinkOwner', () => {
+    it('개인 롤링 페이퍼 링크면 주인과 친구를 맺는다', async () => {
+      vi.mocked(fetchSharePreview).mockRejectedValue(httpError(404));
+
+      await expect(befriendLinkOwner(queryClient, TOKEN)).resolves.toEqual(ADDED);
+      expect(befriendSharedPaperOwner).toHaveBeenCalledWith(TOKEN);
+    });
+
+    it('참여하지 않은 그룹 롤링 페이퍼 링크면 친구를 맺지 않는다', async () => {
+      vi.mocked(fetchSharePreview).mockResolvedValue(preview(false));
+
+      await expect(befriendLinkOwner(queryClient, TOKEN)).resolves.toEqual({ kind: 'none' });
+      expect(befriendSharedPaperOwner).not.toHaveBeenCalled();
+    });
+
+    it('이미 참여한 그룹 롤링 페이퍼 링크면 주인과 친구를 맺는다', async () => {
+      vi.mocked(fetchSharePreview).mockResolvedValue(preview(true));
+
+      await expect(befriendLinkOwner(queryClient, TOKEN)).resolves.toEqual(ADDED);
+    });
+
+    it('링크 종류를 확인하는 동안 다른 회원으로 바뀌면 친구를 맺지 않는다', async () => {
+      vi.mocked(fetchSharePreview).mockImplementation(() => {
+        session.same = false;
+        return Promise.reject(httpError(404));
+      });
+
+      await expect(befriendLinkOwner(queryClient, TOKEN)).resolves.toEqual({ kind: 'none' });
+      expect(befriendSharedPaperOwner).not.toHaveBeenCalled();
+    });
+
+    it('링크 종류를 확인하지 못하면 친구를 맺지 않는다', async () => {
+      vi.mocked(fetchSharePreview).mockRejectedValue(httpError(500));
+
+      await expect(befriendLinkOwner(queryClient, TOKEN)).resolves.toEqual({ kind: 'none' });
+      expect(befriendSharedPaperOwner).not.toHaveBeenCalled();
+    });
   });
 });
