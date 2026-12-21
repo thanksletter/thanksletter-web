@@ -1,3 +1,4 @@
+import type { RollingNote } from '@/entities/rolling-paper';
 import {
   isSignedIn,
   type PaperGuide,
@@ -42,4 +43,20 @@ export function syncGuideSeen(guide: PaperGuide, profile: UserProfile) {
   const key = guideFlagKey(guide);
   if (seenOnServer(profile, guide)) writeFlag(key);
   else if (readFlag(key)) sendSeen(guide, profile);
+}
+
+const showsCoachAfterWelcome = (profile: UserProfile | undefined, notes: RollingNote[]) =>
+  !isGuideSeen('COACH', profile) && !notes.some((note) => note.mine);
+
+interface WelcomeState {
+  profile: UserProfile | undefined;
+  notes: RollingNote[];
+  setWelcome: (on: boolean) => void;
+  setCoach: (on: boolean) => void;
+}
+
+export function closeWelcomeGuide(state: WelcomeState) {
+  markGuideSeen('WELCOME', state.profile);
+  state.setWelcome(false);
+  if (showsCoachAfterWelcome(state.profile, state.notes)) state.setCoach(true);
 }

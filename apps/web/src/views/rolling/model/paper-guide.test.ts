@@ -1,10 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { RollingNote } from '@/entities/rolling-paper';
 import { saveUser, type UserProfile } from '@/entities/user';
 import { http } from '@/shared/api/api-client';
 
 import { COACH_KEY, WELCOME_KEY } from './constants';
-import { guideFlagKey, isGuideSeen, markGuideSeen, syncGuideSeen } from './paper-guide';
+import {
+  closeWelcomeGuide,
+  guideFlagKey,
+  isGuideSeen,
+  markGuideSeen,
+  syncGuideSeen,
+} from './paper-guide';
 import { readFlag, writeFlag } from './paper-texts';
 
 vi.mock('@/shared/api/api-client', () => ({ http: { put: vi.fn() } }));
@@ -81,6 +88,21 @@ describe('paper-guide', () => {
     syncGuideSeen('COACH', profileOf(5));
 
     expect(guideRequests()).toHaveLength(0);
+  });
+
+  it('환영 안내를 닫으면 포스트잇 붙이기 안내를 확인하지 않았고 내 포스트잇이 없을 때만 이어서 보여 준다', () => {
+    const close = (profile: UserProfile, notes: RollingNote[]) => {
+      const state = { profile, notes, setWelcome: vi.fn(), setCoach: vi.fn() };
+      closeWelcomeGuide(state);
+      expect(state.setWelcome).toHaveBeenCalledWith(false);
+      return state.setCoach.mock.calls.length > 0;
+    };
+
+    expect(close(profileOf(6), [])).toBe(true);
+    expect(close(profileOf(6), [{ mine: false }] as RollingNote[])).toBe(true);
+    expect(close(profileOf(6), [{ mine: true }] as RollingNote[])).toBe(false);
+    expect(close(profileOf(6, { paperCoachSeen: true }), [])).toBe(false);
+    expect(isGuideSeen('WELCOME', profileOf(6))).toBe(true);
   });
 
   it('다른 계정에서 확인한 안내는 현재 계정에 저장하지 않는다', () => {
