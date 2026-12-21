@@ -9,11 +9,18 @@ import styles from './invite-page.module.scss';
 type InviteAskActionsProps = {
   signedIn: boolean;
   pending: boolean;
+  loginHref: string;
   onAccept: () => void;
   onLogin: () => void;
 };
 
-export function InviteAskActions({ signedIn, pending, onAccept, onLogin }: InviteAskActionsProps) {
+export function InviteAskActions({
+  signedIn,
+  pending,
+  loginHref,
+  onAccept,
+  onLogin,
+}: InviteAskActionsProps) {
   return (
     <div className={cx(styles.inviteActions, styles.inviteAsk)}>
       <Button variant="primary" block hidden={!signedIn} disabled={pending} onClick={onAccept}>
@@ -21,7 +28,7 @@ export function InviteAskActions({ signedIn, pending, onAccept, onLogin }: Invit
       </Button>
       <Link
         className={buttonClass({ variant: 'kakao', block: true })}
-        href={routes.login}
+        href={loginHref}
         hidden={signedIn}
         onClick={onLogin}
       >

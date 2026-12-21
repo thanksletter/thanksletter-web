@@ -76,6 +76,9 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
   .sentPreviewTitle {
     margin-bottom: 8px;

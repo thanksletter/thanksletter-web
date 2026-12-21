@@ -46,6 +46,12 @@ export async function deleteFriend(friendUserSeq: string) {
   await http.delete(`${FRIENDS}/${friendUserSeq}`, { keepalive: true });
 }
 
+export async function updateFriendMemo(friendUserSeq: string, memo: string) {
+  const path = `${FRIENDS}/${friendUserSeq}/memo`;
+  if (memo) await http.put(path, { json: { memo } });
+  else await http.delete(path);
+}
+
 export async function acceptFriendRequest(friendRequestSeq: string) {
   await http.post(`${REQUESTS}/${friendRequestSeq}/accept`);
 }

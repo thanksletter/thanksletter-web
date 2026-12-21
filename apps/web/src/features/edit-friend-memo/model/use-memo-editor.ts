@@ -1,10 +1,16 @@
 'use client';
 
+import { readErrorMessage } from '@thanksletter/api';
+import { useToast } from '@thanksletter/ui/toast';
 import { useCallback, useEffect, useState } from 'react';
 
-import { type Friend, readMemo, saveMemo } from '@/entities/friend';
+import { type Friend, readMemo } from '@/entities/friend';
+import { SaveBusyError } from '@/shared/lib/save-lock';
+
+import { saveFriendMemo } from './save-friend-memo';
 
 export function useMemoEditor(onSaved: () => void) {
+  const toast = useToast();
   const [target, setTarget] = useState<Friend | null>(null);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -23,10 +29,14 @@ export function useMemoEditor(onSaved: () => void) {
 
   const save = () => {
     if (!target) return;
-    saveMemo(target.id, text.trim());
+    const refresh = () => setVersion((value) => value + 1);
+    saveFriendMemo(target, text.trim())
+      .then(onSaved, (error: unknown) =>
+        toast.show(error instanceof SaveBusyError ? error.message : readErrorMessage(error)),
+      )
+      .finally(refresh);
     setOpen(false);
-    setVersion((value) => value + 1);
-    onSaved();
+    refresh();
   };
 
   const memoOf = useCallback((id: string) => (version >= 0 ? readMemo(id) : ''), [version]);

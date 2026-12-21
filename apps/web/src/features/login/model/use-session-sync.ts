@@ -17,9 +17,11 @@ import {
 } from '@/entities/user';
 import { onSessionExpired } from '@/shared/api/session-expired';
 import { routes } from '@/shared/config/routes';
+import { beginServerFieldsCheck } from '@/shared/lib/server-fields';
 import { watchSession } from '@/shared/lib/session-user';
 
 import { loginErrorMessage } from './login-error';
+import { moveMemos, moveStatus } from './move-browser-values';
 import { canceledReturn } from './return-after-login';
 import { signIn } from './sign-in';
 
@@ -57,6 +59,7 @@ export function useSessionSync() {
     const stopWatchingExpiry = onSessionExpired(() => {
       signedOut = true;
     });
+    beginServerFieldsCheck();
     client
       .fetchQuery(myProfileQuery())
       .then((profile) => {
@@ -68,11 +71,21 @@ export function useSessionSync() {
           return;
         }
         signIn(profile.nickname, false, profile.userSeq, profile.uid);
-        client.setQueryData(myProfileQuery().queryKey, profile);
+        const { queryKey } = myProfileQuery();
+        client.setQueryData(queryKey, profile);
+        void moveStatus(profile).then((statusMessage) => {
+          if (statusMessage === null) return;
+          client.setQueryData(
+            queryKey,
+            (saved) =>
+              saved && (saved.statusMessage === null ? { ...saved, statusMessage } : saved),
+          );
+        });
         void syncFriends(profile.userSeq)
           .then((joined) => {
             const message = newFriendsMessage(joined);
             if (active && message) toast.show(message);
+            return moveMemos(profile.userSeq);
           })
           .catch(() => undefined);
         if (!takeLoginPending()) return;

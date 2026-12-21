@@ -8,6 +8,7 @@ export {
   updateInvitationAutoFriend,
   updateNickname,
   updateNotification,
+  updateStatusMessage,
   withdrawUser,
 } from './api/auth-api';
 export { clearAll } from './api/demo-clear-all';
@@ -17,9 +18,13 @@ export {
   isTakenUserId,
   nextUserIdChange,
   normalizeUserId,
+  readBrowserStatus,
+  readServerStatus,
   readStatus,
   readUserId,
+  saveServerStatus,
   saveStatus,
+  STATUS_LOCK,
   USER_ID_COOLDOWN_DAYS,
   USER_ID_PATTERN,
 } from './api/demo-settings';
@@ -38,3 +43,4 @@ export { REQUIRED_TERMS_CODES, type TermsCode } from './model/terms';
 export { useDemoSession } from './model/use-demo-session';
 export type { NotificationSettingType, UserProfile } from './model/user-profile';
 export type { UserStats } from './model/user-stats';
+export { hasServerFields, markServerFields } from '@/shared/lib/server-fields';

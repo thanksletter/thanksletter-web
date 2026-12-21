@@ -12,6 +12,7 @@ export const noteRecipientsQuery = (userSeq: number | undefined) =>
   queryOptions({
     queryKey: friendKeys.noteRecipients(userSeq),
     queryFn: fetchNoteRecipients,
+    staleTime: 0,
     retry: false,
     networkMode: 'always',
   });

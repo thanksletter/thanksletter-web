@@ -165,4 +165,20 @@ describe('친구 초대 페이지', () => {
 
     expect(mocks.writeTo).toHaveBeenCalledWith({ name: '지민', uid: '7', tone: 2 });
   });
+
+  it('로그인 링크에 초대 페이지로 돌아올 주소를 담는다', () => {
+    const { result } = renderInvite(`code=${CODE}`);
+
+    expect(result.current.loginHref).toBe(
+      `/login?next=${encodeURIComponent(`/friends/invite?code=${CODE}`)}`,
+    );
+  });
+
+  it('미리 보기 주소로 들어오면 로그인 후에도 미리 보기로 돌아온다', () => {
+    const { result } = renderInvite(`code=${CODE}&preview`);
+
+    expect(result.current.loginHref).toBe(
+      `/login?next=${encodeURIComponent(`/friends/invite?code=${CODE}&preview=`)}`,
+    );
+  });
 });

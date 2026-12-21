@@ -12,8 +12,6 @@ vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show }) }));
 vi.mock('@thanksletter/api', () => ({ readErrorMessage: () => '이름을 바꾸지 못했어요.' }));
 vi.mock('@/entities/user', () => ({
   readUser: () => ({ name: '민준' }),
-  readStatus: () => '',
-  saveStatus: vi.fn(),
   saveUser: vi.fn(),
   updateNickname: vi.fn(),
 }));

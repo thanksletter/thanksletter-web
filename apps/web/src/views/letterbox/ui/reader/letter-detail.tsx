@@ -19,7 +19,7 @@ export function LetterDetail({ view }: LetterDetailProps) {
       <LetterAlert kind="error" alert={view.alert} />
       <LetterAlert kind="info" alert={view.alert} />
       {'preview' in view ? (
-        <section className={styles.sentPreview} aria-labelledby="sent-preview">
+        <section key={view.code} className={styles.sentPreview} aria-labelledby="sent-preview">
           <h2 className={styles.sentPreviewTitle} id="sent-preview">
             보낸 편지 미리 보기
           </h2>

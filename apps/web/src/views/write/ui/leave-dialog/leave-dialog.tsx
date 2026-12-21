@@ -20,6 +20,9 @@ export function LeaveDialog() {
     <Layer
       open={leaveOpen}
       onClose={closeLeave}
+      onCancel={(event) => {
+        if (leaveSaving) event.preventDefault();
+      }}
       aria-labelledby="leave-title"
       aria-describedby="leave-body"
     >
