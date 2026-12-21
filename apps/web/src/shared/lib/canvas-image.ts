@@ -1,6 +1,6 @@
 export const CANVAS_FONT = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
-const FONT_WAIT_MS = 3000;
+const FONT_WAIT_MS = 10_000;
 
 export const canvasFont = (weight: number, size: number) => `${weight} ${size}px ${CANVAS_FONT}`;
 
