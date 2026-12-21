@@ -118,6 +118,9 @@ export function useLetterbox() {
     current?.from.uid !== undefined &&
     blockedFrom.senders.includes(current.from.uid);
   const { closeDetail } = navigation;
+  const blockedResolved =
+    blockedFrom !== null && (selection?.code !== blockedFrom.code || current !== null);
+  if (blockedResolved && !blockedSender) setBlockedFrom(null);
   useEffect(() => {
     if (blockedSender) closeDetail();
   }, [blockedSender, closeDetail]);
