@@ -40,6 +40,8 @@ export type PaperMemberResponse = { userSeq: number; nickname: string; owner: bo
 
 export type ShareLinkResponse = { shareToken: string; shortUrl: string };
 
+export type SharedOwnerFriendResponse = { friendAdded: boolean; ownerNickname: string };
+
 export type SharePreviewResponse = {
   rollingPaperId: string;
   title: string;

@@ -17,7 +17,20 @@
 }
 
 .paperNotice {
+  flex-direction: column;
+  gap: 2px;
   white-space: nowrap;
+}
+
+.paperNoticeText {
+  display: block;
+}
+
+.paperNoticeDetail {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.8;
 }
 
 .paperCopyFallback {
