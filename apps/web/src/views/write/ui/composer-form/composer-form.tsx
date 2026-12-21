@@ -7,10 +7,10 @@ import styles from '../write-page.module.scss';
 import { ComposerProgress } from './composer-progress';
 
 export function ComposerForm() {
-  const { step } = useComposerContext();
+  const { step, preview } = useComposerContext();
 
   return (
-    <section className={styles.composerForm}>
+    <section className={styles.composerForm} inert={preview}>
       <ComposerProgress percent={step === 'body' ? 50 : 100} />
       {step === 'body' ? <BodyStep /> : <RecipientStep />}
     </section>
