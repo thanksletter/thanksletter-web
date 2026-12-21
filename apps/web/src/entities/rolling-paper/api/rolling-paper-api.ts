@@ -14,6 +14,7 @@ import {
   type PaperInviteResponse,
   type PaperMemberResponse,
   type PaperSummaryResponse,
+  type SharedOwnerFriendResponse,
   type ShareLinkResponse,
   type SharePreviewResponse,
 } from '../model/server-paper';
@@ -69,6 +70,9 @@ export async function joinSharedPaper(shareToken: string, password: string | nul
   );
   return joined.rollingPaperId;
 }
+
+export const befriendSharedPaperOwner = (shareToken: string) =>
+  readJson<SharedOwnerFriendResponse>(http.post(`${PAPERS}/shared/${shareToken}/friend`));
 
 export async function createGroupPaper({ password, ...fields }: NewGroupPaper) {
   const created = await readJson<{ rollingPaperId: string }>(

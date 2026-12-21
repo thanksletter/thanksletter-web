@@ -18,6 +18,7 @@ import {
   type StoredPaper,
 } from '@/entities/rolling-paper';
 import { isSignedIn } from '@/entities/user';
+import { befriendPaperOwner } from '@/features/befriend-paper-owner';
 
 import { isTemporary } from './paper-error';
 import { type GateKind, type GateState, readFlag, visitFlagKey, writeFlag } from './paper-texts';
@@ -32,7 +33,7 @@ type ScreenDeps = {
   state: PaperState;
   editor: NoteEditor;
   menus: PaperMenus;
-  notify: (text: string) => void;
+  notify: (text: string, detail?: string) => void;
 };
 
 export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
@@ -42,6 +43,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
   const routedSearchRef = useRef<string | null>(null);
   const requestRef = useRef(0);
   const loadingRef = useRef<number | null>(null);
+  const recheckedRef = useRef(new Set<string>());
 
   function writeUrl(change: (url: URL) => void, mode: UrlMode) {
     writeHistory(change, mode);
@@ -94,6 +96,7 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     const cached = cachedPaper(queryClient, key);
     if (cached) {
       showPaper(cached, mode);
+      befriendOwner(key, cached, request);
       await updateShownPaper(key, cached.key, request);
       return;
     }
@@ -115,6 +118,22 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
     }
     loadingRef.current = null;
     showPaper(loaded, mode);
+    befriendOwner(key, loaded, request);
+  }
+
+  function befriendOwner(key: string, paper: StoredPaper, request: number, joined = '') {
+    const shareToken = linkTokenOf(key);
+    if (!shareToken || paper.owner || !isSignedIn()) return;
+    void befriendPaperOwner(queryClient, shareToken).then((result) => {
+      if (request !== requestRef.current) return;
+      if (result.kind === 'added') {
+        if (joined) notify(joined, result.message);
+        else notify(result.message);
+      }
+      if (result.kind !== 'unavailable' || recheckedRef.current.has(key)) return;
+      recheckedRef.current.add(key);
+      void updateShownPaper(key, paper.key, request);
+    });
   }
 
   async function updateShownPaper(key: string, shownKey: string, request: number) {
@@ -191,8 +210,11 @@ export function usePaperScreens({ state, editor, menus, notify }: ScreenDeps) {
         target.passwordRequired ? password : null,
       );
       void loadPapers(queryClient).catch(() => null);
-      notify(`${target.title}에 참여했어요.`);
+      const joinedText = `${target.title}에 참여했어요.`;
+      notify(joinedText);
       await loadPaper(paperId);
+      const joined = cachedPaper(queryClient, paperId);
+      if (joined) befriendOwner(linkKey(target.shareToken), joined, requestRef.current, joinedText);
     } catch (error) {
       setGate((current) =>
         current?.join === target ? { ...current, error: readErrorMessage(error) } : current,
