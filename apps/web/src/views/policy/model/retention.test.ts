@@ -22,6 +22,12 @@ describe('게시물 보관 기간 안내', () => {
     expect(retention).toContain('["비회원에게 보낸 편지의 링크","발송 후 30일","서비스 정책"]');
   });
 
+  it('개인정보 처리방침에 탈퇴한 계정의 회원 정보를 탈퇴 후 1년 보관한다고 적는다', () => {
+    expect(retention).toContain('탈퇴한 계정의 회원 정보(닉네임, 휴대폰 번호');
+    expect(retention).toContain('소셜 식별값)","탈퇴 후 1년"');
+    expect(retention).not.toContain('지체 없이 파기');
+  });
+
   it.each([
     ['이용약관 제23조', article('제23조')],
     ['개인정보 처리방침', retention],
