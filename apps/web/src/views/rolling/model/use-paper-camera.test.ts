@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import type { RollingNote } from '@/entities/rolling-paper';
+import { PAPER_SIZE, type RollingNote } from '@/entities/rolling-paper';
 
 import { usePaperCamera } from './use-paper-camera';
 
@@ -89,5 +89,90 @@ describe('usePaperCamera', () => {
 
     const { y, scale } = result.current.camera.view;
     expect((1030 - 110) * scale + y).toBeGreaterThanOrEqual(0);
+  });
+
+  describe('페이퍼를 열 때', () => {
+    const openCamera = (width: number, height: number) => {
+      const { result } = renderHook(() => usePaperCamera());
+      const viewport = document.createElement('div');
+      viewport.getBoundingClientRect = () => new DOMRect(0, 0, width, height);
+      result.current.camera.attach(viewport, document.createElement('div'));
+      return result;
+    };
+    const shownCenter = ({ camera }: ReturnType<typeof usePaperCamera>) => {
+      const rect = camera.rect();
+      return camera.toPaper(rect.width / 2, rect.height / 2);
+    };
+    const expectPaperCenter = (api: ReturnType<typeof usePaperCamera>) => {
+      const center = shownCenter(api);
+      expect(center.x).toBeCloseTo(PAPER_SIZE.width / 2);
+      expect(center.y).toBeCloseTo(PAPER_SIZE.height / 2);
+    };
+    const middle = [...noteAt(9700, 6900), ...noteAt(10100, 6900)];
+    const corner = noteAt(100, 100);
+
+    it.each([
+      [1280, 720],
+      [375, 667],
+      [390, 844],
+      [430, 932],
+    ])('구석에 포스트잇이 있어도 종이 중앙에서 시작한다 (%i×%i)', (width, height) => {
+      const result = openCamera(width, height);
+      act(() => result.current.start(middle));
+      const { scale } = result.current.camera.view;
+
+      act(() => result.current.start([...middle, ...corner]));
+
+      expectPaperCenter(result.current);
+      expect(result.current.camera.view.scale).toBe(scale);
+    });
+
+    it('중앙 주변에 포스트잇이 없으면 포스트잇이 있는 곳에서 시작한다', () => {
+      const result = openCamera(1280, 720);
+
+      act(() => result.current.start(corner));
+
+      expect(shownCenter(result.current).x).toBeCloseTo(210);
+    });
+
+    it('늦게 불러온 포스트잇이 추가되어도 종이 중앙을 유지한다', () => {
+      const result = openCamera(1280, 720);
+      act(() => result.current.start(middle));
+
+      act(() => result.current.refit([...middle, ...corner]));
+
+      expectPaperCenter(result.current);
+    });
+
+    it('화면에 맞추기는 구석의 포스트잇까지 모두 보여 준다', () => {
+      const result = openCamera(1280, 720);
+
+      act(() => result.current.fit([...middle, ...corner]));
+
+      const { x, y, scale } = result.current.camera.view;
+      expect(100 * scale + x).toBeGreaterThanOrEqual(0);
+      expect(100 * scale + y).toBeGreaterThanOrEqual(0);
+      expect(10320 * scale + x).toBeLessThanOrEqual(1280);
+    });
+
+    it('좁은 화면에 모두 담기지 않으면 화면에 맞추기도 종이 중앙으로 이동한다', () => {
+      const result = openCamera(430, 932);
+
+      act(() => result.current.fit([...middle, ...corner]));
+
+      expectPaperCenter(result.current);
+    });
+
+    it.each(['start', 'fit'] as const)(
+      '좁은 화면에서 여러 구석에만 포스트잇이 있으면 중앙에 가까운 포스트잇을 보여 준다 (%s)',
+      (action) => {
+        const result = openCamera(375, 667);
+
+        act(() => result.current[action]([...corner, ...noteAt(15000, 10000)]));
+
+        expect(shownCenter(result.current).x).toBeCloseTo(15110);
+        expect(shownCenter(result.current).y).toBeCloseTo(10100);
+      },
+    );
   });
 });
