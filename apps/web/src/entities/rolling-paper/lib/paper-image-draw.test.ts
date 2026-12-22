@@ -83,6 +83,14 @@ describe('롤링 페이퍼 이미지 그리기', () => {
     expect(stops.map(([at]) => at)).toEqual([0, 0.55, 1]);
   });
 
+  it('종이 질감은 이미지를 반복해서 그리고 점이나 선을 그리지 않습니다.', () => {
+    const texture = new Image();
+    drawPaperImage(paper({ paint: 'dawn', pattern: 'hanji' }), texture);
+    expect(named('createPattern')).toEqual([['createPattern', texture, 'repeat']]);
+    expect(stops.map(([at]) => at)).toEqual([0, 0.55, 1]);
+    expect(named('arc')).toHaveLength(0);
+  });
+
   it('글씨만 쓴 포스트잇은 바탕 없이 글자색으로 그립니다.', () => {
     drawPaperImage(
       paper({ paint: 'sky', pattern: 'plain' }, [note({ style: 'text', color: 'green' })]),
