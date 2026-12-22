@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PAPER_SIZE, type RollingNote } from '@/entities/rolling-paper';
 
 import { MOBILE_MIN_FIT, NOTE_HEIGHT, NOTE_WIDTH } from './constants';
-import { type CameraView, PaperCamera } from './paper-camera';
+import { type CameraView, MIN_SCALE, PaperCamera } from './paper-camera';
 
 const FIT_MARGIN = 60;
 const MAX_FIT = 1.1;
@@ -70,7 +70,8 @@ export function usePaperCamera() {
     const right = Math.max(...bounds.map((bound) => bound.right)) + FIT_MARGIN;
     const bottom = Math.max(...bounds.map((bound) => bound.bottom)) + FIT_MARGIN;
     const fitted = Math.min(MAX_FIT, rect.width / (right - left), rect.height / (bottom - top));
-    if (Math.round(rect.width) <= MOBILE_WIDTH && fitted < MOBILE_MIN_FIT) return false;
+    const minFit = Math.round(rect.width) <= MOBILE_WIDTH ? MOBILE_MIN_FIT : MIN_SCALE;
+    if (fitted < minFit) return false;
     camera.centerOn((left + right) / 2, (top + bottom) / 2, fitted);
     return true;
   }
