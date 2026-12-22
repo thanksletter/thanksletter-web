@@ -57,7 +57,7 @@ export const privacyRightsSections: PolicyChapterData[] = [
   {
     title: '10. 개인정보 보호책임자',
     blocks: [
-      table(['구분', '내용'], ['개인정보 보호책임자', '대표']),
+      table(['구분', '내용'], ['책임자', '주승언'], ['연락 방법', 'ernie971009@gmail.com']),
       text('개인정보 침해에 대한 신고나 상담은 아래 기관에도 문의할 수 있습니다.'),
       ul(
         '개인정보 침해신고센터: privacy.kisa.or.kr / 국번 없이 118',
