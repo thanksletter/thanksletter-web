@@ -164,6 +164,17 @@ describe('usePaperCamera', () => {
     });
 
     it.each(['start', 'fit'] as const)(
+      '가로 화면에 양 끝 포스트잇이 모두 담기지 않으면 중앙에 가까운 포스트잇을 보여 준다 (%s)',
+      (action) => {
+        const result = openCamera(667, 375);
+
+        act(() => result.current[action]([...corner, ...noteAt(19500, 13500)]));
+
+        expect(shownCenter(result.current).x).toBeCloseTo(19610);
+      },
+    );
+
+    it.each(['start', 'fit'] as const)(
       '좁은 화면에서 여러 구석에만 포스트잇이 있으면 중앙에 가까운 포스트잇을 보여 준다 (%s)',
       (action) => {
         const result = openCamera(375, 667);
