@@ -10,9 +10,12 @@ export const PAPER_PAINTS = [
   'sunset',
   'dawn',
 ] as const;
-export const PAPER_PATTERNS = ['dots', 'grid', 'lined', 'plain'] as const;
+export const PAPER_TEXTURES = ['hanji', 'watercolor', 'kraft', 'fabric'] as const;
+export const PAPER_PATTERNS = ['dots', 'grid', 'lined', 'plain', ...PAPER_TEXTURES] as const;
 
 export type PaperPaint = (typeof PAPER_PAINTS)[number];
+
+export type PaperTexture = (typeof PAPER_TEXTURES)[number];
 
 export type PaperPattern = (typeof PAPER_PATTERNS)[number];
 
