@@ -13,9 +13,21 @@ import { longDate } from '@/shared/lib/date';
 import { GUEST_NOTE_LINK_TOKEN_LENGTH, GUEST_NOTE_VIEW_TEXT } from '../model/guest-note-text';
 import { GuestNotePage } from './guest-note-page';
 
-const mocks = vi.hoisted(() => ({ post: vi.fn(), push: vi.fn(), search: { value: '' } }));
+const mocks = vi.hoisted(() => ({
+  post: vi.fn(),
+  enter: vi.fn(),
+  push: vi.fn(),
+  search: { value: '' },
+}));
 
-vi.mock('@/shared/api/api-client', () => ({ http: { post: mocks.post } }));
+vi.mock('@/shared/api/api-client', () => ({
+  http: {
+    post: (path: string, options: { json: { password: string | null } }): unknown =>
+      path.endsWith('/open') && options.json.password === null
+        ? mocks.enter(path, options)
+        : mocks.post(path, options),
+  },
+}));
 vi.mock('@/entities/friend', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   syncFriends: vi.fn(() => Promise.resolve()),
@@ -60,23 +72,35 @@ const replyWith = (result: Promise<unknown>) =>
 const succeed = (data: unknown = note) =>
   replyWith(Promise.resolve({ code: 200, message: '', data }));
 
-const fail = (status: number, data?: unknown) => {
+const httpError = (status: number, data?: unknown) => {
   const error = new HTTPError(
     new Response(null, { status }),
     new Request('http://localhost'),
     {} as ConstructorParameters<typeof HTTPError>[2],
   );
   error.data = data;
-  replyWith(Promise.reject(error));
+  return error;
 };
 
-function renderPage() {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+const fail = (status: number, data?: unknown) =>
+  mocks.post.mockReturnValueOnce({ json: () => Promise.reject(httpError(status, data)) });
+
+const enterWith = (data: unknown) =>
+  mocks.enter.mockReturnValue({ json: () => Promise.resolve({ code: 200, message: '', data }) });
+
+const failToEnter = (status: number) =>
+  mocks.enter.mockReturnValue({ json: () => Promise.reject(httpError(status)) });
+
+async function renderPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   render(
     <QueryClientProvider client={client}>
       <GuestNotePage />
     </QueryClientProvider>,
   );
+  await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
 }
 
 function replyReturnUrl() {
@@ -95,12 +119,13 @@ function submitPassword(value = password) {
 describe('GuestNotePage', () => {
   beforeEach(() => {
     mocks.post.mockReset();
+    failToEnter(403);
     mocks.search.value = `token=${token}`;
   });
   afterEach(cleanup);
 
-  it('비밀번호 입력란과 비활성화된 열람 버튼을 보여 준다.', () => {
-    renderPage();
+  it('비밀번호 입력란과 비활성화된 열람 버튼을 보여 준다.', async () => {
+    await renderPage();
 
     expect(screen.getByRole('heading', { name: GUEST_NOTE_VIEW_TEXT.lockedTitle })).toBeVisible();
     expect(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).toHaveAttribute(
@@ -110,8 +135,8 @@ describe('GuestNotePage', () => {
     expect(screen.getByRole('button', { name: GUEST_NOTE_VIEW_TEXT.open })).toBeDisabled();
   });
 
-  it('비밀번호를 입력하면 열람 버튼이 활성화된다.', () => {
-    renderPage();
+  it('비밀번호를 입력하면 열람 버튼이 활성화된다.', async () => {
+    await renderPage();
 
     fireEvent.change(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel), {
       target: { value: password },
@@ -122,7 +147,7 @@ describe('GuestNotePage', () => {
 
   it('비밀번호가 맞으면 보낸 사람과 본문과 서명을 보여 준다.', async () => {
     succeed();
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -136,7 +161,7 @@ describe('GuestNotePage', () => {
 
   it('비밀번호가 맞으면 만료일 안내를 보여 주고 입력란은 사라진다.', async () => {
     succeed();
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -148,7 +173,7 @@ describe('GuestNotePage', () => {
 
   it('보낸 사람이 없으면 탈퇴한 사용자로 보여 준다.', async () => {
     succeed({ ...note, senderNickname: null });
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -157,7 +182,7 @@ describe('GuestNotePage', () => {
 
   it('열람 요청 중에는 열람 버튼이 비활성화되어 중복 요청하지 않는다.', async () => {
     mocks.post.mockReturnValueOnce({ json: () => new Promise(() => undefined) });
-    renderPage();
+    await renderPage();
 
     submitPassword();
     fireEvent.submit(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel));
@@ -170,7 +195,7 @@ describe('GuestNotePage', () => {
 
   it('비밀번호가 틀리면 오류 문구를 보여 주고 입력란을 유지한다.', async () => {
     fail(403);
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -179,7 +204,7 @@ describe('GuestNotePage', () => {
   });
 
   it('형식에 맞지 않는 비밀번호는 요청하지 않고 비밀번호 오류로 표시한다.', async () => {
-    renderPage();
+    await renderPage();
 
     submitPassword('123');
 
@@ -190,7 +215,7 @@ describe('GuestNotePage', () => {
 
   it('비밀번호가 틀리면 입력란에 초점이 돌아온다.', async () => {
     fail(403);
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -201,7 +226,7 @@ describe('GuestNotePage', () => {
 
   it('열람이 잠기면 잠금 문구를 보여 준다.', async () => {
     fail(429);
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -210,7 +235,7 @@ describe('GuestNotePage', () => {
 
   it('알 수 없는 오류면 기본 오류 문구를 보여 준다.', async () => {
     fail(500);
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -219,7 +244,7 @@ describe('GuestNotePage', () => {
 
   it('열람 기간이 지나면 만료 화면을 보여 준다.', async () => {
     fail(410);
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
@@ -229,26 +254,26 @@ describe('GuestNotePage', () => {
 
   it('쪽지가 없으면 찾을 수 없다는 화면을 보여 준다.', async () => {
     fail(404);
-    renderPage();
+    await renderPage();
 
     submitPassword();
 
     expect(await screen.findByText(GUEST_NOTE_VIEW_TEXT.missingTitle)).toBeVisible();
   });
 
-  it('주소에 토큰이 없으면 찾을 수 없다는 화면을 보여 준다.', () => {
+  it('주소에 토큰이 없으면 찾을 수 없다는 화면을 보여 준다.', async () => {
     mocks.search.value = '';
 
-    renderPage();
+    await renderPage();
 
     expect(screen.getByText(GUEST_NOTE_VIEW_TEXT.missingTitle)).toBeVisible();
     expect(screen.queryByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).not.toBeInTheDocument();
   });
 
-  it('토큰 길이가 짧으면 요청하지 않고 찾을 수 없다는 화면을 보여 준다.', () => {
+  it('토큰 길이가 짧으면 요청하지 않고 찾을 수 없다는 화면을 보여 준다.', async () => {
     mocks.search.value = 'token=short';
 
-    renderPage();
+    await renderPage();
 
     expect(screen.getByText(GUEST_NOTE_VIEW_TEXT.missingTitle)).toBeVisible();
     expect(mocks.post).not.toHaveBeenCalled();
@@ -257,7 +282,7 @@ describe('GuestNotePage', () => {
 
 async function openNote(data: unknown = note) {
   succeed(data);
-  renderPage();
+  await renderPage();
   submitPassword();
   await screen.findByText(GUEST_NOTE_VIEW_TEXT.expiresOn(longDate(note.expiresAt)));
 }
@@ -268,6 +293,7 @@ const replyButton = () =>
 describe('GuestNotePage 답장하기', () => {
   beforeEach(() => {
     mocks.post.mockReset();
+    failToEnter(403);
     mocks.push.mockReset();
     mocks.search.value = `token=${token}`;
     clearUser();
@@ -282,8 +308,8 @@ describe('GuestNotePage 답장하기', () => {
     expect(replyButton()).toBeVisible();
   });
 
-  it('비밀번호를 입력하기 전에는 답장하는 버튼이 없다.', () => {
-    renderPage();
+  it('비밀번호를 입력하기 전에는 답장하는 버튼이 없다.', async () => {
+    await renderPage();
 
     expect(
       screen.queryByRole('button', { name: REPLY_GUEST_NOTE_TEXT.reply(note.senderNickname) }),
@@ -443,6 +469,7 @@ describe('GuestNotePage 답장하기', () => {
 describe('GuestNotePage 로그인 후 답장 비밀번호 확인', () => {
   beforeEach(() => {
     mocks.post.mockReset();
+    failToEnter(403);
     mocks.push.mockReset();
     mocks.search.value = `token=${token}&${GUEST_NOTE_REPLY_PARAM}=1`;
     clearUser();
@@ -459,24 +486,32 @@ describe('GuestNotePage 로그인 후 답장 비밀번호 확인', () => {
     fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_VIEW_TEXT.replyWrite }));
   }
 
-  it('답장하려면 비밀번호를 다시 입력하라는 안내를 보여 준다.', () => {
-    renderPage();
+  it('답장하려면 비밀번호를 다시 입력하라는 안내를 보여 준다.', async () => {
+    await renderPage();
 
     expect(
       screen.getByRole('heading', { name: GUEST_NOTE_VIEW_TEXT.replyPasswordTitle }),
     ).toBeVisible();
   });
 
-  it('로그인하지 않았으면 일반 열람 화면을 보여 준다.', () => {
+  it('답장하러 돌아왔을 때 열람이 잠겨 있으면 입력란과 잠금 문구를 보여 준다.', async () => {
+    failToEnter(429);
+    await renderPage();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(GUEST_NOTE_VIEW_TEXT.locked);
+    expect(screen.getByRole('button', { name: GUEST_NOTE_VIEW_TEXT.replyWrite })).toBeVisible();
+  });
+
+  it('로그인하지 않았으면 일반 열람 화면을 보여 준다.', async () => {
     clearUser();
-    renderPage();
+    await renderPage();
 
     expect(screen.getByRole('heading', { name: GUEST_NOTE_VIEW_TEXT.lockedTitle })).toBeVisible();
   });
 
   it('입력한 비밀번호로 답장 수락을 요청한다.', async () => {
     succeed(accepted);
-    renderPage();
+    await renderPage();
 
     submitReplyPassword();
 
@@ -489,7 +524,7 @@ describe('GuestNotePage 로그인 후 답장 비밀번호 확인', () => {
 
   it('수락되면 보낸 사람을 받는 사람으로 정해 쪽지 쓰기 화면으로 이동한다.', async () => {
     succeed(accepted);
-    renderPage();
+    await renderPage();
 
     submitReplyPassword();
 
@@ -503,7 +538,7 @@ describe('GuestNotePage 로그인 후 답장 비밀번호 확인', () => {
 
   it('수락된 뒤에는 답장 쓰기 버튼이 비활성화되어 다시 요청하지 않는다.', async () => {
     succeed(accepted);
-    renderPage();
+    await renderPage();
 
     submitReplyPassword();
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(routes.write));
@@ -515,7 +550,7 @@ describe('GuestNotePage 로그인 후 답장 비밀번호 확인', () => {
 
   it('서버가 거절 사유를 알려 주면 그 문구를 보여 주고 입력란을 유지한다.', async () => {
     fail(403, { code: 403, message: serverMessage });
-    renderPage();
+    await renderPage();
 
     submitReplyPassword();
 
@@ -525,10 +560,92 @@ describe('GuestNotePage 로그인 후 답장 비밀번호 확인', () => {
 
   it('열람 기간이 지났으면 만료 화면을 보여 준다.', async () => {
     fail(410);
-    renderPage();
+    await renderPage();
 
     submitReplyPassword();
 
     expect(await screen.findByText(GUEST_NOTE_VIEW_TEXT.expiredTitle)).toBeVisible();
+  });
+});
+
+describe('GuestNotePage 비밀번호가 없는 쪽지', () => {
+  beforeEach(() => {
+    mocks.post.mockReset();
+    mocks.push.mockReset();
+    mocks.enter.mockReset();
+    enterWith(note);
+    mocks.search.value = `token=${token}`;
+    clearUser();
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+  afterEach(cleanup);
+
+  it('링크를 열면 비밀번호 입력란 없이 쪽지를 보여 준다.', async () => {
+    await renderPage();
+
+    expect(screen.getByText(/first line/)).toBeVisible();
+    expect(screen.queryByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).not.toBeInTheDocument();
+    expect(mocks.enter).toHaveBeenCalledWith(`/api/guest-notes/${token}/open`, {
+      json: { password: null },
+    });
+  });
+
+  it('로그인한 사용자가 답장하기를 누르면 비밀번호 없이 수락을 요청한다.', async () => {
+    saveUser('me', 5);
+    await renderPage();
+    succeed(accepted);
+
+    fireEvent.click(replyButton());
+
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(routes.write));
+    expect(mocks.post).toHaveBeenCalledWith(`/api/guest-notes/${token}/accept`, {
+      json: { password: null },
+    });
+    expect(
+      screen.queryByRole('button', { name: REPLY_GUEST_NOTE_TEXT.reply(note.senderNickname) }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('로그인한 뒤 답장하러 돌아오면 비밀번호 입력란 없이 쪽지와 답장 버튼을 보여 준다.', async () => {
+    mocks.search.value = `token=${token}&${GUEST_NOTE_REPLY_PARAM}=1`;
+    saveUser('me', 5);
+    await renderPage();
+
+    expect(replyButton()).toBeVisible();
+    expect(screen.queryByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).not.toBeInTheDocument();
+    expect(mocks.post).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [404, GUEST_NOTE_VIEW_TEXT.missingTitle],
+    [410, GUEST_NOTE_VIEW_TEXT.expiredTitle],
+  ])('링크를 열 때 %i 응답이면 닫힌 화면을 보여 준다.', async (status, title) => {
+    failToEnter(status);
+    await renderPage();
+
+    expect(screen.getByText(title)).toBeVisible();
+    expect(screen.queryByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).not.toBeInTheDocument();
+  });
+
+  it('링크를 열 때 열람이 잠겨 있으면 입력란과 잠금 문구를 보여 준다.', async () => {
+    failToEnter(429);
+    await renderPage();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(GUEST_NOTE_VIEW_TEXT.locked);
+    expect(screen.getByLabelText(GUEST_NOTE_VIEW_TEXT.passwordLabel)).toBeVisible();
+  });
+
+  it('링크를 열다가 서버 오류가 나면 다시 시도해 쪽지를 볼 수 있다.', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    failToEnter(500);
+    await renderPage();
+    const retry = await screen.findByRole('button', { name: '다시 시도' });
+    enterWith(note);
+
+    fireEvent.click(retry);
+
+    expect(await screen.findByText(/first line/)).toBeVisible();
+    vi.mocked(console.error).mockRestore();
   });
 });

@@ -50,7 +50,7 @@ const chooseLink = () =>
   fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
 
 const createLink = () => {
-  const dialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+  const dialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.linkDialogTitle });
   fireEvent.click(within(dialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink }));
 };
 
@@ -101,7 +101,6 @@ describe('완료를 누르지 않은 서명', () => {
     editSign(null);
     press('다음');
     chooseLink();
-    fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'pass1' } });
     createLink();
 
     await waitFor(() =>
@@ -125,7 +124,6 @@ describe('완료를 누르지 않은 서명', () => {
     editSign(null);
     press('다음');
     chooseLink();
-    fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'pass1' } });
     createLink();
     expect(await screen.findByText('응답 끊김')).toBeInTheDocument();
     createLink();

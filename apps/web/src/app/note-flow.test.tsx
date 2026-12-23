@@ -254,7 +254,7 @@ describe('웹 쪽지 흐름', () => {
     expect(await screen.findByRole('option', { name: new RegExp(friend.nickname) })).toBeVisible();
   });
 
-  it('친구 목록이 비어 있으면 검색창 없이 안내 문구를 보여 주고 링크 만들기로 비밀번호 창을 연다', async () => {
+  it('친구 목록이 비어 있으면 검색창 없이 안내 문구를 보여 주고 링크 만들기 창을 연다', async () => {
     const originalGet = mocks.get.getMockImplementation();
     mocks.get.mockImplementation((path: string) =>
       path === '/api/friends' ? response([]) : originalGet?.(path),
@@ -267,10 +267,10 @@ describe('웹 쪽지 흐름', () => {
     expect(screen.queryByRole('heading', { name: WRITE_TEXT.friendsTitle })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
 
-    expect(screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.linkDialogTitle })).toBeVisible();
   });
 
-  it('친구 목록 요청이 실패해도 링크 만들기로 비밀번호 창을 연다', async () => {
+  it('친구 목록 요청이 실패해도 링크 만들기 창을 연다', async () => {
     const originalGet = mocks.get.getMockImplementation();
     mocks.get.mockImplementation((path: string) => {
       if (path === '/api/friends') throw new Error('offline');
@@ -282,7 +282,7 @@ describe('웹 쪽지 흐름', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(WRITE_TEXT.recipientsFailed);
     fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
 
-    expect(screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.linkDialogTitle })).toBeVisible();
   });
 
   it('편지 쓰기에 들어오면 받는 사람 단계 전에 친구 목록을 조회한다', async () => {
@@ -387,8 +387,12 @@ describe('웹 쪽지 흐름', () => {
 
     await writeBodyAndGoNext('링크로 보낼 본문');
     fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
-    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.linkDialogTitle });
     const create = within(passwordDialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink });
+    expect(create).toBeEnabled();
+    fireEvent.click(
+      within(passwordDialog).getByRole('switch', { name: GUEST_NOTE_TEXT.usePassword }),
+    );
     expect(create).toBeDisabled();
     fireEvent.change(within(passwordDialog).getByLabelText(GUEST_NOTE_TEXT.passwordLabel), {
       target: { value: 'pass1234' },
@@ -414,6 +418,26 @@ describe('웹 쪽지 흐름', () => {
       },
     });
     expect(sentPayload()).toBeUndefined();
+  });
+
+  it('비밀번호를 켜지 않고 링크를 만들면 비밀번호 없이 보내고 결과에 링크만 보여 준다', async () => {
+    const guest = { guestNoteSeq: 9, linkToken: 'guest-token', expiresAt: '2027-01-04T11:00:00Z' };
+    mocks.post.mockImplementation((path: string) =>
+      response(path === '/api/guest-notes' ? guest : { noteSeq: 25 }),
+    );
+    renderPage(<WritePage />, routes.write);
+
+    await writeBodyAndGoNext('링크로 보낼 본문');
+    fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
+    const dialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.linkDialogTitle });
+    expect(within(dialog).getByText(GUEST_NOTE_TEXT.openToAll)).toBeVisible();
+    fireEvent.click(within(dialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink }));
+
+    expect(await screen.findByText(GUEST_NOTE_TEXT.resultNote)).toBeVisible();
+    expect(screen.queryByRole('button', { name: GUEST_NOTE_TEXT.copyPassword })).toBeNull();
+    expect(mocks.post).toHaveBeenCalledWith('/api/guest-notes', {
+      json: expect.objectContaining({ password: null }) as unknown,
+    });
   });
 
   it('본문을 먼저 쓰고 다음을 누르면 받는 사람을 고르는 단계로 넘어간다', async () => {
@@ -462,7 +486,10 @@ describe('웹 쪽지 흐름', () => {
 
     await writeBodyAndGoNext('본문');
     fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
-    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+    const passwordDialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.linkDialogTitle });
+    fireEvent.click(
+      within(passwordDialog).getByRole('switch', { name: GUEST_NOTE_TEXT.usePassword }),
+    );
     fireEvent.change(within(passwordDialog).getByLabelText(GUEST_NOTE_TEXT.passwordLabel), {
       target: { value: 'pass1234' },
     });
