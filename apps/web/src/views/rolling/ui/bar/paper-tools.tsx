@@ -18,7 +18,7 @@ export function PaperTools() {
       <CursorPicker />
       <WideButton wide={wide} onClick={toggleWide} />
       <ShareButton
-        hidden={shown && !access.mine && !access.group}
+        hidden={shown && !access.mine && !access.group && !access.shareToken}
         label={shown && access.group ? '초대 링크' : '링크 복사'}
         onClick={share.copy}
       />
