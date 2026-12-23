@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '@thanksletter/ui/toast';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { NoteDraft } from '@/entities/letter';
 import { saveUser } from '@/entities/user';
+import { GUEST_NOTE_TEXT } from '@/features/send-letter';
 import { http } from '@/shared/api/api-client';
 
 import { WriteScreen } from './write-screen';
@@ -44,6 +45,14 @@ const reply = (data: unknown) =>
   ({ json: () => Promise.resolve({ code: 200, message: '', data }) }) as never;
 
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name, hidden: true }));
+
+const chooseLink = () =>
+  fireEvent.click(screen.getByRole('button', { name: GUEST_NOTE_TEXT.chooseLink }));
+
+const createLink = () => {
+  const dialog = screen.getByRole('dialog', { name: GUEST_NOTE_TEXT.passwordTitle });
+  fireEvent.click(within(dialog).getByRole('button', { name: GUEST_NOTE_TEXT.createLink }));
+};
 
 function editSign(recipient: NoteDraft['recipient']) {
   render(
@@ -91,9 +100,9 @@ describe('완료를 누르지 않은 서명', () => {
   it('다음을 눌러 링크로 보내면 새 서명으로 발송한다', async () => {
     editSign(null);
     press('다음');
-    press('친구가 아닌 사람에게 링크로 보내기');
+    chooseLink();
     fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'pass1' } });
-    press('링크 만들기');
+    createLink();
 
     await waitFor(() =>
       expect(http.post).toHaveBeenCalledWith('/api/guest-notes', {
@@ -115,11 +124,11 @@ describe('완료를 누르지 않은 서명', () => {
     });
     editSign(null);
     press('다음');
-    press('친구가 아닌 사람에게 링크로 보내기');
+    chooseLink();
     fireEvent.change(screen.getByLabelText('비밀번호'), { target: { value: 'pass1' } });
-    press('링크 만들기');
+    createLink();
     expect(await screen.findByText('응답 끊김')).toBeInTheDocument();
-    press('링크 만들기');
+    createLink();
 
     await waitFor(() => expect(http.post).toHaveBeenCalledTimes(2));
     const draftIds = vi
