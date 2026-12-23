@@ -10,7 +10,7 @@ import { editorBox, type EditorPoint, nudgeEditor, showEditor } from './editor-c
 import { useEditorBar } from './editor-keyboard';
 import { clearNoteDraft, readNoteDraft, saveNoteDraft } from './note-draft';
 import { type PaperCamera } from './paper-camera';
-import { isGuideSeen, sharePromptOf } from './paper-guide';
+import { isGuideSeen, markGuideSeen, sharePromptOf } from './paper-guide';
 import { type DraftBox, useEditorDraft } from './use-editor-draft';
 import { useEditorRefs } from './use-editor-refs';
 import { useNoteFields } from './use-note-fields';
@@ -57,6 +57,8 @@ export function useNoteEditor(
     const key = Date.now();
     openKey.current = key;
     setSession({ ...box, key, editing, tilt });
+    if (state.welcome) markGuideSeen('WELCOME', state.profile);
+    state.setWelcome(false);
   }
 
   function restore() {
@@ -65,7 +67,6 @@ export function useNoteEditor(
     const editing = state.notes.find((note) => note.id === saved.noteId) ?? null;
     draft.reset(saved.box);
     start(saved.box, editing, saved.tilt);
-    state.setWelcome(false);
     setText(saved.text);
     setColor(saved.color);
     setStyle(saved.style);
@@ -82,7 +83,6 @@ export function useNoteEditor(
     const box = draftStart(point, note);
     draft.reset(box);
     start(box, note, note?.tilt ?? 0);
-    state.setWelcome(false);
     setText(note?.text ?? '');
     setColor(note?.color ?? color);
     setStyle((note?.style as NoteStyle | undefined) ?? style);

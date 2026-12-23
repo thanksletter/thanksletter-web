@@ -99,9 +99,9 @@ export function usePaperCamera() {
 
   function moveTo(mode: FitMode, notes: RollingNote[]) {
     const bounds = noteBounds(notes);
-    const steps = mode === 'start' ? [showCenter, showAll] : [showAll, showCenter];
-    if (!bounds.length) camera.centerOn(PAPER_CENTER.x, PAPER_CENTER.y, 1);
-    else if (!steps.some((show) => show(bounds))) showNearest(bounds);
+    if (mode === 'start' || !bounds.length) {
+      if (!showCenter(bounds)) camera.centerOn(PAPER_CENTER.x, PAPER_CENTER.y, 1);
+    } else if (!showAll(bounds) && !showCenter(bounds)) showNearest(bounds);
     fittedRef.current = { view: camera.view, mode };
   }
 
