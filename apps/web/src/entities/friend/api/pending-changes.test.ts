@@ -27,6 +27,7 @@ describe('되돌릴 수 있는 친구 변경', () => {
   });
 
   it('동기화를 시작한 뒤 확정한 변경만 그 동기화에서 제외한다', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000);
     const pending = await loadModule();
     const change = pending.friendChange('1');
     pending.holdChange(change);
@@ -36,7 +37,7 @@ describe('되돌릴 수 있는 친구 변경', () => {
     const after = pending.trackChanges();
 
     expect(before(change)).toBe(true);
-    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1);
+    now.mockReturnValue(1_001);
     expect(pending.trackChanges()(change)).toBe(false);
     expect(after(change)).toBe(true);
     vi.restoreAllMocks();

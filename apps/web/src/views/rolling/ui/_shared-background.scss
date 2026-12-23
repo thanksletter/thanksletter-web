@@ -3,6 +3,7 @@
   --paper-fill: var(--paper-bg);
   --paper-ink: var(--paper-dot);
   --paper-wash: none;
+  --paper-texture-size: 512px;
 
   background-color: var(--paper-fill);
   background-image: radial-gradient(var(--paper-ink) 1.2px, transparent 1.2px), var(--paper-wash);
@@ -13,10 +14,12 @@
 
 .paperCardPreview.paperBg {
   --paper-bg-unit: 14px;
+  --paper-texture-size: 320px;
 }
 
 .paperBgFace.paperBg {
   --paper-bg-unit: 10px;
+  --paper-texture-size: 200px;
 }
 
 .paperBg[data-pattern='grid'] {
@@ -40,6 +43,32 @@
 .paperBg[data-pattern='plain'] {
   background-image: var(--paper-wash);
   background-size: 100% 100%;
+}
+
+.paperBg[data-pattern='hanji'] {
+  --paper-texture: url('/images/paper/hanji.webp');
+}
+
+.paperBg[data-pattern='watercolor'] {
+  --paper-texture: url('/images/paper/watercolor.webp');
+}
+
+.paperBg[data-pattern='kraft'] {
+  --paper-texture: url('/images/paper/kraft.webp');
+}
+
+.paperBg[data-pattern='fabric'] {
+  --paper-texture: url('/images/paper/fabric.webp');
+}
+
+.paperBg[data-pattern='hanji'],
+.paperBg[data-pattern='watercolor'],
+.paperBg[data-pattern='kraft'],
+.paperBg[data-pattern='fabric'] {
+  background-image: var(--paper-texture), var(--paper-wash);
+  background-size:
+    var(--paper-texture-size) var(--paper-texture-size),
+    100% 100%;
 }
 
 .paperBg[data-background='white'] {

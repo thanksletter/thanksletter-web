@@ -6,6 +6,7 @@ export const NOTE_HEIGHT = 200;
 export const TAP_DISTANCE = 6;
 export const ZOOM_STEP = 1.25;
 export const COACH_KEY = 'thanksletter.demo.paper-coach';
+export const SHARE_PROMPT_KEY = 'thanksletter.demo.paper-share';
 export const WELCOME_KEY = 'thanksletter.demo.paper-welcome';
 export const EDITOR_BAR_SPACE = 108;
 export const EDITOR_MARGIN = 12;
@@ -24,6 +25,10 @@ export const PATTERN_OPTIONS: { pattern: PaperPattern; label: string }[] = [
   { pattern: 'grid', label: '모눈' },
   { pattern: 'lined', label: '줄노트' },
   { pattern: 'plain', label: '민무늬' },
+  { pattern: 'hanji', label: '한지' },
+  { pattern: 'watercolor', label: '수채화지' },
+  { pattern: 'kraft', label: '크라프트' },
+  { pattern: 'fabric', label: '천' },
 ];
 
 export const PAINT_OPTIONS: { paint: PaperPaint; label: string }[] = [
