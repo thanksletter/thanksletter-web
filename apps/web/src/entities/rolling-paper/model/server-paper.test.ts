@@ -39,6 +39,7 @@ describe('server-paper', () => {
 
   it('배경 값을 소문자로 바꾼다', () => {
     expect(toBackground('LAVENDER', 'GRID')).toEqual({ paint: 'lavender', pattern: 'grid' });
+    expect(toBackground('MINT', 'HANJI')).toEqual({ paint: 'mint', pattern: 'hanji' });
   });
 
   it('포스트잇 내용을 서버 형식으로 바꾸고 크기를 정수로 맞춘다', () => {

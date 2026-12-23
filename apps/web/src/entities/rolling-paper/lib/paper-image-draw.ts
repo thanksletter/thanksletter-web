@@ -126,11 +126,27 @@ function drawPattern(context: CanvasRenderingContext2D, pattern: PaperBg['patter
   for (let x = startX; x < right; x += step) context.fillRect(x, area.top, 1, area.height);
 }
 
-function drawBackground(context: CanvasRenderingContext2D, background: PaperBg, area: Bounds) {
+function drawTexture(context: CanvasRenderingContext2D, texture: HTMLImageElement, area: Bounds) {
+  const fill = context.createPattern(texture, 'repeat');
+  if (!fill) return;
+  context.fillStyle = fill;
+  context.fillRect(area.left, area.top, area.width, area.height);
+}
+
+function drawBackground(
+  context: CanvasRenderingContext2D,
+  background: PaperBg,
+  area: Bounds,
+  texture: HTMLImageElement | null,
+) {
   const paint = PAINTS[background.paint] ?? PAINTS.cream;
   context.fillStyle = token(paint.fill);
   context.fillRect(area.left, area.top, area.width, area.height);
   if (paint.wash) drawWash(context, paint.wash, area);
+  if (texture) {
+    drawTexture(context, texture, area);
+    return;
+  }
   if (background.pattern === 'plain') return;
   context.save();
   context.globalAlpha = paint.alpha;
@@ -219,7 +235,7 @@ function drawNote(context: CanvasRenderingContext2D, laid: LaidNote, scale: numb
   context.restore();
 }
 
-export function drawPaperImage(paper: PaperImage) {
+export function drawPaperImage(paper: PaperImage, texture: HTMLImageElement | null = null) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context || paper.notes.length === 0) return null;
@@ -232,7 +248,7 @@ export function drawPaperImage(paper: PaperImage) {
   context.scale(scale, scale);
   context.translate(-area.left, -area.top);
   context.textBaseline = 'top';
-  drawBackground(context, paper.background, area);
+  drawBackground(context, paper.background, area, texture);
   drawTitle(context, paper.title, area);
   notes.forEach((laid) => drawNote(context, laid, scale));
   return canvas;

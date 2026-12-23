@@ -25,6 +25,10 @@ export const PATTERN_OPTIONS: { pattern: PaperPattern; label: string }[] = [
   { pattern: 'grid', label: '모눈' },
   { pattern: 'lined', label: '줄노트' },
   { pattern: 'plain', label: '민무늬' },
+  { pattern: 'hanji', label: '한지' },
+  { pattern: 'watercolor', label: '수채화지' },
+  { pattern: 'kraft', label: '크라프트' },
+  { pattern: 'fabric', label: '천' },
 ];
 
 export const PAINT_OPTIONS: { paint: PaperPaint; label: string }[] = [

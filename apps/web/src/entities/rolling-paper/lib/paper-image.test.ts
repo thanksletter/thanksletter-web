@@ -32,6 +32,26 @@ describe('롤링 페이퍼 이미지 파일 저장', () => {
     expect(download).toHaveBeenCalledWith(canvas, 'a.png');
   });
 
+  it('종이 질감 이미지를 불러온 뒤 함께 그립니다.', async () => {
+    const decode = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+        decode = decode;
+      },
+    );
+    draw.mockReturnValue(document.createElement('canvas'));
+    const textured = { ...paper, background: { paint: 'mint', pattern: 'hanji' } as const };
+    await savePaperImage(textured, 'a.png');
+    vi.unstubAllGlobals();
+    expect(decode).toHaveBeenCalledOnce();
+    expect(draw).toHaveBeenCalledWith(
+      textured,
+      expect.objectContaining({ src: '/images/paper/hanji.webp' }),
+    );
+  });
+
   it('그리지 못하면 실패로 알립니다.', async () => {
     draw.mockReturnValue(null);
     await expect(savePaperImage(paper, 'a.png')).rejects.toThrow('image');
