@@ -3,12 +3,14 @@ import { useRef, useState } from 'react';
 
 import { guestPasswordError, type OpenedGuestNote, openGuestNote } from '@/entities/letter';
 
+import type { GuestNoteEntry } from './guest-note-entry';
 import { type GuestNoteFailure, guestNoteFailureOf } from './guest-note-failure';
 
-export function useOpenGuestNote(token: string) {
-  const [note, setNote] = useState<OpenedGuestNote | null>(null);
+export function useOpenGuestNote(token: string, entry: GuestNoteEntry) {
+  const [note, setNote] = useState<OpenedGuestNote | null>(entry.note);
   const [password, setPassword] = useState<string | null>(null);
-  const [failure, setFailure] = useState<GuestNoteFailure | null>(null);
+  const [failure, setFailure] = useState<GuestNoteFailure | null>(entry.failure);
+  const [replied, setReplied] = useState(false);
   const sending = useRef(false);
   const mutation = useMutation({
     gcTime: 0,
@@ -46,7 +48,19 @@ export function useOpenGuestNote(token: string) {
     setFailure('expired');
   };
 
-  const forgetPassword = () => setPassword(null);
+  const finishReply = () => {
+    setPassword(null);
+    setReplied(true);
+  };
 
-  return { note, password, failure, opening: mutation.isPending, open, expire, forgetPassword };
+  return {
+    note,
+    password,
+    failure,
+    replied,
+    opening: mutation.isPending,
+    open,
+    expire,
+    finishReply,
+  };
 }

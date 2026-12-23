@@ -1,6 +1,9 @@
 export const GUEST_NOTE_TEXT = {
   chooseLink: '링크 만들기',
-  passwordTitle: '비밀번호를 정해 주세요',
+  linkDialogTitle: '편지 링크를 만들까요?',
+  openToAll: '링크를 아는 사람은 누구나 읽을 수 있어요.',
+  openWithPassword: '링크와 비밀번호를 모두 아는 사람만 읽을 수 있어요.',
+  usePassword: '비밀번호 걸기',
   passwordLabel: '비밀번호',
   createLink: '링크 만들기',
   creating: '만드는 중',
@@ -13,7 +16,9 @@ export const GUEST_NOTE_TEXT = {
   resultExpiry: (date: string) => `${date}까지 읽을 수 있어요.`,
   linkLabel: '링크',
   copy: '복사',
-  resultNote: '링크와 비밀번호는 이 화면에서만 볼 수 있어요. 비밀번호는 링크와 따로 알려 주세요.',
+  resultNote: '링크는 이 화면에서만 볼 수 있어요.',
+  resultPasswordNote:
+    '링크와 비밀번호는 이 화면에서만 볼 수 있어요. 비밀번호는 링크와 따로 알려 주세요.',
   share: '공유하기',
   shareTitle: '감사 편지가 도착했어요',
 } as const;

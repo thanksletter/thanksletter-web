@@ -50,7 +50,7 @@ export function useComposerSend(deps: SendDeps) {
     void sender.send(input, finishSending);
   }
 
-  function sendGuestNote(password: string) {
+  function sendGuestNote(password: string | null) {
     if (guest.sending || !ready || chosen) return;
     const input = {
       sign: draft.sign,
