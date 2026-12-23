@@ -85,3 +85,13 @@ export function sharePromptOf({ paper, notes, editing, profile }: FirstNote): Sh
   const shareToken = paper.shareToken ?? paper.linkToken;
   return shareToken ? { kind: 'group', shareToken } : null;
 }
+
+type SharePromptState = {
+  profile: UserProfile | undefined;
+  setSharePrompt: (prompt: SharePrompt | null) => void;
+};
+
+export function closeSharePromptGuide(state: SharePromptState) {
+  markGuideSeen('SHARE', state.profile);
+  state.setSharePrompt(null);
+}

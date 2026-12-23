@@ -2,7 +2,7 @@ import { useEffectEvent, useLayoutEffect, useState } from 'react';
 
 import { useShareLinkSettings } from '@/features/manage-share-link';
 
-import { closeWelcomeGuide, markGuideSeen } from './paper-guide';
+import { closeSharePromptGuide, closeWelcomeGuide, markGuideSeen } from './paper-guide';
 import { useCreateForm } from './use-create-form';
 import { useDialogs } from './use-dialogs';
 import { useHubActions } from './use-hub-actions';
@@ -99,10 +99,7 @@ export function useRolling() {
       state.requestFit();
     },
     closeWelcome: () => closeWelcomeGuide(state),
-    closeSharePrompt: () => {
-      markGuideSeen('SHARE', state.profile);
-      state.setSharePrompt(null);
-    },
+    closeSharePrompt: () => closeSharePromptGuide(state),
     closeCoach: () => {
       markGuideSeen('COACH', state.profile);
       state.setCoach(false);
