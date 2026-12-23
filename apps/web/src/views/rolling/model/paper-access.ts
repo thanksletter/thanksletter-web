@@ -34,7 +34,7 @@ export function paperAccess(stored: StoredPaper | null): PaperAccess {
     mine: stored.kind === 'mine',
     group,
     owner: stored.owner,
-    shareToken: stored.shareToken,
+    shareToken: stored.shareToken ?? stored.linkToken,
   };
 }
 
