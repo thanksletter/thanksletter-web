@@ -120,6 +120,7 @@ describe('편지함 검색', () => {
       if (path === '/api/notes/received/unread/count') return ok({ unreadCount: 0 });
       if (path === '/api/notes/sent') return ok([sentNote]);
       if (path === '/api/notes/trash') return ok([]);
+      if (path === '/api/guest-notes/sent') return ok([]);
       if (path === '/api/notes/received/search' || path === '/api/notes/sent/search') {
         return searchResult(options?.searchParams?.keyword, options?.searchParams?.index);
       }
