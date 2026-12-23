@@ -8,6 +8,7 @@ import { saveUser } from '@/entities/user';
 import { useSaveNote } from '@/features/write-note';
 
 import type { PaperCamera } from './paper-camera';
+import { isGuideSeen } from './paper-guide';
 import { useNoteEditor } from './use-note-editor';
 import type { PaperState } from './use-paper-state';
 
@@ -35,8 +36,9 @@ const NOTE = {
   text: '처음',
 };
 
-function mount(paperId = 'paper', notes: RollingNote[] = []) {
+function mount(paperId = 'paper', notes: RollingNote[] = [], welcome = false) {
   const state = {
+    welcome,
     stored: { paperId, key: paperId },
     owner: paperId,
     notes,
@@ -120,6 +122,30 @@ describe('useNoteEditor 새로고침', () => {
     expect(refresh('other').session).toBeNull();
     saveUser('나래', 2);
     expect(refresh().session).toBeNull();
+  });
+});
+
+describe('useNoteEditor 환영 안내', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    saveUser('가람', 1);
+  });
+
+  it('환영 안내가 떠 있을 때 포스트잇을 쓰기 시작하면 안내를 확인한 것으로 저장한다', () => {
+    const { result } = mount('paper', [], true);
+
+    act(() => result.current.open({ x: 500, y: 400 }));
+    act(() => result.current.close());
+
+    expect(isGuideSeen('WELCOME', undefined)).toBe(true);
+  });
+
+  it('환영 안내가 없을 때는 안내 확인 기록을 남기지 않는다', () => {
+    const { result } = mount();
+
+    act(() => result.current.open({ x: 500, y: 400 }));
+
+    expect(isGuideSeen('WELCOME', undefined)).toBe(false);
   });
 });
 
