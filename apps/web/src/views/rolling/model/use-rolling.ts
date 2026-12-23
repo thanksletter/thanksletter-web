@@ -22,6 +22,7 @@ import { usePaperPresence } from './use-paper-presence';
 import { usePaperShare } from './use-paper-share';
 import { usePaperState } from './use-paper-state';
 import { useSettingsForm } from './use-settings-form';
+import { useSharePrompt } from './use-share-prompt';
 import { useViewportGestures } from './use-viewport-gestures';
 
 export function useRolling() {
@@ -43,6 +44,7 @@ export function useRolling() {
   const invites = usePaperInvites({ ready, state, dialogs, notify, onCreate: createForm.open });
   const share = usePaperShare({ access: state.access, pending: shareLink.pending, notify });
   const hub = useHubActions(navigation);
+  const sharePrompt = useSharePrompt({ prompt: state.sharePrompt, access: state.access, notify });
   const [wide, setWide] = useState(false);
   usePaperKeys({ cameraApi, state, editor, menus, actions, locked: navigation.gate !== null });
   const paperCursors = usePaperCursors({
@@ -87,6 +89,7 @@ export function useRolling() {
     memberFriends,
     invites,
     share,
+    sharePrompt,
     hub,
     paperCursors,
     presence,
@@ -96,6 +99,10 @@ export function useRolling() {
       state.requestFit();
     },
     closeWelcome: () => closeWelcomeGuide(state),
+    closeSharePrompt: () => {
+      markGuideSeen('SHARE', state.profile);
+      state.setSharePrompt(null);
+    },
     closeCoach: () => {
       markGuideSeen('COACH', state.profile);
       state.setCoach(false);

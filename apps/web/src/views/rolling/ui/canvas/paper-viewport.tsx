@@ -6,7 +6,7 @@ import { PaperMinimap } from './paper-minimap';
 import { PaperNotice } from './paper-notice';
 import { PaperSheet } from './paper-sheet';
 import { PaperWelcome } from './paper-welcome';
-import { ShareFallback } from './share-fallback';
+import { ShareFallback, SharePromptFallback } from './share-fallback';
 import { ZoomControls } from './zoom-controls';
 
 const FOCUSABLE = 0;
@@ -33,6 +33,7 @@ export function PaperViewport() {
       <PaperCoach />
       <PaperNotice />
       <ShareFallback />
+      <SharePromptFallback />
       <PaperMinimap />
       <ZoomControls />
     </div>

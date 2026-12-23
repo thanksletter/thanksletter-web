@@ -8,6 +8,7 @@ import { PaperReportDialog } from '../paper-report/paper-report-dialog';
 import { PaperReissueDialog } from '../paper-settings/paper-reissue-dialog';
 import { PaperSettingsDialog } from '../paper-settings/paper-settings-dialog';
 import { ProfileDialog } from '../profile-dialog/profile-dialog';
+import { SharePromptDialog } from '../share-prompt/share-prompt-dialog';
 
 export function RollingDialogs() {
   return (
@@ -22,6 +23,7 @@ export function RollingDialogs() {
       <PaperMembersDialog />
       <MemberConfirmDialogs />
       <PaperInvitesDialog />
+      <SharePromptDialog />
     </>
   );
 }

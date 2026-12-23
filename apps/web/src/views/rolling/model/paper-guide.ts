@@ -1,4 +1,4 @@
-import type { RollingNote } from '@/entities/rolling-paper';
+import type { RollingNote, StoredPaper } from '@/entities/rolling-paper';
 import {
   isSignedIn,
   type PaperGuide,
@@ -7,11 +7,19 @@ import {
   type UserProfile,
 } from '@/entities/user';
 
-import { COACH_KEY, WELCOME_KEY } from './constants';
+import { COACH_KEY, SHARE_PROMPT_KEY, WELCOME_KEY } from './constants';
 import { readFlag, writeFlag } from './paper-texts';
 
-const KEYS: Record<PaperGuide, string> = { WELCOME: WELCOME_KEY, COACH: COACH_KEY };
-const FIELDS = { WELCOME: 'paperWelcomeSeen', COACH: 'paperCoachSeen' } as const;
+const KEYS: Record<PaperGuide, string> = {
+  WELCOME: WELCOME_KEY,
+  COACH: COACH_KEY,
+  SHARE: SHARE_PROMPT_KEY,
+};
+const FIELDS = {
+  WELCOME: 'paperWelcomeSeen',
+  COACH: 'paperCoachSeen',
+  SHARE: 'paperShareSeen',
+} as const;
 const sent = new Set<string>();
 
 export const seenOnServer = (profile: UserProfile | undefined, guide: PaperGuide) =>
@@ -59,4 +67,21 @@ export function closeWelcomeGuide(state: WelcomeState) {
   markGuideSeen('WELCOME', state.profile);
   state.setWelcome(false);
   if (showsCoachAfterWelcome(state.profile, state.notes)) state.setCoach(true);
+}
+
+export type SharePrompt = { kind: 'mine' } | { kind: 'group'; shareToken: string };
+
+type FirstNote = {
+  paper: StoredPaper;
+  notes: RollingNote[];
+  editing: boolean;
+  profile: UserProfile | undefined;
+};
+
+export function sharePromptOf({ paper, notes, editing, profile }: FirstNote): SharePrompt | null {
+  if (editing || paper.owner || paper.kind === 'mine') return null;
+  if (notes.some((note) => note.mine) || isGuideSeen('SHARE', profile)) return null;
+  if (paper.kind === 'shared') return { kind: 'mine' };
+  const shareToken = paper.shareToken ?? paper.linkToken;
+  return shareToken ? { kind: 'group', shareToken } : null;
 }

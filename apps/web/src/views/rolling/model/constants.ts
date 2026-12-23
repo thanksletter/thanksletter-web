@@ -6,6 +6,7 @@ export const NOTE_HEIGHT = 200;
 export const TAP_DISTANCE = 6;
 export const ZOOM_STEP = 1.25;
 export const COACH_KEY = 'thanksletter.demo.paper-coach';
+export const SHARE_PROMPT_KEY = 'thanksletter.demo.paper-share';
 export const WELCOME_KEY = 'thanksletter.demo.paper-welcome';
 export const EDITOR_BAR_SPACE = 108;
 export const EDITOR_MARGIN = 12;

@@ -15,3 +15,16 @@ export function ShareFallback() {
     />
   );
 }
+
+export function SharePromptFallback() {
+  const { sharePrompt } = useRollingContext();
+  const { bindField } = sharePrompt;
+  return (
+    <CopyFallback
+      className={styles.paperCopyFallback}
+      aria-label="공유할 롤링 페이퍼 링크"
+      ref={bindField}
+      hidden
+    />
+  );
+}

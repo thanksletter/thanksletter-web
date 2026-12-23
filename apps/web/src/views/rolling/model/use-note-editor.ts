@@ -10,7 +10,7 @@ import { editorBox, type EditorPoint, nudgeEditor, showEditor } from './editor-c
 import { useEditorBar } from './editor-keyboard';
 import { clearNoteDraft, readNoteDraft, saveNoteDraft } from './note-draft';
 import { type PaperCamera } from './paper-camera';
-import { isGuideSeen } from './paper-guide';
+import { isGuideSeen, sharePromptOf } from './paper-guide';
 import { type DraftBox, useEditorDraft } from './use-editor-draft';
 import { useEditorRefs } from './use-editor-refs';
 import { useNoteFields } from './use-note-fields';
@@ -110,6 +110,12 @@ export function useNoteEditor(
     const owner = state.owner;
     const { key, editing } = session;
     const fields = { ...draft.draft.current, text: body, color, style, size };
+    const prompt = sharePromptOf({
+      paper,
+      notes: state.notes,
+      editing: editing !== null,
+      profile: state.profile,
+    });
     saving.current = true;
     let saved: Awaited<ReturnType<typeof saveNote.mutateAsync>>;
     try {
@@ -126,6 +132,7 @@ export function useNoteEditor(
     state.syncNotes(paper.key);
     notify(message);
     if (state.owner === owner && !replaced) state.select(note);
+    if (prompt) state.setSharePrompt(prompt);
   }
 
   useScreenResize(

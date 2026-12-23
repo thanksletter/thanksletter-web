@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { type RollingNote } from '@/entities/rolling-paper';
 import { isSignedIn, myProfileQuery } from '@/entities/user';
 
-import { isGuideSeen, seenOnServer, syncGuideSeen } from './paper-guide';
+import { isGuideSeen, seenOnServer, type SharePrompt, syncGuideSeen } from './paper-guide';
 
 export function usePaperOverlays() {
   const [welcome, setWelcome] = useState(false);
   const [coach, setCoach] = useState(false);
+  const [sharePrompt, setSharePrompt] = useState<SharePrompt | null>(null);
   const { data: profile } = useQuery({ ...myProfileQuery(), enabled: isSignedIn() });
   const profileRef = useRef(profile);
 
@@ -17,6 +18,7 @@ export function usePaperOverlays() {
     if (!profile) return;
     syncGuideSeen('WELCOME', profile);
     syncGuideSeen('COACH', profile);
+    syncGuideSeen('SHARE', profile);
   }, [profile]);
 
   function syncOverlays(next: RollingNote[]) {
@@ -31,6 +33,8 @@ export function usePaperOverlays() {
     setWelcome,
     coach: coach && !seenOnServer(profile, 'COACH'),
     setCoach,
+    sharePrompt: seenOnServer(profile, 'SHARE') ? null : sharePrompt,
+    setSharePrompt,
     syncOverlays,
     profile,
   };
