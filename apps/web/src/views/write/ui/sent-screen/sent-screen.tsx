@@ -26,7 +26,7 @@ export function SentScreen({ onRestart }: { onRestart: () => void }) {
           </p>
         </>
       )}
-      <SentActions onRestart={onRestart} />
+      <SentActions quiet={guest.result !== null} onRestart={onRestart} />
     </section>
   );
 }

@@ -1,7 +1,11 @@
 export const WRITE_TEXT = {
   next: '다음',
   done: '작성 완료',
-  recipientTitle: '누구에게 보낼까요?',
+  recipientTitle: '편지를 어떻게 전할까요?',
+  linkTitle: '링크로 전하기',
+  linkBody: '가입하지 않은 사람도 읽을 수 있어요.',
+  friendsTitle: '친구에게 바로 보내기',
+  friendsEmpty: '친구를 맺으면 여기에서 바로 보낼 수 있어요.',
   retry: '다시 시도',
   loginTitle: '로그인이 필요해요',
   loginBody: '로그인하면 편지를 쓸 수 있어요.',
