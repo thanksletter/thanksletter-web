@@ -1,6 +1,6 @@
 'use client';
 
-import { ConfirmDock, LineField, ui } from '@thanksletter/ui';
+import { ConfirmDock, LineField, Switch, ui } from '@thanksletter/ui';
 import { Layer, Sheet } from '@thanksletter/ui/layer';
 import { useEffect, useRef, useState } from 'react';
 
@@ -13,27 +13,36 @@ import { SendErrorMessage } from './send-error-message';
 
 type GuestPasswordDialogProps = {
   guest: GuestNoteSender;
-  onSend: (password: string) => void;
+  onSend: (password: string | null) => void;
 };
 
 export function GuestPasswordDialog({ guest, onSend }: GuestPasswordDialogProps) {
+  const [withPassword, setWithPassword] = useState(false);
   const [password, setPassword] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const { passwordOpen, sending } = guest;
-  const valid = guestPasswordError(password) === '';
+  const valid = !withPassword || guestPasswordError(password) === '';
 
   const [wasOpen, setWasOpen] = useState(passwordOpen);
   if (wasOpen !== passwordOpen) {
     setWasOpen(passwordOpen);
-    if (!passwordOpen) setPassword('');
+    if (!passwordOpen) {
+      setWithPassword(false);
+      setPassword('');
+    }
   }
 
   useEffect(() => {
-    if (passwordOpen) inputRef.current?.focus();
-  }, [passwordOpen]);
+    if (withPassword) inputRef.current?.focus();
+  }, [withPassword]);
+
+  const changeWithPassword = (next: boolean) => {
+    setWithPassword(next);
+    if (!next) setPassword('');
+  };
 
   const submit = () => {
-    if (valid && !sending) onSend(password);
+    if (valid && !sending) onSend(withPassword ? password : null);
   };
 
   return (
@@ -47,23 +56,39 @@ export function GuestPasswordDialog({ guest, onSend }: GuestPasswordDialogProps)
     >
       <Sheet>
         <h2 className={ui.sheetTitle} id="guest-password-title">
-          {GUEST_NOTE_TEXT.passwordTitle}
+          {GUEST_NOTE_TEXT.linkDialogTitle}
         </h2>
-        <LineField
-          className={styles.field}
-          ref={inputRef}
-          type="password"
-          id="guest-password"
-          label={GUEST_NOTE_TEXT.passwordLabel}
-          autoComplete="off"
-          value={password}
-          disabled={sending}
-          onChange={(event) => setPassword(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) submit();
-          }}
-        />
-        <p className={ui.sheetBody}>{GUEST_PASSWORD_RULE}</p>
+        <p className={ui.sheetBody}>
+          {withPassword ? GUEST_NOTE_TEXT.openWithPassword : GUEST_NOTE_TEXT.openToAll}
+        </p>
+        <div className={styles.row}>
+          <span id="guest-use-password">{GUEST_NOTE_TEXT.usePassword}</span>
+          <Switch
+            checked={withPassword}
+            disabled={sending}
+            onCheckedChange={changeWithPassword}
+            aria-labelledby="guest-use-password"
+          />
+        </div>
+        {withPassword && (
+          <>
+            <LineField
+              className={styles.field}
+              ref={inputRef}
+              type="password"
+              id="guest-password"
+              label={GUEST_NOTE_TEXT.passwordLabel}
+              autoComplete="off"
+              value={password}
+              disabled={sending}
+              onChange={(event) => setPassword(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) submit();
+              }}
+            />
+            <p className={ui.sheetBody}>{GUEST_PASSWORD_RULE}</p>
+          </>
+        )}
         <SendErrorMessage message={guest.sendError} />
         <ConfirmDock
           confirmLabel={sending ? GUEST_NOTE_TEXT.creating : GUEST_NOTE_TEXT.createLink}

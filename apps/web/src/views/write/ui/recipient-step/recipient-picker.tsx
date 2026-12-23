@@ -14,6 +14,7 @@ import { ContactEmpty } from './contact-empty';
 import { ContactList } from './contact-list';
 import { ContactSearch } from './contact-search';
 import { ContactSkeleton } from './contact-skeleton';
+import { FriendsTitle } from './friends-title';
 
 function RecipientList() {
   const { picker, chosen, chooseFriend } = useComposerContext();
@@ -21,8 +22,14 @@ function RecipientList() {
   const query = picker.query.trim();
   const people = data.filter((person) => person.name.includes(query));
 
+  if (data.length === 0) {
+    return <p className={styles.friendsEmpty}>{WRITE_TEXT.friendsEmpty}</p>;
+  }
+
   return (
     <>
+      <FriendsTitle />
+      <ContactSearch value={picker.query} onChange={picker.setQuery} />
       <ContactList
         people={people}
         chosenUid={chosen?.uid}
@@ -34,15 +41,20 @@ function RecipientList() {
 }
 
 export function RecipientPicker() {
-  const { picker } = useComposerContext();
-
   return (
     <div className={styles.recipientPicker}>
-      <ContactSearch value={picker.query} onChange={picker.setQuery} />
       <AsyncBoundary
-        pendingFallback={<ContactSkeleton />}
+        pendingFallback={
+          <>
+            <FriendsTitle />
+            <ContactSkeleton />
+          </>
+        }
         errorFallback={({ reset }) => (
-          <LoadFailure compact message={WRITE_TEXT.recipientsFailed} onRetry={reset} />
+          <>
+            <FriendsTitle />
+            <LoadFailure compact message={WRITE_TEXT.recipientsFailed} onRetry={reset} />
+          </>
         )}
       >
         <RecipientList />

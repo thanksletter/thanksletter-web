@@ -9,6 +9,7 @@ export const noteKeys = {
   unreadCount: (userId: string) => [...noteKeys.box(userId, 'received'), 'unread-count'] as const,
   search: (userId: string, box: SearchBox, keyword: string) =>
     [...noteKeys.box(userId, box), 'search', keyword] as const,
+  sentGuestNotes: (userId: string) => [...noteKeys.user(userId), 'sent-guest-notes'] as const,
   drafts: (userId: string) => [...noteKeys.user(userId), 'drafts'] as const,
   draftDetail: (userId: string, draftId: string) => [...noteKeys.drafts(userId), draftId] as const,
   detail: (userId: string, kind: string | null, code: string, userName: string) =>

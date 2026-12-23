@@ -124,6 +124,7 @@ describe('편지함', () => {
       if (path === '/api/notes/received/unread/count') return ok({ unreadCount: 0 });
       if (path === '/api/notes/sent') return ok(outbox);
       if (path === '/api/notes/trash') return ok([]);
+      if (path === '/api/guest-notes/sent') return ok([]);
       return details[path]?.() ?? fail(404);
     });
     mocks.post.mockImplementation(() => ok(null));

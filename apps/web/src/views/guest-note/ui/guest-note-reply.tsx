@@ -16,7 +16,7 @@ import styles from './guest-note-page.module.scss';
 
 type GuestNoteReplyProps = {
   token: string;
-  password: string;
+  password: string | null;
   senderNickname: string;
   onExpired: () => void;
   onReplied: () => void;

@@ -8,6 +8,7 @@ import { readUser, readUserId } from '@/entities/user';
 
 import { emptyText, localEmptyText, matches, normalize } from './letterbox';
 import { buildReaderView, type ReaderAlert } from './reader-view';
+import { useGuestLink } from './use-guest-link';
 import { useItemMenu } from './use-item-menu';
 import { type DialogName, useLetterActions } from './use-letter-actions';
 import { useDiscardMissing, useLetterDetail } from './use-letter-detail';
@@ -132,6 +133,7 @@ export function useLetterbox() {
   const reportedOpen = reported && alert !== null;
   useDiscardMissing(detail.missing && !reportedOpen, detail.discard);
   const lists = useLists(letterbox);
+  const guestLink = useGuestLink();
   const client = useQueryClient();
   const itemMenu = useItemMenu({
     refresh,
@@ -173,6 +175,7 @@ export function useLetterbox() {
     reader: actions.reader,
     dialogs: actions.dialogs,
     itemMenu,
+    guestLink,
   };
 }
 

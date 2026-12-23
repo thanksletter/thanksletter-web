@@ -1,0 +1,15 @@
+export const SENT_LIST_TEXT = {
+  searchLabel: '보낸 편지 검색',
+  emptyTitle: '보낸 편지가 없어요',
+  linkTitle: '링크로 보낸 편지',
+  friendTitle: '친구에게 보낸 편지',
+  waitingReply: '답장 전',
+  expiry: (date: string) => `${date}까지`,
+  loadFailed: '링크로 보낸 편지를 불러오지 못했어요',
+  retry: '다시 시도',
+  more: '링크로 보낸 편지 더 보기',
+  manageLabel: '보낸 링크 관리',
+  deleteLink: '링크 삭제',
+  deleteNote: '링크를 삭제하면 받은 사람도 더 이상 읽을 수 없어요.',
+  close: '닫기',
+} as const;

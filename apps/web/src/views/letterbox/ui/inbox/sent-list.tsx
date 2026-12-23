@@ -3,8 +3,10 @@
 import { classNames as cx } from '@thanksletter/utils';
 
 import { useLetterboxContext } from '../../model/letterbox-context';
+import { SENT_LIST_TEXT } from '../../model/sent-list-text';
 import { useLoadMore } from '../../model/use-load-more';
 import styles from '../letterbox.module.scss';
+import { GuestLinkSection } from './guest-link-section';
 import { InboxLabel } from './inbox-label';
 import { InboxSearch } from './inbox-search';
 import { SearchEmpty } from './search-empty';
@@ -19,6 +21,7 @@ export function SentList() {
     currentCode,
     sentPages: allSentPages,
     itemMenu,
+    guestLink,
   } = useLetterboxContext();
   const { sent } = lists;
   const sentPages = sent.pages;
@@ -26,13 +29,14 @@ export function SentList() {
   return (
     <div className={cx(styles.inboxScroll, styles.inboxSent)}>
       <InboxSearch
-        label="보낸 편지 검색"
+        label={SENT_LIST_TEXT.searchLabel}
         placeholder={sent.placeholder}
         value={sent.search}
         hidden={sent.total === 0}
         onChange={sent.setSearch}
       />
-      <InboxLabel hidden={sent.sent.length === 0}>보낸 기록</InboxLabel>
+      <GuestLinkSection hidden={sent.search.trim() !== ''} />
+      <InboxLabel hidden={sent.sent.length === 0}>{SENT_LIST_TEXT.friendTitle}</InboxLabel>
       <SentGroup
         letters={sent.sent}
         currentCode={currentCode}
@@ -47,7 +51,7 @@ export function SentList() {
           다시 시도
         </button>
       )}
-      <SentEmpty hidden={sent.total > 0 || allSentPages.isFetching} />
+      <SentEmpty hidden={sent.total > 0 || allSentPages.isFetching || !guestLink.empty} />
     </div>
   );
 }

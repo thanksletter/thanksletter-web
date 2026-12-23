@@ -1,0 +1,36 @@
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--blue-soft);
+}
+
+.linkCardHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.linkCardMark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--blue);
+}
+
+.linkCardTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.linkCardBody {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+}

@@ -35,4 +35,5 @@ export { ReplyIcon } from './reply-icon';
 export { SearchIcon } from './search-icon';
 export { SearchSmallIcon } from './search-small-icon';
 export { SendIcon } from './send-icon';
+export { ShareIcon } from './share-icon';
 export { TrashIcon } from './trash-icon';

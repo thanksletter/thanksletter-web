@@ -1,0 +1,17 @@
+.inboxLinkAvatar {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.inboxLinkIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.inboxMore {
+  flex: none;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}

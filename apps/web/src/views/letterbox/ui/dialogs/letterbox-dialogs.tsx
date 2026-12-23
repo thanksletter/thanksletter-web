@@ -1,12 +1,14 @@
 'use client';
 
+import { DeleteGuestNoteDialog } from '@/features/delete-guest-note';
 import { ReportDialog } from '@/features/report';
 
 import { useLetterboxContext } from '../../model/letterbox-context';
+import { GuestLinkDialog } from './guest-link-dialog';
 import { ItemConfirmDialog } from './item-confirm-dialog';
 
 export function LetterboxDialogs() {
-  const { dialogs } = useLetterboxContext();
+  const { dialogs, guestLink } = useLetterboxContext();
   return (
     <>
       <ReportDialog
@@ -21,6 +23,8 @@ export function LetterboxDialogs() {
         dataName="report"
       />
       <ItemConfirmDialog />
+      <GuestLinkDialog />
+      <DeleteGuestNoteDialog {...guestLink.deleteDialog} />
     </>
   );
 }

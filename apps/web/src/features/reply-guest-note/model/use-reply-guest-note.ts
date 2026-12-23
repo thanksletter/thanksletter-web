@@ -21,7 +21,7 @@ export function useReplyGuestNote(token: string) {
   const client = useQueryClient();
   const mutation = useMutation({
     gcTime: 0,
-    mutationFn: (password: string) => acceptGuestNote(token, password),
+    mutationFn: (password: string | null) => acceptGuestNote(token, password),
   });
 
   const refreshAfterFriend = async () => {
@@ -44,7 +44,7 @@ export function useReplyGuestNote(token: string) {
     router.push(routes.write);
   };
 
-  const reply = (password: string, { onReplied, onFailed }: ReplyCallbacks) => {
+  const reply = (password: string | null, { onReplied, onFailed }: ReplyCallbacks) => {
     if (mutation.isPending) return;
     mutation.mutate(password, {
       onSuccess: (accepted) => {
