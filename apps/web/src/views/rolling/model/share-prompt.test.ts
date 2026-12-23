@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RollingNote, StoredPaper } from '@/entities/rolling-paper';
 import { saveUser, type UserProfile } from '@/entities/user';
 
-import { markGuideSeen, sharePromptOf } from './paper-guide';
+import { closeSharePromptGuide, isGuideSeen, markGuideSeen, sharePromptOf } from './paper-guide';
 
 const TOKEN = 'hummINkJTGgG8tl8GtZ9lNOEVUD9XIcb';
 
@@ -47,5 +47,14 @@ describe('sharePromptOf', () => {
     markGuideSeen('SHARE');
 
     expect(firstNote(paperOf({}))).toBeNull();
+  });
+
+  it('안내를 닫으면 확인한 것으로 저장하고 안내를 숨긴다', () => {
+    const state = { profile: profileOf(), setSharePrompt: vi.fn() };
+
+    closeSharePromptGuide(state);
+
+    expect(state.setSharePrompt).toHaveBeenCalledWith(null);
+    expect(isGuideSeen('SHARE', profileOf())).toBe(true);
   });
 });
