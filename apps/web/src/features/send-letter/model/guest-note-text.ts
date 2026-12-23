@@ -16,9 +16,8 @@ export const GUEST_NOTE_TEXT = {
   resultExpiry: (date: string) => `${date}까지 읽을 수 있어요.`,
   linkLabel: '링크',
   copy: '복사',
-  resultNote: '링크는 이 화면에서만 볼 수 있어요.',
-  resultPasswordNote:
-    '링크와 비밀번호는 이 화면에서만 볼 수 있어요. 비밀번호는 링크와 따로 알려 주세요.',
+  resultNote: '편지함의 보낸 편지에서 링크를 다시 복사할 수 있어요.',
+  resultPasswordNote: '비밀번호는 이 화면에서만 볼 수 있어요. 링크와 따로 알려 주세요.',
   share: '공유하기',
   shareTitle: '감사 편지가 도착했어요',
 } as const;
