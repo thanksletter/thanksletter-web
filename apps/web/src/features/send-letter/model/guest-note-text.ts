@@ -1,5 +1,5 @@
 export const GUEST_NOTE_TEXT = {
-  chooseLink: '친구가 아닌 사람에게 링크로 보내기',
+  chooseLink: '링크 만들기',
   passwordTitle: '비밀번호를 정해 주세요',
   passwordLabel: '비밀번호',
   createLink: '링크 만들기',
@@ -8,4 +8,12 @@ export const GUEST_NOTE_TEXT = {
   copyPassword: '비밀번호 복사',
   linkCopied: '링크를 복사했어요.',
   passwordCopied: '비밀번호를 복사했어요.',
+  resultTitle: '편지 링크를 만들었어요',
+  resultGuide: '이제 받는 사람에게 링크를 보내 주세요.',
+  resultExpiry: (date: string) => `${date}까지 읽을 수 있어요.`,
+  linkLabel: '링크',
+  copy: '복사',
+  resultNote: '링크와 비밀번호는 이 화면에서만 볼 수 있어요. 비밀번호는 링크와 따로 알려 주세요.',
+  share: '공유하기',
+  shareTitle: '감사 편지가 도착했어요',
 } as const;

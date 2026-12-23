@@ -6,5 +6,6 @@ export {
   useSendGuestNote,
 } from './model/use-send-guest-note';
 export { type LetterSender, useSendLetter } from './model/use-send-letter';
+export { useShareGuestNote } from './model/use-share-guest-note';
 export { GuestPasswordDialog } from './ui/guest-password-dialog';
 export { SendConfirmDialog } from './ui/send-confirm-dialog';

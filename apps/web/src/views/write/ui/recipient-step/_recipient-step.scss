@@ -1,5 +1,22 @@
+.recipientStep {
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+
 .recipientPicker {
   margin: 0 -20px;
+}
+
+.recipientPicker .friendsTitle {
+  margin: 32px 20px 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.recipientPicker .friendsEmpty {
+  margin: 32px 20px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
 }
 
 .recipientPicker .search {
