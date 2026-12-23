@@ -11,7 +11,7 @@ export type OpenedGuestNote = {
   expiresAt: string;
 };
 
-export async function openGuestNote(token: string, password: string) {
+export async function openGuestNote(token: string, password: string | null) {
   return readData(
     await http
       .post(`/api/guest-notes/${encodeURIComponent(token)}/open`, { json: { password } })

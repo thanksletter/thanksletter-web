@@ -19,7 +19,7 @@ export function guestPasswordError(password: string) {
 export type SendGuestNoteInput = {
   content: string;
   signature: string;
-  password: string;
+  password: string | null;
   fileIds: string[];
   draftId?: string;
 };

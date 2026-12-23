@@ -22,7 +22,7 @@ type GuestNoteInput = {
   draftId: string;
 };
 
-export type GuestNoteResult = { link: string; password: string; expiresAt: string };
+export type GuestNoteResult = { link: string; password: string | null; expiresAt: string };
 
 export function useSendGuestNote() {
   const client = useQueryClient();
@@ -40,9 +40,9 @@ export function useSendGuestNote() {
     if (!sending) setPasswordOpen(false);
   };
 
-  const send = async (input: GuestNoteInput, password: string, onSent: () => void) => {
+  const send = async (input: GuestNoteInput, password: string | null, onSent: () => void) => {
     if (sending) return;
-    if (guestPasswordError(password)) {
+    if (password !== null && guestPasswordError(password)) {
       setSendError(GUEST_PASSWORD_RULE);
       return;
     }

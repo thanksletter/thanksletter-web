@@ -12,6 +12,7 @@ import { GuestResultRow } from './guest-result-row';
 type GuestSentProps = { result: GuestNoteResult };
 
 export function GuestSent({ result }: GuestSentProps) {
+  const { password } = result;
   const copy = useCopyGuestNote();
   const share = useShareGuestNote();
 
@@ -30,13 +31,17 @@ export function GuestSent({ result }: GuestSentProps) {
         singleLine
         onCopy={() => void copy(result.link, GUEST_NOTE_TEXT.linkCopied)}
       />
-      <GuestResultRow
-        label={GUEST_NOTE_TEXT.passwordLabel}
-        value={result.password}
-        copyLabel={GUEST_NOTE_TEXT.copyPassword}
-        onCopy={() => void copy(result.password, GUEST_NOTE_TEXT.passwordCopied)}
-      />
-      <p className={styles.guestNote}>{GUEST_NOTE_TEXT.resultNote}</p>
+      {password !== null && (
+        <GuestResultRow
+          label={GUEST_NOTE_TEXT.passwordLabel}
+          value={password}
+          copyLabel={GUEST_NOTE_TEXT.copyPassword}
+          onCopy={() => void copy(password, GUEST_NOTE_TEXT.passwordCopied)}
+        />
+      )}
+      <p className={styles.guestNote}>
+        {password === null ? GUEST_NOTE_TEXT.resultNote : GUEST_NOTE_TEXT.resultPasswordNote}
+      </p>
       <Button block className={styles.guestShare} onClick={() => void share(result.link)}>
         <ShareIcon />
         {GUEST_NOTE_TEXT.share}

@@ -10,11 +10,16 @@ import { GuestNotePasswordForm } from './guest-note-password-form';
 
 type GuestNoteReplyPasswordFormProps = {
   token: string;
+  initialMessage: string;
   onExpired: () => void;
 };
 
-export function GuestNoteReplyPasswordForm({ token, onExpired }: GuestNoteReplyPasswordFormProps) {
-  const [message, setMessage] = useState('');
+export function GuestNoteReplyPasswordForm({
+  token,
+  initialMessage,
+  onExpired,
+}: GuestNoteReplyPasswordFormProps) {
+  const [message, setMessage] = useState(initialMessage);
   const [accepted, setAccepted] = useState(false);
   const { reply, replying } = useReplyGuestNote(token);
 
