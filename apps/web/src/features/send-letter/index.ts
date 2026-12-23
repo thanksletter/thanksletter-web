@@ -1,3 +1,4 @@
+export { guestNoteLink } from './model/guest-note-link';
 export { GUEST_NOTE_TEXT } from './model/guest-note-text';
 export { useCopyGuestNote } from './model/use-copy-guest-note';
 export {

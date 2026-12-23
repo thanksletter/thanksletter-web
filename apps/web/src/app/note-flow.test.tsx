@@ -207,6 +207,8 @@ describe('웹 쪽지 흐름', () => {
           return response([sent]);
         case '/api/notes/trash':
           return response(trash);
+        case '/api/guest-notes/sent':
+          return response([]);
         case '/api/notes/15':
           return response(received);
         default:

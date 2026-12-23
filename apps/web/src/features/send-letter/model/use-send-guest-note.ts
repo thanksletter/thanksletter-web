@@ -10,9 +10,9 @@ import {
   uploadNotePhotos,
 } from '@/entities/letter';
 import { readUserSeq } from '@/entities/user';
-import { routes } from '@/shared/config/routes';
 
 import { errorTextOf } from './error-text';
+import { guestNoteLink } from './guest-note-link';
 
 type GuestNoteInput = {
   body: string;
@@ -61,10 +61,13 @@ export function useSendGuestNote() {
       });
       if (userSeq !== readUserSeq()) return;
       await clearNoteDraft(input.draftId).catch(() => undefined);
-      await client.invalidateQueries({ queryKey: noteKeys.drafts(String(userSeq)) });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: noteKeys.drafts(String(userSeq)) }),
+        client.invalidateQueries({ queryKey: noteKeys.sentGuestNotes(String(userSeq)) }),
+      ]);
       if (userSeq !== readUserSeq()) return;
       setResult({
-        link: `${location.origin}${routes.guestNote}?token=${sent.linkToken}`,
+        link: guestNoteLink(sent.linkToken),
         password,
         expiresAt: sent.expiresAt,
       });

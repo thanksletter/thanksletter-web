@@ -1,0 +1,26 @@
+.linkActions {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+
+.linkAction {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+}
+
+.linkActionDanger {
+  color: var(--red-strong);
+}
+
+.linkActionIcon {
+  width: 20px;
+  height: 20px;
+}
