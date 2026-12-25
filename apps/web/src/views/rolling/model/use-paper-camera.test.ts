@@ -116,15 +116,15 @@ describe('usePaperCamera', () => {
       [375, 667],
       [390, 844],
       [430, 932],
-    ])('구석에 포스트잇이 있어도 종이 중앙에서 시작한다 (%i×%i)', (width, height) => {
+    ])('포스트잇 위치와 상관없이 종이 중앙에서 100% 배율로 시작한다 (%i×%i)', (width, height) => {
       const result = openCamera(width, height);
-      act(() => result.current.start(middle));
-      const { scale } = result.current.camera.view;
 
-      act(() => result.current.start([...middle, ...corner]));
+      for (const notes of [[], middle, corner, [...middle, ...corner]]) {
+        act(() => result.current.start(notes));
 
-      expectPaperCenter(result.current);
-      expect(result.current.camera.view.scale).toBe(scale);
+        expectPaperCenter(result.current);
+        expect(result.current.camera.view.scale).toBe(1);
+      }
     });
 
     it('중앙 주변에 포스트잇이 없어도 종이 중앙에서 시작한다', () => {
@@ -136,13 +136,15 @@ describe('usePaperCamera', () => {
       expect(result.current.camera.view.scale).toBe(1);
     });
 
-    it('늦게 불러온 포스트잇이 추가되어도 종이 중앙을 유지한다', () => {
-      const result = openCamera(1280, 720);
-      act(() => result.current.start(middle));
+    it('늦게 불러온 포스트잇이 추가되어도 종이 중앙과 배율을 유지한다', () => {
+      const result = openCamera(375, 667);
+      act(() => result.current.start([]));
 
+      act(() => result.current.refit(middle));
       act(() => result.current.refit([...middle, ...corner]));
 
       expectPaperCenter(result.current);
+      expect(result.current.camera.view.scale).toBe(1);
     });
 
     it('화면에 맞추기는 구석의 포스트잇까지 모두 보여 준다', () => {
