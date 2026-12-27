@@ -1,11 +1,13 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { startSocialLogin } from '@/features/login';
 
 import { useLogin } from './use-login';
 
-vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show: vi.fn(), hide: vi.fn() }) }));
+const show = vi.hoisted(() => vi.fn());
+
+vi.mock('@thanksletter/ui/toast', () => ({ useToast: () => ({ show, hide: vi.fn() }) }));
 vi.mock('@/features/login', () => ({
   returnAfterLogin: vi.fn(),
   startSocialLogin: vi.fn(),
@@ -49,6 +51,17 @@ describe('useLogin', () => {
     result.current.startKakao();
 
     expect(startSocialLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('구글 로그인을 시작하지 못하면 안내를 표시하고 다시 시작할 수 있다.', async () => {
+    vi.mocked(startSocialLogin).mockRejectedValueOnce(new Error('unavailable'));
+    const { result } = renderHook(() => useLogin());
+
+    result.current.startGoogle();
+    await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+    result.current.startGoogle();
+
+    expect(startSocialLogin).toHaveBeenCalledTimes(2);
   });
 
   it('주소에 예시 정지 계정 값이 있어도 카카오 로그인을 시작한다.', () => {
