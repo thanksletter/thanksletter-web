@@ -14,6 +14,7 @@ export { CrownIcon } from './crown-icon';
 export { DownloadIcon } from './download-icon';
 export { ExpandIcon } from './expand-icon';
 export { GearIcon } from './gear-icon';
+export { GoogleMarkIcon } from './google-mark-icon';
 export { HeartIcon } from './heart-icon';
 export { HeartMarkIcon } from './heart-mark-icon';
 export { KakaoMarkIcon } from './kakao-mark-icon';

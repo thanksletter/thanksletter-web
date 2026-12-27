@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef } from 'react';
 
 import styles from './ui.module.scss';
 
-export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'kakao' | 'light';
+export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'light';
 export type ButtonSize = 'large' | 'medium' | 'small';
 
 export type ButtonStyle = {

@@ -9,7 +9,7 @@ export function LoginPage() {
   const login = useLogin();
   return (
     <AppShell hideLogin topbar={<Topbar title="" />}>
-      <LoginHero onStart={login.start} />
+      <LoginHero onStartKakao={login.startKakao} onStartGoogle={login.startGoogle} />
     </AppShell>
   );
 }
