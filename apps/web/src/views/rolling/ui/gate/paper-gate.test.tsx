@@ -23,7 +23,7 @@ describe('PaperGate', () => {
       'href',
       '/rolling',
     );
-    expect(screen.queryByText('카카오로 로그인하기')).not.toBeInTheDocument();
+    expect(screen.queryByText('로그인하기')).not.toBeInTheDocument();
   });
 
   it('로그인하지 않은 사용자가 확인할 수 없는 링크를 열면 로그인을 안내한다', () => {
@@ -32,7 +32,7 @@ describe('PaperGate', () => {
 
     render(<PaperGate />);
 
-    expect(screen.getByRole('link', { name: '카카오로 로그인하기' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '로그인하기' })).toBeInTheDocument();
     expect(screen.queryByText('내 롤링 페이퍼 목록 보기')).not.toBeInTheDocument();
   });
 
