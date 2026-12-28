@@ -23,8 +23,8 @@ describe('게시물 보관 기간 안내', () => {
   });
 
   it('개인정보 처리방침에 탈퇴한 계정의 회원 정보를 탈퇴 후 1년 보관한다고 적는다', () => {
-    expect(retention).toContain('탈퇴한 계정의 회원 정보(닉네임, 휴대폰 번호');
-    expect(retention).toContain('소셜 식별값)","탈퇴 후 1년"');
+    expect(retention).toContain('탈퇴한 계정의 회원 정보(닉네임, 상태 메시지');
+    expect(retention).toContain('생일)","탈퇴 후 1년"');
     expect(retention).not.toContain('지체 없이 파기');
   });
 
@@ -36,5 +36,15 @@ describe('게시물 보관 기간 안내', () => {
     expect(text).toContain('비회원에게 보낸 편지의 링크');
     expect(text).toContain('회원이 만든 롤링 페이퍼');
     expect(text).not.toContain('탈퇴한 회원');
+  });
+});
+
+describe('제공하지 않는 기능 안내', () => {
+  it.each([
+    ['이용약관', JSON.stringify(terms)],
+    ['개인정보 처리방침', JSON.stringify(privacy)],
+  ])('%s에 제공하지 않는 로그인과 기능을 적지 않는다', (_, text) => {
+    expect(text).toContain('구글');
+    expect(text).not.toMatch(/네이버|휴대폰 번호|필터링|계정 정지/);
   });
 });
