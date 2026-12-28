@@ -1,16 +1,16 @@
 import styles from '../login.module.scss';
-import { KakaoStartButton } from './kakao-start-button';
+import { LoginActions } from './login-actions';
 import { LoginCardStack } from './login-card-stack';
 import { LoginIntro } from './login-intro';
 
-type LoginHeroProps = { onStart: () => void };
+type LoginHeroProps = { onStartKakao: () => void; onStartGoogle: () => void };
 
-export function LoginHero({ onStart }: LoginHeroProps) {
+export function LoginHero({ onStartKakao, onStartGoogle }: LoginHeroProps) {
   return (
     <div className={styles.login}>
       <LoginCardStack />
       <LoginIntro />
-      <KakaoStartButton onStart={onStart} />
+      <LoginActions onStartKakao={onStartKakao} onStartGoogle={onStartGoogle} />
     </div>
   );
 }

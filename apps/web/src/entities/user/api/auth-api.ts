@@ -5,10 +5,17 @@ import { http } from '@/shared/api/api-client';
 import type { TermsCode } from '../model/terms';
 import type { NotificationSettingType, PaperGuide, UserProfile } from '../model/user-profile';
 
+export type SocialProvider = 'google' | 'kakao';
+
 type AuthorizationUrl = { authorizationUrl: string };
 
-export async function requestLoginUrl() {
-  const payload = await http.get('/api/auth/login').json<Payload<AuthorizationUrl>>();
+const LOGIN_URL_PATHS: Record<SocialProvider, string> = {
+  google: '/api/auth/login/google',
+  kakao: '/api/auth/login',
+};
+
+export async function requestLoginUrl(provider: SocialProvider) {
+  const payload = await http.get(LOGIN_URL_PATHS[provider]).json<Payload<AuthorizationUrl>>();
   return readData(payload).authorizationUrl;
 }
 

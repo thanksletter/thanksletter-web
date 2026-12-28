@@ -17,12 +17,12 @@ export function GateLoginLink({ hidden }: GateLoginLinkProps) {
     : routes.login;
   return (
     <Link
-      className={cx(buttonClass({ variant: 'kakao', block: true }), styles.paperGateLogin)}
+      className={cx(buttonClass({ block: true }), styles.paperGateLogin)}
       href={href}
       hidden={hidden}
       onClick={() => returnAfterLogin(location.href)}
     >
-      카카오로 시작하기
+      로그인하고 시작하기
     </Link>
   );
 }

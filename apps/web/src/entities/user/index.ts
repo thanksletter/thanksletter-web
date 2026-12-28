@@ -4,6 +4,7 @@ export {
   fetchMe,
   logoutSession,
   requestLoginUrl,
+  type SocialProvider,
   updateFriendListVisibility,
   updateInvitationAutoFriend,
   updateNickname,
