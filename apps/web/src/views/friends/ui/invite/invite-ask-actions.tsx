@@ -27,12 +27,12 @@ export function InviteAskActions({
         친구 맺기
       </Button>
       <Link
-        className={buttonClass({ variant: 'kakao', block: true })}
+        className={buttonClass({ block: true })}
         href={loginHref}
         hidden={signedIn}
         onClick={onLogin}
       >
-        카카오로 시작하고 친구 맺기
+        로그인하고 친구 맺기
       </Link>
       <Link className={cx(ui.link, styles.inviteLater)} href={routes.home}>
         다음에 할게요

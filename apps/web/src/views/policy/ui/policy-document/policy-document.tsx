@@ -3,7 +3,6 @@ import styles from '../policy-page.module.scss';
 import { PolicyArticle } from './policy-article';
 import { PolicyBlocks } from './policy-blocks';
 import { PolicyChapter } from './policy-chapter';
-import { PolicyDemoNotice } from './policy-demo-notice';
 import { PolicyFoot } from './policy-foot';
 import { PolicyHeader } from './policy-header';
 
@@ -14,7 +13,6 @@ type PolicyDocumentProps = {
 export function PolicyDocument({ document }: PolicyDocumentProps) {
   return (
     <article className={styles.policy}>
-      <PolicyDemoNotice />
       <PolicyHeader
         title={document.title}
         effectiveDate={document.effectiveDate}

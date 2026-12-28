@@ -9,6 +9,7 @@ const FIT_MARGIN = 60;
 const MAX_FIT = 1.1;
 const MOBILE_WIDTH = 600;
 const START_MIN_FIT = 0.45;
+const START_SCALE = 1;
 const PAPER_CENTER = { x: PAPER_SIZE.width / 2, y: PAPER_SIZE.height / 2 };
 
 type FitMode = 'start' | 'all';
@@ -99,9 +100,9 @@ export function usePaperCamera() {
 
   function moveTo(mode: FitMode, notes: RollingNote[]) {
     const bounds = noteBounds(notes);
-    if (mode === 'start' || !bounds.length) {
-      if (!showCenter(bounds)) camera.centerOn(PAPER_CENTER.x, PAPER_CENTER.y, 1);
-    } else if (!showAll(bounds) && !showCenter(bounds)) showNearest(bounds);
+    if (mode === 'start' || !bounds.length)
+      camera.centerOn(PAPER_CENTER.x, PAPER_CENTER.y, START_SCALE);
+    else if (!showAll(bounds) && !showCenter(bounds)) showNearest(bounds);
     fittedRef.current = { view: camera.view, mode };
   }
 

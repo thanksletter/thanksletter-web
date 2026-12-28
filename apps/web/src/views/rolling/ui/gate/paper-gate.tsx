@@ -39,8 +39,8 @@ export function PaperGate() {
         <GateJoinForm />
         {gate?.kind === 'failed' && <GateRetryButton />}
         {closed && !signedIn && (
-          <Link className={buttonClass({ variant: 'kakao', block: true })} href={routes.login}>
-            카카오로 로그인하기
+          <Link className={buttonClass({ block: true })} href={routes.login}>
+            로그인하기
           </Link>
         )}
         {closed && signedIn && (
