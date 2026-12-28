@@ -16,7 +16,7 @@ export function TermsIntro() {
       <p className={styles.termsSub}>
         로그인은 끝났어요.
         <br />
-        아래 내용을 확인하고 동의하면 바로 쓸 수 있어요.
+        아래 내용을 확인하고 동의하면 바로 사용할 수 있어요.
       </p>
     </div>
   );
