@@ -1,9 +1,11 @@
 import { ui } from '@thanksletter/ui';
 import { classNames as cx } from '@thanksletter/utils';
+import { useState } from 'react';
 
 import { routes, SIGN_UP_REFERRER } from '@/shared/config/routes';
 
 import loginStyles from '../login.module.scss';
+import { AgeCheck } from './age-check';
 import { ConsentItem } from './consent-item';
 import styles from './terms-consent.module.scss';
 
@@ -15,6 +17,7 @@ const ITEMS = [
 ];
 
 export function TermsConsent({ onAgree, onClose }: TermsConsentProps) {
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   return (
     <div className={cx(ui.dock, loginStyles.dock, loginStyles.loginDock)}>
       <ul className={styles.consentList}>
@@ -22,9 +25,11 @@ export function TermsConsent({ onAgree, onClose }: TermsConsentProps) {
           <ConsentItem key={item.label} href={item.href} label={item.label} />
         ))}
       </ul>
+      <AgeCheck checked={ageConfirmed} onChange={setAgeConfirmed} />
       <button
         className={cx(ui.btn, loginStyles.btn, ui.block, ui.primary)}
         type="button"
+        disabled={!ageConfirmed}
         onClick={onAgree}
       >
         동의하고 시작하기
